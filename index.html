@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Renovio – Handwerker finden, Aufträge gewinnen</title>
+<meta name="description" content="Renovio verbindet Kunden mit geprüften Handwerksbetrieben in deiner Nähe. Aufträge einstellen, Angebote erhalten, direkt chatten.">
+<meta name="theme-color" content="#101113">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#" data-go="start" aria-label="Renovio Startseite">Reno<b>vio</b></a>
+  <div class="top-r" id="topr"></div>
+</header>
+<main id="app" aria-live="polite"><div class="load"><span class="spin"></span>Renovio wird geladen …</div></main>
+<nav class="nav" id="nav" hidden></nav>
+<div id="sheet"></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
