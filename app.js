@@ -19,7 +19,7 @@
   }
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' } });
 
-  var S = { user: null, role: null, kunde: null, betrieb: null, details: null, unread: 0, authMsg: null, recovery: false, filter: { gewerk: '', ort: '' } };
+  var S = { user: null, role: null, kunde: null, betrieb: null, details: null, unread: 0, authMsg: null, recovery: false, filter: { gewerk: '', ort: '', tab: 'fuer', lt: 'prog' } };
   var channels = [];
 
   /* ---------- Hilfen ---------- */
@@ -59,6 +59,11 @@
     } catch (e) { return { ok: false, fehler: fail(e) }; }
   }
   var eur = function (v) { return Number(v).toLocaleString('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: Number(v) % 1 ? 2 : 0 }); };
+  var ICONS = { compass: '<circle cx="12" cy="12" r="10"/><path d="m16 8-2 6-6 2 2-6z"/>', clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>', chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.2A8 8 0 1 1 21 12z"/>', brief: '<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', plus: '<path d="M12 5v14M5 12h14"/>', pin: '<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>', crown: '<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>', bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>', send: '<path d="M5 12h14M13 6l6 6-6 6"/>', bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>' };
+  function ic(n, sz) { sz = sz || 22; return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[n] + '</svg>'; }
+  var VERLAUF = ['#4a2a22,#151212', '#2a3a4a,#111418', '#3a3a24,#141410', '#24402f,#101512', '#3a2440,#141016', '#4a3a22,#161310'];
+  function verlauf(t) { var h = 0; String(t || '').split('').forEach(function (c) { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return VERLAUF[h % VERLAUF.length]; }
+  function stadt() { var x = S.kunde ? (S.kunde.adresse || '').split(',').pop().replace(/\d+/g, '').trim() : S.betrieb ? S.betrieb.standort : ''; return x || ''; }
   function gewerkName(j) { return j.gewerk === 'Sonstiges' && j.gewerk_text ? j.gewerk_text : (j.gewerk || 'Sonstiges'); }
   function preisPill(j) { return j.preis_vorschlag ? '<span class="pill price" title="Preisvorschlag des Kunden">' + esc(eur(j.preis_vorschlag)) + ' · ' + (j.preis_art === 'festpreis' ? 'Festpreis' : 'VB') + '</span>' : ''; }
   function statusPill(s) {
@@ -100,19 +105,22 @@
 
   /* ---------- Rahmen ---------- */
   var NAV = {
-    kunde: [['auftraege', '▤', 'Aufträge'], ['nachrichten', '✉', 'Nachrichten'], ['mitteilungen', '◉', 'Mitteilungen'], ['profil', '●', 'Profil']],
-    betrieb: [['entdecken', '⌕', 'Entdecken'], ['anfragen', '▤', 'Anfragen'], ['nachrichten', '✉', 'Nachrichten'], ['profil', '●', 'Profil']]
+    kunde: [['auftraege', 'brief', 'Aufträge'], ['nachrichten', 'chat', 'Nachrichten'], ['profil', 'user', 'Profil']],
+    betrieb: [['entdecken', 'compass', 'Entdecken'], ['anfragen', 'clock', 'Laufend'], ['nachrichten', 'chat', 'Nachrichten'], ['profil', 'user', 'Profil']]
   };
   function top() {
     var r = $('topr');
     if (!S.user || !S.role) { r.innerHTML = S.user ? '<button class="btn g sm" data-a="logout">Abmelden</button>' : ''; return; }
-    r.innerHTML = '<button class="bell" data-go="mitteilungen" aria-label="Mitteilungen' + (S.unread ? ', ' + S.unread + ' neu' : '') + '">🔔' + (S.unread ? '<i>' + (S.unread > 99 ? '99+' : S.unread) + '</i>' : '') + '</button>';
+    var c = stadt();
+    r.innerHTML = (c ? '<span class="loc">' + ic('pin', 22) + ' ' + esc(c) + '</span>' : '') +
+      '<button class="bell" data-go="mitteilungen" aria-label="Mitteilungen' + (S.unread ? ', ' + S.unread + ' neu' : '') + '">' + ic('bell', 20) + (S.unread ? '<i>' + (S.unread > 99 ? '99+' : S.unread) + '</i>' : '') + '</button>' +
+      (S.role === 'kunde' && !blocked() ? '<button class="plus" data-a="newjob" aria-label="Auftrag einstellen">' + ic('plus') + '</button>' : '');
   }
   function nav(cur) {
     var n = $('nav');
     if (!S.role || blocked()) { n.hidden = true; n.innerHTML = ''; return; }
     n.hidden = false;
-    n.innerHTML = NAV[S.role].map(function (x) { var on = cur === x[0] || (x[0] === 'nachrichten' && cur === 'chat') || (x[0] === 'auftraege' && cur === 'auftrag'); return '<button class="' + (on ? 'on' : '') + '" data-go="' + x[0] + '"' + (on ? ' aria-current="page"' : '') + '><span aria-hidden="true" style="font-size:18px">' + x[1] + '</span>' + x[2] + '</button>'; }).join('');
+    n.innerHTML = NAV[S.role].map(function (x) { var on = cur === x[0] || (x[0] === 'nachrichten' && cur === 'chat') || (x[0] === 'auftraege' && cur === 'auftrag'); return '<button class="' + (on ? 'on' : '') + '" data-go="' + x[0] + '"' + (on ? ' aria-current="page"' : '') + '>' + ic(x[1]) + x[2] + '</button>'; }).join('');
   }
   function blocked() { return (S.kunde && S.kunde.gesperrt) || (S.betrieb && S.betrieb.gesperrt); }
 
@@ -137,9 +145,12 @@
   /* ---------- Anmelden / Registrieren ---------- */
   function authMsg() { var m = S.authMsg; S.authMsg = null; return m ? '<div class="msg ' + (m.ok ? 'ok' : 'err') + '">' + esc(m.t) + '</div>' : ''; }
   function vStart() {
-    $('app').innerHTML = '<div class="hero"><div class="eb">Lokales Handwerk. Direkter Kontakt.</div><h1>Dein Projekt.<br>Die richtigen Hände.</h1><p class="mu">Stell deinen Auftrag kostenlos ein und erhalte Anfragen von geprüften Betrieben aus deiner Region. Betriebe finden hier neue Aufträge.</p>' +
-      '<div class="row" style="margin-top:18px"><button class="btn" data-go="registrieren">Kostenlos registrieren</button><button class="btn g" data-go="anmelden">Anmelden</button></div>' +
-      '<ul class="feats"><li>Echte E-Mail, bestätigt mit 4-stelligem Code</li><li>Betriebe mit Gewerbeschein-Nachweis</li><li>Chat erst, wenn du eine Anfrage annimmst</li></ul></div>' + authMsg();
+    $('app').innerHTML = authMsg() + '<div class="eb">Willkommen bei Renovio</div><h1>Dein Projekt. Die richtigen Hände<span class="dotred">.</span></h1>' +
+      '<div class="hero"><div class="eb">Lokales Handwerk. Direkter Kontakt.</div><h1>Gute Arbeit.<br>Ganz in deiner Nähe.</h1><p>Stell deinen Auftrag kostenlos ein und erhalte Anfragen von geprüften Betrieben aus deiner Region.</p></div>' +
+      '<button class="btn w" data-go="anmelden">Anmelden</button><p class="mu" style="margin-top:22px">Neu hier? Jetzt registrieren:</p>' +
+      '<div class="stack"><button class="btn w" data-a="startrolle" data-i="kunde">Ich suche Handwerker (Kunde)</button><button class="btn g w" data-a="startrolle" data-i="betrieb">Ich bin ein Betrieb</button></div>' +
+      '<p class="mu">Kunden stellen Aufträge ein. Nur Betriebe sehen diese Aufträge und können Kunden anschreiben.</p>' +
+      '<ul class="feats"><li>Echte E-Mail, bestätigt mit 4-stelligem Code</li><li>Betriebe mit Gewerbeschein-Nachweis</li><li>Chat erst, wenn du eine Anfrage annimmst</li></ul>';
   }
   function vLogin() {
     $('app').innerHTML = '<div class="auth"><div class="eb">Willkommen zurück</div><h1>Anmelden</h1>' + authMsg() +
@@ -149,8 +160,8 @@
   }
   function vRegister() {
     $('app').innerHTML = '<div class="auth"><div class="eb">Konto erstellen</div><h1>Registrieren</h1>' + authMsg() +
-      '<div class="seg" role="radiogroup" aria-label="Ich bin"><button type="button" role="radio" aria-checked="true" class="on" data-a="rolle" data-i="kunde">Ich suche Handwerker</button><button type="button" role="radio" aria-checked="false" data-a="rolle" data-i="betrieb">Ich bin ein Betrieb</button></div>' +
-      '<form id="fReg" novalidate><input type="hidden" id="rr" value="kunde">' + field('re', 'E-Mail', '', { type: 'email', req: true, ac: 'email' }) + field('rp', 'Passwort', '', { type: 'password', req: true, ac: 'new-password', min: 8, hint: 'Mindestens 8 Zeichen.' }) +
+      '<div class="seg" role="radiogroup" aria-label="Ich bin"><button type="button" role="radio" aria-checked="' + (S.regRolle !== 'betrieb') + '" class="' + (S.regRolle !== 'betrieb' ? 'on' : '') + '" data-a="rolle" data-i="kunde">Ich suche Handwerker</button><button type="button" role="radio" aria-checked="' + (S.regRolle === 'betrieb') + '" class="' + (S.regRolle === 'betrieb' ? 'on' : '') + '" data-a="rolle" data-i="betrieb">Ich bin ein Betrieb</button></div>' +
+      '<form id="fReg" novalidate><input type="hidden" id="rr" value="' + (S.regRolle === 'betrieb' ? 'betrieb' : 'kunde') + '">' + field('re', 'E-Mail', '', { type: 'email', req: true, ac: 'email' }) + field('rp', 'Passwort', '', { type: 'password', req: true, ac: 'new-password', min: 8, hint: 'Mindestens 8 Zeichen.' }) +
       '<div class="f"><label class="chk"><input type="checkbox" id="ragb">Ich stimme zu, dass Renovio meine Angaben zur Vermittlung von Aufträgen speichert.</label></div>' +
       '<button class="btn w" type="submit">Konto erstellen</button></form>' +
       '<p class="mu sm" style="margin-top:12px">Wir schicken dir einen 4-stelligen Code an deine E-Mail. Erst mit diesem Code wird dein Konto geöffnet.</p><button class="link" data-go="anmelden">Schon registriert? Anmelden</button></div>';
@@ -256,12 +267,15 @@
     var r = await sb.from('auftraege').select('*, anfragen(id,status)').eq('kunde_id', S.user.id).order('erstellt', { ascending: false });
     if (r.error) throw r.error;
     var l = r.data || [];
-    $('app').innerHTML = '<div class="eb">Deine Projekte</div><h1>Meine Aufträge</h1><p class="mu">Stell ein, was zu tun ist. Betriebe aus deiner Region senden dir Anfragen.</p><button class="btn" data-a="newjob" style="margin-bottom:18px">+ Auftrag einstellen</button>' +
-      (l.length ? '<div class="list">' + l.map(function (j) {
+    var bilder = await bilderLaden(l.map(function (j) { return j.id; }));
+    $('app').innerHTML = '<div class="eb">Deine Projekte. Dein Überblick.</div><h1>Alles in deiner Hand<span class="dotred">.</span></h1><p class="mu">Verwalte deine Aufträge. Betriebe melden sich bei dir.</p><button class="btn" data-a="newjob">' + ic('plus', 20) + ' Auftrag einstellen</button>' +
+      '<div class="tabs"><button class="on">Meine Aufträge <span class="n">' + l.length + '</span></button></div>' +
+      (l.length ? l.map(function (j) {
         var n = (j.anfragen || []).filter(function (a) { return a.status === 'offen'; }).length;
-        return '<button class="item" data-go="auftrag/' + j.id + '"><span class="t"><b>' + esc(j.titel) + '</b><span class="meta" style="margin:4px 0 0">' + statusPill(j.status) + '<span>' + esc(gewerkName(j)) + ' · ' + esc(j.ort) + '</span>' + preisPill(j) + '<span>' + day(j.erstellt) + '</span></span></span>' + (n ? '<span class="pill rd">' + n + ' neu</span>' : '') + '<span aria-hidden="true">›</span></button>';
-      }).join('') + '</div>'
-        : '<div class="empty"><div class="ico">▤</div><h2>Was steht bei dir an?</h2><p class="mu">Leuchten anbringen, Laminat verlegen oder Wände streichen: Stell dein erstes Projekt ein.</p><button class="btn" data-a="newjob">Auftrag einstellen</button></div>');
+        return jobKarte(j, bilder[j.id], '<div class="meta">' + statusPill(j.status) + preisPill(j) + '<span>' + ic('clock', 18) + ' ' + day(j.erstellt) + '</span>' + (n ? '<span class="pill rd">' + n + ' neue Anfrage' + (n > 1 ? 'n' : '') + '</span>' : '') + '</div>' +
+          '<p class="mu" style="margin:0 0 14px">' + esc(j.ort) + '</p><button class="btn g" data-go="auftrag/' + j.id + '">Anfragen ansehen ' + ic('send', 18) + '</button>');
+      }).join('')
+        : '<div class="empty"><div class="ico">' + ic('brief', 36) + '</div><h2>Was steht bei dir an?</h2><p class="mu">Leuchten anbringen, Laminat verlegen oder Wände streichen: Stell dein erstes Projekt ein.</p><button class="btn" data-a="newjob">Auftrag einstellen</button></div>');
   }
   function newJob() {
     S.jobFiles = [];
@@ -318,6 +332,10 @@
     var urls = {}; (s.data || []).forEach(function (x) { if (x.signedUrl) urls[x.path] = x.signedUrl; });
     l.forEach(function (b) { if (!urls[b.pfad]) return; (out[b.auftrag_id] = out[b.auftrag_id] || []).push({ id: b.id, pfad: b.pfad, url: urls[b.pfad] }); });
     return out;
+  }
+  function jobKarte(j, bilder, body) {
+    var b = bilder && bilder[0];
+    return '<article class="card job"><div class="ph" style="background:' + (b ? 'linear-gradient(180deg,rgba(0,0,0,.05) 30%,rgba(0,0,0,.8)),url(\'' + esc(b.url) + '\') center/cover' : 'linear-gradient(160deg,' + verlauf(j.titel) + ')') + '"' + (b ? ' data-a="bild" data-i="' + esc(b.url) + '" role="button" tabindex="0" aria-label="Bild groß ansehen"' : '') + '><span class="tag">' + ic('bolt', 18) + esc(gewerkName(j)) + '</span>' + (bilder && bilder.length > 1 ? '<span class="cnt">' + bilder.length + ' Bilder</span>' : '') + '<span class="pt">' + esc(j.titel) + '</span></div><div class="cb">' + body + '</div></article>';
   }
   function galerie(list, opts) {
     opts = opts || {};
@@ -394,16 +412,21 @@
     var mine = {}; (r[1].data || []).forEach(function (a) { mine[a.auftrag_id] = a.status; });
     var l = r[0].data || [];
     var bilder = await bilderLaden(l.map(function (j) { return j.id; }));
-    $('app').innerHTML = '<div class="eb">Dein Handwerk. Deine Chancen.</div><h1>Aufträge entdecken</h1>' +
+    var nah = f.tab === 'nah', meinOrt = (S.betrieb && S.betrieb.standort || '').toLowerCase();
+    if (nah && meinOrt) l = l.filter(function (j) { return (j.ort || '').toLowerCase().indexOf(meinOrt) > -1 || meinOrt.indexOf((j.ort || '').toLowerCase()) > -1; });
+    $('app').innerHTML = '<div class="eb">Dein Handwerk. Deine Chancen.</div><h1>Gute Arbeit beginnt hier<span class="dotred">.</span></h1>' +
+      '<div class="hero"><div class="eb">Lokales Handwerk. Direkter Kontakt.</div><h1>Gute Arbeit.<br>Ganz in deiner Nähe.</h1><p>Finde den nächsten Auftrag für deinen Betrieb.</p><button class="btn" data-a="zurliste">Aufträge finden ' + ic('send', 18) + '</button></div>' +
+      '<div class="tabs" id="liste"><button class="' + (!nah ? 'on' : '') + '" data-a="ftab" data-i="fuer">Für dich</button><button class="' + (nah ? 'on' : '') + '" data-a="ftab" data-i="nah">In der Nähe</button></div>' +
+      '<form id="fOrt" class="srch"><span>' + ic('search', 20) + '</span><input id="fo" placeholder="Ort suchen, z. B. Stuttgart" value="' + esc(f.ort) + '" aria-label="Nach Ort filtern"><button class="btn g sm" type="submit">Suchen</button></form>' +
       '<div class="chips" role="toolbar" aria-label="Gewerk filtern">' + [''].concat(GEWERKE).map(function (g) { return '<button class="chip' + (f.gewerk === g ? ' on' : '') + '" data-a="fgew" data-i="' + esc(g) + '">' + esc(g || 'Alle Gewerke') + '</button>'; }).join('') + '</div>' +
-      '<form id="fOrt" class="row" style="margin-bottom:16px"><input id="fo" placeholder="Ort, z. B. Stuttgart" value="' + esc(f.ort) + '" aria-label="Nach Ort filtern" style="flex:1"><button class="btn g" type="submit">Suchen</button></form>' +
-      '<p class="mu sm"><b style="color:var(--tx)">' + l.length + '</b> offene Aufträge' + (l.length === 100 ? ' (die neuesten 100)' : '') + '</p>' +
-      (l.length ? '<div class="list">' + l.map(function (j) {
-        var st = mine[j.id];
-        return '<article class="card" style="margin:0"><h3>' + esc(j.titel) + '</h3><div class="meta"><span class="pill rd">' + esc(gewerkName(j)) + '</span>' + preisPill(j) + '<span>📍 ' + esc(j.ort) + '</span><span>' + day(j.erstellt) + '</span></div><p class="mu" style="white-space:pre-wrap">' + esc((j.beschreibung || '').slice(0, 280)) + ((j.beschreibung || '').length > 280 ? ' …' : '') + '</p>' +
-          galerie(bilder[j.id], { max: 4, klein: true }) +
-          (st ? '<span class="pill ' + (st === 'angenommen' ? 'ok' : st === 'abgelehnt' ? 'bad' : 'warn') + '">Anfrage ' + (st === 'offen' ? 'gesendet' : st) + '</span>' : '<button class="btn sm" data-a="ask" data-i="' + j.id + '" data-t="' + esc(j.titel) + '" data-p="' + esc(j.preis_vorschlag ? eur(j.preis_vorschlag) + (j.preis_art === 'festpreis' ? ' (Festpreis)' : ' (verhandelbar)') : '') + '">Anfrage senden</button>') + '</article>';
-      }).join('') + '</div>' : '<div class="empty"><div class="ico">⌕</div><h2>Keine passenden Aufträge</h2><p class="mu" style="margin:0">Ändere die Filter oder schau später wieder vorbei.</p></div>');
+      '<p style="margin:0 0 14px"><b>' + l.length + '</b> passende Aufträge' + (nah && meinOrt ? ' in ' + esc(S.betrieb.standort) : '') + '</p>' +
+      (l.length ? l.map(function (j) {
+        var st = mine[j.id], bl = bilder[j.id] || [];
+        return jobKarte(j, bl, '<div class="meta">' + (preisPill(j) || '<span class="pill">Preis offen</span>') + '<span>' + ic('clock', 18) + ' ' + day(j.erstellt) + '</span></div>' +
+          '<p class="mu" style="margin:0 0 6px">' + ic('pin', 16) + ' ' + esc(j.ort) + '</p><p class="desc">' + esc((j.beschreibung || '').slice(0, 220)) + ((j.beschreibung || '').length > 220 ? ' …' : '') + '</p>' +
+          (bl.length > 1 ? galerie(bl.slice(1), { max: 4, klein: true }) : '') +
+          (st ? '<span class="pill ' + (st === 'angenommen' ? 'ok' : st === 'abgelehnt' ? 'bad' : 'warn') + '">Anfrage ' + (st === 'offen' ? 'gesendet' : st) + '</span>' : '<div class="row"><button class="btn" data-a="ask" data-i="' + j.id + '" data-t="' + esc(j.titel) + '" data-p="' + esc(j.preis_vorschlag ? eur(j.preis_vorschlag) + (j.preis_art === 'festpreis' ? ' (Festpreis)' : ' (verhandelbar)') : '') + '">Anfrage senden</button></div>'));
+      }).join('') : '<div class="empty"><div class="ico">' + ic('compass', 36) + '</div><h2>Keine Treffer</h2><p class="mu" style="margin:0">Ändere die Filter oder schau später wieder vorbei.</p></div>');
   }
   function askJob(id, t, preis) {
     sheet(sheetHead('Anfrage senden') + '<p class="mu">Für „' + esc(t) + '“.' + (preis ? ' Preisvorschlag des Kunden: <b style="color:var(--tx)">' + esc(preis) + '</b>.' : '') + ' Der Kunde sieht deinen Betrieb und deine Nachricht. Chatten könnt ihr, sobald er annimmt.</p><form id="fAsk" data-i="' + esc(id) + '" novalidate>' +
@@ -422,12 +445,15 @@
     var r = await sb.from('anfragen').select('*, auftraege(id,titel,ort,gewerk,gewerk_text,preis_vorschlag,preis_art,status)').eq('betrieb_id', S.user.id).order('erstellt', { ascending: false });
     if (r.error) throw r.error;
     var l = r.data || [];
-    $('app').innerHTML = '<div class="eb">Dein Überblick</div><h1>Meine Anfragen</h1>' +
-      (l.length ? '<div class="list">' + l.map(function (a) {
+    var prog = l.filter(function (a) { return a.status === 'angenommen'; }), rest = l.filter(function (a) { return a.status !== 'angenommen'; });
+    var lt = S.filter.lt === 'sent' ? 'sent' : 'prog', show = lt === 'prog' ? prog : rest;
+    $('app').innerHTML = '<div class="eb">Deine Arbeit. Dein Überblick.</div><h1>Was läuft, bleibt im Blick<span class="dotred">.</span></h1><p class="mu">Verfolge beauftragte Arbeiten und deine gesendeten Anfragen.</p>' +
+      '<div class="tabs"><button class="' + (lt === 'prog' ? 'on' : '') + '" data-a="ltab" data-i="prog">In Bearbeitung <span class="n">' + prog.length + '</span></button><button class="' + (lt === 'sent' ? 'on' : '') + '" data-a="ltab" data-i="sent">Angefragt <span class="n">' + rest.length + '</span></button></div>' +
+      (show.length ? '<div class="list">' + show.map(function (a) {
         var j = a.auftraege;
         return '<div class="card" style="margin:0"><div class="row" style="justify-content:space-between"><b>' + esc(j ? j.titel : 'Auftrag nicht mehr verfügbar') + '</b>' + statusPill(a.status) + '</div><div class="meta">' + (j ? '<span>' + esc(gewerkName(j)) + ' · ' + esc(j.ort) + '</span>' + preisPill(j) : '') + '<span>gesendet ' + dt(a.erstellt) + '</span></div>' +
           (a.status === 'angenommen' ? '<button class="btn sm" data-go="chat/' + a.id + '">Zum Chat</button>' : a.status === 'offen' ? '<p class="mu sm" style="margin:0">Wartet auf Antwort des Kunden.</p>' : '') + '</div>';
-      }).join('') + '</div>' : '<div class="empty"><div class="ico">▤</div><h2>Noch keine Anfragen</h2><p class="mu">Finde passende Aufträge und schreib Kunden an.</p><button class="btn" data-go="entdecken">Aufträge entdecken</button></div>');
+      }).join('') + '</div>' : '<div class="empty"><div class="ico">' + ic('brief', 36) + '</div><h2>' + (lt === 'prog' ? 'Hier läuft bald dein nächstes Projekt.' : 'Noch keine Anfragen') + '</h2><p class="mu">' + (lt === 'prog' ? 'Sobald ein Kunde deine Anfrage annimmt, erscheint der Auftrag automatisch hier.' : 'Finde passende Aufträge und schreib Kunden an.') + '</p><button class="btn" data-go="entdecken">Aufträge finden ' + ic('send', 18) + '</button></div>');
   }
 
   /* ---------- Nachrichten ---------- */
@@ -442,9 +468,10 @@
   async function vChats() {
     loading();
     var l = await chatList();
-    $('app').innerHTML = '<div class="eb">Kurzer Draht</div><h1>Nachrichten</h1>' +
-      (l.length ? '<div class="list">' + l.map(function (c) { return '<button class="item" data-go="chat/' + c.id + '"><span class="av">' + initials(c.name) + '</span><span class="t"><b>' + esc(c.name) + '</b><br><span class="mu sm">' + esc(c.titel) + '</span></span><span aria-hidden="true">›</span></button>'; }).join('') + '</div>'
-        : '<div class="empty"><div class="ico">✉</div><h2>Noch keine Gespräche</h2><p class="mu" style="margin:0">' + (S.role === 'kunde' ? 'Sobald du die Anfrage eines Betriebs annimmst, könnt ihr hier chatten.' : 'Sobald ein Kunde deine Anfrage annimmt, könnt ihr hier chatten.') + '</p></div>');
+    $('app').innerHTML = '<div class="eb">Kurzer Draht</div><h1>Kurzer Draht. Klare Absprachen<span class="dotred">.</span></h1><p class="mu">Besprich Projekte, kläre Details und halte Absprachen an einem Ort fest.</p>' +
+      '<div class="box"><div class="box-h"><h2>Nachrichten</h2><span class="n">' + l.length + '</span></div>' +
+      (l.length ? l.map(function (c) { return '<button class="lrow" data-go="chat/' + c.id + '"><span class="av">' + initials(c.name) + '</span><span class="t"><b>' + esc(c.name) + '</b><br><span class="mu">' + esc(c.titel) + '</span></span>' + ic('send', 18) + '</button>'; }).join('') : '<p class="mu" style="padding:18px;margin:0">Noch keine Gespräche.</p>') +
+      '<p class="mu sm box-f">' + (S.role === 'kunde' ? 'Anfragen von Betrieben erscheinen bei deinen Aufträgen. Erst wenn du annimmst, könnt ihr chatten.' : 'Betriebe senden Anfragen. Chatten ist erst möglich, wenn der Kunde annimmt.') + '</p></div>';
   }
   var chatSub = null;
   async function vChat(id) {
@@ -491,19 +518,24 @@
       (l.length ? '<div class="list">' + l.map(function (n) {
         var target = n.anfrage_id ? (n.art === 'nachricht' || n.art === 'zusage' ? 'chat/' + n.anfrage_id : S.role === 'kunde' ? 'auftraege' : 'anfragen') : S.role === 'betrieb' ? 'profil' : 'auftraege';
         return '<button class="item note' + (n.gelesen ? ' read' : '') + '" data-a="note" data-i="' + n.id + '" data-t="' + esc(target) + '"><span class="dot"></span><span class="t"><b>' + esc(n.titel) + '</b>' + (n.text ? '<br><span class="mu sm">' + esc(n.text) + '</span>' : '') + '<br><span class="mu sm">' + dt(n.erstellt) + '</span></span></button>';
-      }).join('') + '</div>' : '<div class="empty"><div class="ico">◉</div><h2>Alles ruhig</h2><p class="mu" style="margin:0">Hier erscheinen neue Anfragen, Zusagen und Nachrichten.</p></div>');
+      }).join('') + '</div>' : '<div class="empty"><div class="ico">' + ic('bell', 36) + '</div><h2>Alles ruhig</h2><p class="mu" style="margin:0">Hier erscheinen neue Anfragen, Zusagen und Nachrichten.</p></div>');
   }
 
   /* ---------- Profil ---------- */
   async function vProfil() {
     var k = S.kunde, b = S.betrieb, d = S.details || {}, Z = null;
-    var html = '<div class="row" style="gap:14px;margin-bottom:16px"><span class="av" style="width:64px;height:64px;font-size:22px">' + initials(k ? k.name : b.name) + '</span><div><h1 style="margin:0">' + esc(k ? k.name : b.name) + '</h1><span class="pill">' + (k ? 'Kunde' : 'Betrieb') + '</span> ' + (b ? statusPill(b.status) : '') + '</div></div>';
+    var stat = await (k ? sb.from('auftraege').select('id', { count: 'exact', head: true }).eq('kunde_id', S.user.id) : sb.from('anfragen').select('id', { count: 'exact', head: true }).eq('betrieb_id', S.user.id).eq('status', 'angenommen'));
+    var html = '<div class="box prof"><div class="banner"><span class="eb">Dein Projekt. Die richtigen Hände.</span></div><div class="prof-top"><div class="big">' + initials(k ? k.name : b.name) + '</div><button class="btn g" data-a="' + (k ? 'editkunde' : 'editbetrieb') + '">Profil bearbeiten</button></div>' +
+      '<div class="prof-b"><h1>' + esc(k ? k.name : b.name) + '</h1><div class="row"><span class="pill">' + (k ? 'Kunde' : 'Betrieb') + '</span>' + (b ? statusPill(b.status) : '') + '</div>' + (stadt() ? '<p class="mu" style="margin:12px 0 0">' + ic('pin', 20) + ' ' + esc(stadt()) + '</p>' : '') + '%STATS%</div></div>';
     if (k) {
-      html += '<div class="card"><dl class="kv"><dt>E-Mail</dt><dd>' + esc(k.email) + '</dd><dt>Telefon</dt><dd>' + esc(k.telefon) + '</dd><dt>Adresse</dt><dd>' + esc(k.adresse) + '</dd><dt>Dabei seit</dt><dd>' + day(k.erstellt) + '</dd></dl><button class="btn g sm" data-a="editkunde" style="margin-top:14px">Angaben ändern</button></div>';
+      html = html.replace('%STATS%', '<div class="stats"><div><b>' + (stat.count || 0) + '</b><span class="mu">Aufträge</span></div><div><b>' + new Date(k.erstellt).getFullYear() + '</b><span class="mu">Dabei seit</span></div><div><b>Kunde</b><span class="mu">Kontoart</span></div></div>');
+      html += '<div class="card"><dl class="kv"><dt>E-Mail</dt><dd>' + esc(k.email) + '</dd><dt>Telefon</dt><dd>' + esc(k.telefon) + '</dd><dt>Adresse</dt><dd>' + esc(k.adresse) + '</dd><dt>Dabei seit</dt><dd>' + day(k.erstellt) + '</dd></dl></div>' +
+        '<div class="plan-c">' + ic('crown', 34) + '<div><b>Auftraggeber kostenlos</b><p class="mu" style="margin:6px 0 0">Stelle Aufträge ein, Betriebe schreiben dich an.</p></div></div>';
     } else {
       var rt = await sb.from('bewertungen').select('sterne,text,erstellt,anfragen!inner(betrieb_id)').eq('anfragen.betrieb_id', S.user.id).order('erstellt', { ascending: false });
       var R = rt.data || [], avg = R.length ? (R.reduce(function (s, x) { return s + x.sterne; }, 0) / R.length).toFixed(1).replace('.', ',') : null;
-      html += '<div class="card"><dl class="kv"><dt>Standort</dt><dd>' + esc(b.standort) + '</dd><dt>Inhaber</dt><dd>' + esc(d.inhaber) + '</dd><dt>E-Mail</dt><dd>' + esc(d.email || S.user.email) + '</dd><dt>Telefon</dt><dd>' + esc(d.telefon) + '</dd><dt>Gewerbeschein</dt><dd>' + esc(d.gewerbeschein_nr || '–') + '</dd><dt>Bewertung</dt><dd>' + (avg ? '<span class="stars">★</span> ' + avg + ' (' + R.length + ')' : 'Noch keine') + '</dd></dl>' + (b.bio ? '<p class="mu" style="margin:12px 0 0">' + esc(b.bio) + '</p>' : '') + '<button class="btn g sm" data-a="editbetrieb" style="margin-top:14px">Angaben ändern</button></div>';
+      html = html.replace('%STATS%', '<div class="stats"><div><b>' + (stat.count || 0) + '</b><span class="mu">Aufträge</span></div><div><b>' + (avg || '–') + '</b><span class="mu">★ ' + R.length + ' Bewertungen</span></div><div><b>' + (b.tarif === 'pro' ? 'Pro' : b.tarif === 'basis' ? 'Basis' : 'Betrieb') + '</b><span class="mu">Tarif</span></div></div>');
+      html += '<div class="card"><dl class="kv"><dt>Standort</dt><dd>' + esc(b.standort) + '</dd><dt>Inhaber</dt><dd>' + esc(d.inhaber) + '</dd><dt>E-Mail</dt><dd>' + esc(d.email || S.user.email) + '</dd><dt>Telefon</dt><dd>' + esc(d.telefon) + '</dd><dt>Gewerbeschein</dt><dd>' + esc(d.gewerbeschein_nr || '–') + '</dd><dt>Bewertung</dt><dd>' + (avg ? '<span class="stars">★</span> ' + avg + ' (' + R.length + ')' : 'Noch keine') + '</dd></dl>' + (b.bio ? '<p class="mu" style="margin:12px 0 0">' + esc(b.bio) + '</p>' : '') + '</div>';
       Z = null;
       var zr = await sb.from('zahlungen').select('id,plan,betrag,status,erstellt,bezahlt_am').eq('betrieb_id', S.user.id).order('erstellt', { ascending: false }).limit(5);
       Z = zr.data || []; var aktiv = b.tarif !== 'keiner', frei = b.status === 'angenommen';
@@ -512,8 +544,8 @@
         return '<div class="plan' + (cur ? ' on' : '') + '"><b>' + name + '</b><b class="pr">' + preis + '</b><span class="mu sm">pro Monat</span><p class="sm" style="margin:10px 0 14px">' + text + '</p>' +
           (frei ? '<button class="btn w' + (cur ? ' g' : '') + '" data-a="zahlen" data-i="' + id + '">' + (cur ? 'Um 1 Monat verlängern' : aktiv ? 'Zu ' + name + ' wechseln' : 'Mit Mollie bezahlen') + '</button>' : '<button class="btn w g" disabled>Nach Freischaltung</button>') + '</div>';
       };
-      html += '<h2 style="margin-top:22px">Dein Tarif</h2>' +
-        (aktiv ? '<div class="card hi"><b>Renovio ' + (b.tarif === 'pro' ? 'Pro' : 'Basis') + '</b> ist aktiv' + (b.bezahlt_bis ? ' bis <b>' + day(b.bezahlt_bis) + '</b>' : '') + '.</div>' : '') +
+      html += '<div class="plan-c">' + ic('crown', 34) + '<div><b>' + (aktiv ? 'Renovio ' + (b.tarif === 'pro' ? 'Pro · 24,99 €' : 'Basis · 14,99 €') + ' / Monat' : 'Noch kein Tarif · ab 14,99 € / Monat') + '</b><p class="mu" style="margin:6px 0 0">' + (aktiv ? 'Dein Tarif ist aktiv' + (b.bezahlt_bis ? ' bis ' + day(b.bezahlt_bis) : '') + '.' : frei ? 'Wähle deinen Tarif und bezahle sicher mit Mollie.' : 'Erst nach Freischaltung deines Betriebs kannst du einen Tarif buchen.') + '</p></div></div>' +
+        '<h2 style="margin-top:22px">Tarife für Betriebe</h2>' +
         '<div class="plans">' + planBox('basis', 'Basis', '14,99 €', 'Aufträge sehen, Kunden anschreiben, Bilder im Profil.') + planBox('pro', 'Pro', '24,99 €', 'Alles aus Basis, dazu Videos und Beiträge im Profil.') + '</div>' +
         '<p class="mu sm" style="margin-top:10px">Sichere Zahlung per Karte, PayPal oder Klarna über Mollie. Nach der Zahlung wird dein Tarif automatisch für 30 Tage freigeschaltet.</p>' +
         (Z.length ? '<div class="card"><b>Deine Zahlungen</b>' + Z.map(function (z) {
@@ -522,7 +554,7 @@
         }).join('') + '</div>' : '') +
         (R.length ? '<h2 style="margin-top:22px">Bewertungen</h2>' + R.slice(0, 10).map(function (x) { return '<div class="card"><span class="stars">' + '★'.repeat(x.sterne) + '</span> <span class="mu sm">' + day(x.erstellt) + '</span>' + (x.text ? '<p style="margin:6px 0 0">' + esc(x.text) + '</p>' : '') + '</div>'; }).join('') : '');
     }
-    html += '<hr><div class="row"><button class="btn g" data-a="pwchange">Passwort ändern</button><button class="btn g" data-a="logout">Abmelden</button></div>';
+    html += '<hr><div class="row"><button class="btn g" data-a="pwchange">Passwort ändern</button></div><p style="margin-top:22px"><button class="link" data-a="logout">Abmelden</button></p>';
     $('app').innerHTML = html;
     // Rückkehr von Mollie: kurz warten, bis Mollie die Zahlung gemeldet hat
     var wartet = S.betrieb && Z && Z[0] && /^(open|pending|authorized)$/.test(Z[0].status) && Date.now() - new Date(Z[0].erstellt) < 30 * 60000;
@@ -560,6 +592,10 @@
     }
     else if (a === 'anderemail') { S.pending = null; go('registrieren'); }
     else if (a === 'newjob') newJob();
+    else if (a === 'startrolle') { S.regRolle = i; go('registrieren'); }
+    else if (a === 'zurliste') { var li = $('liste'); if (li) li.scrollIntoView({ behavior: 'smooth' }); }
+    else if (a === 'ftab') { S.filter.tab = i; render(); }
+    else if (a === 'ltab') { S.filter.lt = i; render(); }
     else if (a === 'preisart') { el.parentNode.querySelectorAll('[data-a=preisart]').forEach(function (b) { var on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); $('jpa').value = i; }
     else if (a === 'picdel') { var rm = S.jobFiles.splice(+i, 1)[0]; if (rm) URL.revokeObjectURL(rm.url); picsRender(); }
     else if (a === 'bild') { $('sheet').innerHTML = '<div class="sheet lb" data-close><button class="x lbx" data-close aria-label="Schließen">×</button><img src="' + esc(i) + '" alt="Bild zum Auftrag"></div>'; }
