@@ -1,0 +1,84 @@
+'use strict';
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { execFileSync } = require('node:child_process');
+const { chromium } = require('playwright');
+
+const MP4 = path.join(__dirname, '..', 'renovio-werbung-kunden-9x16.mp4');
+const SEITE = pathToFileURL(path.join(__dirname, '..', 'kunden-9x16.html')).href + '?render=1';
+
+test('Video hat das Format für Reels und TikTok', () => {
+  const p = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-print_format', 'json', '-show_streams', '-show_format', '-count_frames', MP4]).toString());
+  const v = p.streams.find((s) => s.codec_type === 'video');
+  assert.equal(v.codec_name, 'h264');
+  assert.equal(v.profile, 'High');
+  assert.equal(v.width, 1080);
+  assert.equal(v.height, 1920);
+  assert.equal(v.pix_fmt, 'yuv420p');
+  assert.equal(v.avg_frame_rate, '30/1');
+  assert.equal(v.nb_read_frames, '600');
+  const dauer = parseFloat(p.format.duration);
+  assert.ok(dauer >= 19.95 && dauer <= 20.05, 'Dauer ' + dauer);
+  assert.ok(fs.statSync(MP4).size < 30 * 1024 * 1024, 'Datei größer als 30 MB');
+});
+
+test('moov steht vor mdat, damit das Video sofort startet', () => {
+  const buf = fs.readFileSync(MP4);
+  const boxen = [];
+  for (let pos = 0; pos + 8 <= buf.length;) {
+    let groesse = buf.readUInt32BE(pos);
+    boxen.push(buf.toString('latin1', pos + 4, pos + 8));
+    if (groesse === 1) groesse = Number(buf.readBigUInt64BE(pos + 8));
+    else if (groesse === 0) groesse = buf.length - pos;
+    pos += groesse;
+  }
+  assert.ok(boxen.includes('moov') && boxen.includes('mdat'), boxen.join(','));
+  assert.ok(boxen.indexOf('moov') < boxen.indexOf('mdat'), boxen.join(','));
+});
+
+/* Mittlere Farbe eines 16×16-Ausschnitts um (x, y) im Bild bei t Sekunden. */
+function farbe(t, x, y) {
+  const roh = execFileSync('ffmpeg', ['-v', 'error', '-ss', String(t), '-i', MP4, '-frames:v', '1',
+    '-vf', 'crop=16:16:' + Math.round(x - 8) + ':' + Math.round(y - 8), '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-']);
+  const summe = [0, 0, 0];
+  for (let i = 0; i < roh.length; i += 3) for (let k = 0; k < 3; k++) summe[k] += roh[i + k];
+  return summe.map((s) => s / (roh.length / 3));
+}
+
+test('Verlauf im Hintergrund zeigt keine Farbstufen', () => {
+  /* Drei Linien durch das rote Licht oben rechts bei 0,6 s: lange Strecken mit exakt gleichem Rotwert sind sichtbare Stufen. */
+  for (const y of [150, 300, 420]) {
+    const roh = execFileSync('ffmpeg', ['-v', 'error', '-ss', '0.6', '-i', MP4, '-frames:v', '1',
+      '-vf', 'format=rgb24,crop=600:1:480:' + y, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-']);
+    let laengste = 1, lauf = 1;
+    for (let i = 3; i < roh.length; i += 3) {
+      lauf = roh[i] === roh[i - 3] ? lauf + 1 : 1;
+      laengste = Math.max(laengste, lauf);
+    }
+    assert.ok(laengste <= 24, 'Linie y=' + y + ': ' + laengste + ' px ohne Farbwechsel');
+  }
+});
+
+test('Bild bei 19,5 s zeigt den roten Knopf, bei 6 s noch nicht', async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
+    await page.goto(SEITE);
+    await page.evaluate(() => window.bereit);
+    const k = await page.evaluate(() => {
+      window.seek(19.5);
+      const r = document.getElementById('cta').getBoundingClientRect();
+      /* Mitte des Knopfs links neben dem Text, damit nur Knopffarbe im Ausschnitt liegt */
+      return { x: r.left + 30, y: r.top + r.height / 2 };
+    });
+    const [r, g, b] = farbe(19.5, k.x, k.y);
+    assert.ok(r > 200 && g < 110 && b < 110, 'Knopf bei 19,5 s nicht rot: ' + [r, g, b].map(Math.round));
+    const [r6, g6, b6] = farbe(6.0, k.x, k.y);
+    assert.ok(!(r6 > 200 && g6 < 110 && b6 < 110), 'Knopf schon bei 6 s zu sehen');
+  } finally {
+    await browser.close();
+  }
+});

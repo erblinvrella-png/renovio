@@ -27,8 +27,8 @@ section { position: absolute; inset: 0; }
 .licht.b { width: 1300px; height: 1300px; left: -500px; top: 1000px; background: radial-gradient(closest-side, rgba(239, 74, 67, .10), rgba(239, 74, 67, 0)); }
 .hero { inset: 0; opacity: 0; background: linear-gradient(140deg, #4a221d, #1c1311 65%, #0f1012); }
 .rauschen {
-  inset: 0; opacity: .07; mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)'/%3E%3C/svg%3E");
+  inset: 0; opacity: .22; mix-blend-mode: soft-light; /* gröberes Korn übersteht die Kompression und verhindert Farbstufen */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* Zeilen, die aus einer Maske nach oben gleiten */
