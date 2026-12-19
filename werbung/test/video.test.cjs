@@ -4,11 +4,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { execFileSync } = require('node:child_process');
+const { execFileSync, spawnSync } = require('node:child_process');
 const { chromium } = require('playwright');
+const T = require('../src/tonspur.cjs');
 
 const MP4 = path.join(__dirname, '..', 'renovio-werbung-kunden-9x16.mp4');
 const SEITE = pathToFileURL(path.join(__dirname, '..', 'kunden-9x16.html')).href + '?render=1';
+const SR = 48000;
 
 test('Video hat das Format für Reels und TikTok', () => {
   const p = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-print_format', 'json', '-show_streams', '-show_format', '-count_frames', MP4]).toString());
@@ -99,4 +101,40 @@ test('Bild bei 19,5 s zeigt den roten Knopf, bei 6 s noch nicht', async () => {
     const [r6, g6, b6] = farbe(6.0, k.x, k.y);
     assert.ok(!(r6 > 200 && g6 < 110 && b6 < 110), 'Knopf schon bei 6 s zu sehen');
   }
+});
+
+test('Video hat Stereo-Ton: AAC, 48 kHz, über die ganze Länge', () => {
+  const p = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-print_format', 'json', '-show_streams', MP4]).toString());
+  const ton = p.streams.filter((s) => s.codec_type === 'audio');
+  assert.equal(ton.length, 1, 'Tonspuren: ' + ton.length);
+  assert.equal(ton[0].codec_name, 'aac');
+  assert.equal(ton[0].sample_rate, '48000');
+  assert.equal(ton[0].channels, 2);
+  const dauer = parseFloat(ton[0].duration);
+  assert.ok(dauer >= 19.95 && dauer <= 20.05, 'Tondauer ' + dauer);
+});
+
+test('Ton liegt synchron zum Bild (bei 3,35 s und bei 17,2 s)', () => {
+  /* Der dekodierte Ton der MP4 muss genau auf der erzeugten Tonspur liegen: bester Versatz höchstens 1 ms. */
+  const roh = execFileSync('ffmpeg', ['-v', 'error', '-i', MP4, '-map', '0:a', '-f', 'f32le', '-ac', '2', '-ar', String(SR), '-'], { maxBuffer: 64 * 1024 * 1024 });
+  const dekodiert = new Float32Array(roh.buffer.slice(roh.byteOffset, roh.byteOffset + roh.length));
+  const quelle = T.tonspur().l;
+  for (const t of [T.EINSATZ, T.SCHLUSS]) {
+    const a = Math.round((t - 0.25) * SR), b = Math.round((t + 0.75) * SR);
+    let bester = 0, wert = -Infinity;
+    for (let versatz = -960; versatz <= 960; versatz++) {
+      let s = 0;
+      for (let i = a; i < b; i++) s += quelle[i] * dekodiert[2 * (i + versatz)];
+      if (s > wert) { wert = s; bester = versatz; }
+    }
+    assert.ok(Math.abs(bester) <= 48, 'bei ' + t + ' s um ' + (bester / 48).toFixed(1) + ' ms versetzt');
+  }
+});
+
+test('Ton im Video: −14 LUFS, keine Übersteuerung nach AAC', () => {
+  const aus = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', MP4, '-map', '0:a', '-af', 'ebur128=peak=true', '-f', 'null', '-'], { encoding: 'utf8' }).stderr;
+  const lufs = [...aus.matchAll(/I:\s+(-?\d+(?:\.\d+)?) LUFS/g)].pop(), spitze = [...aus.matchAll(/Peak:\s+(-?\d+(?:\.\d+)?) dBFS/g)].pop();
+  assert.ok(lufs && spitze, 'keine Messung: ' + aus.slice(-300));
+  assert.ok(Math.abs(parseFloat(lufs[1]) + 14) <= 1, 'Lautheit ' + lufs[1] + ' LUFS');
+  assert.ok(parseFloat(spitze[1]) <= -0.5, 'wahre Spitze ' + spitze[1] + ' dBTP');
 });
