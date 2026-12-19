@@ -66,6 +66,61 @@ test('zeigt die Fragen und den Abschluss wörtlich', async () => {
   }
 });
 
+test('zeigt die drei Kernaussagen wörtlich', async () => {
+  const erwartet = [
+    [6.0, 'titel', 'Stell deinen Auftrag kostenlos ein.'],
+    [11.0, 'titel', 'Geprüfte Betriebe aus deiner Nähe melden sich.'],
+    [11.0, 'unterzeile', 'mit Gewerbeschein-Nachweis'],
+    [15.0, 'titel', 'Du entscheidest, mit wem du chattest.'],
+    [15.0, 'unterzeile', 'Chat erst, wenn du eine Anfrage annimmst.']
+  ];
+  for (const [t, rolle, text] of erwartet) {
+    assert.deepEqual(sichtbar(await zustand(t), rolle), [text], rolle + ' bei ' + t + ' s');
+  }
+});
+
+test('Texte überdecken das Handy nicht', async () => {
+  const fehler = [];
+  for (let t = 3.5; t <= 16.7; t += 0.25) {
+    const oben = await page.evaluate(() => document.querySelector('[data-handy]').getBoundingClientRect().top);
+    for (const x of await zustand(t)) {
+      if ((x.rolle === 'titel' || x.rolle === 'unterzeile') && x.deckkraft > 0.5 && x.box.bottom > oben - 12) {
+        fehler.push(t.toFixed(2) + ' s „' + x.text + '“ endet bei ' + Math.round(x.box.bottom) + ', Handy beginnt bei ' + Math.round(oben));
+      }
+    }
+  }
+  assert.deepEqual(fehler, []);
+});
+
+/* Texte im Handy, die zum Zeitpunkt t voll sichtbar im Bildschirm stehen. */
+function imHandy(t) {
+  return page.evaluate((t) => {
+    window.seek(t);
+    const schirm = document.querySelector('[data-handy] .schirm').getBoundingClientRect();
+    const texte = [];
+    for (const el of document.querySelectorAll('[data-handy] *')) {
+      if (!Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+      let deckkraft = 1;
+      for (let e = el; e; e = e.parentElement) deckkraft *= parseFloat(getComputedStyle(e).opacity);
+      const r = el.getBoundingClientRect();
+      const drin = r.top >= schirm.top && r.bottom <= Math.min(schirm.bottom, 1920) && r.left >= schirm.left - 1 && r.right <= schirm.right + 1;
+      if (deckkraft >= 0.99 && drin) texte.push({ text: el.innerText.replace(/\s+/g, ' ').trim(), feld: el.dataset.feld || '' });
+    }
+    return texte;
+  }, t);
+}
+
+test('Handy zeigt den Ablauf', async () => {
+  const titel = (await imHandy(5.0)).find((x) => x.feld === 'titel');
+  assert.ok(titel && titel.text.length > 0 && 'Bad neu fliesen'.startsWith(titel.text), 'Titelfeld bei 5,0 s: ' + JSON.stringify(titel));
+  assert.ok((await imHandy(7.2)).some((x) => x.text === 'Auftrag veröffentlicht'), 'Toast fehlt bei 7,2 s');
+  assert.ok((await imHandy(11.0)).some((x) => x.text === 'Anfragen von Betrieben (3)'), 'Zähler fehlt bei 11,0 s');
+  const chat = (await imHandy(15.9)).map((x) => x.text);
+  for (const blase of ['Danke für die Zusage! Passt Ihnen Donnerstag um 10 Uhr?', 'Perfekt, bis Donnerstag!']) {
+    assert.ok(chat.some((x) => x.startsWith(blase)), '„' + blase + '“ fehlt bei 15,9 s');
+  }
+});
+
 test('jede Aussage bleibt lange genug lesbar', async () => {
   const mindest = { frage: 0.7, titel: 2.5, unterzeile: 2.0, ende: 1.6 };
   const lauf = new Map(), best = new Map();

@@ -28,6 +28,74 @@
     <div class="chips" aria-hidden="true"><div class="reihe" id="reihe"></div></div>
   </section>
 
+  <!-- Szenen 2–4: Überschriften -->
+  <div class="titel" id="t2" data-wichtig data-rolle="titel"><span class="m"><span class="z">Stell deinen Auftrag<br><span class="mark" id="mark">kostenlos</span> ein<b>.</b></span></span></div>
+  <div class="titel" id="t3" data-wichtig data-rolle="titel"><span class="m"><span class="z">Geprüfte Betriebe<br>aus deiner Nähe<br>melden sich<b>.</b></span></span></div>
+  <div class="unterzeile u3" id="u3" data-wichtig data-rolle="unterzeile"><svg class="gruen" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>mit Gewerbeschein-Nachweis</div>
+  <div class="titel" id="t4" data-wichtig data-rolle="titel"><span class="m"><span class="z">Du entscheidest,<br>mit wem du chattest<b>.</b></span></span></div>
+  <div class="unterzeile u4" id="u4" data-wichtig data-rolle="unterzeile"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.2A8 8 0 1 1 21 12z"/></svg>Chat erst, wenn du eine Anfrage annimmst.</div>
+
+  <!-- Szenen 2–4: Handy mit nachgebauter App (Beispiel-Inhalte) -->
+  <div class="handy" id="handy" data-handy>
+    <div class="schirm">
+      <div class="app">
+        <div class="status"><span>9:41</span><i class="insel"></i><i class="akku"></i></div>
+
+        <div class="ansicht" id="vAuftrag">
+          <div class="inhalt" id="auftragInhalt">
+            <h1>Bad neu fliesen</h1>
+            <div class="meta"><span class="pill warn">Offen</span><span>Fliesen · Köln</span></div>
+            <h2>Anfragen von Betrieben <span class="mu" id="anzahl">(0)</span></h2>
+            <div class="leer" id="leer"><p class="mu">Noch keine Anfragen. Betriebe aus deiner Region werden benachrichtigt, sobald sie deinen Auftrag sehen.</p></div>
+            <div class="card anf" id="k1">
+              <div class="row sb"><div class="row"><span class="av">FF</span><div><b>Fliesen-Fachbetrieb</b><br><span class="mu sm">Köln · gerade eben</span></div></div><span class="pillwahl"><span class="pill warn" id="k1offen">Offen</span><span class="pill ok" id="k1an">Angenommen</span></span></div>
+              <p class="nachricht">Kann nächste Woche vorbeikommen.</p>
+              <div class="knopfwahl"><div class="row" id="k1knoepfe"><span class="btn sm" id="k1annehmen">Annehmen</span><span class="btn g sm">Ablehnen</span></div><div class="row" id="k1chat"><span class="btn sm" id="k1chatknopf">Chat öffnen</span></div></div>
+            </div>
+            <div class="card anf" id="k2">
+              <div class="row sb"><div class="row"><span class="av">FM</span><div><b>Fliesenleger-Meisterbetrieb</b><br><span class="mu sm">Köln-Ehrenfeld · gerade eben</span></div></div><span class="pill warn">Offen</span></div>
+              <p class="nachricht">Gerne! Wann passt es Ihnen?</p>
+              <div class="row"><span class="btn sm">Annehmen</span><span class="btn g sm">Ablehnen</span></div>
+            </div>
+            <div class="card anf" id="k3">
+              <div class="row sb"><div class="row"><span class="av">SW</span><div><b>Sanierungsteam West</b><br><span class="mu sm">Hürth · gerade eben</span></div></div><span class="pill warn">Offen</span></div>
+              <p class="nachricht">Wir hätten ab Montag Zeit.</p>
+              <div class="row"><span class="btn sm">Annehmen</span><span class="btn g sm">Ablehnen</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ansicht" id="vChat">
+          <div class="inhalt">
+            <span class="link">← Nachrichten</span>
+            <h2 class="chatname">Fliesen-Fachbetrieb</h2>
+            <p class="mu sm">Bad neu fliesen</p>
+            <div class="chat">
+              <div class="bub" id="b1">Danke für die Zusage! Passt Ihnen Donnerstag um 10 Uhr?<small>18:06</small></div>
+              <div class="bub me" id="b2">Perfekt, bis Donnerstag!<small>18:07</small></div>
+              <div class="bub tippt" id="b3"><i></i><i></i><i></i></div>
+            </div>
+          </div>
+        </div>
+
+        <header class="top"><span class="logo">Reno<b>vio</b></span><span class="bell"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i id="glocke">0</i></span></header>
+
+        <div class="dunkel" id="dunkel"></div>
+        <div class="blatt" id="blatt">
+          <div class="kopf"><h2>Auftrag einstellen</h2><span class="x">×</span></div>
+          <div class="f"><label>Titel</label><div class="feld" id="fTitel"><span data-feld="titel" id="wTitel"></span><i class="cursor"></i><span class="ph">z. B. Laminat im Wohnzimmer verlegen</span></div></div>
+          <div class="f"><label>Welcher Handwerker?</label><div class="feld wahl" id="fGewerk"><span class="ph" id="gewerkLeer">Bitte wählen</span><span id="gewerkWert">Fliesen</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></div></div>
+          <div class="f"><label>Ort</label><div class="feld" id="fOrt"><span data-feld="ort" id="wOrt"></span><i class="cursor"></i><span class="ph">z. B. Stuttgart</span></div></div>
+          <div class="f"><label>Beschreibung</label><div class="feld text" id="fText"><span data-feld="beschreibung" id="wText"></span><i class="cursor"></i><span class="ph">Was genau soll gemacht werden? Größe, Material, Zeitraum …</span></div></div>
+          <div class="btn w" id="senden">Auftrag veröffentlichen</div>
+        </div>
+
+        <div class="toast" id="toast1">Auftrag veröffentlicht</div>
+        <div class="toast" id="toast2">Angenommen. Ihr könnt jetzt chatten.</div>
+      </div>
+    </div>
+  </div>
+
   <!-- Szene 5: Abschluss -->
   <section class="s5" id="s5">
     <div class="logo-gross" id="logo" data-wichtig data-rolle="ende">Reno<b>vio</b></div>
