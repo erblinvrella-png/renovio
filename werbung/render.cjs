@@ -30,7 +30,10 @@ async function main() {
     const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error',
       '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'png', '-i', '-',
       '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-x264-params', 'aq-mode=3', /* hält Korn in dunklen Verläufen */
-      '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-movflags', '+faststart', mp4],
+      /* BT.709 umrechnen und markieren: so lesen Handys und Browser HD-Video, das Rot bleibt Renovio-Rot */
+      '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',
+      '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
+      '-profile:v', 'high', '-movflags', '+faststart', mp4],
     { stdio: ['pipe', 'inherit', 'inherit'] });
     ff.stdin.on('error', () => {}); /* ein Abbruch von ffmpeg wird unten über den Exit-Code gemeldet */
     const beendet = once(ff, 'close');
