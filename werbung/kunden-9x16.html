@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1080">
+<title>Renovio – Werbevideo für Kunden (9:16)</title>
+<link rel="stylesheet" href="src/stil.css">
+</head>
+<body>
+<div class="buehne" id="buehne">
+  <div class="hg" aria-hidden="true">
+    <div class="licht a" id="lichtA"></div>
+    <div class="licht b" id="lichtB"></div>
+    <div class="hero" id="hero"></div>
+    <div class="rauschen"></div>
+  </div>
+
+  <!-- Szene 1: Fragen -->
+  <section class="s1" id="s1">
+    <div class="kachel" aria-hidden="true">
+      <svg id="icoFliesen" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>
+      <svg id="icoLampe" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1.3 1.6 1.5 2.5h5c.2-.9.7-1.7 1.5-2.5A6 6 0 0 0 12 3z"/></svg>
+      <svg id="icoRolle" viewBox="0 0 24 24"><rect x="3" y="3" width="15" height="6" rx="2"/><path d="M18 6h2a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-8v3"/><rect x="10.5" y="14" width="3" height="7" rx="1"/></svg>
+    </div>
+    <div class="frage" id="f1" data-wichtig data-rolle="frage"><span class="m"><span class="z">Fliesen<br>im Bad<b>?</b></span></span></div>
+    <div class="frage" id="f2" data-wichtig data-rolle="frage"><span class="m"><span class="z">Lampe<br>im Flur<b>?</b></span></span></div>
+    <div class="frage" id="f3" data-wichtig data-rolle="frage"><span class="m"><span class="z">Wand<br>streichen<b>?</b></span></span></div>
+    <div class="chips" aria-hidden="true"><div class="reihe" id="reihe"></div></div>
+  </section>
+
+  <!-- Szene 5: Abschluss -->
+  <section class="s5" id="s5">
+    <div class="logo-gross" id="logo" data-wichtig data-rolle="ende">Reno<b>vio</b></div>
+    <div class="slogan" id="slogan" data-wichtig data-rolle="ende"><span class="m"><span class="z">Dein Projekt.</span></span><span class="m"><span class="z">Die richtigen Hände<b>.</b></span></span></div>
+    <p class="cta-text" id="ctaText" data-wichtig data-rolle="ende">Jetzt kostenlos Auftrag einstellen</p>
+    <div class="cta" id="cta" data-wichtig data-rolle="ende">renovio.net</div>
+  </section>
+</div>
+<script src="src/zeit.js"></script>
+<script src="src/kunden.js"></script>
+</body>
+</html>

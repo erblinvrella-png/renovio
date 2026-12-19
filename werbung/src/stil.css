@@ -1,0 +1,53 @@
+/* Renovio-Werbevideo: Bühne 1080×1920 im Look der App (style.css). */
+@font-face {
+  font-family: Manrope;
+  src: url("../fonts/Manrope-wght.ttf") format("truetype");
+  font-weight: 200 800;
+  font-display: block;
+}
+
+:root {
+  --bg: #0f1012; --p: #17181c; --p2: #202127; --ln: #2b2c33; --tx: #f4f1ee; --mu: #9c9ca7;
+  --rd: #ef4a43; --rd2: #3a1c1b; --ok: #4cc38a; --warn: #f0b44c;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #000; }
+body { width: 1080px; height: 1920px; overflow: hidden; font-family: Manrope, sans-serif; color: var(--tx); -webkit-font-smoothing: antialiased; }
+b { font-weight: inherit; }
+
+.buehne { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); }
+section { position: absolute; inset: 0; }
+
+/* Hintergrund */
+.hg { position: absolute; inset: 0; }
+.hg > * { position: absolute; }
+.licht { border-radius: 50%; }
+.licht.a { width: 1500px; height: 1500px; left: 90px; top: -450px; background: radial-gradient(closest-side, rgba(239, 74, 67, .20), rgba(239, 74, 67, .07) 48%, rgba(239, 74, 67, 0)); }
+.licht.b { width: 1300px; height: 1300px; left: -500px; top: 1000px; background: radial-gradient(closest-side, rgba(239, 74, 67, .10), rgba(239, 74, 67, 0)); }
+.hero { inset: 0; opacity: 0; background: linear-gradient(140deg, #4a221d, #1c1311 65%, #0f1012); }
+.rauschen {
+  inset: 0; opacity: .07; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Zeilen, die aus einer Maske nach oben gleiten */
+.m { display: block; overflow: hidden; padding: .08em 0 .14em; margin: -.08em 0 -.14em; }
+.z { display: block; }
+
+/* Szene 1 */
+.kachel { position: absolute; left: 90px; top: 560px; width: 170px; height: 170px; border-radius: 44px; background: var(--rd2); border: 2px solid #5a2a28; }
+.kachel svg { position: absolute; left: 35px; top: 35px; width: 96px; height: 96px; fill: none; stroke: var(--rd); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.frage { position: absolute; left: 90px; top: 780px; font-size: 150px; font-weight: 800; line-height: 1; letter-spacing: -.035em; }
+.frage b { color: var(--rd); }
+.chips { position: absolute; left: 0; right: 0; top: 1190px; }
+.reihe { display: flex; gap: 14px; width: max-content; }
+.chip { flex: none; height: 76px; padding: 0 30px; border-radius: 999px; display: flex; align-items: center; font-size: 32px; font-weight: 700; border: 2px solid var(--ln); background: var(--p); color: var(--tx); }
+
+/* Szene 5 */
+.s5 { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.logo-gross { font-size: 165px; font-weight: 800; line-height: 1; letter-spacing: -.04em; opacity: 0; }
+.logo-gross b, .slogan b { color: var(--rd); }
+.slogan { margin-top: 48px; font-size: 64px; font-weight: 800; line-height: 1.1; letter-spacing: -.03em; opacity: 0; }
+.cta-text { margin: 76px 0 0; font-size: 38px; font-weight: 600; color: #d3cdc8; opacity: 0; }
+.cta { margin-top: 26px; padding: 24px 60px; border-radius: 28px; background: var(--rd); color: #fff; font-size: 58px; font-weight: 800; line-height: 1.2; letter-spacing: -.02em; box-shadow: 0 24px 60px rgba(239, 74, 67, .35); opacity: 0; }
