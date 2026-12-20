@@ -284,6 +284,33 @@ def snd_zap(seed=23):
     return filt(out, "hp", 120) * 0.8
 
 
+def snd_thunder(seed=40, dur=3.2):
+    """Donner: Knall mit Knistern, danach tiefes Grollen."""
+    rng = np.random.default_rng(seed)
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    crack = filt(noise(n, rng), "hp", 700) * np.exp(-t / 0.045) * 1.2
+    imp = (rng.random(n) < 900 / SR) * rng.uniform(-1, 1, n) * np.exp(-t / 0.12)
+    crack = crack + filt(imp, "hp", 2000) * 2.0
+    rum = filt(pink(n, rng), "lp", 180, order=2)
+    env = (1 - np.exp(-t / 0.15)) * np.exp(-t / 1.1) * (0.8 + 0.2 * np.sin(2 * np.pi * 3.1 * t))
+    rum = rum * env * 3.0
+    out = np.vstack([crack + rum, np.roll(crack, 61) + np.roll(rum, 300)])
+    return fade(out * 0.8, 0.0005, 0.3)
+
+
+def snd_rumble(dur=3.0, seed=41):
+    """Grollen mit Geroell: Tuerme steigen auf oder stuerzen ein."""
+    rng = np.random.default_rng(seed)
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    rum = filt(pink(n, rng), "lp", 140, order=2) * 3.0
+    env = np.clip(t / 0.4, 0, 1) * np.clip((dur - t) / 1.2, 0, 1)
+    deb = filt((rng.random(n) < 60 / SR) * rng.uniform(-1, 1, n), "bp", 900, 0.7) * 1.5
+    out = (rum + deb) * env
+    return np.vstack([out, np.roll(out, 211)]) * 0.7
+
+
 # ---------------------------------------------------------------- Partitur
 #
 # Eigene Komposition: ruhig und geheimnisvoll (D-Moll-Pentatonik, Floete, Harfe,
@@ -403,7 +430,7 @@ def score():
     play(I["triangel"].get(1, length=2.2, fade_out=1.6), g[1] + 0.02, 0.07, pan=0.3, send=0.4)
     for j, n in enumerate(["A5", "E6"]):
         play(I["harfe"].note(n, 1.0, 1, release=0.8), g[1] + 0.06 + 0.11 * j, 0.09, pan=0.2 - 0.4 * j, send=0.4)
-    sfx(snd_tile(), g[1], 0.22, send=0.3)
+    sfx(snd_tile(), g[1] + 0.32, 0.22, send=0.3)          # Stampfer des Fliesenlegers
     # Farbe: Floeten-Schwung D5-F5-G5 -> A5
     melodie(I, "floete", [("D5", 0.35), ("F5", 0.35), ("G5", 0.35), ("A5", 2.6)], g[2] + 0.03, 0.25, layer=3,
             gain=0.18, attack=0.02, release=0.5, legato=0.04, pan=-0.15, send=0.5)
@@ -413,8 +440,10 @@ def score():
         x = I["vln_trem"].note(n, 0.55, 2, attack=0.01, release=0.45)
         play(x, g[3] + 0.01, 0.16, pan=-0.25 + 0.5 * j, send=0.4)
     sfx(snd_zap(), g[3], 0.22, send=0.3)
+    sfx(snd_thunder(45, 1.6), g[3] + 0.95, 0.16, pan=0.4, send=0.3)   # Blitz in die Lampe
     # Uebergang in den Frieden: leiser Beckenschlag + gebrochener Harfenakkord
     play(I["becken"].get("hit_mp", length=5.0, fade_out=3.0), ring - 0.02, 0.10, send=0.4)
+    sfx(whoosh(0.9, 500, 2500, 0.5, 0.8, -0.7, 0.7, 400), ring - 0.1, 0.10, send=0.3)   # Pinselwischer
     harfe_lauf(I, ["D3", "A3", "D4", "F4", "A4", "D5"], ring, 0.07, gain=0.11, dur=2.6, release=1.5)
 
     # ================= B: Frieden =================
@@ -463,6 +492,7 @@ def score():
     u = np.linspace(0, 1, n)
     roll = w3[:, int(0.3 * SR):int(0.3 * SR) + n] * np.cos(0.5 * np.pi * u) + w5[:, int(0.3 * SR):int(0.3 * SR) + n] * np.sin(0.5 * np.pi * u)
     play(roll * (0.12 + 0.88 * u ** 2.2), rise, 0.30, send=0.25)
+    sfx(snd_rumble(ta - rise + 0.4, 42) * (0.3 + 0.7 * np.clip(tt(ta - rise + 0.4) / (ta - rise), 0, 1)), rise, 0.22, send=0.15)   # Tuerme steigen
     schicht(I, "horn", ["D3", "A3"], rise + 0.2, ta - rise - 0.2, 2, 0.10, attack=1.4, release=0.08, spread=0.3, seed=40)
     # Angriff
     play(I["trommel"].get("v6_rr1", length=4.5, fade_out=2.0), ta, 0.70, send=0.2)
@@ -554,6 +584,8 @@ def score():
             play(I["trommel"].get("v2_rr2", length=1.2), h + 0.25, 0.42 * v, send=0.15)
             play(I["pauke_tief"].get(k % 2, semis=P_TIEF - 2.0, length=2.0), h, 0.12 * v, send=0.1)
     # Anlauf: Becken- und Paukenwirbel, Streicher-Tremolo wachsen bis zum Einschlag
+    for k, (vk, vor) in enumerate((("v10", 0.35), ("v11", 0.3))):
+        sfx(snd_thunder(46 + k), CUES["voice"][vk]["on"] - vor, 0.30, pan=(-0.4, 0.4)[k], send=0.35)
     rs = EV["riser"]
     rd = ti - rs
     bc = I["becken_cresc"].get("Median")
@@ -641,6 +673,9 @@ def score():
         sfx(pop(rng.uniform(800, 1300), 711 + k), pt, 0.14, pan=rng.uniform(-0.6, 0.6), send=0.3)
         play(I["harfe"].note(pins[k], 1.4, 1, release=1.0), pt + 0.02, 0.07, pan=rng.uniform(-0.6, 0.6), send=0.5)
     sfx(whoosh(1.4, 3000, 300, 0.4, 0.7, -0.6, 0.6, 730), EV["restore"] + 0.1, 0.14, send=0.3)
+    # Tuerme stuerzen ein (Schnitt ins Dorf)
+    vg = CUES["voice"]["v12"]["gaps"][0][1]
+    sfx(snd_rumble(3.2, 43), vg - 0.4, 0.24, send=0.2)
     sfx(whoosh(1.0, 400, 4000, 0.7, 0.8, 0.5, -0.5, 731), EV["endcard"] - 0.7, 0.14, send=0.3)
     play(I["schellenbaum"].get(2, length=4.0, fade_out=2.0), EV["endcard"] - 0.3, 0.10, pan=0.3, send=0.5)
 

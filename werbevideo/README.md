@@ -13,6 +13,26 @@ verschwand. Und jetzt ist er zurück und holt die Aufträge zum Handwerk vor Ort
 Ton: −14 LUFS, Spitze unter −1 dBTP. Die Untertitel sind ins Bild eingebrannt,
 damit das Video auch ohne Ton funktioniert.
 
+## Bild
+
+Schattenspiel wie in einem gemalten Serien-Intro: alle Figuren sind schwarze Silhouetten vor hellem,
+gemaltem Himmel, mit Dunst, Lichtkante und Papierstruktur. Jedes Gewerk arbeitet mit seinem Werkzeug
+und seinem Element, in der Farbe seines Renovio-Zeichens.
+
+| Zeit | Szene |
+| --- | --- |
+| 0:00 | Intro auf roter Bühne mit Tuschwolken: der Klempner mit der Zange schwingt ein Wasserband, der Fliesenleger lässt mit der Kelle Fliesen aufsteigen und legt sie zum Muster, der Maler zieht mit der Rolle einen Farbkreis durch die Luft, der Elektriker schießt einen Blitz in die Lampe. Die vier Pinselzeichen schließen sich zum Renovio-Ring. |
+| 0:11 | Das Dorf in Frieden: Brunnen, frisch gestrichene Hauswand, Strommast, Fliesenweg. |
+| 0:16 | Die Konzerne: schwarze Türme mit rot glühenden Augenschlitzen steigen aus dem Boden, Greifarme reißen die Aufträge aus dem Dorf. |
+| 0:26 | Renovio, eine geheimnisvolle Gestalt mit Kapuze, vor dem großen Mond: die vier Elemente sammeln sich in seiner Hand, die vier Zeichen bilden eine Krone. |
+| 0:32 | Er verschwindet und zerfällt in Glut. Dunkelheit: „Jahre vergingen …“, ein Herzschlag, Blitze zeigen die Türme. |
+| 0:40 | „Aber jetzt … ist er zurück.“ Funken formen die Gestalt neu, die Augen leuchten. Ein Ring aus allen vier Elementen, ein Blitz zwischen den Händen. |
+| 0:45 | Morgengrauen: Er schickt die Aufträge zurück ins Dorf, die Türme bekommen Risse und stürzen ein, die Handwerker arbeiten wieder. |
+| 0:52 | Abspann: Renovio-Medaillon, Schriftzug, „Lokales Handwerk. Direkter Kontakt.“, renovio.net. |
+
+Alles wird im Browser auf ein Canvas gezeichnet, ohne Bilddateien oder KI-Bilder: Figuren, Werkzeuge und Effekte
+sind Code (siehe Aufbau).
+
 ## Sprechertext
 
 Warme, gefühlvolle Erzählerin: geheimnisvoll am Anfang, traurig beim Verschwinden, stolz bei der Rückkehr.
@@ -46,7 +66,7 @@ Text und Grafik sind eigenständig.
   ([VSCO-2-CE](https://github.com/sgossner/VSCO-2-CE), CC0 1.0, gemeinfrei). Sie sind in `ton.py`
   Note für Note neu komponiert: Streicher, Harfe, Flöte, Horn, Pauken, Gong, Becken, große Trommel,
   Triangel, Schellenbaum.
-- **Geräusche** (Wind, Wasser, Fliesen, Pinsel, Funken, Whooshes): in `ton.py` synthetisiert.
+- **Geräusche** (Wind, Wasser, Fliesen, Pinsel, Funken, Donner, Grollen, Whooshes): in `ton.py` synthetisiert.
 - **Schriften:** Manrope und Cinzel (SIL Open Font License 1.1), in `fonts/` mit Lizenztexten.
 
 ## Aufbau
@@ -59,7 +79,14 @@ Text und Grafik sind eigenständig.
 | `orchester.py` | einfacher Sampler: spielt die Instrumentenaufnahmen in jeder Tonhöhe und Länge |
 | `ton.py` | Partitur, Geräusche und Mischung zum Zeitplan, mit der Stimme → `build/ton.wav` (−14 LUFS) |
 | `samples.txt` | Liste der benötigten Instrumentenaufnahmen (für den Download unten) |
-| `szene.html`, `szene.js` | zeichnet jedes Bild auf ein Canvas (`renderFrame(t)`, ohne inneren Zustand) |
+| `szene.html` | lädt die Bild-Module und zeigt die Vorschau |
+| `basis.js` | Grundlagen: Canvas, Zeitplan, Farben, Schriften, Gewerke-Zeichen, Ebenen |
+| `figuren.js` | Silhouetten: Skelett mit Gelenken, Posen und Bewegungen, Kleidung, Werkzeuge (Zange, Kelle, Farbrolle), Kapuzenmantel, Lichtkante, Zerfallen in Glut |
+| `effekte.js` | gemalte Effekte: Pinselstriche, Wasserband, Farbband, Blitze, Fliesen, Glut, Rauch, Papierstruktur |
+| `stadt.js` | das Dorf: Himmel, Berge, Häuser, Handwerker bei der Arbeit, Konzern-Türme mit Greifarmen, fliegende Aufträge |
+| `renovio.js` | Renovio: Mond-Szene, Elemente und Krone, Verschwinden, Dunkelheit mit Blitzen, Rückkehr, Aufträge kehren zurück |
+| `abspann.js` | Abspann und Untertitel |
+| `szene.js` | Intro und Schnitt: setzt die Szenen zusammen, mit Kamera und Übergängen (`renderFrame(t)`, ohne inneren Zustand) |
 | `render.cjs` | rendert alle Bilder mit Playwright/Chromium und baut mit ffmpeg das MP4 |
 
 ## Neu erzeugen
