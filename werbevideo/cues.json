@@ -1,6 +1,6 @@
 {
  "fps": 30,
- "duration": 57.72,
+ "duration": 59.97,
  "ev": {
   "g1": 1.2,
   "g2": 3.6,
@@ -8,207 +8,194 @@
   "g4": 8.4,
   "ring": 10.4,
   "turn": 15.9,
-  "rise": 17.53,
-  "attack": 19.5,
-  "papers": 20.45,
-  "attack_bar": 2.047,
-  "hope": 25.64,
-  "converge": 26.09,
-  "formed": 27.32,
-  "glow": 29.32,
-  "vanish": 33.82,
-  "dark": 34.8,
-  "heart1": 36.7,
-  "heart2": 37.65,
-  "riser": 38.1,
-  "impact": 41.05,
-  "restore": 43.75,
-  "endcard": 48.42,
-  "final": 52.82,
-  "bar": 2.354,
-  "end": 57.72
+  "rise": 17.44,
+  "attack": 19.49,
+  "papers": 20.44,
+  "attack_bar": 2.253,
+  "hope": 26.25,
+  "converge": 26.7,
+  "formed": 27.87,
+  "glow": 29.83,
+  "vanish": 34.37,
+  "dark": 35.63,
+  "heart1": 37.53,
+  "heart2": 38.48,
+  "riser": 38.93,
+  "impact": 42.43,
+  "restore": 45.13,
+  "endcard": 51.03,
+  "final": 55.37,
+  "bar": 2.588,
+  "end": 59.97
  },
  "voice": {
   "v01": {
    "file": "stimme/v01.wav",
-   "at": 1.64,
+   "at": 1.39,
    "on": 1.7,
-   "off": 2.14,
+   "off": 2.4,
    "gaps": [],
    "text": "Wasser."
   },
   "v02": {
    "file": "stimme/v02.wav",
-   "at": 3.86,
+   "at": 4.05,
    "on": 4.1,
-   "off": 4.65,
+   "off": 4.57,
    "gaps": [],
    "text": "Fliese."
   },
   "v03": {
    "file": "stimme/v03.wav",
-   "at": 6.43,
+   "at": 6.45,
    "on": 6.5,
-   "off": 6.98,
+   "off": 7.14,
    "gaps": [],
    "text": "Farbe."
   },
   "v04": {
    "file": "stimme/v04.wav",
-   "at": 8.78,
+   "at": 8.6,
    "on": 8.9,
-   "off": 9.45,
+   "off": 9.52,
    "gaps": [],
    "text": "Strom."
   },
   "v05": {
    "file": "stimme/v05.wav",
-   "at": 11.09,
+   "at": 10.89,
    "on": 11.2,
-   "off": 14.72,
-   "gaps": [
-    [
-     12.41,
-     12.52
-    ]
-   ],
+   "off": 14.73,
+   "gaps": [],
    "text": "Vor langer Zeit lebten die vier Handwerke in Frieden zusammen."
   },
   "v06": {
    "file": "stimme/v06.wav",
-   "at": 15.88,
+   "at": 15.58,
    "on": 15.9,
-   "off": 19.38,
+   "off": 19.37,
    "gaps": [
     [
-     17.24,
-     17.53
+     17.07,
+     17.44
+    ],
+    [
+     19.16,
+     19.27
     ]
    ],
    "text": "Doch alles änderte sich, als die großen Konzerne angriffen."
   },
   "v07": {
    "file": "stimme/v07.wav",
-   "at": 20.44,
-   "on": 20.45,
-   "off": 24.89,
+   "at": 20.13,
+   "on": 20.44,
+   "off": 25.5,
    "gaps": [
     [
-     22.26,
-     22.7
+     22.4,
+     22.8
     ],
     [
-     23.92,
-     24.03
+     22.82,
+     22.89
     ],
     [
-     24.81,
-     24.88
+     24.31,
+     24.38
     ]
    ],
    "text": "Sie rissen alle Aufträge an sich. Für das kleine Handwerk blieb nichts übrig."
   },
   "v08": {
    "file": "stimme/v08.wav",
-   "at": 26.01,
-   "on": 26.09,
-   "off": 30.42,
+   "at": 26.36,
+   "on": 26.7,
+   "off": 30.9,
    "gaps": [
     [
-     27.07,
-     27.32
+     27.53,
+     27.87
     ],
     [
-     29.03,
-     29.32
-    ],
-    [
-     30.22,
-     30.33
+     29.5,
+     29.83
     ]
    ],
-   "text": "Nur Renovio, Meister aller vier Gewerke, konnte sie aufhalten."
+   "text": "Nur Renovio, Meister aller vier Handwerke, konnte sie aufhalten."
   },
   "v09": {
    "file": "stimme/v09.wav",
-   "at": 31.06,
-   "on": 31.42,
-   "off": 34.5,
+   "at": 31.55,
+   "on": 31.9,
+   "off": 35.33,
    "gaps": [
     [
-     32.25,
-     32.32
-    ],
-    [
-     33.6,
-     33.82
+     33.94,
+     34.37
     ]
    ],
    "text": "Doch als die Welt ihn am meisten brauchte, verschwand er."
   },
   "v10": {
    "file": "stimme/v10.wav",
-   "at": 38.74,
-   "on": 38.8,
-   "off": 39.47,
+   "at": 39.32,
+   "on": 39.63,
+   "off": 40.35,
    "gaps": [],
    "text": "Aber jetzt …"
   },
   "v11": {
    "file": "stimme/v11.wav",
-   "at": 40.03,
-   "on": 40.12,
-   "off": 40.87,
+   "at": 40.9,
+   "on": 41.0,
+   "off": 42.25,
    "gaps": [
     [
-     40.77,
-     40.84
+     42.08,
+     42.19
     ]
    ],
    "text": "… ist er zurück."
   },
   "v12": {
    "file": "stimme/v12.wav",
-   "at": 43.68,
-   "on": 43.75,
-   "off": 47.87,
+   "at": 44.81,
+   "on": 45.13,
+   "off": 50.48,
    "gaps": [
     [
-     45.67,
-     45.79
+     47.24,
+     47.47
     ],
     [
-     46.65,
-     46.78
+     48.87,
+     49.16
     ],
     [
-     47.75,
-     47.84
+     50.33,
+     50.4
     ]
    ],
    "text": "Und er holt die Aufträge dorthin zurück, wo sie hingehören: zum Handwerk vor Ort."
   },
   "v13": {
    "file": "stimme/v13.wav",
-   "at": 49.09,
-   "on": 49.17,
-   "off": 52.37,
+   "at": 51.47,
+   "on": 51.78,
+   "off": 54.92,
    "gaps": [
     [
-     49.79,
-     50.05
+     52.36,
+     52.79
     ],
     [
-     51.04,
-     51.37
+     53.68,
+     53.9
     ],
     [
-     52.15,
-     52.22
-    ],
-    [
-     52.25,
-     52.34
+     54.78,
+     54.9
     ]
    ],
    "text": "Renovio. Lokales Handwerk, direkter Kontakt."
@@ -217,73 +204,73 @@
  "captions": [
   {
    "t0": 11.1,
-   "t1": 15.07,
+   "t1": 15.08,
    "text": "Vor langer Zeit lebten die vier Handwerke in Frieden zusammen.",
    "id": "v05"
   },
   {
    "t0": 15.8,
-   "t1": 17.48,
+   "t1": 17.39,
    "text": "Doch alles änderte sich,",
    "id": "v06a"
   },
   {
-   "t0": 17.48,
-   "t1": 19.73,
+   "t0": 17.39,
+   "t1": 19.720000000000002,
    "text": "als die großen Konzerne angriffen.",
    "id": "v06b"
   },
   {
-   "t0": 20.349999999999998,
-   "t1": 22.65,
+   "t0": 20.34,
+   "t1": 22.75,
    "text": "Sie rissen alle Aufträge an sich.",
    "id": "v07a"
   },
   {
-   "t0": 22.65,
-   "t1": 25.240000000000002,
+   "t0": 22.75,
+   "t1": 25.85,
    "text": "Für das kleine Handwerk blieb nichts übrig.",
    "id": "v07b"
   },
   {
-   "t0": 25.99,
-   "t1": 30.770000000000003,
-   "text": "Nur Renovio, Meister aller vier Gewerke, konnte sie aufhalten.",
+   "t0": 26.599999999999998,
+   "t1": 31.25,
+   "text": "Nur Renovio, Meister aller vier Handwerke, konnte sie aufhalten.",
    "id": "v08"
   },
   {
-   "t0": 31.32,
-   "t1": 34.85,
+   "t0": 31.799999999999997,
+   "t1": 35.68,
    "text": "Doch als die Welt ihn am meisten brauchte, verschwand er.",
    "id": "v09"
   },
   {
-   "t0": 38.699999999999996,
-   "t1": 39.82,
+   "t0": 39.53,
+   "t1": 40.7,
    "text": "Aber jetzt …",
    "id": "v10"
   },
   {
-   "t0": 40.019999999999996,
-   "t1": 41.22,
+   "t0": 40.9,
+   "t1": 42.6,
    "text": "… ist er zurück.",
    "id": "v11"
   },
   {
-   "t0": 43.65,
-   "t1": 45.74,
+   "t0": 45.03,
+   "t1": 47.42,
    "text": "Und er holt die Aufträge dorthin zurück,",
    "id": "v12a"
   },
   {
-   "t0": 45.74,
-   "t1": 48.22,
+   "t0": 47.42,
+   "t1": 50.83,
    "text": "wo sie hingehören: zum Handwerk vor Ort.",
    "id": "v12b"
   },
   {
-   "t0": 49.07,
-   "t1": 52.72,
+   "t0": 51.68,
+   "t1": 55.27,
    "text": "Renovio. Lokales Handwerk, direkter Kontakt.",
    "id": "v13"
   }

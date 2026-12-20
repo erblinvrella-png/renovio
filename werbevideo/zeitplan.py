@@ -21,7 +21,7 @@ LINES = {
     "v05": ("Vor langer Zeit lebten die vier Handwerke in Frieden zusammen.", []),
     "v06": ("Doch alles änderte sich, als die großen Konzerne angriffen.", [0]),
     "v07": ("Sie rissen alle Aufträge an sich. Für das kleine Handwerk blieb nichts übrig.", [0]),
-    "v08": ("Nur Renovio, Meister aller vier Gewerke, konnte sie aufhalten.", []),
+    "v08": ("Nur Renovio, Meister aller vier Handwerke, konnte sie aufhalten.", []),
     "v09": ("Doch als die Welt ihn am meisten brauchte, verschwand er.", []),
     "v10": ("Aber jetzt …", []),
     "v11": ("… ist er zurück.", []),
@@ -97,7 +97,7 @@ def main():
     # 4) Renovio – die letzte Hoffnung
     v8 = place("v08", ev["hope"] + 0.45)
     ev["converge"] = v8["on"]
-    ev["formed"] = v8["gaps"][0][1]  # "Meister aller vier Gewerke"
+    ev["formed"] = v8["gaps"][0][1]  # "Meister aller vier Handwerke"
     ev["glow"] = v8["gaps"][1][1]  # "konnte sie aufhalten"
     # 5) … verschwand er
     v9 = place("v09", v8["off"] + 1.0)
@@ -117,7 +117,7 @@ def main():
     v13 = place("v13", ev["endcard"] + 0.75)
     ev["final"] = round(v13["off"] + 0.45, 3)
     ev["bar"] = round((ev["final"] - ev["impact"]) / 5, 4)  # 5 Takte bis zum Schlussakkord
-    ev["end"] = round(ev["final"] + 4.9, 3)
+    ev["end"] = round(ev["final"] + 4.6, 3)
 
     # Untertitel
     captions = []

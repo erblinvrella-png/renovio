@@ -1,0 +1,23 @@
+/README*
+/LICENSE*
+/Strings/Violin Section/susVib/
+/Strings/Violin Section/Trem/
+/Strings/Viola Section/susvib/
+/Strings/Cello Section/susvib/
+/Strings/Cello Section/trem/
+/Strings/Solo Contrabass/SusNV/*_v1_*
+/Strings/Harp/
+/Woodwinds/Flute/susvib/
+/Woodwinds/Flute/susNV/
+/Brass/F Horn/sus/
+/Percussion/Timpani/
+/Percussion/gongHit_*
+/Percussion/gongscrape_*
+/Percussion/susCymb1-cresc-*
+/Percussion/susCymb1-hit_*
+/Percussion/cymbal-crash1_*
+/Percussion/BDrumNewhit_*
+/Percussion/BellTree_*
+/Percussion/Triangle3-Hit_*
+/VSCO 1 Percussion/varMetal/Gong/gong_hit_*.wav
+/VSCO 1 Percussion/drums/bass/bdrum_roll*

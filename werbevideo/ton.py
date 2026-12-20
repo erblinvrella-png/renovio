@@ -1,8 +1,9 @@
 """Tonspur fuer das Renovio-Werbevideo.
 
-Alles wird hier synthetisch erzeugt (keine fremden Samples, keine fremde Musik):
-Gong, Taiko, Flöte, Guzheng, Streicher, Chor, Blech, Wind und Effekte.
-Die Musik ist eine eigene Komposition im Stil epischer Fantasy-Intros.
+Musik: eigene Komposition, gespielt mit echten Instrumentenaufnahmen aus der
+freien Sample-Bibliothek VSCO-2 Community Edition (CC0): Streicher, Harfe,
+Floete, Horn, Pauken, Gong, Becken und grosse Trommel (Sampler: orchester.py).
+Effekte (Wasser, Fliese, Farbe, Strom, Wind, Papier) werden hier synthetisch erzeugt.
 Die Zeitpunkte kommen aus cues.json (zeitplan.py).
 
 Aufruf:  python3 ton.py [ausgabe.wav]
@@ -17,6 +18,8 @@ import soundfile as sf
 from scipy.ndimage import minimum_filter1d
 from scipy.signal import fftconvolve, resample_poly, sosfilt
 
+from orchester import Hit, Instrument
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 SR = 48000
 CUES = json.load(open(os.path.join(HERE, "cues.json")))
@@ -25,20 +28,6 @@ DUR = CUES["duration"]
 RNG = np.random.default_rng(7)
 
 # ---------------------------------------------------------------- Grundlagen
-
-NOTE = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
-
-
-def nf(name):
-    """Notenname -> Frequenz, z. B. 'D4', 'Bb2', 'F#5'."""
-    s = NOTE[name[0]]
-    rest = name[1:]
-    while rest and rest[0] in "#b":
-        s += 1 if rest[0] == "#" else -1
-        rest = rest[1:]
-    midi = 12 * (int(rest) + 1) + s
-    return 440.0 * 2 ** ((midi - 69) / 12)
-
 
 def tt(dur):
     return np.arange(int(dur * SR)) / SR
@@ -113,13 +102,6 @@ def fade(x, fi=0.005, fo=0.02):
     return x * env
 
 
-def env_ar(n, a, r, curve=1.0):
-    t = np.arange(n) / SR
-    up = np.clip(t / max(a, 1e-4), 0, 1) ** curve
-    tail = np.clip((n / SR - t) / max(r, 1e-4), 0, 1)
-    return up * tail
-
-
 def saw(freq):
     """Bandbegrenzte Sägezahnwelle (PolyBLEP), freq als Array."""
     dt = np.asarray(freq) / SR
@@ -139,6 +121,12 @@ def pan2(x, pan):
     return np.vstack([x * np.cos(th), x * np.sin(th)])
 
 
+def balance(x, pan):
+    """Stereo-Signal nach links/rechts verschieben (Gleichleistung, Mitte = unveraendert)."""
+    th = (np.clip(pan, -1, 1) + 1) * np.pi / 4
+    return np.vstack([x[0] * np.cos(th), x[1] * np.sin(th)]) * np.sqrt(2)
+
+
 # ---------------------------------------------------------------- Busse
 
 N = int((DUR + 1.0) * SR)
@@ -151,6 +139,8 @@ class Bus:
     def add(self, sig, t, gain=1.0, pan=0.0):
         if sig.ndim == 1:
             sig = pan2(sig, pan)
+        elif pan:
+            sig = balance(sig, pan)
         i = int(round(t * SR))
         if i < 0:
             sig = sig[:, -i:]
@@ -173,191 +163,7 @@ def sfx(sig, t, gain=1.0, pan=0.0, send=0.2):
     play(sig, t, gain, pan, send, bus=SFX)
 
 
-# ---------------------------------------------------------------- Instrumente
-
-GONG_RATIOS = [1.00, 1.59, 2.14, 2.30, 2.65, 2.92, 3.16, 3.50, 3.88, 4.15, 4.60, 5.10, 5.40, 5.95,
-               6.32, 6.85, 7.40, 8.10, 8.70, 9.30, 10.1, 11.0, 12.2, 13.5, 14.9, 16.4, 18.0, 20.0,
-               22.3, 25.0, 28.0, 31.0, 35.0, 39.0, 44.0, 50.0, 56.0, 63.0]
-
-
-def gong(f0=82.0, dur=8.0, bright=1.0, wash=1.0, seed=1):
-    rng = np.random.default_rng(seed)
-    t = tt(dur)
-    out = np.zeros((2, len(t)))
-    for k, r in enumerate(GONG_RATIOS):
-        f = f0 * r * (1 + rng.uniform(-0.012, 0.012))
-        if f > 9000:
-            break
-        tau = 7.5 * (f0 / f) ** 0.55 * rng.uniform(0.75, 1.25)
-        rise = 0.004 + 0.35 * (1 - np.exp(-f / 1800)) * rng.uniform(0.5, 1.3)
-        amp = rng.uniform(0.55, 1.0) / (1 + 0.12 * k) * (1 if k else 0.6)
-        amp *= (f / 1000) ** (0.25 * (bright - 1)) if f > 1000 else 1.0
-        env = (1 - np.exp(-t / rise)) * np.exp(-t / tau)
-        d = rng.uniform(0.0008, 0.004)
-        p1, p2 = rng.uniform(0, 2 * np.pi, 2)
-        s = np.sin(2 * np.pi * f * t + p1) + 0.6 * np.sin(2 * np.pi * f * (1 + d) * t + p2)
-        out += pan2(amp * env * s, rng.uniform(-0.55, 0.55))
-    # Rauschen der hohen Moden ("Wash"), blüht nach dem Schlag auf
-    nz = filt(filt(noise(len(t), rng), "bp", 2600, 0.6), "lp", 7000)
-    wenv = (1 - np.exp(-t / 0.35)) * np.exp(-t / 2.2)
-    out += 0.22 * wash * np.vstack([nz, np.roll(nz, 997)]) * wenv
-    # Schlägel
-    thump = np.sin(2 * np.pi * 48 * t) * np.exp(-t / 0.18) + 0.5 * filt(noise(len(t), rng), "lp", 400) * np.exp(-t / 0.05)
-    out += 0.9 * thump
-    return fade(out / 6.0, 0.001, 0.3)
-
-
-def taiko(f0=62.0, dur=1.8, vel=1.0, seed=2):
-    rng = np.random.default_rng(seed)
-    t = tt(dur)
-    f = f0 * (1 + 1.3 * np.exp(-t / 0.03))
-    ph = 2 * np.pi * np.cumsum(f) / SR
-    body = np.sin(ph) * np.exp(-t / (0.42 * (0.7 + 0.3 * vel)))
-    body2 = 0.32 * np.sin(1.59 * ph + 0.7) * np.exp(-t / 0.2)
-    skin = filt(noise(len(t), rng), "bp", 700, 0.5) * np.exp(-t / 0.045) * 0.55
-    click = filt(noise(len(t), rng), "hp", 2500) * np.exp(-t / 0.004) * 0.25
-    s = np.tanh(1.6 * vel * (body + body2 + skin + click)) / np.tanh(1.6)
-    return fade(s, 0.0005, 0.2)
-
-
-def hand_drum(f0=170.0, dur=0.6, vel=1.0, seed=3):
-    rng = np.random.default_rng(seed)
-    t = tt(dur)
-    f = f0 * (1 + 0.6 * np.exp(-t / 0.015))
-    body = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.11)
-    skin = filt(noise(len(t), rng), "bp", 1500, 0.8) * np.exp(-t / 0.03) * 0.6
-    return fade(vel * np.tanh(1.3 * (body + skin)), 0.0005, 0.05)
-
-
-def flute(notes, breath=1.0, vib=1.0, seed=4):
-    """notes: Liste (start_s, dauer_s, freq). Legato, wenn Noten direkt aneinander liegen."""
-    rng = np.random.default_rng(seed)
-    t0 = notes[0][0] - 0.05
-    t1 = max(s + d for s, d, _ in notes) + 0.6
-    t = tt(t1 - t0)
-    n = len(t)
-    freq = np.full(n, notes[0][2])
-    amp = np.zeros(n)
-    vibd = np.zeros(n)
-    chiff = np.zeros(n)
-    prev_end, prev_f = None, None
-    for idx, (s, d, f) in enumerate(notes):
-        i0, i1 = int((s - t0) * SR), int((s + d - t0) * SR)
-        legato = prev_end is not None and abs(prev_end - s) < 0.01
-        next_legato = idx + 1 < len(notes) and abs(notes[idx + 1][0] - (s + d)) < 0.01
-        seg = np.arange(i1 - i0) / SR
-        if legato:
-            g = 0.045
-            freq[i0:i1] = f + (prev_f - f) * np.exp(-seg / g)
-            a = 1 - 0.25 * np.exp(-seg / 0.03)
-        else:
-            freq[i0:i1] = f * (1 - 0.022 * np.exp(-seg / 0.06))
-            a = 1 - np.exp(-seg / 0.05)
-            c0 = i0
-            cl = int(0.035 * SR)
-            chiff[c0:c0 + cl] += np.exp(-np.arange(cl) / SR / 0.012)
-        rel = 1.0 if next_legato else np.clip((d - seg) / 0.07, 0, 1)
-        amp[i0:i1] = np.maximum(amp[i0:i1], a * rel)
-        vibd[i0:i1] = np.clip((seg - 0.22) / 0.35, 0, 1) * (1 if d > 0.45 else 0.3)
-        freq[i1:] = f
-        prev_end, prev_f = s + d, f
-    # Ausklingen nach der letzten Note
-    amp = np.convolve(amp, np.ones(int(0.012 * SR)) / int(0.012 * SR), mode="same")
-    lfo = np.sin(2 * np.pi * 5.3 * t + rng.uniform(0, 6))
-    f_now = freq * (1 + 0.0065 * vib * vibd * lfo)
-    a_now = amp * (1 + 0.04 * vib * vibd * lfo)
-    ph = 2 * np.pi * np.cumsum(f_now) / SR
-    tone = np.sin(ph) + 0.16 * np.sin(2 * ph + 0.4) + 0.05 * np.sin(3 * ph + 1.1) + 0.02 * np.sin(4 * ph)
-    nz = noise(n, rng)
-    pitched_breath = filt(nz * (0.6 + 0.4 * np.sin(ph)), "bp", 2200, 0.5) * 0.11
-    air = filt(nz, "hp", 5000) * 0.025
-    ch = filt(nz, "bp", 3000, 1.2) * chiff * 0.5
-    out = a_now * (tone + breath * (pitched_breath + air)) + ch * breath
-    return t0, fade(out * 0.5, 0.002, 0.2)
-
-
-def pluck(f, dur=2.4, bright=0.6, pos=0.17, bend=0.0, seed=5):
-    """Gezupfte Saite (Guzheng-artig), modal synthetisiert; bend in Halbtönen nach 0,18 s."""
-    rng = np.random.default_rng(seed)
-    t = tt(dur)
-    fc = f * 2 ** (bend * np.clip((t - 0.18) / 0.12, 0, 1) / 12)
-    ph = 2 * np.pi * np.cumsum(fc) / SR
-    out = np.zeros(len(t))
-    k = 1
-    while k * f < 9000 and k < 40:
-        a = abs(np.sin(k * np.pi * pos)) / k ** (1.6 - bright)
-        tau = 2.6 / (1 + 0.0011 * k * f) / (1 + 0.15 * (k - 1))
-        inh = 1 + 0.00025 * k * k
-        out += a * np.exp(-t / tau) * np.sin(k * inh * ph + rng.uniform(0, 6.28))
-        k += 1
-    out += filt(noise(len(t), rng), "hp", 1800) * np.exp(-t / 0.004) * 0.35
-    body = filt(out, "peak", 220, 1.2, 3) * 0.6 + out * 0.4
-    return fade(body * 0.35, 0.0005, 0.15)
-
-
-def pad(freqs, dur, attack=0.8, release=1.2, cutoff=2200, detune=9, voices=4, trem=0.0, trem_rate=9.0,
-        vowel=None, seed=6):
-    """Streicher/Chor-Fläche aus verstimmten Sägezähnen; vowel='a' oder 'o' formt einen Chor."""
-    rng = np.random.default_rng(seed)
-    total = dur + release
-    t = tt(total)
-    out = np.zeros((2, len(t)))
-    for f in freqs:
-        for v in range(voices):
-            cents = (v - (voices - 1) / 2) / max(voices - 1, 1) * 2 * detune + rng.uniform(-2, 2)
-            fv = f * 2 ** (cents / 1200) * (1 + 0.0015 * np.sin(2 * np.pi * rng.uniform(0.15, 0.4) * t + rng.uniform(0, 6)))
-            ph0 = rng.uniform(0, 1)
-            x = saw(fv + 0 * ph0)
-            out += pan2(x, rng.uniform(-0.7, 0.7))
-    out /= np.sqrt(len(freqs) * voices)
-    if vowel:
-        fm = {"a": [(750, 6, 1.0), (1150, 8, 0.6), (2600, 10, 0.25)], "o": [(450, 6, 1.0), (800, 8, 0.5), (2600, 12, 0.12)]}[vowel]
-        out = sum(g * filt(out, "bp", ff, q) for ff, q, g in fm) * 2.2
-    out = filt(out, "lp", cutoff, 0.6, order=2)
-    out = filt(out, "hp", 60)
-    env = np.clip(t / attack, 0, 1) ** 1.5 * np.clip((total - t) / release, 0, 1)
-    env = np.minimum(env, np.where(t < dur, 1.0, np.clip((total - t) / release, 0, 1)))
-    if trem:
-        env = env * (1 - trem * 0.5 * (1 + np.sin(2 * np.pi * trem_rate * t)))
-    return out * env
-
-
-def brass(freqs, dur, attack=0.05, release=0.6, peak_cut=1800, base_cut=250, dist=2.0, seed=7):
-    rng = np.random.default_rng(seed)
-    total = dur + release
-    t = tt(total)
-    x = np.zeros(len(t))
-    for f in freqs:
-        for c in (-7, 0, 6):
-            x += saw(np.full(len(t), f * 2 ** ((c + rng.uniform(-1, 1)) / 1200)))
-    x /= np.sqrt(3 * len(freqs))
-    cut = base_cut + (peak_cut - base_cut) * (1 - np.exp(-t / 0.12)) * np.exp(-t / max(dur * 0.9, 0.2))
-    y = tv_filt(x, "lp", cut, 0.9)
-    y = np.tanh(dist * y) / np.tanh(dist)
-    env = np.clip(t / attack, 0, 1) * np.clip((total - t) / release, 0, 1)
-    env *= np.where(t < dur, 1.0, 1.0)
-    return y * env
-
-
-def bell(f, dur=3.0, seed=8):
-    rng = np.random.default_rng(seed)
-    t = tt(dur)
-    out = np.zeros(len(t))
-    for r, tau, a in [(1, 1.8, 1.0), (2.0, 1.2, 0.45), (2.76, 0.9, 0.5), (5.40, 0.45, 0.28), (8.93, 0.25, 0.18)]:
-        if f * r < 16000:
-            out += a * np.exp(-t / tau) * np.sin(2 * np.pi * f * r * t + rng.uniform(0, 6))
-    return fade(out * 0.3, 0.001, 0.2)
-
-
-def boom(dur=4.0, f_hi=110, f_lo=32, seed=9):
-    rng = np.random.default_rng(seed)
-    t = tt(dur)
-    f = f_lo + (f_hi - f_lo) * np.exp(-t / 0.22)
-    s = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 1.3)
-    s += filt(noise(len(t), rng), "lp", 260, order=2) * np.exp(-t / 0.35) * 0.8
-    s += filt(noise(len(t), rng), "bp", 1800, 0.7) * np.exp(-t / 0.05) * 0.3
-    return fade(np.tanh(1.8 * s), 0.0005, 0.4)
-
+# ---------------------------------------------------------------- Effekte
 
 def whoosh(dur=1.0, f0=300, f1=3000, peak=0.6, q=0.9, pan0=-0.6, pan1=0.6, seed=10):
     rng = np.random.default_rng(seed)
@@ -374,46 +180,6 @@ def whoosh(dur=1.0, f0=300, f1=3000, peak=0.6, q=0.9, pan0=-0.6, pan1=0.6, seed=
     return out * 1.6
 
 
-def cymbal(dur=3.0, seed=11):
-    rng = np.random.default_rng(seed)
-    t = tt(dur)
-    x = filt(noise(len(t), rng), "hp", 3500, order=2)
-    for _ in range(18):
-        f = rng.uniform(3000, 12000)
-        x += 0.15 * np.sin(2 * np.pi * f * t + rng.uniform(0, 6)) * np.exp(-t / rng.uniform(0.6, 2.0))
-    return x * np.exp(-t / 1.1) * 0.5
-
-
-def reverse_swell(dur=1.6, seed=12):
-    c = cymbal(dur + 0.4, seed)[: int(dur * SR)]
-    r = fade(c[::-1].copy(), 0.05, 0.004)
-    return np.vstack([r, np.roll(r, 311)])
-
-
-def riser(dur=2.8, seed=13):
-    rng = np.random.default_rng(seed)
-    t = tt(dur)
-    u = t / dur
-    nz = tv_filt(noise(len(t), rng), "bp", 400 * (12000 / 400) ** u, 1.2)
-    tone = np.zeros(len(t))
-    for f0 in (nf("D3"), nf("A3"), nf("D4")):
-        f = f0 * 2 ** (u ** 1.5)
-        tone += np.sin(2 * np.pi * np.cumsum(f) / SR)
-    trem = 0.75 + 0.25 * np.sin(2 * np.pi * np.cumsum(4 + 18 * u ** 2) / SR)
-    x = fade((0.8 * nz + 0.25 * tone * trem) * u ** 2.2, 0.01, 0.012)
-    return np.vstack([x, np.roll(x, 211)])
-
-
-def heartbeat(vel=1.0, seed=14):
-    a = taiko(45, 0.6, 0.6 * vel, seed)
-    b = taiko(42, 0.6, 0.45 * vel, seed + 1)
-    out = np.zeros(int(0.9 * SR))
-    out[: len(a)] += a
-    i = int(0.27 * SR)
-    out[i: i + len(b)] += b[: len(out) - i]
-    return filt(out, "lp", 180, order=2) * 1.4
-
-
 def wind(dur, seed=15):
     rng = np.random.default_rng(seed)
     n = int(dur * SR)
@@ -427,29 +193,6 @@ def wind(dur, seed=15):
         y = tv_filt(x, "bp", fc, 1.6, block=512)
         out[ch] = y * (0.45 + 0.55 * lfo2)
     return out * 0.9
-
-
-def rumble(dur, seed=16):
-    rng = np.random.default_rng(seed)
-    n = int(dur * SR)
-    x = filt(np.cumsum(noise(n, rng)) * 0.02, "lp", 120, order=2)
-    x = filt(x, "hp", 25)
-    x /= np.max(np.abs(x)) + 1e-9
-    crack = np.zeros(n)
-    for _ in range(int(dur * 14)):
-        i = rng.integers(0, n - 2000)
-        crack[i:i + 2000] += filt(noise(2000, rng), "bp", rng.uniform(600, 2500), 1.5) * np.exp(-np.arange(2000) / SR / 0.01) * rng.uniform(0.1, 0.4)
-    return np.vstack([x + crack, x + np.roll(crack, 1300)])
-
-
-def clang(f=880, dur=1.2, seed=17):
-    rng = np.random.default_rng(seed)
-    t = tt(dur)
-    out = np.zeros(len(t))
-    for r, tau, a in [(1, 0.7, 1.0), (2.32, 0.5, 0.7), (4.25, 0.3, 0.5), (6.63, 0.2, 0.35), (9.38, 0.12, 0.25)]:
-        out += a * np.exp(-t / tau) * np.sin(2 * np.pi * f * r * t + rng.uniform(0, 6))
-    out += filt(noise(len(t), rng), "hp", 3000) * np.exp(-t / 0.006) * 0.6
-    return fade(out * 0.3, 0.0005, 0.1)
 
 
 def flutter(dur=0.7, seed=18):
@@ -542,236 +285,382 @@ def snd_zap(seed=23):
 
 
 # ---------------------------------------------------------------- Partitur
+#
+# Eigene Komposition: ruhig und geheimnisvoll (D-Moll-Pentatonik, Floete, Harfe,
+# Streicher, Gong), dann Spannung (Tremolo, Pauken), Hoffnung (warmer Streicherbogen),
+# Stille mit Herzschlag und am Ende ein Triumph in D-Dur.
 
-def chord_notes(names):
-    return [nf(x) for x in names]
+# Pegel je Instrumentengruppe (alle Samples sind je Dynamikstufe auf RMS 1 normiert)
+PEGEL = {"vln": 0.20, "vla": 0.20, "vc": 0.20, "kb": 0.20, "vln_trem": 0.20, "vc_trem": 0.20,
+         "harfe": 0.35, "floete": 0.30, "floete_vib": 0.30, "horn": 0.35}
+
+
+def instrumente():
+    return {
+        "vln": Instrument("Strings/Violin Section/susVib/*.wav", level=PEGEL["vln"]),
+        "vla": Instrument("Strings/Viola Section/susvib/*.wav", level=PEGEL["vla"]),
+        "vc": Instrument("Strings/Cello Section/susvib/*.wav", level=PEGEL["vc"]),
+        "kb": Instrument("Strings/Solo Contrabass/SusNV/*_v1_*.wav", level=PEGEL["kb"]),
+        "vln_trem": Instrument("Strings/Violin Section/Trem/*.wav", level=PEGEL["vln_trem"]),
+        "vc_trem": Instrument("Strings/Cello Section/trem/*.wav", level=PEGEL["vc_trem"]),
+        "harfe": Instrument("Strings/Harp/KSHarp_*.wav", octave=0, layer_re=None, norm_window=(0.0, 0.5), level=PEGEL["harfe"]),
+        "floete": Instrument("Woodwinds/Flute/susNV/*.wav", level=PEGEL["floete"]),
+        "floete_vib": Instrument("Woodwinds/Flute/susvib/*.wav", level=PEGEL["floete_vib"]),
+        "horn": Instrument("Brass/F Horn/sus/*.wav", level=PEGEL["horn"]),
+        "gong": Hit("VSCO 1 Percussion/varMetal/Gong/gong_hit_*.wav"),
+        "gong2": Hit("Percussion/gongHit_*.wav"),
+        "gong_kratz": Hit("Percussion/gongscrape_*.wav"),
+        "pauke_tief": Hit("Percussion/Timpani/Timpani1_Hit_v3_rr*_Sum.wav"),   # ca. F2 -> D2
+        "pauke_a": Hit("Percussion/Timpani/Timpani2_Hit_v*_rr1_Sum.wav"),     # ca. H2 -> A2
+        "pauke_d": Hit("Percussion/Timpani/Timpani3_Hit_v*_rr1_Sum.wav"),     # ca. D3
+        "wirbel_d": Hit("Percussion/Timpani/Rolls/Timpani3_Roll_v*_rr1_Sum.wav"),
+        "trommel": Hit("Percussion/BDrumNewhit_v*_rr*_Sum.wav"),
+        "trommel_wirbel": Hit("VSCO 1 Percussion/drums/bass/bdrum_roll*.wav"),
+        "becken_cresc": Hit("Percussion/susCymb1-cresc-*_v1.wav"),
+        "becken": Hit("Percussion/susCymb1-hit_*_rr1.wav"),
+        "crash": Hit("Percussion/cymbal-crash1_*_rr1.wav"),
+        "triangel": Hit("Percussion/Triangle3-Hit_v*_rr1_Sum.wav"),
+        "schellenbaum": Hit("Percussion/BellTree_Stroke*_v1_Sum.wav"),
+    }
+
+
+# Stimmung der Pauken-Samples (gemessener Grundton -> Zielton), in Halbtoenen
+P_TIEF = -3.5   # Timpani1 ~89,7 Hz -> D2
+P_A = -1.8      # Timpani2 ~122 Hz -> A2
+P_D = +0.5      # Timpani3 ~142,5 Hz -> D3
+
+
+def schicht(I, name, noten, t, dur, layer=1, gain=1.0, attack=0.4, release=0.8, pan=0.0, spread=0.0, send=0.35,
+            seed=0, offset=0.0):
+    """Mehrere Toene eines Instruments gleichzeitig (Akkord), leicht versetzt wie echte Spieler."""
+    rng = np.random.default_rng(seed)
+    for i, n in enumerate(noten):
+        x = I[name].note(n, dur, layer, attack=attack, release=release, rng=rng, offset=offset)
+        p = pan + (spread * (2 * i / max(1, len(noten) - 1) - 1) if len(noten) > 1 else 0.0)
+        play(x, t + rng.uniform(0.0, 0.025), gain, pan=p, send=send)
+
+
+def melodie(I, name, noten, t0, q, layer=1, gain=1.0, attack=0.04, release=0.3, legato=0.06, pan=0.0, send=0.4,
+            bis=None):
+    """Einstimmige Linie: [(Note oder None, Dauer in Vierteln q), ...]. 'bis' schneidet hart ab."""
+    t = t0
+    for n, b in noten:
+        d = b * q
+        if n is not None and (bis is None or t < bis):
+            x = I[name].note(n, d + legato, layer, attack=attack, release=release)
+            if bis is not None:
+                k = int((bis - t) * SR)
+                if k < x.shape[1]:
+                    x = x[:, :max(k, 0)].copy()
+                    m = min(x.shape[1], int(0.08 * SR))
+                    if m > 0:
+                        x[:, -m:] *= np.linspace(1, 0, m)
+            play(x, t, gain, pan=pan, send=send)
+        t += d
+    return t
+
+
+def harfe_lauf(I, noten, t0, step, gain=0.12, dur=2.2, release=1.2, pan0=-0.4, pan1=0.4, send=0.45):
+    for i, n in enumerate(noten):
+        u = i / max(1, len(noten) - 1)
+        play(I["harfe"].note(n, dur, 1, release=release), t0 + i * step, gain, pan=pan0 + (pan1 - pan0) * u, send=send)
+
+
+def ausschnitt(x, t_von, t_bis, fi=0.01, fo=0.05):
+    """Teil eines Samples (Sekunden) mit weichen Kanten."""
+    y = x[:, int(t_von * SR):int(t_bis * SR)].copy()
+    return fade(y, fi, fo)
+
+
+def crescendo(x, kurve=2.0, start=0.0):
+    n = x.shape[1]
+    return x * (start + (1 - start) * np.linspace(0, 1, n) ** kurve)
 
 
 def score():
+    I = instrumente()
     g = [EV["g1"], EV["g2"], EV["g3"], EV["g4"]]
+    ring = EV["ring"]
 
-    # --- A: Die vier Elemente ---
+    # ================= A: Die vier Elemente =================
     w = wind(13.0, 31)
     w *= np.clip(tt(13.0) / 2.0, 0, 1) * np.clip((13.0 - tt(13.0)) / 2.5, 0, 1)
-    sfx(w, 0.0, 0.10, send=0.0)
-    play(pad(chord_notes(["D2", "A2", "D3"]), 10.6, attack=4.0, release=1.6, cutoff=900, vowel="o", seed=40), 0.2, 0.30, send=0.4)
-    elem = [snd_water(), snd_tile(), snd_paint(), snd_zap()]
+    sfx(w, 0.0, 0.08, send=0.0)
+    # tiefer Bordun: Kontrabass D2, Celli D3 + A3 (leere Quinte, sehr leise)
+    schicht(I, "kb", ["D2"], 0.1, ring + 0.3, 1, 0.20, attack=3.0, release=1.4, send=0.3, seed=1)
+    schicht(I, "vc", ["D3"], 0.5, ring, 1, 0.13, attack=3.5, release=1.4, pan=-0.2, send=0.35, seed=2)
+    schicht(I, "vc", ["A3"], 2.2, ring - 1.6, 1, 0.09, attack=3.5, release=1.4, pan=0.2, send=0.35, seed=3)
+    gongs = ["gong_hit_mp", "gong_hit_mp-mf", "gong_hit_mp_hard", "gong_hit_mf_2"]
     for i, gt in enumerate(g):
-        play(gong(78 + 4 * i, 7.5, bright=1.0 + 0.1 * i, seed=50 + i), gt, 0.85, send=0.45)
-        play(taiko(55, 2.0, 1.0, seed=60 + i), gt, 0.75, send=0.3)
-        sfx(elem[i], gt, 0.42, send=0.3)
-    play(reverse_swell(1.5, 70), EV["ring"] - 1.5, 0.35, send=0.2)
-    play(gong(110, 6.0, bright=1.4, wash=0.6, seed=71), EV["ring"], 0.35, send=0.5)
-    for j, nn in enumerate(["D6", "A5", "F6", "C6"]):
-        play(bell(nf(nn), 2.5, seed=72 + j), EV["ring"] + 0.06 * j, 0.10, pan=-0.5 + j * 0.33, send=0.6)
+        play(I["gong"].get(gongs[i], length=7.5, fade_out=3.0), gt - 0.02, 0.42 + 0.05 * i, send=0.45)
+        play(I["pauke_tief"].get(i % 2, semis=P_TIEF, length=4.0), gt, 0.36, send=0.25)
+    # Wasser: Harfen-Glissando aufwaerts (D-Moll-Pentatonik)
+    harfe_lauf(I, ["D3", "F3", "G3", "A3", "C4", "D4", "F4", "G4", "A4", "C5", "D5", "F5", "G5", "A5"],
+               g[0] + 0.04, 0.045, gain=0.075, dur=1.8, release=1.4, pan0=-0.5, pan1=0.5)
+    sfx(snd_water(), g[0], 0.22, send=0.3)
+    # Fliese: helle Triangel + zwei hohe Harfentoene
+    # (kurz und leise genug, dass das F von "Fliese" nicht verdeckt wird)
+    play(I["triangel"].get(1, length=2.2, fade_out=1.6), g[1] + 0.02, 0.07, pan=0.3, send=0.4)
+    for j, n in enumerate(["A5", "E6"]):
+        play(I["harfe"].note(n, 1.0, 1, release=0.8), g[1] + 0.06 + 0.11 * j, 0.09, pan=0.2 - 0.4 * j, send=0.4)
+    sfx(snd_tile(), g[1], 0.22, send=0.3)
+    # Farbe: Floeten-Schwung D5-F5-G5 -> A5
+    melodie(I, "floete", [("D5", 0.35), ("F5", 0.35), ("G5", 0.35), ("A5", 2.6)], g[2] + 0.03, 0.25, layer=3,
+            gain=0.18, attack=0.02, release=0.5, legato=0.04, pan=-0.15, send=0.5)
+    sfx(snd_paint(), g[2], 0.22, send=0.3)
+    # Strom: kurzes, scharfes Geigen-Tremolo (Tritonus)
+    for j, n in enumerate(["D5", "G#5"]):
+        x = I["vln_trem"].note(n, 0.55, 2, attack=0.01, release=0.45)
+        play(x, g[3] + 0.01, 0.16, pan=-0.25 + 0.5 * j, send=0.4)
+    sfx(snd_zap(), g[3], 0.22, send=0.3)
+    # Uebergang in den Frieden: leiser Beckenschlag + gebrochener Harfenakkord
+    play(I["becken"].get("hit_mp", length=5.0, fade_out=3.0), ring - 0.02, 0.10, send=0.4)
+    harfe_lauf(I, ["D3", "A3", "D4", "F4", "A4", "D5"], ring, 0.07, gain=0.11, dur=2.6, release=1.5)
 
-    # --- B: Frieden (Guzheng, Flöte, Streicher) ---
-    tb = EV["ring"]
-    beat = 0.6
-    arps = [["D3", "A3", "D4", "F4"], ["Bb2", "F3", "Bb3", "D4"], ["F3", "C4", "F4", "A4"], ["C3", "G3", "C4", "E4"],
-            ["D3", "A3", "D4", "F4"]]
-    for ci, notes in enumerate(arps):
-        for k in range(4):
-            st = tb + ci * 2 * beat + k * beat / 2
-            if st > EV["turn"] - 0.15:
-                break
-            nm = notes[k] if k < 4 else notes[0]
-            bend = 2.0 if (ci == 1 and k == 3) else 0.0
-            play(pluck(nf(nm), 2.6, bright=0.55, bend=bend, seed=100 + ci * 4 + k), st, 0.46, pan=-0.35 + 0.23 * k, send=0.35)
-    pads_b = [["D3", "F3", "A3"], ["Bb2", "D3", "F3"], ["F2", "C3", "A3"], ["C3", "E3", "G3"]]
-    for ci, ch in enumerate(pads_b):
-        st = tb + ci * 2 * beat
-        d = 2 * beat + (0.3 if ci < 3 else EV["turn"] - (tb + 8 * beat))
-        play(pad(chord_notes(ch), max(d, 0.6), attack=0.5, release=0.6, cutoff=1800, seed=110 + ci), st, 0.20, send=0.45)
-    fb = tb + 0.55
-    mel = [("A4", 1.0), ("D5", 1.0), ("E5", 0.5), ("F5", 0.5), ("E5", 1.0), ("D5", 1.5), ("C5", 0.5), ("A4", 2.0)]
-    notes, s = [], fb
-    for nm, b in mel:
-        notes.append((s, b * beat, nf(nm)))
-        s += b * beat
-    t0, fl = flute(notes, seed=120)
-    play(fl, t0, 0.34, pan=0.1, send=0.5)
-    for k in range(4):
-        play(hand_drum(160, 0.6, 0.5, seed=130 + k), tb + k * 2 * beat, 0.22, pan=-0.2, send=0.25)
-
-    # --- C: Die Konzerne greifen an ---
+    # ================= B: Frieden =================
     tu = EV["turn"]
-    play(pad(chord_notes(["D2", "A2", "D3"]), EV["attack"] - tu, attack=2.8, release=0.25, cutoff=1300, trem=0.6, trem_rate=11, seed=140), tu, 0.32, send=0.35)
-    play(pad(chord_notes(["Eb3"]), EV["attack"] - tu - 0.8, attack=2.5, release=0.3, cutoff=1500, trem=0.6, trem_rate=11, seed=141), tu + 0.8, 0.16, send=0.35)
-    rd = EV["hope"] - EV["rise"]
-    r = rumble(rd, 142)
-    r *= np.clip(tt(rd) / (EV["attack"] - EV["rise"]), 0, 1) ** 1.5 * np.clip((rd - tt(rd)) / 1.0, 0, 1) * (1 - 0.5 * (tt(rd) > EV["attack"] - EV["rise"]))
-    sfx(r, EV["rise"], 0.55, send=0.15)
-    for k, (ct, cf) in enumerate([(EV["rise"] + 0.3, 210), (EV["rise"] + 1.1, 190)]):
-        sfx(clang(cf, 1.6, 150 + k), ct, 0.25, pan=(-0.5 if k == 0 else 0.5), send=0.5)
-    ta = EV["attack"]
-    play(brass(chord_notes(["D1", "D2", "A2", "D3"]), 2.6, attack=0.04, release=0.8, peak_cut=2400, base_cut=180, dist=2.5, seed=160), ta, 0.55, send=0.3)
-    play(brass(chord_notes(["Eb3"]), 2.2, attack=0.06, release=0.7, peak_cut=1800, dist=2.0, seed=161), ta, 0.18, send=0.3)
-    play(boom(4.0, seed=162), ta, 0.75, send=0.2)
-    play(taiko(48, 2.2, 1.2, seed=163), ta, 0.9, send=0.3)
-    play(gong(55, 7.0, bright=0.8, wash=1.4, seed=164), ta, 0.55, send=0.4)
+    akk_b = [
+        (ring, ring + 2.4, ["D3", "A3"], ["F4"], ["A4", "D5"]),
+        (ring + 2.4, ring + 4.0, ["Bb2", "F3"], ["D4"], ["F4", "Bb4"]),
+        (ring + 4.0, tu + 0.25, ["C3", "G3"], ["E4"], ["G4", "C5"]),
+    ]
+    for k, (a, b, vc, vla, vln) in enumerate(akk_b):
+        d = b - a
+        schicht(I, "vc", vc, a, d, 1, 0.12, attack=0.7, release=0.9, spread=0.25, seed=20 + k)
+        schicht(I, "vla", vla, a, d, 1, 0.10, attack=0.7, release=0.9, pan=-0.2, seed=24 + k)
+        schicht(I, "vln", vln, a, d, 1, 0.08, attack=0.9, release=0.9, spread=0.3, seed=28 + k)
+    # Harfe: ruhige Achtel
+    arp = {0: ["D3", "A3", "D4", "F4", "A4", "F4", "D4", "A3"],
+           1: ["Bb2", "F3", "Bb3", "D4", "F4", "D4", "Bb3", "F3"],
+           2: ["C3", "G3", "C4", "E4", "G4", "E4", "C4", "G3"]}
+    e = 0.3
+    t = ring + 0.6
+    k = 0
+    while t < tu - 0.1:
+        ci = 0 if t < ring + 2.4 else (1 if t < ring + 4.0 else 2)
+        n = arp[ci][k % 8]
+        play(I["harfe"].note(n, 1.6, 1, release=1.0), t, 0.10, pan=-0.3 + 0.6 * ((k % 8) / 7), send=0.4)
+        t += e
+        k += 1
+    # Floete (eigenes Motiv, D-Moll-Pentatonik)
+    melodie(I, "floete", [("A4", 2), ("D5", 1), ("C5", 0.5), ("A4", 0.5), ("G4", 2), ("A4", 3)],
+            ring + 0.3, 0.6, layer=1, gain=0.16, attack=0.08, release=0.5, legato=0.08, pan=0.15, send=0.5, bis=tu + 0.2)
+
+    # ================= C: Die Konzerne greifen an =================
+    rise, ta = EV["rise"], EV["attack"]
+    play(I["gong_kratz"].get("scrape_mf", length=5.0, fade_out=2.5), tu - 0.15, 0.22, send=0.45)
+    x = I["vc_trem"].note("D2", ta - tu, 2, attack=1.8, release=0.05)
+    play(crescendo(x, 1.5, 0.35), tu, 0.20, pan=-0.1, send=0.3)
+    x = I["kb"].note("D2", ta - tu, 1, attack=2.0, release=0.05)
+    play(crescendo(x, 1.5, 0.4), tu, 0.20, send=0.25)
+    x = I["vln_trem"].note("Eb5", ta - tu - 0.6, 1, attack=2.2, release=0.05)
+    play(crescendo(x, 2.0, 0.3), tu + 0.6, 0.08, pan=0.3, send=0.4)
+    # Paukenwirbel: leise -> laut bis zum Angriff
+    wd = ta - rise
+    w3 = I["wirbel_d"].get(0, semis=P_D)
+    w5 = I["wirbel_d"].get(1, semis=P_D)
+    n = int(wd * SR)
+    u = np.linspace(0, 1, n)
+    roll = w3[:, int(0.3 * SR):int(0.3 * SR) + n] * np.cos(0.5 * np.pi * u) + w5[:, int(0.3 * SR):int(0.3 * SR) + n] * np.sin(0.5 * np.pi * u)
+    play(roll * (0.12 + 0.88 * u ** 2.2), rise, 0.30, send=0.25)
+    schicht(I, "horn", ["D3", "A3"], rise + 0.2, ta - rise - 0.2, 2, 0.10, attack=1.4, release=0.08, spread=0.3, seed=40)
+    # Angriff
+    play(I["trommel"].get("v6_rr1", length=4.5, fade_out=2.0), ta, 0.70, send=0.2)
+    play(I["pauke_d"].get("v4", semis=P_D, length=5.0), ta, 0.55, send=0.3)
+    play(I["pauke_tief"].get(0, semis=P_TIEF, length=5.0), ta, 0.45, send=0.3)
+    play(I["gong2"].get("gongHit_f", length=8.0, fade_out=4.0), ta, 0.35, send=0.4)
+    play(I["crash"].get("mf", length=5.0, fade_out=3.0), ta, 0.14, send=0.3)
+    schicht(I, "horn", ["D3", "A3", "D4"], ta, 1.3, 3, 0.20, attack=0.0, release=0.7, spread=0.3, seed=41)
+    schicht(I, "vc", ["D2", "A2"], ta, 1.2, 3, 0.16, attack=0.0, release=0.6, seed=42)
     bar = EV["attack_bar"]
     e8 = bar / 8
-    big = [1.0, 0, 0.55, 0, 0.9, 0.5, 0, 0.6]
-    stabs = [["D2", "A2", "D3"], ["Eb2", "Bb2", "Eb3"], ["D2", "A2", "D3"]]
-    trem_ch = [["D3", "F3", "A3"], ["Eb3", "G3", "Bb3"], ["D3", "F3", "A3"]]
+    muster = [1.0, 0, 0.5, 0, 0.8, 0.4, 0, 0.6]
+    trem_vc = [["D2", "A2"], ["Eb2", "Bb2"], ["D2", "A2"]]
+    trem_vln = [["F4", "A4"], ["G4", "Bb4"], ["F4", "A4"]]
+    stoss = [["D3", "A3"], ["Eb3", "Bb3"], ["D3", "A3"]]
     for b in range(3):
         tb_ = ta + b * bar
-        for k in range(8):
-            if big[k] and not (b == 0 and k == 0):
-                play(taiko(58, 1.4, big[k], seed=170 + b * 8 + k), tb_ + k * e8, 0.48 * big[k], pan=-0.1, send=0.3)
-        for k in range(16):
-            v = [0.5, 0.2, 0.3, 0.2][k % 4] * (1.0 if b < 2 or k < 12 else 1.0 + 0.12 * (k - 11))
-            play(hand_drum(150 + (k % 2) * 30, 0.4, v, seed=200 + b * 16 + k), tb_ + k * e8 / 2, 0.22 * v, pan=(0.35 if k % 2 else -0.35), send=0.2)
-        for beat_i in (0, 2):
-            if b == 0 and beat_i == 0:
+        for k, v in enumerate(muster):
+            if not v or (b == 0 and k == 0):
                 continue
-            play(brass(chord_notes(stabs[b]), 0.28, attack=0.02, release=0.25, peak_cut=2200, dist=2.2, seed=250 + b * 2 + beat_i), tb_ + beat_i * 2 * e8, 0.22, send=0.25)
-        play(pad(chord_notes(trem_ch[b]), bar, attack=0.15, release=0.2, cutoff=2600, trem=0.7, trem_rate=12, seed=260 + b), tb_, 0.15, send=0.3)
-        play(clang(940, 1.0, 270 + b), tb_ + 7 * e8, 0.16, pan=0.45, send=0.5)
-    # Papiere werden eingesogen
-    sfx(whoosh(2.2, 250, 2500, 0.65, 0.7, 0.6, -0.6, 280), EV["papers"], 0.28, send=0.3)
+            tk = tb_ + k * e8
+            if v >= 0.8:
+                play(I["trommel"].get("v4_rr1" if k == 0 else "v3_rr2", length=2.5), tk, 0.45 * v, send=0.2)
+                play(I["pauke_tief"].get(k % 2, semis=P_TIEF, length=3.0), tk, 0.30 * v, send=0.25)
+            else:
+                play(I["pauke_d"].get("v3", semis=P_D if b != 1 else P_D + 1, length=2.5), tk, 0.30 * v, send=0.25)
+        schicht(I, "vc_trem", trem_vc[b], tb_, bar, 2, 0.10, attack=0.12, release=0.2, spread=0.2, seed=50 + b)
+        schicht(I, "vln_trem", trem_vln[b], tb_, bar, 1, 0.07, attack=0.15, release=0.2, spread=0.4, seed=55 + b)
+        for bi in (0, 4):
+            if b == 0 and bi == 0:
+                continue
+            schicht(I, "horn", stoss[b], tb_ + bi * e8, 0.32, 3, 0.10, attack=0.0, release=0.25, spread=0.3, seed=60 + b * 2 + bi)
+    # Papiere werden eingesogen (Effekt)
+    sfx(whoosh(2.2, 250, 2500, 0.65, 0.7, 0.6, -0.6, 280), EV["papers"], 0.20, send=0.3)
     rng = np.random.default_rng(281)
     for k in range(16):
         ft = EV["papers"] + rng.uniform(0.0, EV["hope"] - EV["papers"] - 0.8)
-        sfx(flutter(rng.uniform(0.4, 0.8), 290 + k), ft, 0.16, pan=rng.uniform(-0.8, 0.8), send=0.25)
+        sfx(flutter(rng.uniform(0.4, 0.8), 290 + k), ft, 0.11, pan=rng.uniform(-0.8, 0.8), send=0.25)
 
-    # --- D: Renovio, die letzte Hoffnung ---
-    th = EV["hope"]
-    chords_d = [(th, EV["formed"] + 0.2, ["F2", "F3", "A3", "C4"]), (EV["formed"], EV["glow"] + 0.2, ["Bb2", "D3", "F3", "Bb3"]),
-                (EV["glow"], EV["vanish"] - 2.3, ["C3", "E3", "G3", "C4"]), (EV["vanish"] - 2.4, EV["vanish"], ["D3", "F3", "A3"])]
-    for k, (a, b_, ch) in enumerate(chords_d):
-        last = k == len(chords_d) - 1
-        play(pad(chord_notes(ch), b_ - a, attack=0.9 if k == 0 else 0.5, release=0.06 if last else 0.6, cutoff=2400, vowel="a", seed=300 + k), a, 0.34, send=0.5)
-        play(pad(chord_notes(ch), b_ - a, attack=1.0 if k == 0 else 0.6, release=0.06 if last else 0.6, cutoff=1600, seed=310 + k), a, 0.16, send=0.4)
-    pent = ["F5", "G5", "A5", "C6", "D6", "F6", "D6", "C6", "A5", "G5"]
-    for k in range(12):
-        play(bell(nf(pent[k % len(pent)]), 2.2, seed=320 + k), EV["converge"] + 0.18 * k, 0.07, pan=np.sin(k * 1.3) * 0.7, send=0.6)
-    play(reverse_swell(1.4, 330), EV["glow"] - 1.4, 0.30, send=0.3)
-    play(gong(120, 6.0, bright=1.5, wash=0.7, seed=331), EV["glow"], 0.38, send=0.5)
-    for j, nn in enumerate(["C6", "E6", "G6", "C7"]):
-        play(bell(nf(nn), 3.0, seed=332 + j), EV["glow"] + 0.05 * j, 0.08, pan=-0.6 + 0.4 * j, send=0.7)
-    fs = EV["vanish"] - 3.1
-    sad = [("A4", 0.7), ("G4", 0.7), ("F4", 0.7), ("E4", 0.55), ("D4", 0.45)]
-    notes, s = [], fs
-    for nm, d in sad:
-        notes.append((s, d, nf(nm)))
-        s += d
-    t0, fl = flute(notes, breath=1.2, seed=340)
-    cut = int((EV["vanish"] - t0) * SR)
-    fl = fl[:cut] * np.clip((cut - np.arange(cut)) / (0.05 * SR), 0, 1)
-    play(fl, t0, 0.36, pan=-0.1, send=0.55)
-    play(reverse_swell(1.2, 341), EV["vanish"] - 1.2, 0.22, send=0.2)
-    # Auflösung in Partikel
-    for k in range(14):
-        nn = ["F6", "D6", "C6", "A5", "G5", "F5", "D5"][k % 7]
-        play(bell(nf(nn) * (1 + 0.003 * k), 1.6, seed=350 + k), EV["vanish"] + 0.09 * k, 0.05 * (1 - k / 16), pan=np.sin(k * 2.1) * 0.8, send=0.8)
-    sfx(whoosh(2.6, 1800, 300, 0.25, 0.6, -0.2, 0.8, 360), EV["vanish"] + 0.05, 0.22, send=0.4)
+    # ================= D: Renovio, die letzte Hoffnung =================
+    th, formed, glow, vanish = EV["hope"], EV["formed"], EV["glow"], EV["vanish"]
+    akk_d = [
+        (th, formed + 0.2, 1, "F2", ["F2", "C3"], ["A3", "C4"], ["F4", "A4"]),
+        (formed, glow + 0.2, 1, "Bb1", ["Bb2", "F3"], ["D4"], ["F4", "Bb4", "D5"]),
+        (glow, vanish - 2.3, 2, "C2", ["C3", "G3"], ["E4", "G4"], ["G4", "C5", "E5"]),
+        (vanish - 2.4, vanish, 1, "D2", ["D3", "A3"], ["F4"], ["A4", "D5"]),
+    ]
+    for k, (a, b, lay, kb, vc, vla, vln) in enumerate(akk_d):
+        d = b - a
+        last = k == len(akk_d) - 1
+        att = 1.0 if k == 0 else 0.45
+        rel = 0.08 if last else 0.7
+        sg = 1.25 if k == 2 else 1.0
+        schicht(I, "kb", [kb], a, d, 1, 0.14 * sg, attack=att, release=rel, send=0.3, seed=70 + k)
+        schicht(I, "vc", vc, a, d, lay, 0.12 * sg, attack=att, release=rel, spread=0.25, seed=74 + k)
+        schicht(I, "vla", vla, a, d, lay, 0.10 * sg, attack=att, release=rel, pan=-0.15, spread=0.2, seed=78 + k)
+        schicht(I, "vln", vln, a, d, lay, 0.09 * sg, attack=att, release=rel, spread=0.35, seed=82 + k)
+    schicht(I, "horn", ["F3", "A3"], th, formed + 0.2 - th, 2, 0.08, attack=1.2, release=0.8, spread=0.2, seed=90)
+    schicht(I, "horn", ["F3", "Bb3"], formed, glow + 0.2 - formed, 2, 0.08, attack=0.5, release=0.8, spread=0.2, seed=91)
+    schicht(I, "horn", ["G3", "C4"], glow, vanish - 2.3 - glow, 2, 0.10, attack=0.4, release=0.8, spread=0.2, seed=92)
+    # Harfe beim Zusammenfinden der vier Kraefte
+    harfe_lauf(I, ["F3", "A3", "C4", "F4", "G4", "A4", "C5", "F5", "G5", "A5", "C6"], EV["converge"] + 0.05, 0.11,
+               gain=0.085, dur=2.4, release=1.4)
+    # Leuchten: Becken-Anschwellen bis zum Leuchten, dann Gong und Harfenakkord
+    bc = I["becken_cresc"].get("Short", length=6.0, fade_out=3.5)
+    play(bc, glow - 1.43, 0.16, send=0.4)
+    play(I["gong"].get("gong_hit_mp", length=8.0, fade_out=4.0), glow, 0.30, send=0.5)
+    harfe_lauf(I, ["C4", "E4", "G4", "C5", "E5", "G5", "C6"], glow + 0.02, 0.05, gain=0.08, dur=2.6, release=1.6)
+    # Traurige Floete, die beim Verschwinden abbricht
+    melodie(I, "floete_vib", [("A4", 0.7), ("G4", 0.7), ("F4", 0.7), ("E4", 0.55), ("D4", 0.9)],
+            vanish - 3.1, 1.0, layer=1, gain=0.17, attack=0.1, release=0.35, legato=0.1, pan=-0.1, send=0.55, bis=vanish)
+    # Aufloesung in Partikel: fallende Harfentoene
+    harfe_lauf(I, ["F6", "D6", "C6", "A5", "G5", "F5", "D5"], vanish + 0.02, 0.09, gain=0.06, dur=1.6, release=1.4,
+               pan0=0.6, pan1=-0.6, send=0.7)
+    sfx(whoosh(2.6, 1800, 300, 0.25, 0.6, -0.2, 0.8, 360), vanish + 0.05, 0.16, send=0.4)
 
-    # --- E: Dunkelheit, Herzschlag ---
-    wd = EV["impact"] - EV["vanish"] + 0.5
-    w2 = wind(wd, 370) * (np.clip(tt(wd) / 0.8, 0, 1) * np.clip((EV["impact"] - 0.3 - EV["vanish"] - tt(wd)) / 1.5, 0, 1))
-    sfx(w2, EV["vanish"], 0.16, send=0.0)
-    dd = EV["impact"] - EV["dark"]
-    drone = np.sin(2 * np.pi * nf("D1") * tt(dd)) + 0.4 * np.sin(2 * np.pi * nf("D2") * tt(dd))
-    drone *= np.clip(tt(dd) / 2.0, 0, 1) * np.clip((dd - 0.2 - tt(dd)) / 0.1, 0, 1)
-    play(drone, EV["dark"], 0.16, send=0.0)
+    # ================= E: Dunkelheit, Herzschlag =================
+    dark, ti = EV["dark"], EV["impact"]
+    wd = ti - vanish + 0.5
+    w2 = wind(wd, 370) * (np.clip(tt(wd) / 0.8, 0, 1) * np.clip((ti - 0.3 - vanish - tt(wd)) / 1.5, 0, 1))
+    sfx(w2, vanish, 0.12, send=0.0)
+    schicht(I, "kb", ["D2"], dark - 0.3, ti - dark - 0.1, 1, 0.12, attack=2.0, release=0.1, send=0.2, seed=100)
+    schicht(I, "vc", ["D3"], dark + 0.5, ti - dark - 0.8, 1, 0.05, attack=2.5, release=0.1, send=0.3, seed=101)
     hb = [EV["heart1"], EV["heart2"], EV["heart2"] + 0.88, EV["heart2"] + 1.66, EV["heart2"] + 2.3, EV["heart2"] + 2.82]
     for k, h in enumerate(hb):
-        if h < EV["impact"] - 0.4:
-            play(heartbeat(0.7 + 0.08 * k, 380 + k), h, 0.55, send=0.15)
-    rng = np.random.default_rng(390)
-    for k in range(10):
-        sfx(clang(rng.uniform(3000, 5000), 0.2, 391 + k) * 0.5, EV["dark"] + rng.uniform(0, 3.0), 0.04, pan=rng.uniform(-0.8, 0.8), send=0.6)
+        if h < ti - 0.4:
+            v = 0.55 + 0.06 * k
+            play(I["trommel"].get("v3_rr1", length=1.6), h, 0.55 * v, send=0.15)
+            play(I["trommel"].get("v2_rr2", length=1.2), h + 0.25, 0.42 * v, send=0.15)
+            play(I["pauke_tief"].get(k % 2, semis=P_TIEF - 2.0, length=2.0), h, 0.12 * v, send=0.1)
+    # Anlauf: Becken- und Paukenwirbel, Streicher-Tremolo wachsen bis zum Einschlag
+    rs = EV["riser"]
+    rd = ti - rs
+    bc = I["becken_cresc"].get("Median")
+    pk = 3.57
+    a = max(0.0, pk - (rd + 0.6))
+    seg = ausschnitt(bc, a, pk + 0.05, fi=0.3, fo=0.04)
+    play(seg, ti - (pk - a), 0.30, send=0.35)  # Hoehepunkt des Beckens genau auf dem Einschlag
+    n = int(rd * SR)
+    u = np.linspace(0, 1, n)
+    roll = w3[:, int(0.3 * SR):int(0.3 * SR) + n] * np.cos(0.5 * np.pi * u) + w5[:, int(0.3 * SR):int(0.3 * SR) + n] * np.sin(0.5 * np.pi * u)
+    play(roll * (0.05 + 0.95 * u ** 2.5), rs, 0.42, send=0.25)
+    tw = I["trommel_wirbel"].get("bdrum_roll1")
+    pk2 = 3.52
+    seg = ausschnitt(tw, max(0.0, pk2 - rd), pk2, fi=0.4, fo=0.03)
+    play(seg, ti - seg.shape[1] / SR, 0.30, send=0.2)
+    x = I["vln_trem"].note("A4", rd, 2, attack=0.2, release=0.02)
+    play(crescendo(x, 2.5, 0.05), rs, 0.10, pan=-0.2, send=0.35)
+    x = I["vln_trem"].note("E5", rd, 2, attack=0.2, release=0.02)
+    play(crescendo(x, 2.5, 0.05), rs, 0.09, pan=0.2, send=0.35)
+    x = I["vc_trem"].note("A2", rd, 2, attack=0.2, release=0.02)
+    play(crescendo(x, 2.5, 0.08), rs, 0.14, send=0.3)
 
-    # --- F: "Aber jetzt … ist er zurück." ---
-    rs_end = EV["impact"] - 0.18
-    rdur = rs_end - EV["riser"]
-    play(riser(rdur, 400), EV["riser"], 0.24, send=0.2)
-    roll_t = EV["riser"] + rdur * 0.45
-    k = 0
-    while roll_t < rs_end - 0.02:
-        u = (roll_t - EV["riser"]) / rdur
-        play(hand_drum(190, 0.3, 0.3 + 0.7 * u, seed=410 + k % 30), roll_t, 0.18 * (0.4 + u), pan=(0.3 if k % 2 else -0.3), send=0.2)
-        roll_t += 0.16 * (1.15 - u)
-        k += 1
-
-    # --- G: Triumph ---
-    ti = EV["impact"]
+    # ================= F/G: Triumph =================
     bar = EV["bar"]
     e8 = bar / 8
-    play(boom(4.5, 120, 30, seed=500), ti, 0.85, send=0.25)
-    play(gong(96, 8.0, bright=1.3, wash=1.1, seed=501), ti, 0.6, send=0.45)
-    for k in range(3):
-        play(taiko(50 + 9 * k, 2.0, 1.2, seed=502 + k), ti + 0.008 * k, 0.55, pan=-0.4 + 0.4 * k, send=0.3)
-    c = cymbal(4.0, 505)
-    play(np.vstack([c, np.roll(c, 177)]), ti, 0.32, send=0.35)
-    prog = [["D2", "A2", "D3", "F#3", "A3"], ["B1", "F#2", "B2", "D3", "F#3"], ["G1", "D2", "G2", "B2", "D3"],
-            ["A1", "E2", "A2", "C#3", "E3"], ["Bb1", "F2", "Bb2", "D3", "F3"], ["C2", "G2", "C3", "E3", "G3"]]
+    q = bar / 4
+    play(I["trommel"].get("v7_rr1", length=6.0, fade_out=3.0), ti, 0.80, send=0.25)
+    play(I["pauke_tief"].get(0, semis=P_TIEF, length=6.0), ti, 0.50, send=0.3)
+    play(I["pauke_d"].get("v4", semis=P_D, length=6.0), ti, 0.50, send=0.3)
+    play(I["gong2"].get("gongHit_fff", length=9.0, fade_out=5.0), ti, 0.30, send=0.45)
+    play(I["crash"].get("ff", length=6.0, fade_out=3.5), ti, 0.18, send=0.35)
+    prog = [  # Kontrabass, Celli, Bratschen, Geigen, Hoerner
+        ("D2", ["D3", "A3"], ["F#4", "A4"], ["D5", "F#5"], ["D3", "F#3", "A3"]),
+        ("B1", ["B2", "F#3"], ["D4", "F#4"], ["B4", "D5"], ["B2", "D3", "F#3"]),
+        ("G1", ["G2", "D3"], ["B3", "D4"], ["G4", "B4"], ["G2", "D3", "B3"]),
+        ("A1", ["A2", "E3"], ["C#4", "E4"], ["A4", "C#5"], ["A2", "E3", "C#4"]),
+        ("Bb1", ["Bb2", "F3"], ["D4", "F4"], ["Bb4", "D5"], ["Bb2", "F3", "D4"]),
+        ("C2", ["C3", "G3"], ["E4", "G4"], ["C5", "E5"], ["C3", "G3", "C4"]),
+    ]
     starts = [ti, ti + bar, ti + 2 * bar, ti + 3 * bar, ti + 4 * bar, ti + 4.5 * bar]
     lens = [bar, bar, bar, bar, bar / 2, bar / 2]
-    for k, (st, ln, ch) in enumerate(zip(starts, lens, prog)):
-        play(brass(chord_notes(ch[:3]), ln, attack=0.08, release=0.35, peak_cut=1500, base_cut=300, dist=1.6, seed=510 + k), st, 0.24, send=0.3)
-        play(pad(chord_notes(ch[1:]), ln, attack=0.15, release=0.4, cutoff=2600, seed=520 + k), st, 0.22, send=0.4)
-        play(pad(chord_notes([x for x in ch[2:]]), ln, attack=0.2, release=0.4, cutoff=2200, vowel="a", seed=530 + k), st, 0.20, send=0.5)
-        # treibende Streicher-Achtel
-        root = ch[1]
-        n8 = int(round(ln / e8))
-        for j in range(n8):
-            nm = root if j % 2 == 0 else ch[2]
-            x = saw(np.full(int(0.2 * SR), nf(nm) * 2)) * np.exp(-tt(0.2) / 0.07)
-            x = filt(x, "lp", 2400, order=2)
-            play(fade(x, 0.003, 0.03), st + j * e8, 0.07, pan=(-0.3 if j % 2 else 0.3), send=0.25)
-    big = [1.0, 0, 0.6, 0.8, 0, 0.6, 0.9, 0.5]
+    for k, (st, ln, (kb, vc, vla, vln, hn)) in enumerate(zip(starts, lens, prog)):
+        lay = 2
+        schicht(I, "kb", [kb], st, ln, 1, 0.17, attack=0.03, release=0.35, send=0.25, seed=200 + k)
+        schicht(I, "vc", vc, st, ln, 3, 0.14, attack=0.03, release=0.35, spread=0.25, seed=210 + k)
+        schicht(I, "vla", vla, st, ln, lay, 0.12, attack=0.05, release=0.35, pan=-0.15, spread=0.2, seed=220 + k)
+        schicht(I, "vln", vln, st, ln, lay, 0.11, attack=0.05, release=0.35, spread=0.35, seed=230 + k)
+        schicht(I, "horn", hn, st, ln, 3 if k == 0 else 2, 0.15 if k == 0 else 0.11, attack=0.04, release=0.4,
+                spread=0.3, seed=240 + k)
+    # Schlagwerk: Grosse Trommel + Pauken in Achteln (unter der Stimme zurueckhaltend)
+    muster = [1.0, 0, 0.6, 0.8, 0, 0.6, 0.9, 0.5]
     for b in range(5):
         tb_ = ti + b * bar
-        for k in range(8):
-            if big[k] and not (b == 0 and k == 0):
-                play(taiko(56, 1.4, big[k], seed=600 + b * 8 + k), tb_ + k * e8, 0.5 * big[k], pan=-0.15, send=0.3)
-        for k in range(16):
-            v = [0.55, 0.2, 0.32, 0.2][k % 4]
-            if b == 4 and k >= 8:
-                v = 0.3 + 0.05 * (k - 8)
-            play(hand_drum(165 + (k % 2) * 25, 0.4, v, seed=650 + b * 16 + k), tb_ + k * e8 / 2, 0.22 * v, pan=(0.35 if k % 2 else -0.35), send=0.2)
-    play(reverse_swell(2.0, 700), EV["final"] - 2.0, 0.18, send=0.3)
-    # Flötenmelodie (eigene Komposition, D-Dur-Pentatonik)
-    q = bar / 4
-    m1 = [("D5", 1.0), ("E5", 0.5), ("F#5", 0.5), ("A5", 1.5), ("F#5", 0.5)]
-    m4 = [("E5", 1.0), ("F#5", 0.5), ("E5", 0.5), ("D5", 2.0)]
-    m5 = [("D5", 1.0), ("F5", 1.0), ("E5", 1.0), ("G5", 1.0), ("F#5", 4.0)]
-    for start, mel_ in [(ti + 0.02, m1), (ti + 3 * bar, m4), (ti + 4 * bar, m5)]:
-        notes, s = [], start
-        for nm, b_ in mel_:
-            notes.append((s, b_ * q, nf(nm)))
-            s += b_ * q
-        t0, fl = flute(notes, seed=int(start * 10))
-        play(fl, t0, 0.40 if start < ti + bar else 0.26, pan=0.12, send=0.45)
-    # Pins erscheinen (Rückkehr der Aufträge)
+        for k, v in enumerate(muster):
+            if not v or (b == 0 and k == 0):
+                continue
+            tk = tb_ + k * e8
+            if v >= 0.8:
+                play(I["trommel"].get("v4_rr1" if k == 0 else "v4_rr2", length=2.5), tk, 0.40 * v, send=0.2)
+                play(I["pauke_tief"].get(k % 2, semis=P_TIEF, length=3.0), tk, 0.25 * v, send=0.25)
+            else:
+                pa = P_A if b in (1, 3) else P_D
+                inst = "pauke_a" if b in (1, 3) else "pauke_d"
+                play(I[inst].get("v3", semis=pa, length=2.5), tk, 0.24 * v, send=0.25)
+        if b == 4:  # Wirbel in den Schlussakkord
+            n = int(bar * SR)
+            u = np.linspace(0, 1, n)
+            roll = w3[:, int(0.3 * SR):int(0.3 * SR) + n] * np.cos(0.5 * np.pi * u) + w5[:, int(0.3 * SR):int(0.3 * SR) + n] * np.sin(0.5 * np.pi * u)
+            play(roll * (0.2 + 0.8 * u ** 2), tb_, 0.30, send=0.25)
+    # Heldenmotiv (eigene Melodie, D-Dur-Pentatonik): Hoerner + Geigen im ersten Takt, danach leiser
+    mot_horn = [("D3", 1.0), ("A2", 0.5), ("D3", 0.5), ("E3", 1.0), ("F#3", 1.0)]
+    mot_vln = [("D5", 1.0), ("A4", 0.5), ("D5", 0.5), ("E5", 1.0), ("F#5", 1.0)]
+    melodie(I, "horn", mot_horn, ti + 0.02, q, layer=3, gain=0.17, attack=0.03, release=0.3, legato=0.05, pan=0.1, send=0.35)
+    melodie(I, "vln", mot_vln, ti + 0.02, q, layer=2, gain=0.08, attack=0.04, release=0.3, legato=0.05, pan=-0.1, send=0.4)
+    mot2 = [("F#5", 2.0), ("E5", 1.0), ("D5", 1.0), ("B4", 2.0), ("D5", 2.0), ("C#5", 2.0), ("E5", 2.0),
+            ("D5", 2.0), ("E5", 2.0)]
+    melodie(I, "vln", mot2, ti + bar, q, layer=1, gain=0.07, attack=0.15, release=0.4, legato=0.1, pan=-0.1, send=0.45)
+    # Floete obenauf, sehr leise (Glanz)
+    melodie(I, "floete_vib", [("A5", 2.0), ("F#5", 2.0)], ti + 2.02 * q, q, layer=1, gain=0.06, attack=0.1, release=0.4)
+    # Aufträge kehren zurück (Pins): Harfe + leise Effekte
     rng = np.random.default_rng(710)
+    pins = ["A5", "D6", "F#6", "A6", "B5", "E6", "D6"]
     for k in range(7):
         pt = EV["restore"] + 0.35 + k * 0.5
-        sfx(pop(rng.uniform(800, 1300), 711 + k), pt, 0.20, pan=rng.uniform(-0.6, 0.6), send=0.3)
-        sfx(bell(nf(["A5", "D6", "F#6", "A6", "B5", "E6", "D6"][k]), 1.2, 720 + k), pt + 0.02, 0.05, pan=rng.uniform(-0.6, 0.6), send=0.5)
-    sfx(whoosh(1.4, 3000, 300, 0.4, 0.7, -0.6, 0.6, 730), EV["restore"] + 0.1, 0.20, send=0.3)
-    sfx(whoosh(1.0, 400, 4000, 0.7, 0.8, 0.5, -0.5, 731), EV["endcard"] - 0.7, 0.20, send=0.3)
-    for j, nn in enumerate(["D6", "F#6", "A6"]):
-        play(bell(nf(nn), 2.5, seed=732 + j), EV["endcard"] + 0.05 * j, 0.06, pan=-0.4 + 0.4 * j, send=0.6)
+        sfx(pop(rng.uniform(800, 1300), 711 + k), pt, 0.14, pan=rng.uniform(-0.6, 0.6), send=0.3)
+        play(I["harfe"].note(pins[k], 1.4, 1, release=1.0), pt + 0.02, 0.07, pan=rng.uniform(-0.6, 0.6), send=0.5)
+    sfx(whoosh(1.4, 3000, 300, 0.4, 0.7, -0.6, 0.6, 730), EV["restore"] + 0.1, 0.14, send=0.3)
+    sfx(whoosh(1.0, 400, 4000, 0.7, 0.8, 0.5, -0.5, 731), EV["endcard"] - 0.7, 0.14, send=0.3)
+    play(I["schellenbaum"].get(2, length=4.0, fade_out=2.0), EV["endcard"] - 0.3, 0.10, pan=0.3, send=0.5)
 
-    # --- Schlussakkord ---
+    # ================= Schlussakkord =================
     tf = EV["final"]
     rest = EV["end"] - tf + 0.6
-    play(boom(4.0, 100, 30, seed=800), tf, 0.7, send=0.25)
-    play(gong(88, 7.0, bright=1.4, wash=1.0, seed=801), tf, 0.6, send=0.5)
-    for k in range(3):
-        play(taiko(50 + 9 * k, 2.0, 1.2, seed=802 + k), tf + 0.006 * k, 0.5, pan=-0.4 + 0.4 * k, send=0.3)
-    c = cymbal(4.5, 805)
-    play(np.vstack([c, np.roll(c, 177)]), tf, 0.3, send=0.4)
-    fin = ["D2", "A2", "D3", "F#3", "A3", "D4"]
-    play(brass(chord_notes(fin[:4]), rest - 1.6, attack=0.06, release=1.5, peak_cut=1500, base_cut=320, dist=1.5, seed=806), tf, 0.26, send=0.4)
-    play(pad(chord_notes(fin[1:]), rest - 1.8, attack=0.1, release=1.7, cutoff=2600, seed=807), tf, 0.26, send=0.5)
-    play(pad(chord_notes(fin[2:]), rest - 1.8, attack=0.2, release=1.7, cutoff=2400, vowel="a", seed=808), tf, 0.26, send=0.6)
-    for j, nn in enumerate(["D6", "A6", "F#6", "D7"]):
-        play(bell(nf(nn), 3.5, seed=810 + j), tf + 0.07 * j, 0.07, pan=-0.6 + 0.4 * j, send=0.7)
+    play(I["trommel"].get("v7_rr2", length=6.0, fade_out=3.0), tf, 0.53, send=0.25)
+    play(I["pauke_d"].get("v4", semis=P_D, length=6.0), tf, 0.36, send=0.3)
+    play(I["pauke_tief"].get(1, semis=P_TIEF, length=6.0), tf, 0.32, send=0.3)
+    play(I["gong2"].get("gongHit_f", length=rest, fade_out=3.0), tf, 0.26, send=0.5)
+    play(I["crash"].get("ff", length=rest, fade_out=3.0), tf, 0.12, send=0.4)
+    rel = 2.2
+    d = rest - rel
+    schicht(I, "kb", ["D2"], tf, d, 1, 0.18, attack=0.02, release=rel, send=0.3, seed=300)
+    schicht(I, "vc", ["D3", "A3"], tf, d, 3, 0.14, attack=0.02, release=rel, spread=0.25, seed=301)
+    schicht(I, "vla", ["F#4", "A4"], tf, d, 2, 0.12, attack=0.03, release=rel, spread=0.2, seed=302)
+    schicht(I, "vln", ["D5", "F#5", "A5"], tf, d, 2, 0.10, attack=0.03, release=rel, spread=0.4, seed=303)
+    schicht(I, "horn", ["D3", "F#3", "A3", "D4"], tf, d, 3, 0.14, attack=0.03, release=rel, spread=0.3, seed=304)
+    harfe_lauf(I, ["D3", "F#3", "A3", "D4", "E4", "F#4", "A4", "D5", "E5", "F#5", "A5", "D6"], tf + 0.02, 0.04,
+               gain=0.08, dur=3.0, release=2.0)
 
 
 # ---------------------------------------------------------------- Stimme
@@ -787,12 +676,12 @@ def voice():
         x = fade(x[a:b], 0.01, 0.06)
         act = x[np.abs(x) > 0.02]
         x = x / (np.sqrt(np.mean(act ** 2)) + 1e-9) * 10 ** (-20 / 20)
-        x = filt(x, "hp", 75, order=2)
-        x = filt(x, "ls", 200, 0.7, 2.5)
-        x = filt(x, "peak", 3200, 1.0, 2.0)
-        x = filt(x, "hs", 8000, 0.7, 1.5)
-        if k == "v02":  # "Fliese": dunkles i – etwas mehr Präsenz
-            x = filt(x, "peak", 2600, 0.9, 5.0) * 10 ** (2.5 / 20)
+        # Klang: etwas waermer und weniger "nasal" als das Rohsignal, dazu Praesenz fuer die Verstaendlichkeit
+        x = filt(x, "hp", 85, order=2)
+        x = filt(x, "ls", 220, 0.7, 2.0)
+        x = filt(x, "peak", 1300, 0.8, -2.0)
+        x = filt(x, "peak", 4800, 1.0, 2.0)
+        x = filt(x, "hs", 9000, 0.7, 1.0)
         # sanfter Kompressor
         env = np.sqrt(filt(x ** 2, "lp", 12, order=2).clip(1e-12))
         thr = 10 ** (-24 / 20)
@@ -831,20 +720,48 @@ def convolve(x, ir):
     return y
 
 
+def begrenzer_gain(x, ceil):
+    """Verstaerkungskurve eines Spitzenbegrenzers (Lookahead 5 ms, Glaettung 40 Hz) fuer Stereo-Signal x."""
+    peak = np.max(np.abs(x), axis=0)
+    roh = np.minimum(1.0, ceil / (peak + 1e-9))
+    g = minimum_filter1d(roh, size=int(0.005 * SR) * 2 + 1)
+    g = 1 + filt(g - 1, "lp", 40, order=1)
+    return np.minimum(g, roh)
+
+
+def fader():
+    """Lautstaerke-Automation der Musik je Abschnitt (dB, linear dazwischen)."""
+    pkt = [(0.0, 0.0), (EV["ring"] - 0.3, 0.0), (EV["ring"] + 0.3, 2.5), (EV["turn"] - 0.3, 2.5), (EV["turn"] + 0.2, 3.5),
+           (EV["rise"], 3.5), (EV["rise"] + 1.0, 2.0), (EV["hope"] - 0.4, 2.0), (EV["hope"] + 0.2, 3.0),
+           (EV["vanish"] - 0.2, 3.0), (EV["vanish"] + 0.6, 0.0), (EV["riser"], 0.0), (EV["impact"] - 0.05, 4.0),
+           (EV["impact"], 3.0), (EV["final"] - 0.2, 3.0), (EV["final"], 1.5), (DUR + 1.0, 1.5)]
+    t = np.arange(N) / SR
+    db = np.interp(t, [p[0] for p in pkt], [p[1] for p in pkt])
+    return 10 ** (db / 20)
+
+
 def main(out_path):
     score()
     voice()
+    f = fader()
+    MUSIC.x *= f
+    VERB.x *= f
     music = MUSIC.x + convolve(VERB.x, make_ir(3.4, 900)) * 0.55
     sfxb = SFX.x
     vox = VOICE.x + convolve(VVERB.x, make_ir(1.3, 901, damp=0.6, bright_cut=2500)) * 0.6
+    # Spitzen der Stimme sanft begrenzen (bis 5 dB unter dem Maximum), damit der Summen-Limiter kaum noch eingreift
+    gv = begrenzer_gain(vox, np.max(np.abs(vox)) * 10 ** (-5.0 / 20))
+    vox *= gv
+    print(f"Stimmen-Begrenzer: mehr als 1 dB in {np.mean(gv < 10 ** (-1 / 20)) * 100:.2f} %, "
+          f"mehr als 3 dB in {np.mean(gv < 10 ** (-3 / 20)) * 100:.2f} % der Zeit")
 
     # Ducking: Musik unter der Stimme leiser (nach Zeitplan, in drei Bändern)
     lane = np.zeros(N)
     for v in CUES["voice"].values():
         a, b = int((v["on"] - 0.10) * SR), int((v["off"] + 0.18) * SR)
         lane[max(a, 0):b] = 1.0
-    # tiefer absenken, wo Musik und Effekte am dichtesten sind (Spracherkennung im Mix: "Farbe", "rissen ... an sich")
-    for k, until, depth in [("v03", None, 1.3), ("v07", None, 1.7)]:
+    # tiefer absenken, wo Musik und Effekte am dichtesten sind (Spracherkennung im Mix: "Fliese", "Farbe", "rissen ... an sich")
+    for k, until, depth in [("v02", None, 1.6), ("v03", None, 1.3), ("v07", None, 1.7)]:
         v = CUES["voice"][k]
         end = v["off"] if until is None else v["gaps"][until][0]
         a, b = int((v["on"] - 0.10) * SR), int((end + 0.15) * SR)
@@ -872,22 +789,18 @@ def main(out_path):
     lufs = meter.integrated_loudness(mix.T)
     mix *= 10 ** ((-14.0 - lufs) / 20)
     # Limiter (Lookahead 5 ms) auf -2 dBFS, damit nach AAC-Kodierung die echte Spitze unter -1 dBTP bleibt
-    ceil = 10 ** (-2.0 / 20)
-    peak = np.max(np.abs(mix), axis=0)
-    g = np.minimum(1.0, ceil / (peak + 1e-9))
-    g = minimum_filter1d(g, size=int(0.005 * SR) * 2 + 1)
-    g = 1 + filt(g - 1, "lp", 40, order=1)
-    g = np.minimum(g, np.minimum(1.0, ceil / (peak + 1e-9)))
+    g = begrenzer_gain(mix, 10 ** (-2.0 / 20))
     mix *= g
     lufs2 = meter.integrated_loudness(mix.T)
     print(f"Lautheit: {lufs:.1f} -> {lufs2:.1f} LUFS, Spitze {20 * np.log10(np.max(np.abs(mix))):.2f} dBFS, "
-          f"Limiter max {20 * np.log10(g.min()):.2f} dB")
+          f"Limiter max {20 * np.log10(g.min()):.2f} dB bei {np.argmin(g) / SR:.2f} s, "
+          f"mehr als 1 dB in {np.mean(g < 10 ** (-1 / 20)) * 100:.2f} % der Zeit")
     sf.write(out_path, mix.T.astype(np.float32), SR, subtype="PCM_24")
     # Stems fuer Kontrolle
     stem_dir = os.path.join(os.path.dirname(out_path), "stems")
     os.makedirs(stem_dir, exist_ok=True)
     for name, x in [("musik", music), ("effekte", sfxb), ("stimme", vox)]:
-        sf.write(os.path.join(stem_dir, name + ".wav"), (x[:, :end] * 10 ** ((-14.0 - lufs) / 20)).T.astype(np.float32), SR, subtype="PCM_24")
+        sf.write(os.path.join(stem_dir, name + ".wav"), (x[:, :end] * 10 ** ((-14.0 - lufs) / 20)).T.astype(np.float32), SR, subtype="FLOAT")
 
 
 if __name__ == "__main__":
