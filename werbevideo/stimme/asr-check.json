@@ -1,0 +1,548 @@
+{
+ "v01": {
+  "text": "Wasser.",
+  "spoken": "Wasser!",
+  "asr": "Wasser",
+  "score": 1.0,
+  "dur": 0.639,
+  "sr": 22050,
+  "all": [
+   [
+    0.33,
+    "Was so?"
+   ],
+   [
+    1.0,
+    "Wasser"
+   ],
+   [
+    1.0,
+    "Wasser"
+   ],
+   [
+    1.0,
+    "Wasser"
+   ],
+   [
+    1.0,
+    "Wasser"
+   ],
+   [
+    1.0,
+    "Wasser"
+   ],
+   [
+    1.0,
+    "Wasser"
+   ],
+   [
+    1.0,
+    "Wasser"
+   ]
+  ]
+ },
+ "v02": {
+  "text": "Fliese.",
+  "spoken": "Fliese.",
+  "asr": "Fliese.",
+  "score": 1.0,
+  "dur": 0.94,
+  "sr": 22050,
+  "all": [
+   [
+    1.0,
+    "Fliese."
+   ],
+   [
+    0.42,
+    "Kliese."
+   ],
+   [
+    1.0,
+    "Fliese."
+   ],
+   [
+    0.33,
+    "Schließe."
+   ],
+   [
+    1.0,
+    "Fliese."
+   ],
+   [
+    0.33,
+    "Schließe"
+   ],
+   [
+    1.0,
+    "Fliese."
+   ],
+   [
+    0.33,
+    "Schließe"
+   ]
+  ]
+ },
+ "v03": {
+  "text": "Farbe.",
+  "spoken": "Farbe!",
+  "asr": "Farbe.",
+  "score": 1.0,
+  "dur": 0.72,
+  "sr": 22050,
+  "all": [
+   [
+    1.0,
+    "Farbe."
+   ],
+   [
+    1.0,
+    "Farbe."
+   ],
+   [
+    1.0,
+    "Farbe."
+   ],
+   [
+    1.0,
+    "Farbe."
+   ],
+   [
+    1.0,
+    "Farbe"
+   ],
+   [
+    0.4,
+    "Faber"
+   ],
+   [
+    0.33,
+    "Kabe."
+   ],
+   [
+    0.27,
+    "Khaber"
+   ]
+  ]
+ },
+ "v04": {
+  "text": "Strom.",
+  "spoken": "Strom.",
+  "asr": "Strom.",
+  "score": 1.0,
+  "dur": 0.755,
+  "sr": 22050,
+  "all": [
+   [
+    1.0,
+    "Strom."
+   ],
+   [
+    0.4,
+    "Sturm."
+   ],
+   [
+    1.0,
+    "Strom"
+   ],
+   [
+    1.0,
+    "Strom."
+   ],
+   [
+    1.0,
+    "Strom."
+   ],
+   [
+    1.0,
+    "Strom."
+   ],
+   [
+    1.0,
+    "Strom."
+   ],
+   [
+    1.0,
+    "Strom."
+   ]
+  ]
+ },
+ "v05": {
+  "text": "Vor langer Zeit lebten die vier Handwerke in Frieden zusammen.",
+  "spoken": "Vor langer Zeit lebten die vier Handwerke in Frieden zusammen.",
+  "asr": "Vor langer Zeit lebten die vier Handwerke in Frieden zusammen.",
+  "score": 1.0,
+  "dur": 3.762,
+  "sr": 22050,
+  "all": [
+   [
+    0.95,
+    "Vor lange Zeit lebten die vier Handwerke in Frieden zusammen."
+   ],
+   [
+    0.89,
+    "Vor lange Zeit libten die vier Handwerke in Frieden zusammen."
+   ],
+   [
+    0.95,
+    "Vor lange Zeit lebten die vier Handwerke in Frieden zusammen."
+   ],
+   [
+    0.95,
+    "Vor lange Zeit lebten die vier Handwerke in Frieden zusammen."
+   ],
+   [
+    1.0,
+    "Vor langer Zeit lebten die vier Handwerke in Frieden zusammen."
+   ],
+   [
+    1.0,
+    "Vor langer Zeit lebten die vier Handwerke in Frieden zusammen."
+   ],
+   [
+    0.95,
+    "Vor lange Zeit lebten die vier Handwerke in Frieden zusammen."
+   ],
+   [
+    1.0,
+    "Vor langer Zeit lebten die vier Handwerke in Frieden zusammen."
+   ]
+  ]
+ },
+ "v06": {
+  "text": "Doch alles änderte sich, als die großen Konzerne angriffen.",
+  "spoken": "Doch alles änderte sich, als die großen Konzerne angriffen.",
+  "asr": "Doch alles änderte sich als die großen Konzerne angriffen.",
+  "score": 1.0,
+  "dur": 3.727,
+  "sr": 22050,
+  "all": [
+   [
+    0.94,
+    "Doch alles änderte sich, als die großen Konzernier angriffen."
+   ],
+   [
+    0.87,
+    "Doch alles änderte sich, als die großen Konzente angreifen."
+   ],
+   [
+    1.0,
+    "Doch alles änderte sich, als die großen Konzerne angriffen."
+   ],
+   [
+    1.0,
+    "Doch alles änderte sich als die großen Konzerne angriffen."
+   ],
+   [
+    0.94,
+    "Doch alles änderte sich, als die großen Konzerne angreifen."
+   ],
+   [
+    0.88,
+    "Doch alles änderte sich, als die großen Konzernee angreifen."
+   ],
+   [
+    0.94,
+    "Doch alles änderte sich, als die großen Konzerni angriffen."
+   ],
+   [
+    0.94,
+    "Doch alles änderte sich als die großen Konzerni-Angriffen."
+   ]
+  ]
+ },
+ "v07": {
+  "text": "Sie rissen alle Aufträge an sich. Für das kleine Handwerk blieb nichts übrig.",
+  "spoken": "Sie rissen alle Aufträge an sich. Für das kleine Handwerk blieb nichts übrig.",
+  "asr": "Sie rissen alle Aufträge an sich. Für das kleine Handwerk blieb nichts übrig.",
+  "score": 1.0,
+  "dur": 4.656,
+  "sr": 22050,
+  "all": [
+   [
+    1.0,
+    "Sie rissen alle Aufträge an sich. Für das kleine Handwerk blieb nichts übrig."
+   ],
+   [
+    1.0,
+    "Sie rissen alle Aufträge an sich. Für das kleine Handwerk blieb nichts übrig."
+   ],
+   [
+    1.0,
+    "Sie rissen alle Aufträge an sich. Für das kleine Handwerk blieb nichts übrig."
+   ],
+   [
+    1.0,
+    "Sie rissen alle Aufträge an sich. Für das kleine Handwerk blieb nichts übrig."
+   ],
+   [
+    0.96,
+    "Sie rissen alle Aufträge an sich. Für das kleine Handwerk bieb nichts übrig."
+   ],
+   [
+    1.0,
+    "Sie rissen alle Aufträge an sich. Für das kleine Handwerk blieb nichts übrig."
+   ],
+   [
+    1.0,
+    "Sie rissen alle Aufträge an sich. Für das kleine Handwerk blieb nichts übrig."
+   ],
+   [
+    0.95,
+    "Sie risten alle Aufträge an sich. Für das kleine Handwerk blieb nichts übrig."
+   ]
+  ]
+ },
+ "v08": {
+  "text": "Nur Renovio, Meister aller vier Gewerke, konnte sie aufhalten.",
+  "spoken": "Nur Renovio, Meister aller vier Gewerke, konnte sie aufhalten.",
+  "asr": "Nur Renovio, Meister aller vier Gewerke, konnte sie aufhalten.",
+  "score": 1.0,
+  "dur": 4.551,
+  "sr": 22050,
+  "all": [
+   [
+    0.94,
+    "Nur Rinovio, Meister aller vier Gewerke, konnte sie aufhalten."
+   ],
+   [
+    0.92,
+    "Nur Reno Vio meister aller vier Gewerke konnte sie aufhalten."
+   ],
+   [
+    0.83,
+    "Nur Renault VEO, Meister aller viel Gewerke, konnte sie aufhalten."
+   ],
+   [
+    0.94,
+    "Nur Rinovio, meister aller vier Gewerke, konnte sie aufhalten."
+   ],
+   [
+    1.0,
+    "Nur Renovio, Meister aller vier Gewerke, konnte sie aufhalten."
+   ],
+   [
+    1.0,
+    "Nur Renovio, meister aller vier Gewerke, konnte sie aufhalten."
+   ],
+   [
+    0.88,
+    "Nur Reno W. Ho meister aller vier Gewerke konnte sie aufhalten."
+   ],
+   [
+    0.94,
+    "Nur Renovio meister aller viel Gewerke konnte sie aufhalten."
+   ]
+  ]
+ },
+ "v09": {
+  "text": "Doch als die Welt ihn am meisten brauchte, verschwand er.",
+  "spoken": "Doch als die Welt ihn am meisten brauchte, verschwand er.",
+  "asr": "Doch als die Welt ihn am meisten brauchte, verschwand er.",
+  "score": 1.0,
+  "dur": 3.553,
+  "sr": 22050,
+  "all": [
+   [
+    1.0,
+    "Doch als die Welt ihn am meisten brauchte, verschwand er."
+   ],
+   [
+    0.95,
+    "Doch als die Welt ihn am meisten rauchte, verschwand er."
+   ],
+   [
+    0.95,
+    "Doch als die Welt ihn am meisten rauchte, verschwand er."
+   ],
+   [
+    1.0,
+    "Doch als die Welt ihn am meisten brauchte, verschwand er."
+   ],
+   [
+    1.0,
+    "Doch als die Welt ihn am meisten brauchte, verschwand er."
+   ],
+   [
+    0.95,
+    "Doch als die Welt ihn am meisten rauchte, verschwand er."
+   ],
+   [
+    0.95,
+    "Doch als die Welt ihn am meisten rauchte, verschwand er."
+   ],
+   [
+    0.95,
+    "Doch als die Welt ihn am meisten rauchte, verschwand er."
+   ]
+  ]
+ },
+ "v10": {
+  "text": "Aber jetzt ...",
+  "spoken": "Aber jetzt ...",
+  "asr": "Aber jetzt...",
+  "score": 1.0,
+  "dur": 0.824,
+  "sr": 22050,
+  "all": [
+   [
+    1.0,
+    "Aber jetzt..."
+   ],
+   [
+    1.0,
+    "Aber jetzt."
+   ],
+   [
+    1.0,
+    "Aber jetzt..."
+   ],
+   [
+    1.0,
+    "aber jetzt"
+   ],
+   [
+    1.0,
+    "Aber jetzt"
+   ],
+   [
+    1.0,
+    "Aber jetzt..."
+   ],
+   [
+    1.0,
+    "Aber jetzt"
+   ],
+   [
+    0.25,
+    "Objekt."
+   ]
+  ]
+ },
+ "v11": {
+  "text": "ist er zurück.",
+  "spoken": "ist er zurück.",
+  "asr": "ist er zurück.",
+  "score": 1.0,
+  "dur": 0.987,
+  "sr": 22050,
+  "all": [
+   [
+    1.0,
+    "ist er zurück."
+   ],
+   [
+    1.0,
+    "ist er zurück."
+   ],
+   [
+    1.0,
+    "ist er zurück."
+   ],
+   [
+    1.0,
+    "ist er zurück."
+   ],
+   [
+    1.0,
+    "ist er zurück."
+   ],
+   [
+    1.0,
+    "ist er zurück."
+   ],
+   [
+    0.54,
+    "ist der Zürich"
+   ],
+   [
+    1.0,
+    "ist er zurück."
+   ]
+  ]
+ },
+ "v12": {
+  "text": "Und er holt die Aufträge dorthin zurück, wo sie hingehören: zum Handwerk vor Ort.",
+  "spoken": "Und er holt die Aufträge dorthin zurück, wo sie hingehören: zum Handwerk vor Ort.",
+  "asr": "und er holt die Aufträge dorthin zurück, wo sie hingehören, zum Handwerk vor Ort.",
+  "score": 1.0,
+  "dur": 4.354,
+  "sr": 22050,
+  "all": [
+   [
+    0.94,
+    "und erholt die Aufträge dorthin zurück, wo sie hingehören zum Handwerk vor Ort."
+   ],
+   [
+    0.94,
+    "und erholt die Aufträge dorthin zurück, wo sie hingehören, zum Handwerk vor Ort."
+   ],
+   [
+    0.94,
+    "und erholt die Aufträge dorthin zurück, wo sie hingehören zum Handwerk vor Ort."
+   ],
+   [
+    0.94,
+    "und erholt die Aufträge dorthin zurück, wo sie hingehören zum Handwerk vor Ort."
+   ],
+   [
+    0.88,
+    "und erholt die Aufträge dorthin zurück, wo sie Hingelde hören, zum Handwerk vor Ort."
+   ],
+   [
+    0.9,
+    "und erholt die Aufgräge dorthin zurück, wo sie hingehören, zum Handwerk vor Ort."
+   ],
+   [
+    1.0,
+    "und er holt die Aufträge dorthin zurück, wo sie hingehören, zum Handwerk vor Ort."
+   ],
+   [
+    0.94,
+    "und erholt die Aufträge dorthin zurück, wo sie hingehören, zum Handwerk vor Ort."
+   ]
+  ]
+ },
+ "v13": {
+  "text": "Renovio. Lokales Handwerk, direkter Kontakt.",
+  "spoken": "Renovio: lokales Handwerk, direkter Kontakt.",
+  "asr": "Renovio, lokales Handwerk, direkter Kontakt.",
+  "score": 1.0,
+  "dur": 3.286,
+  "sr": 22050,
+  "all": [
+   [
+    1.0,
+    "Renovio - lokales Handwerk, direkter Kontakt."
+   ],
+   [
+    1.0,
+    "Renovio, lokales Handwerk, direkter Kontakt."
+   ],
+   [
+    0.7,
+    "Ein Video, lokales Handwerk, direkt der Kontakt."
+   ],
+   [
+    0.89,
+    "Renovio, Vokales Handwerk, direkter Kontakt."
+   ],
+   [
+    0.83,
+    "Rai Nuvio - lokales Handwerk, direkter Kontakt."
+   ],
+   [
+    1.0,
+    "Renovio, lokales Handwerk, direkter Kontakt."
+   ],
+   [
+    0.72,
+    "Einowiew - Lokales Handwerk direkt der Kontakt."
+   ],
+   [
+    0.75,
+    "Reno Vio, Vokales Handwerk, direkter Kontakt."
+   ]
+  ]
+ }
+}
