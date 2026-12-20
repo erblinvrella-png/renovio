@@ -29,6 +29,18 @@ LINES = {
     "v13": ("Renovio. Lokales Handwerk, direkter Kontakt.", []),
 }
 
+# Sprechpausen, die Bild und Ton steuern: je Zeile die Woerter, nach denen die Pause kommt.
+# Eine natuerliche Stimme atmet auch an anderen Stellen; gewaehlt wird deshalb je Wort die
+# gemessene Pause, die der Schaetzung (Anteil am Text) am naechsten liegt.
+PAUSEN = {
+    "v06": ["sich,"],
+    "v07": ["sich."],
+    "v08": ["Renovio,", "Handwerke,"],
+    "v09": ["brauchte,"],
+    "v12": ["zurück,"],
+    "v13": ["Renovio.", "Handwerk,"],
+}
+
 # Untertitel-Text je Teil (muss zur Anzahl der Teilungen passen)
 CAPTION_PARTS = {
     "v06": ["Doch alles änderte sich,", "als die großen Konzerne angriffen."],
@@ -59,8 +71,25 @@ def analyse(path):
     return {"len": len(x) / sr, "on": on, "off": off, "gaps": gaps, "sr": sr}
 
 
+def pausen_waehlen(a, text, woerter):
+    """Waehlt fuer jedes Wort die gemessene Pause, die der Schaetzung nach Zeichenanteil am naechsten liegt."""
+    out = []
+    for w in woerter:
+        frac = (text.index(w) + len(w)) / len(text)
+        est = a["on"] + frac * (a["off"] - a["on"])
+        if not a["gaps"]:
+            raise SystemExit(f"keine Sprechpause gefunden (erwartet nach '{w}')")
+        out.append(min(a["gaps"], key=lambda g: abs((g[0] + g[1]) / 2 - est)))
+    if len(set(out)) != len(out):
+        raise SystemExit(f"zwei erwartete Pausen fallen auf dieselbe Stelle: {woerter}")
+    return out
+
+
 def main():
     A = {k: analyse(os.path.join(HERE, "stimme", f"{k}.wav")) for k in LINES}
+    for k, a in A.items():
+        a["alle_pausen"] = a["gaps"]
+        a["gaps"] = pausen_waehlen(a, LINES[k][0], PAUSEN[k]) if k in PAUSEN else []
     voice = {}
 
     def place(k, speech_on):
@@ -84,9 +113,9 @@ def main():
         place(k, g + 0.5)
     ev["ring"] = 10.4
     # 2) Frieden
-    place("v05", 11.2)
-    # 3) Die Konzerne greifen an
-    v6 = place("v06", 15.9)
+    v5 = place("v05", 11.2)
+    # 3) Die Konzerne greifen an (spaetestens 0,6 s nach dem Ende von v05)
+    v6 = place("v06", max(15.9, v5["off"] + 0.6))
     ev["turn"] = v6["on"]
     ev["rise"] = v6["gaps"][0][1]  # "als die großen Konzerne …"
     ev["attack"] = round(v6["off"] + 0.12, 3)

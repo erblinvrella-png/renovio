@@ -676,11 +676,12 @@ def voice():
         x = fade(x[a:b], 0.01, 0.06)
         act = x[np.abs(x) > 0.02]
         x = x / (np.sqrt(np.mean(act ** 2)) + 1e-9) * 10 ** (-20 / 20)
-        # Klang: etwas waermer und weniger "nasal" als das Rohsignal, dazu Praesenz fuer die Verstaendlichkeit
+        # Klang: die Stimme ist schon warm und hauchig; etwas weniger Druck in den tiefen Mitten,
+        # mehr Klarheit bei 2,5 kHz, Zischlaute bei 6,5 kHz etwas weicher
         x = filt(x, "hp", 85, order=2)
-        x = filt(x, "ls", 220, 0.7, 2.0)
-        x = filt(x, "peak", 1300, 0.8, -2.0)
-        x = filt(x, "peak", 4800, 1.0, 2.0)
+        x = filt(x, "peak", 300, 1.0, -1.5)
+        x = filt(x, "peak", 2500, 1.0, 1.5)
+        x = filt(x, "peak", 6500, 1.2, -2.0)
         x = filt(x, "hs", 9000, 0.7, 1.0)
         # sanfter Kompressor
         env = np.sqrt(filt(x ** 2, "lp", 12, order=2).clip(1e-12))

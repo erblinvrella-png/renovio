@@ -1,6 +1,6 @@
 # Renovio – Werbevideo „Die Rückkehr“
 
-Ein Werbevideo (60 s) für Renovio im Stil eines epischen Serien-Intros:
+Ein Werbevideo (62 s) für Renovio im Stil eines epischen Serien-Intros:
 Die vier Gewerke (Sanitär, Fliesenleger, Maler, Elektriker) lebten in Frieden,
 bis die großen Konzerne alle Aufträge an sich rissen. Renovio, die letzte Hoffnung,
 verschwand. Und jetzt ist er zurück und holt die Aufträge zum Handwerk vor Ort zurück.
@@ -15,7 +15,8 @@ damit das Video auch ohne Ton funktioniert.
 
 ## Sprechertext
 
-Ruhige, warme Erzählerin mit Pausen und Hall, wie bei einem Serien-Intro.
+Warme, gefühlvolle Erzählerin: geheimnisvoll am Anfang, traurig beim Verschwinden, stolz bei der Rückkehr.
+Mit Pausen und Hall wie bei einem Serien-Intro.
 
 | Zeit | Text |
 | --- | --- |
@@ -24,10 +25,10 @@ Ruhige, warme Erzählerin mit Pausen und Hall, wie bei einem Serien-Intro.
 | 0:15 | Doch alles änderte sich, als die großen Konzerne angriffen. |
 | 0:20 | Sie rissen alle Aufträge an sich. Für das kleine Handwerk blieb nichts übrig. |
 | 0:26 | Nur Renovio, Meister aller vier Handwerke, konnte sie aufhalten. |
-| 0:31 | Doch als die Welt ihn am meisten brauchte, verschwand er. |
-| 0:39 | Aber jetzt … ist er zurück. |
+| 0:32 | Doch als die Welt ihn am meisten brauchte, verschwand er. |
+| 0:40 | Aber jetzt … ist er zurück. |
 | 0:45 | Und er holt die Aufträge dorthin zurück, wo sie hingehören: zum Handwerk vor Ort. |
-| 0:51 | Renovio. Lokales Handwerk, direkter Kontakt. |
+| 0:52 | Renovio. Lokales Handwerk, direkter Kontakt. |
 
 ## Rechte
 
@@ -35,10 +36,12 @@ Es werden keine Musik, Töne, Stimmen, Figuren, Namen oder Logos aus bestehenden
 oder Filmen verwendet. Die Erzählweise ist an epische Serien-Intros angelehnt, Melodien,
 Text und Grafik sind eigenständig.
 
-- **Stimme:** KI-Sprecherin, offline erzeugt mit [Supertonic 3](https://huggingface.co/Supertone/supertonic-3)
-  von Supertone (Modell-Lizenz OpenRAIL-M, Code MIT), Sprecherin Nr. 1 (`sid 1`).
-  Es ist keine Nachbildung einer echten Person. OpenRAIL-M erlaubt auch kommerzielle Nutzung,
-  schließt aber bestimmte Verwendungen aus (z. B. Täuschung oder Rechtsverstöße). Die Details stehen in der Lizenz.
+- **Stimme:** KI-Sprecherin, offline erzeugt mit Qwen3-TTS vom Qwen-Team (Alibaba Cloud), Modelle
+  [`Qwen3-TTS-12Hz-1.7B-VoiceDesign`](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign) und
+  [`Qwen3-TTS-12Hz-1.7B-Base`](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base), Lizenz Apache 2.0
+  (kommerzielle Nutzung erlaubt). Die Stimme wurde aus einer reinen Textbeschreibung entworfen.
+  Sie ist keine Nachbildung einer echten Person, und es wurde keine echte Stimme geklont.
+  Den Klon-Modus nutzt das Projekt nur mit der selbst entworfenen Stimme, damit sie in allen Zeilen gleich klingt.
 - **Musik:** echte Instrumentenaufnahmen aus „Versilian Studios Chamber Orchestra 2 – Community Edition“
   ([VSCO-2-CE](https://github.com/sgossner/VSCO-2-CE), CC0 1.0, gemeinfrei). Sie sind in `ton.py`
   Note für Note neu komponiert: Streicher, Harfe, Flöte, Horn, Pauken, Gong, Becken, große Trommel,
@@ -51,7 +54,8 @@ Text und Grafik sind eigenständig.
 | Datei | Aufgabe |
 | --- | --- |
 | `stimme/v01.wav … v13.wav` | die 13 Sprecherzeilen (je Zeile die beste von mehreren Aufnahmen, mit zwei Spracherkennern geprüft: `stimme/asr-check.json`) |
-| `zeitplan.py` | misst Einsätze und Pausen der Sprachaufnahmen und legt daraus den Zeitplan fest → `cues.json` / `cues.js` |
+| `stimme-ki/` | so ist die Stimme entstanden: Beschreibung und Texte, Entwurf, Klon, Referenzstimme, gewählte Aufnahmen, Schnitt (siehe unten) |
+| `zeitplan.py` | misst Einsätze und Pausen der Sprachaufnahmen und legt daraus den Zeitplan fest → `cues.json` / `cues.js` (zusätzliche Atempausen der Sprecherin verschieben nichts) |
 | `orchester.py` | einfacher Sampler: spielt die Instrumentenaufnahmen in jeder Tonhöhe und Länge |
 | `ton.py` | Partitur, Geräusche und Mischung zum Zeitplan, mit der Stimme → `build/ton.wav` (−14 LUFS) |
 | `samples.txt` | Liste der benötigten Instrumentenaufnahmen (für den Download unten) |
@@ -89,16 +93,34 @@ Einzelne Testbilder: `node render.cjs --w 1920 --h 1080 --times 6.7,27.9,50.6 --
 
 ## Wie die Stimme entstanden ist
 
-Supertonic 3 über sherpa-onnx (`sherpa-onnx-supertonic-3-tts-int8-2026-05-11`), Sprecherin `sid 1`,
-Sprache `de`, 32 Schritte, Tempo 0,92. Je Zeile wurden mehrere Aufnahmen erzeugt und mit
-Whisper small und Whisper large-v3-turbo geprüft. Ein paar Kniffe:
+Mit Qwen3-TTS, offline auf der CPU (rund 7 s Rechenzeit pro Sekunde Sprache mit 4 Kernen). Alles liegt in `stimme-ki/`:
 
-- „Fliese.“ und „Farbe.“ wurden als „Die Fliese.“ / „Die Farbe.“ gesprochen und der Artikel danach
-  abgeschnitten, weil die einzelnen Wörter sonst undeutlich klangen.
-- In Zeile 8 steht im Eingabetext „fier“ statt „vier“, sonst klang es wie „wir“.
-- Den Slogan spricht das Modell allein fast englisch („Director Contact“). Er stammt deshalb aus dem
-  Satz „Das ist Renovio. Lokales Handwerk, direkter Kontakt.“ und wurde hinter das „Renovio.“ gesetzt.
-- Das Modell macht an Kommas kaum Pausen. Die Pausen sind nachträglich verlängert.
+1. **Entwurf** (`entwurf.py`): Das VoiceDesign-Modell erzeugt die Stimme aus einer Beschreibung
+   (`zeilen.py`, `PERSONA`: junge Frau, warm, leicht hauchig, nah am Mikrofon, ruhig erzählend) plus einer
+   Stimmung je Zeile (z. B. „traurig, ‚verschwand er‘ fast geflüstert“). Eine dieser Aufnahmen ist die
+   Referenzstimme (`referenz.wav`, Seed 1001).
+2. **Klon** (`klon.py`): Das Base-Modell spricht alle Zeilen mit genau dieser Referenzstimme, damit die Sprecherin
+   überall gleich klingt. Je Zeile 2 bis 4 Aufnahmen (Seeds über `SEED_BASE`: 2000, 3000, 4000).
+3. **Auswahl** (`wahl.json`): je Zeile die Aufnahme, die Whisper small und Whisper large-v3-turbo fehlerfrei verstehen,
+   die der Referenz am ähnlichsten klingt, die Pausen an den richtigen Stellen hat und deren Satzmelodie am Ende fällt.
+4. **Schnitt** (`zeilen_bauen.py`): „Wasser. … Fliese. … Farbe. … Strom.“ und „Aber jetzt … ist er zurück.“ sind je
+   eine Aufnahme und werden an den Pausen in Zeilen geteilt.
+
+Einen Satz ändern, mit derselben Stimme:
+
+```bash
+pip install torch torchaudio transformers==4.57.3 accelerate librosa soundfile einops onnxruntime sox
+pip install --no-deps qwen-tts
+cd werbevideo/stimme-ki
+# Text in zeilen.py ändern, dann z. B. drei neue Aufnahmen von Zeile 5
+# (der Satz in Anführungszeichen ist das, was in referenz.wav gesprochen wird):
+SEED_BASE=5000 python klon.py takes/k5 3 referenz.wav "Und er holt die Aufträge dorthin zurück, wo sie hingehören: zum Handwerk vor Ort." v05
+# die beste in wahl.json eintragen (z. B. "v05": "k5/v05_t1"), dann:
+python3 zeilen_bauen.py takes ../stimme
+```
+
+Danach `zeitplan.py`, `ton.py` und `render.cjs` wie oben. Die Takes der fertigen Fassung liegen nicht im Repository,
+nur die geschnittenen Zeilen in `stimme/`.
 
 ## Eigene Stimme verwenden
 

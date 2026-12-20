@@ -1105,7 +1105,8 @@
     });
     // Titel
     const TY = PORT ? CY + 330 * U : CY + 300 * U;
-    const ts = PORT ? 74 * U : 70 * U;
+    // Hochformat: kleiner, damit „… IST ER ZURÜCK.“ nicht unter die Buttons am rechten Rand (TikTok/Reels) läuft
+    const ts = PORT ? 60 * U : 70 * U;
     const a10 = prog(t, V.v10.on - 0.05, V.v10.on + 0.3) * (1 - prog(t, V.v11.on - 0.25, V.v11.on - 0.05));
     if (a10 > 0) text('ABER JETZT …', CX, TY, { family: 'Cinzel', weight: 700, size: ts, spacing: 0.12, alpha: a10, blur: (1 - prog(t, V.v10.on - 0.05, V.v10.on + 0.3)) * 12 * U, shadow: 'rgba(239,74,67,0.6)', shadowBlur: 30 * U });
     const a11 = prog(t, V.v11.on - 0.05, V.v11.on + 0.25) * (t < E.impact - 0.18 ? 1 : 0);
