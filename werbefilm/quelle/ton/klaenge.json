@@ -1,0 +1,6434 @@
+[
+{
+"id": "372715",
+"set": "dev",
+"inst": "Cello Section - tight pizzicato",
+"title": "Cello Section - tight pizzicato - D3 (pizzT_D2_v1_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 50.0
+},
+{
+"id": "374378",
+"set": "dev",
+"inst": "Viola Section - pizzicato",
+"title": "Viola Section - pizzicato - F#3 (ViolaEns_pizz_G2_v1_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 54.92
+},
+{
+"id": "373879",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - C4 (LLVln_Pizz_C4_f_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 59.82
+},
+{
+"id": "375551",
+"set": "dev",
+"inst": "Gong",
+"title": "Gong (gong_scrape_2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "372639",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - F#3 (PSBassoon_G2_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 54.98
+},
+{
+"id": "372634",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - D#3 (PSBassoon_D#2_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 51.02
+},
+{
+"id": "372720",
+"set": "dev",
+"inst": "Cello Section - tight pizzicato",
+"title": "Cello Section - tight pizzicato - E#5 (pizzT_F4_v1_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 77.16
+},
+{
+"id": "374493",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - C5 (VlnEns_Pizz_C4_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 71.98
+},
+{
+"id": "374492",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - B5 (VlnEns_Pizz_B4_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 82.9
+},
+{
+"id": "375544",
+"set": "dev",
+"inst": "Gong",
+"title": "Gong (gong_hit_ppp.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "375709",
+"set": "dev",
+"inst": "Ratchet",
+"title": "Ratchet (ratchet2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "373574",
+"set": "dev",
+"inst": "Harp",
+"title": "Harp - D7 (KSHarp_D7_f.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 97.92
+},
+{
+"id": "373577",
+"set": "dev",
+"inst": "Marimba",
+"title": "Marimba - B3 (Marimba_hit_Outrigger_B2_loud_01.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 59.0
+},
+{
+"id": "372628",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - A#1 (PSBassoon_A#0_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 34.06
+},
+{
+"id": "372624",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - E4 (PSBassoon_E3_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 64.0
+},
+{
+"id": "373338",
+"set": "dev",
+"inst": "Flute - staccato",
+"title": "Flute - staccato - E6 (LDFlute_stac_E5_v3_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 87.92
+},
+{
+"id": "374571",
+"set": "dev",
+"inst": "Violin Section - spiccato",
+"title": "Violin Section - spiccato - D4 (VlnEns_Spic_D3_v2_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 62.02
+},
+{
+"id": "374489",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - A3 (VlnEns_Pizz_A2_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 57.04
+},
+{
+"id": "372760",
+"set": "dev",
+"inst": "Cello Section - tight pizzicato",
+"title": "Cello Section - tight pizzicato - F#2 (pizzT_G1_v2_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 43.1
+},
+{
+"id": "375533",
+"set": "dev",
+"inst": "Gong",
+"title": "Gong (gong_hit_mf.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "373569",
+"set": "dev",
+"inst": "Harp",
+"title": "Harp - E#2 (KSHarp_F2_mf.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 40.92
+},
+{
+"id": "373889",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - A5 (LLVln_Pizz_A5_p_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 80.96
+},
+{
+"id": "372862",
+"set": "dev",
+"inst": "Cello Section - tremolo",
+"title": "Cello Section - tremolo - E#3 (trem_F2_v2_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 53.22
+},
+{
+"id": "372806",
+"set": "dev",
+"inst": "Cello Section - spiccato",
+"title": "Cello Section - spiccato - D3 (spic_D2_v2_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 50.0
+},
+{
+"id": "375696",
+"set": "dev",
+"inst": "Log Drum",
+"title": "Log Drum (slitdrum3_mp_3.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "372771",
+"set": "dev",
+"inst": "Cello Section - spiccato",
+"title": "Cello Section - spiccato - E#3 (spic_F2_v1_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 53.12
+},
+{
+"id": "372772",
+"set": "dev",
+"inst": "Cello Section - spiccato",
+"title": "Cello Section - spiccato - E#5 (spic_F4_v1_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 77.12
+},
+{
+"id": "373914",
+"set": "dev",
+"inst": "Timpani",
+"title": "Timpani - F2 (Timpani1_Hit_v3_rr1_Sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 41.4
+},
+{
+"id": "373895",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - F#5 (LLVln_Pizz_G5_p_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 79.0
+},
+{
+"id": "373891",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - C5 (LLVln_Pizz_C5_p_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 71.9
+},
+{
+"id": "373898",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - A5 (LLVln_Pizz_A5_f_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 80.94
+},
+{
+"id": "372850",
+"set": "dev",
+"inst": "Cello Section - tremolo",
+"title": "Cello Section - tremolo - E#5 (trem_F4_v1_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 77.0
+},
+{
+"id": "372854",
+"set": "dev",
+"inst": "Cello Section - tremolo",
+"title": "Cello Section - tremolo - B3 (trem_B2_v2_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 59.2
+},
+{
+"id": "373557",
+"set": "dev",
+"inst": "Harp",
+"title": "Harp - A6 (KSHarp_A6_mf.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 92.82
+},
+{
+"id": "375537",
+"set": "dev",
+"inst": "Gong",
+"title": "Gong (gong_hit_mp.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "375530",
+"set": "dev",
+"inst": "Gong",
+"title": "Gong (gong_hit_ff.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "374523",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - A4 (VlnEns_Pizz_A3_v2_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 69.08
+},
+{
+"id": "374527",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - D4 (VlnEns_Pizz_D3_v2_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 62.02
+},
+{
+"id": "374525",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - B5 (VlnEns_Pizz_B4_v2_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 83.02
+},
+{
+"id": "372805",
+"set": "dev",
+"inst": "Cello Section - spiccato",
+"title": "Cello Section - spiccato - C4 (spic_C3_v2_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 60.04
+},
+{
+"id": "372663",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - F#4 (PSBassoon_G3_v2_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 67.0
+},
+{
+"id": "373365",
+"set": "dev",
+"inst": "Glockenspiel",
+"title": "Glockenspiel - C6 (glock_medium_C6.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 96.16
+},
+{
+"id": "373367",
+"set": "dev",
+"inst": "Glockenspiel",
+"title": "Glockenspiel - F#4 (glock_medium_G4.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 79.08
+},
+{
+"id": "375514",
+"set": "dev",
+"inst": "Cymbals",
+"title": "Cymbals (susp_hit_softmall_f.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "375511",
+"set": "dev",
+"inst": "Cymbals",
+"title": "Cymbals (susp_hit_metal_2_ff_2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "375398",
+"set": "dev",
+"inst": "Snare",
+"title": "Snare (snare1_rimshot_mf.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "374348",
+"set": "dev",
+"inst": "Viola Section - pizzicato",
+"title": "Viola Section - pizzicato - C3 (ViolaEns_pizz_C2_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 48.04
+},
+{
+"id": "372647",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - E4 (PSBassoon_E3_v1_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 63.98
+},
+{
+"id": "373939",
+"set": "dev",
+"inst": "Timpani",
+"title": "Timpani - rolls - C#3 (Timpani3_Roll_v3_rr1_Sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 49.14
+},
+{
+"id": "373935",
+"set": "dev",
+"inst": "Timpani",
+"title": "Timpani - E3 (Timpani4_Hit_v4_rr2_Sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 52.54
+},
+{
+"id": "375411",
+"set": "dev",
+"inst": "Snare",
+"title": "Snare (snare2_nosnare_ff_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "374501",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - A4 (VlnEns_Pizz_A3_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 69.18
+},
+{
+"id": "373866",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - A4 (LLVln_Pizz_A4_p_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 68.98
+},
+{
+"id": "373368",
+"set": "dev",
+"inst": "Glockenspiel",
+"title": "Glockenspiel - F#5 (glock_medium_G5.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 91.12
+},
+{
+"id": "372819",
+"set": "dev",
+"inst": "Cello Section - vibrato sustain",
+"title": "Cello Section - vibrato sustain - D3 (susvib_D2_v1_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 50.08
+},
+{
+"id": "373922",
+"set": "dev",
+"inst": "Timpani",
+"title": "Timpani - F3 (Timpani5_Hit_v4_rr1_Sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 52.9
+},
+{
+"id": "374512",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - A4 (VlnEns_Pizz_A3_v1_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 68.98
+},
+{
+"id": "375704",
+"set": "dev",
+"inst": "Maraca",
+"title": "Maraca (maraca3.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "375703",
+"set": "dev",
+"inst": "Maraca",
+"title": "Maraca (maraca2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "372808",
+"set": "dev",
+"inst": "Cello Section - spiccato",
+"title": "Cello Section - spiccato - E2 (spic_E1_v2_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 40.04
+},
+{
+"id": "374462",
+"set": "dev",
+"inst": "Viola Section - vibrato sustain",
+"title": "Viola Section - vibrato sustain - E#4 (ViolaEns_susvib_F3_v2_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 64.96
+},
+{
+"id": "372718",
+"set": "dev",
+"inst": "Cello Section - tight pizzicato",
+"title": "Cello Section - tight pizzicato - E4 (pizzT_E3_v1_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 63.98
+},
+{
+"id": "372976",
+"set": "dev",
+"inst": "Clarinet - staccato",
+"title": "Clarinet - staccato - A#4 (DCClar_stac_A#3_v3_rr1_sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 69.88
+},
+{
+"id": "375613",
+"set": "dev",
+"inst": "Cowbell",
+"title": "Cowbell (cowbell_ff_2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "373942",
+"set": "dev",
+"inst": "Timpani",
+"title": "Timpani - rolls - F3 (Timpani5_Roll_v4_rr1_Sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 54.14
+},
+{
+"id": "375722",
+"set": "dev",
+"inst": "Tambourine",
+"title": "Tambourine (tambourine_shake.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "373919",
+"set": "dev",
+"inst": "Timpani",
+"title": "Timpani - A#2 (Timpani2_Hit_v4_rr1_Sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 46.74
+},
+{
+"id": "372799",
+"set": "dev",
+"inst": "Cello Section - spiccato",
+"title": "Cello Section - spiccato - F#2 (spic_G1_v1_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 43.0
+},
+{
+"id": "373319",
+"set": "dev",
+"inst": "Flute - staccato",
+"title": "Flute - staccato - C5 (LDFlute_stac_C4_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 72.0
+},
+{
+"id": "373585",
+"set": "dev",
+"inst": "Marimba",
+"title": "Marimba - F#3 (Marimba_hit_Outrigger_G2_loud_01.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 54.96
+},
+{
+"id": "372802",
+"set": "dev",
+"inst": "Cello Section - spiccato",
+"title": "Cello Section - spiccato - B2 (spic_B1_v2_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 47.08
+},
+{
+"id": "374454",
+"set": "dev",
+"inst": "Viola Section - vibrato sustain",
+"title": "Viola Section - vibrato sustain - B5 (ViolaEns_susvib_B4_v2_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 82.86
+},
+{
+"id": "372710",
+"set": "dev",
+"inst": "Cello Section - tight pizzicato",
+"title": "Cello Section - tight pizzicato - A3 (pizzT_A2_v1_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 57.02
+},
+{
+"id": "373004",
+"set": "dev",
+"inst": "Clarinet - staccato",
+"title": "Clarinet - staccato - E#4 (DCClar_stac_F3_v2_rr2_sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 64.8
+},
+{
+"id": "374507",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - E5 (VlnEns_Pizz_E4_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 76.04
+},
+{
+"id": "374701",
+"set": "dev",
+"inst": "Xylophone",
+"title": "Xylophone - C6 (Xylo_Medium_C6_ff_01_far.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 96.16
+},
+{
+"id": "372722",
+"set": "dev",
+"inst": "Cello Section - tight pizzicato",
+"title": "Cello Section - tight pizzicato - F#4 (pizzT_G3_v1_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 67.02
+},
+{
+"id": "375499",
+"set": "dev",
+"inst": "Cymbals",
+"title": "Cymbals (crash_hit_pp_loose.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "373906",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - F#3 (LLVln_Pizz_G3_f_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 54.94
+},
+{
+"id": "372655",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - C4 (PSBassoon_C3_v2_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 60.02
+},
+{
+"id": "372641",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - A2 (PSBassoon_A1_v1_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 44.96
+},
+{
+"id": "372643",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - C3 (PSBassoon_C2_v1_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 48.0
+},
+{
+"id": "373925",
+"set": "dev",
+"inst": "Timpani",
+"title": "Timpani - C#3 (Timpani3_Hit_v1_rr2_Sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 49.44
+},
+{
+"id": "374558",
+"set": "dev",
+"inst": "Violin Section - spiccato",
+"title": "Violin Section - spiccato - B5 (VlnEns_Spic_B4_v1_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 82.94
+},
+{
+"id": "374496",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - E5 (VlnEns_Pizz_E4_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 75.84
+},
+{
+"id": "374490",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - A4 (VlnEns_Pizz_A3_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 68.98
+},
+{
+"id": "373244",
+"set": "dev",
+"inst": "F Horn - sustain",
+"title": "F Horn - sustain - C2 (MOHorn_sus_C1_v1_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 35.92
+},
+{
+"id": "373336",
+"set": "dev",
+"inst": "Flute - staccato",
+"title": "Flute - staccato - C6 (LDFlute_stac_C5_v3_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 83.96
+},
+{
+"id": "373945",
+"set": "dev",
+"inst": "Timpani",
+"title": "Timpani - rolls - C#3 (Timpani3_Roll_v5_rr1_Sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 49.92
+},
+{
+"id": "372971",
+"set": "dev",
+"inst": "Clarinet - staccato",
+"title": "Clarinet - staccato - E#3 (DCClar_stac_F2_v2_rr1_sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 52.7
+},
+{
+"id": "375450",
+"set": "dev",
+"inst": "Snare",
+"title": "Snare (snare3_rimshot_f_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "372794",
+"set": "dev",
+"inst": "Cello Section - spiccato",
+"title": "Cello Section - spiccato - D5 (spic_D4_v1_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 74.08
+},
+{
+"id": "372650",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - F#4 (PSBassoon_G3_v1_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 67.0
+},
+{
+"id": "372736",
+"set": "dev",
+"inst": "Cello Section - tight pizzicato",
+"title": "Cello Section - tight pizzicato - A3 (pizzT_A2_v1_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 57.0
+},
+{
+"id": "374373",
+"set": "dev",
+"inst": "Viola Section - pizzicato",
+"title": "Viola Section - pizzicato - D4 (ViolaEns_pizz_D3_v1_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 61.94
+},
+{
+"id": "373878",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - A6 (LLVln_Pizz_A6_f_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 92.72
+},
+{
+"id": "372852",
+"set": "dev",
+"inst": "Cello Section - tremolo",
+"title": "Cello Section - tremolo - F#4 (trem_G3_v1_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 66.88
+},
+{
+"id": "372635",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - D2 (PSBassoon_D1_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 38.0
+},
+{
+"id": "372636",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - E3 (PSBassoon_E2_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 52.02
+},
+{
+"id": "372630",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - A3 (PSBassoon_A2_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 57.0
+},
+{
+"id": "372632",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - C4 (PSBassoon_C3_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 60.02
+},
+{
+"id": "375626",
+"set": "dev",
+"inst": "Windchimes",
+"title": "Windchimes (windchimes_asc1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "374443",
+"set": "dev",
+"inst": "Viola Section - vibrato sustain",
+"title": "Viola Section - vibrato sustain - C5 (ViolaEns_susvib_C4_v1_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 71.96
+},
+{
+"id": "373783",
+"set": "dev",
+"inst": "Solo Violin - tremolo",
+"title": "Solo Violin - tremolo - C6 (LLVln_trem_C5_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 84.0
+},
+{
+"id": "374497",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - F4 (VlnEns_Pizz_F#3_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 65.84
+},
+{
+"id": "374495",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - D6 (VlnEns_Pizz_D5_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 86.04
+},
+{
+"id": "374494",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - D4 (VlnEns_Pizz_D3_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 62.08
+},
+{
+"id": "372739",
+"set": "dev",
+"inst": "Cello Section - tight pizzicato",
+"title": "Cello Section - tight pizzicato - C2 (pizzT_C1_v1_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 36.02
+},
+{
+"id": "374522",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - A3 (VlnEns_Pizz_A2_v2_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 56.96
+},
+{
+"id": "374386",
+"set": "dev",
+"inst": "Viola Section - pizzicato",
+"title": "Viola Section - pizzicato - E3 (ViolaEns_pizz_E2_v2_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 52.06
+},
+{
+"id": "375540",
+"set": "dev",
+"inst": "Gong",
+"title": "Gong (gong_hit_p_2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "375548",
+"set": "dev",
+"inst": "Gong",
+"title": "Gong (gong_roll_medium_f.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "373571",
+"set": "dev",
+"inst": "Harp",
+"title": "Harp - E#6 (KSHarp_F6_mf.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 88.94
+},
+{
+"id": "373575",
+"set": "dev",
+"inst": "Harp",
+"title": "Harp - E1 (KSHarp_E1_f.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 27.76
+},
+{
+"id": "373579",
+"set": "dev",
+"inst": "Marimba",
+"title": "Marimba - C3 (Marimba_hit_Outrigger_C2_loud_01.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 47.96
+},
+{
+"id": "372622",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - C5 (PSBassoon_C4_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 72.0
+},
+{
+"id": "372989",
+"set": "dev",
+"inst": "Clarinet - staccato",
+"title": "Clarinet - staccato - D3 (DCClar_stac_D2_v1_rr2_sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 49.76
+},
+{
+"id": "373580",
+"set": "dev",
+"inst": "Marimba",
+"title": "Marimba - C5 (Marimba_hit_Outrigger_C4_loud_01.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 72.04
+},
+{
+"id": "373582",
+"set": "dev",
+"inst": "Marimba",
+"title": "Marimba - E#2 (Marimba_hit_Outrigger_F1_loud_01.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 40.88
+},
+{
+"id": "373875",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - A3 (LLVln_Pizz_A3_f_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 56.94
+},
+{
+"id": "373876",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - A4 (LLVln_Pizz_A4_f_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 68.96
+},
+{
+"id": "373870",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - E4 (LLVln_Pizz_E4_p_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 63.88
+},
+{
+"id": "375531",
+"set": "dev",
+"inst": "Gong",
+"title": "Gong (gong_hit_ff_hard.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "373562",
+"set": "dev",
+"inst": "Harp",
+"title": "Harp - C3 (KSHarp_C3_mf.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 48.0
+},
+{
+"id": "373567",
+"set": "dev",
+"inst": "Harp",
+"title": "Harp - E3 (KSHarp_E3_mf.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 51.96
+},
+{
+"id": "375721",
+"set": "dev",
+"inst": "Tambourine",
+"title": "Tambourine (tambourine_down_8.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "373886",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - F#5 (LLVln_Pizz_G5_f_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 79.0
+},
+{
+"id": "373880",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - C5 (LLVln_Pizz_C5_f_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 72.04
+},
+{
+"id": "372769",
+"set": "dev",
+"inst": "Cello Section - spiccato",
+"title": "Cello Section - spiccato - E2 (spic_E1_v1_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 40.04
+},
+{
+"id": "372775",
+"set": "dev",
+"inst": "Cello Section - spiccato",
+"title": "Cello Section - spiccato - A3 (spic_A2_v2_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 57.0
+},
+{
+"id": "372776",
+"set": "dev",
+"inst": "Cello Section - spiccato",
+"title": "Cello Section - spiccato - B2 (spic_B1_v2_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 47.1
+},
+{
+"id": "372777",
+"set": "dev",
+"inst": "Cello Section - spiccato",
+"title": "Cello Section - spiccato - B4 (spic_B3_v2_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 70.98
+},
+{
+"id": "374606",
+"set": "dev",
+"inst": "Violin Section - tremolo",
+"title": "Violin Section - tremolo - E5 (VlnEns_Trem_E4_v1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 76.02
+},
+{
+"id": "373911",
+"set": "dev",
+"inst": "Timpani",
+"title": "Timpani - C#3 (Timpani3_Hit_v1_rr1_Sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 49.44
+},
+{
+"id": "373910",
+"set": "dev",
+"inst": "Timpani",
+"title": "Timpani - A#2 (Timpani2_Hit_v1_rr1_Sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 46.68
+},
+{
+"id": "373892",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - E4 (LLVln_Pizz_E4_p_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 63.88
+},
+{
+"id": "372855",
+"set": "dev",
+"inst": "Cello Section - tremolo",
+"title": "Cello Section - tremolo - B4 (trem_B3_v2_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 70.94
+},
+{
+"id": "372857",
+"set": "dev",
+"inst": "Cello Section - tremolo",
+"title": "Cello Section - tremolo - C4 (trem_C3_v2_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 60.08
+},
+{
+"id": "374529",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - E5 (VlnEns_Pizz_E4_v2_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 75.92
+},
+{
+"id": "374524",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - B3 (VlnEns_Pizz_B2_v2_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 59.06
+},
+{
+"id": "372749",
+"set": "dev",
+"inst": "Cello Section - tight pizzicato",
+"title": "Cello Section - tight pizzicato - A3 (pizzT_A2_v2_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 57.0
+},
+{
+"id": "372744",
+"set": "dev",
+"inst": "Cello Section - tight pizzicato",
+"title": "Cello Section - tight pizzicato - E4 (pizzT_E3_v1_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 64.02
+},
+{
+"id": "373796",
+"set": "dev",
+"inst": "Solo Violin - tremolo",
+"title": "Solo Violin - tremolo - C6 (LLVln_trem_C5_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 84.04
+},
+{
+"id": "373342",
+"set": "dev",
+"inst": "Flute - staccato",
+"title": "Flute - staccato - A6 (LDFlute_stac_A5_v1_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 92.98
+},
+{
+"id": "374538",
+"set": "dev",
+"inst": "Violin Section - spiccato",
+"title": "Violin Section - spiccato - D4 (VlnEns_Spic_D3_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 61.88
+},
+{
+"id": "374404",
+"set": "dev",
+"inst": "Viola Section - spiccato",
+"title": "Viola Section - spiccato - B3 (Violas_spic_B2_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 59.04
+},
+{
+"id": "372860",
+"set": "dev",
+"inst": "Cello Section - tremolo",
+"title": "Cello Section - tremolo - E2 (trem_E1_v2_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 40.14
+},
+{
+"id": "372756",
+"set": "dev",
+"inst": "Cello Section - tight pizzicato",
+"title": "Cello Section - tight pizzicato - E2 (pizzT_E1_v2_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 40.08
+},
+{
+"id": "373933",
+"set": "dev",
+"inst": "Timpani",
+"title": "Timpani - A#2 (Timpani2_Hit_v4_rr2_Sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 46.58
+},
+{
+"id": "373932",
+"set": "dev",
+"inst": "Timpani",
+"title": "Timpani - F3 (Timpani5_Hit_v3_rr2_Sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 54.4
+},
+{
+"id": "372833",
+"set": "dev",
+"inst": "Cello Section - vibrato sustain",
+"title": "Cello Section - vibrato sustain - D3 (susvib_D2_v3_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 50.0
+},
+{
+"id": "374504",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - C5 (VlnEns_Pizz_C4_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 71.96
+},
+{
+"id": "374508",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - F4 (VlnEns_Pizz_F#3_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 65.96
+},
+{
+"id": "375719",
+"set": "dev",
+"inst": "Tambourine",
+"title": "Tambourine (tambourine_down_6.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "375716",
+"set": "dev",
+"inst": "Tambourine",
+"title": "Tambourine (tambourine_down_2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "372645",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - C5 (PSBassoon_C4_v1_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 71.98
+},
+{
+"id": "375630",
+"set": "dev",
+"inst": "Windchimes",
+"title": "Windchimes (windchimes_slowAsc1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "373322",
+"set": "dev",
+"inst": "Flute - staccato",
+"title": "Flute - staccato - E5 (LDFlute_stac_E4_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 75.9
+},
+{
+"id": "374510",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - F#5 (VlnEns_Pizz_G4_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 78.98
+},
+{
+"id": "374516",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - D4 (VlnEns_Pizz_D3_v1_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 62.02
+},
+{
+"id": "372621",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - C4 (PSBassoon_C3_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 60.04
+},
+{
+"id": "374499",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - F#5 (VlnEns_Pizz_G4_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 78.98
+},
+{
+"id": "372961",
+"set": "dev",
+"inst": "Clarinet - staccato",
+"title": "Clarinet - staccato - E#4 (DCClar_stac_F3_v1_rr1_sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 64.64
+},
+{
+"id": "372824",
+"set": "dev",
+"inst": "Cello Section - vibrato sustain",
+"title": "Cello Section - vibrato sustain - E#3 (susvib_F2_v1_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 53.0
+},
+{
+"id": "372660",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - E4 (PSBassoon_E3_v2_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 64.0
+},
+{
+"id": "372782",
+"set": "dev",
+"inst": "Cello Section - spiccato",
+"title": "Cello Section - spiccato - E2 (spic_E1_v2_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 40.04
+},
+{
+"id": "372975",
+"set": "dev",
+"inst": "Clarinet - staccato",
+"title": "Clarinet - staccato - A#3 (DCClar_stac_A#2_v3_rr1_sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 57.9
+},
+{
+"id": "375614",
+"set": "dev",
+"inst": "Cowbell",
+"title": "Cowbell (cowbell_fff_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "373946",
+"set": "dev",
+"inst": "Timpani",
+"title": "Timpani - rolls - E3 (Timpani4_Roll_v5_rr1_Sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 52.54
+},
+{
+"id": "373320",
+"set": "dev",
+"inst": "Flute - staccato",
+"title": "Flute - staccato - C6 (LDFlute_stac_C5_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 83.88
+},
+{
+"id": "373327",
+"set": "dev",
+"inst": "Flute - staccato",
+"title": "Flute - staccato - C5 (LDFlute_stac_C4_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 71.88
+},
+{
+"id": "372801",
+"set": "dev",
+"inst": "Cello Section - spiccato",
+"title": "Cello Section - spiccato - A3 (spic_A2_v2_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 57.02
+},
+{
+"id": "374572",
+"set": "dev",
+"inst": "Violin Section - spiccato",
+"title": "Violin Section - spiccato - D6 (VlnEns_Spic_D5_v2_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 85.82
+},
+{
+"id": "374575",
+"set": "dev",
+"inst": "Violin Section - spiccato",
+"title": "Violin Section - spiccato - F#3 (VlnEns_Spic_G2_v2_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 55.04
+},
+{
+"id": "374409",
+"set": "dev",
+"inst": "Viola Section - spiccato",
+"title": "Viola Section - spiccato - D6 (Violas_spic_D5_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 85.86
+},
+{
+"id": "372986",
+"set": "dev",
+"inst": "Clarinet - staccato",
+"title": "Clarinet - staccato - A#3 (DCClar_stac_A#2_v1_rr2_sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 57.82
+},
+{
+"id": "372988",
+"set": "dev",
+"inst": "Clarinet - staccato",
+"title": "Clarinet - staccato - A#5 (DCClar_stac_A#4_v1_rr2_sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 81.74
+},
+{
+"id": "372798",
+"set": "dev",
+"inst": "Cello Section - spiccato",
+"title": "Cello Section - spiccato - E#5 (spic_F4_v1_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 76.98
+},
+{
+"id": "373323",
+"set": "dev",
+"inst": "Flute - staccato",
+"title": "Flute - staccato - E6 (LDFlute_stac_E5_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 87.86
+},
+{
+"id": "372651",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - A#1 (PSBassoon_A#0_v2_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 34.06
+},
+{
+"id": "372656",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - C5 (PSBassoon_C4_v2_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 72.0
+},
+{
+"id": "372653",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - A3 (PSBassoon_A2_v2_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 57.0
+},
+{
+"id": "374399",
+"set": "dev",
+"inst": "Viola Section - spiccato",
+"title": "Viola Section - spiccato - E5 (Violas_spic_E4_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 76.1
+},
+{
+"id": "373867",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - A5 (LLVln_Pizz_A5_p_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 80.84
+},
+{
+"id": "373785",
+"set": "dev",
+"inst": "Solo Violin - tremolo",
+"title": "Solo Violin - tremolo - E5 (LLVln_trem_E4_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 76.0
+},
+{
+"id": "375367",
+"set": "dev",
+"inst": "Snare",
+"title": "Snare (snare1_ff_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "373581",
+"set": "dev",
+"inst": "Marimba",
+"title": "Marimba - C7 (Marimba_hit_Outrigger_C6_loud_01.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 96.0
+},
+{
+"id": "373005",
+"set": "dev",
+"inst": "Clarinet - staccato",
+"title": "Clarinet - staccato - E#5 (DCClar_stac_F4_v2_rr2_sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 76.82
+},
+{
+"id": "373884",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - F#3 (LLVln_Pizz_G3_f_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 54.94
+},
+{
+"id": "374703",
+"set": "dev",
+"inst": "Xylophone",
+"title": "Xylophone - F#3 (Xylo_Medium_G3_ff_01_far.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 67.12
+},
+{
+"id": "374706",
+"set": "dev",
+"inst": "Xylophone",
+"title": "Xylophone - F#6 (Xylo_Medium_G6_ff_01_far.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 103.2
+},
+{
+"id": "375397",
+"set": "dev",
+"inst": "Snare",
+"title": "Snare (snare1_rimshot_fff_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "373769",
+"set": "dev",
+"inst": "Solo Violin - vibrato sustain",
+"title": "Solo Violin - vibrato sustain - C6 (LLVln_ArcoVib_C6_f.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 83.8
+},
+{
+"id": "374539",
+"set": "dev",
+"inst": "Violin Section - spiccato",
+"title": "Violin Section - spiccato - D6 (VlnEns_Spic_D5_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 86.0
+},
+{
+"id": "374534",
+"set": "dev",
+"inst": "Violin Section - spiccato",
+"title": "Violin Section - spiccato - A4 (VlnEns_Spic_A3_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 69.1
+},
+{
+"id": "373356",
+"set": "dev",
+"inst": "Flute - staccato",
+"title": "Flute - staccato - A4 (LDFlute_stac_A3_v3_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 68.96
+},
+{
+"id": "373358",
+"set": "dev",
+"inst": "Flute - staccato",
+"title": "Flute - staccato - A6 (LDFlute_stac_A5_v3_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 93.02
+},
+{
+"id": "373751",
+"set": "dev",
+"inst": "Solo Violin - vibrato sustain",
+"title": "Solo Violin - vibrato sustain - A6 (LLVln_ArcoVib_A6_p.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 92.98
+},
+{
+"id": "374505",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - D4 (VlnEns_Pizz_D3_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 62.1
+},
+{
+"id": "373902",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - C7 (LLVln_Pizz_C7_f.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 95.66
+},
+{
+"id": "372633",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - C5 (PSBassoon_C4_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 72.0
+},
+{
+"id": "373929",
+"set": "dev",
+"inst": "Timpani",
+"title": "Timpani - A#2 (Timpani2_Hit_v3_rr2_Sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 46.7
+},
+{
+"id": "373865",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - A3 (LLVln_Pizz_A3_p_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 57.0
+},
+{
+"id": "372822",
+"set": "dev",
+"inst": "Cello Section - vibrato sustain",
+"title": "Cello Section - vibrato sustain - E2 (susvib_E1_v1_2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 39.94
+},
+{
+"id": "373755",
+"set": "dev",
+"inst": "Solo Violin - vibrato sustain",
+"title": "Solo Violin - vibrato sustain - C7 (LLVln_ArcoVib_C7_p.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 96.06
+},
+{
+"id": "375549",
+"set": "dev",
+"inst": "Gong",
+"title": "Gong (gong_roll_medium_ff.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "375615",
+"set": "dev",
+"inst": "Cowbell",
+"title": "Cowbell (cowbell_fff_2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "373559",
+"set": "dev",
+"inst": "Harp",
+"title": "Harp - B3 (KSHarp_B3_mf.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 58.92
+},
+{
+"id": "374550",
+"set": "dev",
+"inst": "Violin Section - spiccato",
+"title": "Violin Section - spiccato - D6 (VlnEns_Spic_D5_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 86.02
+},
+{
+"id": "374370",
+"set": "dev",
+"inst": "Viola Section - pizzicato",
+"title": "Viola Section - pizzicato - B5 (ViolaEns_pizz_B4_v1_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 83.04
+},
+{
+"id": "373874",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - F#5 (LLVln_Pizz_G5_p_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 79.0
+},
+{
+"id": "373871",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - E5 (LLVln_Pizz_E5_p_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 76.06
+},
+{
+"id": "373872",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - F#3 (LLVln_Pizz_G3_p_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 54.92
+},
+{
+"id": "372638",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - E#2 (PSBassoon_F1_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 41.0
+},
+{
+"id": "372728",
+"set": "dev",
+"inst": "Cello Section - tight pizzicato",
+"title": "Cello Section - tight pizzicato - D3 (pizzT_D2_v2_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 50.06
+},
+{
+"id": "373570",
+"set": "dev",
+"inst": "Harp",
+"title": "Harp - E#4 (KSHarp_F4_mf.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 64.98
+},
+{
+"id": "374526",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - C5 (VlnEns_Pizz_C4_v2_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 72.04
+},
+{
+"id": "373333",
+"set": "dev",
+"inst": "Flute - staccato",
+"title": "Flute - staccato - A5 (LDFlute_stac_A4_v3_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 80.92
+},
+{
+"id": "374491",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - B3 (VlnEns_Pizz_B2_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 59.02
+},
+{
+"id": "375431",
+"set": "dev",
+"inst": "Snare",
+"title": "Snare (snare2_rimshot_f_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "375542",
+"set": "dev",
+"inst": "Gong",
+"title": "Gong (gong_hit_p_hard2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "375545",
+"set": "dev",
+"inst": "Gong",
+"title": "Gong (gong_hit_pppp.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "373573",
+"set": "dev",
+"inst": "Harp",
+"title": "Harp - F#5 (KSHarp_G5_mf.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 78.94
+},
+{
+"id": "373576",
+"set": "dev",
+"inst": "Harp",
+"title": "Harp - E#7 (KSHarp_F7_f.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 100.7
+},
+{
+"id": "372982",
+"set": "dev",
+"inst": "Clarinet - staccato",
+"title": "Clarinet - staccato - E#3 (DCClar_stac_F2_v3_rr1_sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 52.82
+},
+{
+"id": "372980",
+"set": "dev",
+"inst": "Clarinet - staccato",
+"title": "Clarinet - staccato - D5 (DCClar_stac_D4_v3_rr1_sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 73.78
+},
+{
+"id": "373350",
+"set": "dev",
+"inst": "Flute - staccato",
+"title": "Flute - staccato - A6 (LDFlute_stac_A5_v2_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 92.98
+},
+{
+"id": "373586",
+"set": "dev",
+"inst": "Marimba",
+"title": "Marimba - F#5 (Marimba_hit_Outrigger_G4_loud_01.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 78.98
+},
+{
+"id": "372713",
+"set": "dev",
+"inst": "Cello Section - tight pizzicato",
+"title": "Cello Section - tight pizzicato - C2 (pizzT_C1_v1_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 36.02
+},
+{
+"id": "373331",
+"set": "dev",
+"inst": "Flute - staccato",
+"title": "Flute - staccato - E6 (LDFlute_stac_E5_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 87.88
+},
+{
+"id": "375550",
+"set": "dev",
+"inst": "Gong",
+"title": "Gong (gong_scrape_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "374613",
+"set": "dev",
+"inst": "Violin Section - tremolo",
+"title": "Violin Section - tremolo - B5 (VlnEns_Trem_B4_v2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 82.98
+},
+{
+"id": "373362",
+"set": "dev",
+"inst": "Flute - staccato",
+"title": "Flute - staccato - E6 (LDFlute_stac_E5_v3_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 88.04
+},
+{
+"id": "372627",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - F#4 (PSBassoon_G3_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 66.98
+},
+{
+"id": "372625",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - E#2 (PSBassoon_F1_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 41.02
+},
+{
+"id": "372623",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - E3 (PSBassoon_E2_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 51.98
+},
+{
+"id": "373564",
+"set": "dev",
+"inst": "Harp",
+"title": "Harp - D2 (KSHarp_D2_mf.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 37.94
+},
+{
+"id": "372997",
+"set": "dev",
+"inst": "Clarinet - staccato",
+"title": "Clarinet - staccato - A#4 (DCClar_stac_A#3_v2_rr2_sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 69.94
+},
+{
+"id": "373885",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - F#4 (LLVln_Pizz_G4_f_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 66.92
+},
+{
+"id": "372815",
+"set": "dev",
+"inst": "Cello Section - vibrato sustain",
+"title": "Cello Section - vibrato sustain - B2 (susvib_B1_v1_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 46.98
+},
+{
+"id": "375528",
+"set": "dev",
+"inst": "Cymbals",
+"title": "Cymbals (susp_hit_woodmall_roll_fx.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "373584",
+"set": "dev",
+"inst": "Marimba",
+"title": "Marimba - E#6 (Marimba_hit_Outrigger_F5_loud_01.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 88.98
+},
+{
+"id": "374614",
+"set": "dev",
+"inst": "Violin Section - tremolo",
+"title": "Violin Section - tremolo - C5 (VlnEns_Trem_C4_v2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 72.06
+},
+{
+"id": "375534",
+"set": "dev",
+"inst": "Gong",
+"title": "Gong (gong_hit_mf_2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "372770",
+"set": "dev",
+"inst": "Cello Section - spiccato",
+"title": "Cello Section - spiccato - E4 (spic_E3_v1_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 64.08
+},
+{
+"id": "374609",
+"set": "dev",
+"inst": "Violin Section - tremolo",
+"title": "Violin Section - tremolo - F#5 (VlnEns_Trem_G4_v1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 79.0
+},
+{
+"id": "374600",
+"set": "dev",
+"inst": "Violin Section - tremolo",
+"title": "Violin Section - tremolo - A4 (VlnEns_Trem_A3_v1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 68.88
+},
+{
+"id": "373561",
+"set": "dev",
+"inst": "Harp",
+"title": "Harp - B6 (KSHarp_B6_mf.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 94.88
+},
+{
+"id": "372994",
+"set": "dev",
+"inst": "Clarinet - staccato",
+"title": "Clarinet - staccato - E#5 (DCClar_stac_F4_v1_rr2_sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 76.88
+},
+{
+"id": "373881",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - E4 (LLVln_Pizz_E4_f_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 63.86
+},
+{
+"id": "373010",
+"set": "dev",
+"inst": "Clarinet - staccato",
+"title": "Clarinet - staccato - D3 (DCClar_stac_D2_v3_rr2_sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 49.82
+},
+{
+"id": "373893",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - E5 (LLVln_Pizz_E5_p_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 76.06
+},
+{
+"id": "373890",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - C4 (LLVln_Pizz_C4_p_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 59.88
+},
+{
+"id": "372858",
+"set": "dev",
+"inst": "Cello Section - tremolo",
+"title": "Cello Section - tremolo - D3 (trem_D2_v2_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 49.94
+},
+{
+"id": "373778",
+"set": "dev",
+"inst": "Solo Violin - tremolo",
+"title": "Solo Violin - tremolo - A3 (LLVln_trem_A2_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 56.9
+},
+{
+"id": "374521",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - F#5 (VlnEns_Pizz_G4_v1_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 79.0
+},
+{
+"id": "374417",
+"set": "dev",
+"inst": "Viola Section - spiccato",
+"title": "Viola Section - spiccato - B5 (Violas_spic_B4_v1_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 83.12
+},
+{
+"id": "374419",
+"set": "dev",
+"inst": "Viola Section - spiccato",
+"title": "Viola Section - spiccato - C5 (Violas_spic_C4_v1_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 72.02
+},
+{
+"id": "375518",
+"set": "dev",
+"inst": "Cymbals",
+"title": "Cymbals (susp_hit_softmall_roll1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "375497",
+"set": "dev",
+"inst": "Cymbals",
+"title": "Cymbals (crash_hit_fff_loose_2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "373361",
+"set": "dev",
+"inst": "Flute - staccato",
+"title": "Flute - staccato - E5 (LDFlute_stac_E4_v3_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 76.02
+},
+{
+"id": "372842",
+"set": "dev",
+"inst": "Cello Section - tremolo",
+"title": "Cello Section - tremolo - B2 (trem_B1_v1_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 47.02
+},
+{
+"id": "372845",
+"set": "dev",
+"inst": "Cello Section - tremolo",
+"title": "Cello Section - tremolo - D3 (trem_D2_v1_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 49.82
+},
+{
+"id": "373346",
+"set": "dev",
+"inst": "Flute - staccato",
+"title": "Flute - staccato - E5 (LDFlute_stac_E4_v1_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 75.9
+},
+{
+"id": "372714",
+"set": "dev",
+"inst": "Cello Section - tight pizzicato",
+"title": "Cello Section - tight pizzicato - C4 (pizzT_C3_v1_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 60.04
+},
+{
+"id": "374699",
+"set": "dev",
+"inst": "Xylophone",
+"title": "Xylophone - C4 (Xylo_Medium_C4_ff_01_far.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 72.12
+},
+{
+"id": "372642",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - A3 (PSBassoon_A2_v1_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 57.0
+},
+{
+"id": "372652",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - A2 (PSBassoon_A1_v2_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 44.98
+},
+{
+"id": "372757",
+"set": "dev",
+"inst": "Cello Section - tight pizzicato",
+"title": "Cello Section - tight pizzicato - E4 (pizzT_E3_v2_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 63.98
+},
+{
+"id": "372755",
+"set": "dev",
+"inst": "Cello Section - tight pizzicato",
+"title": "Cello Section - tight pizzicato - D5 (pizzT_D4_v2_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 74.14
+},
+{
+"id": "373784",
+"set": "dev",
+"inst": "Solo Violin - tremolo",
+"title": "Solo Violin - tremolo - E4 (LLVln_trem_E3_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 64.12
+},
+{
+"id": "373752",
+"set": "dev",
+"inst": "Solo Violin - vibrato sustain",
+"title": "Solo Violin - vibrato sustain - C4 (LLVln_ArcoVib_C4_p.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 60.26
+},
+{
+"id": "372640",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - F#4 (PSBassoon_G3_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 67.0
+},
+{
+"id": "373179",
+"set": "dev",
+"inst": "F Horn - muted sustain",
+"title": "F Horn - muted sustain - A#2 (MOHorn_mute_A#1_v2_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 46.02
+},
+{
+"id": "373928",
+"set": "dev",
+"inst": "Timpani",
+"title": "Timpani - F2 (Timpani1_Hit_v3_rr2_Sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 41.42
+},
+{
+"id": "373920",
+"set": "dev",
+"inst": "Timpani",
+"title": "Timpani - C#3 (Timpani3_Hit_v4_rr1_Sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 49.52
+},
+{
+"id": "373926",
+"set": "dev",
+"inst": "Timpani",
+"title": "Timpani - E3 (Timpani4_Hit_v1_rr2_Sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 52.4
+},
+{
+"id": "373924",
+"set": "dev",
+"inst": "Timpani",
+"title": "Timpani - A#2 (Timpani2_Hit_v1_rr2_Sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 46.76
+},
+{
+"id": "374392",
+"set": "dev",
+"inst": "Viola Section - spiccato",
+"title": "Viola Section - spiccato - B3 (Violas_spic_B2_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 58.96
+},
+{
+"id": "372821",
+"set": "dev",
+"inst": "Cello Section - vibrato sustain",
+"title": "Cello Section - vibrato sustain - E2 (susvib_E1_v1_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 39.96
+},
+{
+"id": "374515",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - C5 (VlnEns_Pizz_C4_v1_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 71.96
+},
+{
+"id": "373566",
+"set": "dev",
+"inst": "Harp",
+"title": "Harp - D6 (KSHarp_D6_mf.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 85.94
+},
+{
+"id": "373944",
+"set": "dev",
+"inst": "Timpani",
+"title": "Timpani - rolls - A#2 (Timpani2_Roll_v5_rr1_Sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 46.12
+},
+{
+"id": "372972",
+"set": "dev",
+"inst": "Clarinet - staccato",
+"title": "Clarinet - staccato - E#4 (DCClar_stac_F3_v2_rr1_sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 64.66
+},
+{
+"id": "373940",
+"set": "dev",
+"inst": "Timpani",
+"title": "Timpani - rolls - E3 (Timpani4_Roll_v3_rr1_Sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 52.1
+},
+{
+"id": "375405",
+"set": "dev",
+"inst": "Snare",
+"title": "Snare (snare2_fff_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "372791",
+"set": "dev",
+"inst": "Cello Section - spiccato",
+"title": "Cello Section - spiccato - C2 (spic_C1_v1_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 35.94
+},
+{
+"id": "373269",
+"set": "dev",
+"inst": "F Horn - sustain",
+"title": "F Horn - sustain - D3 (MOHorn_sus_D2_v4_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 50.04
+},
+{
+"id": "373184",
+"set": "dev",
+"inst": "F Horn - muted sustain",
+"title": "F Horn - muted sustain - E#3 (MOHorn_mute_F2_v2_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 53.0
+},
+{
+"id": "374576",
+"set": "dev",
+"inst": "Violin Section - spiccato",
+"title": "Violin Section - spiccato - F#5 (VlnEns_Spic_G4_v2_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 78.92
+},
+{
+"id": "372659",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - E3 (PSBassoon_E2_v2_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 51.98
+},
+{
+"id": "372657",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - D#3 (PSBassoon_D#2_v2_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 51.02
+},
+{
+"id": "372730",
+"set": "dev",
+"inst": "Cello Section - tight pizzicato",
+"title": "Cello Section - tight pizzicato - E2 (pizzT_E1_v2_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 40.0
+},
+{
+"id": "373868",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - C4 (LLVln_Pizz_C4_p_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 59.9
+},
+{
+"id": "373556",
+"set": "dev",
+"inst": "Harp",
+"title": "Harp - A4 (KSHarp_A4_mf.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 68.9
+},
+{
+"id": "373803",
+"set": "dev",
+"inst": "Solo Violin - tremolo",
+"title": "Solo Violin - tremolo - F#5 (LLVln_trem_G4_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 78.98
+},
+{
+"id": "375493",
+"set": "dev",
+"inst": "Cymbals",
+"title": "Cymbals (crash_hit_ff_loose.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "375496",
+"set": "dev",
+"inst": "Cymbals",
+"title": "Cymbals (crash_hit_fff_loose.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "373905",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - E6 (LLVln_Pizz_E6_f_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 87.82
+},
+{
+"id": "373790",
+"set": "dev",
+"inst": "Solo Violin - tremolo",
+"title": "Solo Violin - tremolo - F#6 (LLVln_trem_G5_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 90.96
+},
+{
+"id": "373364",
+"set": "dev",
+"inst": "Glockenspiel",
+"title": "Glockenspiel - C5 (glock_medium_C5.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 84.12
+},
+{
+"id": "373360",
+"set": "dev",
+"inst": "Flute - staccato",
+"title": "Flute - staccato - C6 (LDFlute_stac_C5_v3_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 83.98
+},
+{
+"id": "374536",
+"set": "dev",
+"inst": "Violin Section - spiccato",
+"title": "Violin Section - spiccato - B5 (VlnEns_Spic_B4_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 83.02
+},
+{
+"id": "374402",
+"set": "dev",
+"inst": "Viola Section - spiccato",
+"title": "Viola Section - spiccato - F#5 (Violas_spic_G4_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 78.98
+},
+{
+"id": "372754",
+"set": "dev",
+"inst": "Cello Section - tight pizzicato",
+"title": "Cello Section - tight pizzicato - D3 (pizzT_D2_v2_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 50.04
+},
+{
+"id": "375627",
+"set": "dev",
+"inst": "Windchimes",
+"title": "Windchimes (windchimes_desc1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "373930",
+"set": "dev",
+"inst": "Timpani",
+"title": "Timpani - C#3 (Timpani3_Hit_v3_rr2_Sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 49.46
+},
+{
+"id": "373936",
+"set": "dev",
+"inst": "Timpani",
+"title": "Timpani - F3 (Timpani5_Hit_v4_rr2_Sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 52.9
+},
+{
+"id": "374503",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - B5 (VlnEns_Pizz_B4_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 82.94
+},
+{
+"id": "374509",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - F#3 (VlnEns_Pizz_G2_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 55.02
+},
+{
+"id": "372626",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - F#3 (PSBassoon_G2_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 55.0
+},
+{
+"id": "373583",
+"set": "dev",
+"inst": "Marimba",
+"title": "Marimba - E#4 (Marimba_hit_Outrigger_F3_loud_01.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 64.98
+},
+{
+"id": "375717",
+"set": "dev",
+"inst": "Tambourine",
+"title": "Tambourine (tambourine_down_3.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "375715",
+"set": "dev",
+"inst": "Tambourine",
+"title": "Tambourine (tambourine_Down.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "373176",
+"set": "dev",
+"inst": "F Horn - muted sustain",
+"title": "F Horn - muted sustain - E#3 (MOHorn_mute_F2_v1_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 53.0
+},
+{
+"id": "374513",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - B3 (VlnEns_Pizz_B2_v1_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 58.92
+},
+{
+"id": "375702",
+"set": "dev",
+"inst": "Maraca",
+"title": "Maraca (maraca1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "374498",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - F#3 (VlnEns_Pizz_G2_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 55.06
+},
+{
+"id": "374563",
+"set": "dev",
+"inst": "Violin Section - spiccato",
+"title": "Violin Section - spiccato - F4 (VlnEns_Spic_F#3_v1_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 66.2
+},
+{
+"id": "372788",
+"set": "dev",
+"inst": "Cello Section - spiccato",
+"title": "Cello Section - spiccato - A3 (spic_A2_v1_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 57.02
+},
+{
+"id": "372785",
+"set": "dev",
+"inst": "Cello Section - spiccato",
+"title": "Cello Section - spiccato - E#5 (spic_F4_v2_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 77.04
+},
+{
+"id": "372783",
+"set": "dev",
+"inst": "Cello Section - spiccato",
+"title": "Cello Section - spiccato - E4 (spic_E3_v2_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 63.98
+},
+{
+"id": "372979",
+"set": "dev",
+"inst": "Clarinet - staccato",
+"title": "Clarinet - staccato - D4 (DCClar_stac_D3_v3_rr1_sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 61.72
+},
+{
+"id": "375616",
+"set": "dev",
+"inst": "Cowbell",
+"title": "Cowbell (cowbell_mf_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "375617",
+"set": "dev",
+"inst": "Cowbell",
+"title": "Cowbell (cowbell_mf_2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "373941",
+"set": "dev",
+"inst": "Timpani",
+"title": "Timpani - rolls - F3 (Timpani5_Roll_v3_rr1_Sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 54.08
+},
+{
+"id": "375728",
+"set": "dev",
+"inst": "Tambourine",
+"title": "Tambourine (tambourine_up_7.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "372726",
+"set": "dev",
+"inst": "Cello Section - tight pizzicato",
+"title": "Cello Section - tight pizzicato - C2 (pizzT_C1_v2_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 36.0
+},
+{
+"id": "372619",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - A3 (PSBassoon_A2_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 56.92
+},
+{
+"id": "372793",
+"set": "dev",
+"inst": "Cello Section - spiccato",
+"title": "Cello Section - spiccato - D3 (spic_D2_v1_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 50.02
+},
+{
+"id": "373185",
+"set": "dev",
+"inst": "F Horn - muted sustain",
+"title": "F Horn - muted sustain - G4 (MOHorn_mute_G#3_v2_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 68.0
+},
+{
+"id": "374548",
+"set": "dev",
+"inst": "Violin Section - spiccato",
+"title": "Violin Section - spiccato - C5 (VlnEns_Spic_C4_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 72.02
+},
+{
+"id": "372733",
+"set": "dev",
+"inst": "Cello Section - tight pizzicato",
+"title": "Cello Section - tight pizzicato - E#5 (pizzT_F4_v2_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 77.12
+},
+{
+"id": "373558",
+"set": "dev",
+"inst": "Harp",
+"title": "Harp - B1 (KSHarp_B1_mf.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 34.84
+},
+{
+"id": "373555",
+"set": "dev",
+"inst": "Harp",
+"title": "Harp - A2 (KSHarp_A2_mf.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 44.96
+},
+{
+"id": "372853",
+"set": "dev",
+"inst": "Cello Section - tremolo",
+"title": "Cello Section - tremolo - A3 (trem_A2_v2_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 57.08
+},
+{
+"id": "373877",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - A5 (LLVln_Pizz_A5_f_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 80.94
+},
+{
+"id": "372767",
+"set": "dev",
+"inst": "Cello Section - spiccato",
+"title": "Cello Section - spiccato - D3 (spic_D2_v1_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 50.0
+},
+{
+"id": "372766",
+"set": "dev",
+"inst": "Cello Section - spiccato",
+"title": "Cello Section - spiccato - C4 (spic_C3_v1_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 60.06
+},
+{
+"id": "372762",
+"set": "dev",
+"inst": "Cello Section - spiccato",
+"title": "Cello Section - spiccato - A3 (spic_A2_v1_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 56.94
+},
+{
+"id": "375535",
+"set": "dev",
+"inst": "Gong",
+"title": "Gong (gong_hit_mf_3.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "375532",
+"set": "dev",
+"inst": "Gong",
+"title": "Gong (gong_hit_fff.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "375539",
+"set": "dev",
+"inst": "Gong",
+"title": "Gong (gong_hit_p.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "375538",
+"set": "dev",
+"inst": "Gong",
+"title": "Gong (gong_hit_mp_hard.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "373563",
+"set": "dev",
+"inst": "Harp",
+"title": "Harp - C5 (KSHarp_C5_mf.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 71.88
+},
+{
+"id": "374700",
+"set": "dev",
+"inst": "Xylophone",
+"title": "Xylophone - C5 (Xylo_Medium_C5_ff_01_far.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 84.16
+},
+{
+"id": "372745",
+"set": "dev",
+"inst": "Cello Section - tight pizzicato",
+"title": "Cello Section - tight pizzicato - E#3 (pizzT_F2_v1_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 53.14
+},
+{
+"id": "372746",
+"set": "dev",
+"inst": "Cello Section - tight pizzicato",
+"title": "Cello Section - tight pizzicato - E#5 (pizzT_F4_v1_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 77.1
+},
+{
+"id": "373792",
+"set": "dev",
+"inst": "Solo Violin - tremolo",
+"title": "Solo Violin - tremolo - A4 (LLVln_trem_A3_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 69.0
+},
+{
+"id": "373366",
+"set": "dev",
+"inst": "Glockenspiel",
+"title": "Glockenspiel - C7 (glock_medium_C7.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 108.24
+},
+{
+"id": "373363",
+"set": "dev",
+"inst": "Flute - staccato",
+"title": "Flute - staccato - C5 (LDFlute_stac_C4_v4_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 72.1
+},
+{
+"id": "375396",
+"set": "dev",
+"inst": "Snare",
+"title": "Snare (snare1_rimshot_f.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "374531",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - F#3 (VlnEns_Pizz_G2_v2_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 55.02
+},
+{
+"id": "372863",
+"set": "dev",
+"inst": "Cello Section - tremolo",
+"title": "Cello Section - tremolo - E#5 (trem_F4_v2_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 77.14
+},
+{
+"id": "372654",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - C3 (PSBassoon_C2_v2_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 48.0
+},
+{
+"id": "373934",
+"set": "dev",
+"inst": "Timpani",
+"title": "Timpani - C#3 (Timpani3_Hit_v4_rr2_Sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 49.5
+},
+{
+"id": "373903",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - E4 (LLVln_Pizz_E4_f_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 63.88
+},
+{
+"id": "374502",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - B3 (VlnEns_Pizz_B2_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 59.0
+},
+{
+"id": "375718",
+"set": "dev",
+"inst": "Tambourine",
+"title": "Tambourine (tambourine_down_4.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "372959",
+"set": "dev",
+"inst": "Clarinet - staccato",
+"title": "Clarinet - staccato - D5 (DCClar_stac_D4_v1_rr1_sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 73.96
+},
+{
+"id": "373175",
+"set": "dev",
+"inst": "F Horn - muted sustain",
+"title": "F Horn - muted sustain - D5 (MOHorn_mute_D4_v1_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 74.0
+},
+{
+"id": "373174",
+"set": "dev",
+"inst": "F Horn - muted sustain",
+"title": "F Horn - muted sustain - D#4 (MOHorn_mute_D#3_v1_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 63.0
+},
+{
+"id": "373921",
+"set": "dev",
+"inst": "Timpani",
+"title": "Timpani - E3 (Timpani4_Hit_v4_rr1_Sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 52.5
+},
+{
+"id": "375708",
+"set": "dev",
+"inst": "Ratchet",
+"title": "Ratchet (ratchet1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "375707",
+"set": "dev",
+"inst": "Maraca",
+"title": "Maraca (maraca_shake.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "372967",
+"set": "dev",
+"inst": "Clarinet - staccato",
+"title": "Clarinet - staccato - D3 (DCClar_stac_D2_v2_rr1_sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 49.76
+},
+{
+"id": "372966",
+"set": "dev",
+"inst": "Clarinet - staccato",
+"title": "Clarinet - staccato - A#5 (DCClar_stac_A#4_v2_rr1_sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 81.94
+},
+{
+"id": "375543",
+"set": "dev",
+"inst": "Gong",
+"title": "Gong (gong_hit_pp.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "375612",
+"set": "dev",
+"inst": "Cowbell",
+"title": "Cowbell (cowbell_ff_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "373943",
+"set": "dev",
+"inst": "Timpani",
+"title": "Timpani - rolls - F2 (Timpani1_Roll_v5_rr1_Sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 42.3
+},
+{
+"id": "372618",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - A2 (PSBassoon_A1_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 44.98
+},
+{
+"id": "372735",
+"set": "dev",
+"inst": "Cello Section - tight pizzicato",
+"title": "Cello Section - tight pizzicato - F#4 (pizzT_G3_v2_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 66.98
+},
+{
+"id": "374393",
+"set": "dev",
+"inst": "Viola Section - spiccato",
+"title": "Viola Section - spiccato - B5 (Violas_spic_B4_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 83.04
+},
+{
+"id": "374457",
+"set": "dev",
+"inst": "Viola Section - vibrato sustain",
+"title": "Viola Section - vibrato sustain - D3 (ViolaEns_susvib_D2_v2_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 50.0
+},
+{
+"id": "375720",
+"set": "dev",
+"inst": "Tambourine",
+"title": "Tambourine (tambourine_down_7.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "375553",
+"set": "dev",
+"inst": "Gong",
+"title": "Gong (gong_smack_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "375552",
+"set": "dev",
+"inst": "Gong",
+"title": "Gong (gong_scrape_3.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "375555",
+"set": "dev",
+"inst": "Gong",
+"title": "Gong (gong_smack_3.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "372637",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - E4 (PSBassoon_E3_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 63.98
+},
+{
+"id": "373337",
+"set": "dev",
+"inst": "Flute - staccato",
+"title": "Flute - staccato - E5 (LDFlute_stac_E4_v3_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 76.0
+},
+{
+"id": "373873",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - F#4 (LLVln_Pizz_G4_p_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 66.88
+},
+{
+"id": "375541",
+"set": "dev",
+"inst": "Gong",
+"title": "Gong (gong_hit_p_hard.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "375546",
+"set": "dev",
+"inst": "Gong",
+"title": "Gong (gong_roll_long_f.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "373572",
+"set": "dev",
+"inst": "Harp",
+"title": "Harp - F#3 (KSHarp_G3_mf.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 54.94
+},
+{
+"id": "373578",
+"set": "dev",
+"inst": "Marimba",
+"title": "Marimba - B5 (Marimba_hit_Outrigger_B4_loud_01.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 83.0
+},
+{
+"id": "372620",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - C3 (PSBassoon_C2_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 48.08
+},
+{
+"id": "372983",
+"set": "dev",
+"inst": "Clarinet - staccato",
+"title": "Clarinet - staccato - E#4 (DCClar_stac_F3_v3_rr1_sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 64.4
+},
+{
+"id": "375595",
+"set": "dev",
+"inst": "Bell Tree",
+"title": "Bell Tree (bell_tree_metalscrape1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "375556",
+"set": "dev",
+"inst": "Gong",
+"title": "Gong (gong_smack_light1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "373560",
+"set": "dev",
+"inst": "Harp",
+"title": "Harp - B5 (KSHarp_B5_mf.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 82.92
+},
+{
+"id": "374500",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - A3 (VlnEns_Pizz_A2_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 57.06
+},
+{
+"id": "373887",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - A3 (LLVln_Pizz_A3_p_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 56.98
+},
+{
+"id": "373017",
+"set": "dev",
+"inst": "Clarinet - staccato",
+"title": "Clarinet - staccato - E#6 (DCClar_stac_F5_v3_rr2_sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 88.98
+},
+{
+"id": "372761",
+"set": "dev",
+"inst": "Cello Section - tight pizzicato",
+"title": "Cello Section - tight pizzicato - F#4 (pizzT_G3_v2_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 67.0
+},
+{
+"id": "375451",
+"set": "dev",
+"inst": "Snare",
+"title": "Snare (snare3_rimshot_ff_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "372778",
+"set": "dev",
+"inst": "Cello Section - spiccato",
+"title": "Cello Section - spiccato - C2 (spic_C1_v2_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 36.06
+},
+{
+"id": "372773",
+"set": "dev",
+"inst": "Cello Section - spiccato",
+"title": "Cello Section - spiccato - F#2 (spic_G1_v1_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 42.96
+},
+{
+"id": "373912",
+"set": "dev",
+"inst": "Timpani",
+"title": "Timpani - E3 (Timpani4_Hit_v1_rr1_Sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 52.4
+},
+{
+"id": "373917",
+"set": "dev",
+"inst": "Timpani",
+"title": "Timpani - E3 (Timpani4_Hit_v3_rr1_Sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 52.4
+},
+{
+"id": "373915",
+"set": "dev",
+"inst": "Timpani",
+"title": "Timpani - A#2 (Timpani2_Hit_v3_rr1_Sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 46.8
+},
+{
+"id": "373896",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - A3 (LLVln_Pizz_A3_f_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 56.94
+},
+{
+"id": "373897",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - A4 (LLVln_Pizz_A4_f_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 68.96
+},
+{
+"id": "373894",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - F#4 (LLVln_Pizz_G4_p_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 66.84
+},
+{
+"id": "373899",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - A6 (LLVln_Pizz_A6_f_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 92.72
+},
+{
+"id": "374528",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - D6 (VlnEns_Pizz_D5_v2_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 86.14
+},
+{
+"id": "374520",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - F#3 (VlnEns_Pizz_G2_v1_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 54.96
+},
+{
+"id": "374410",
+"set": "dev",
+"inst": "Viola Section - spiccato",
+"title": "Viola Section - spiccato - E3 (Violas_spic_E2_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 51.88
+},
+{
+"id": "372747",
+"set": "dev",
+"inst": "Cello Section - tight pizzicato",
+"title": "Cello Section - tight pizzicato - F#2 (pizzT_G1_v1_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 43.0
+},
+{
+"id": "372993",
+"set": "dev",
+"inst": "Clarinet - staccato",
+"title": "Clarinet - staccato - E#4 (DCClar_stac_F3_v1_rr2_sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 64.6
+},
+{
+"id": "372748",
+"set": "dev",
+"inst": "Cello Section - tight pizzicato",
+"title": "Cello Section - tight pizzicato - F#4 (pizzT_G3_v1_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 66.96
+},
+{
+"id": "375519",
+"set": "dev",
+"inst": "Cymbals",
+"title": "Cymbals (susp_hit_softmall_roll2_cresc.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "373904",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - E5 (LLVln_Pizz_E5_f_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 76.06
+},
+{
+"id": "373900",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - C4 (LLVln_Pizz_C4_f_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 59.86
+},
+{
+"id": "373798",
+"set": "dev",
+"inst": "Solo Violin - tremolo",
+"title": "Solo Violin - tremolo - E4 (LLVln_trem_E3_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 63.88
+},
+{
+"id": "372844",
+"set": "dev",
+"inst": "Cello Section - tremolo",
+"title": "Cello Section - tremolo - C4 (trem_C3_v1_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 59.94
+},
+{
+"id": "373344",
+"set": "dev",
+"inst": "Flute - staccato",
+"title": "Flute - staccato - C6 (LDFlute_stac_C5_v1_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 83.86
+},
+{
+"id": "373760",
+"set": "dev",
+"inst": "Solo Violin - vibrato sustain",
+"title": "Solo Violin - vibrato sustain - F#4 (LLVln_ArcoVib_G4_p.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 66.98
+},
+{
+"id": "374537",
+"set": "dev",
+"inst": "Violin Section - spiccato",
+"title": "Violin Section - spiccato - C5 (VlnEns_Spic_C4_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 72.04
+},
+{
+"id": "372644",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - C4 (PSBassoon_C3_v1_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 60.0
+},
+{
+"id": "373931",
+"set": "dev",
+"inst": "Timpani",
+"title": "Timpani - E3 (Timpani4_Hit_v3_rr2_Sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 52.4
+},
+{
+"id": "373937",
+"set": "dev",
+"inst": "Timpani",
+"title": "Timpani - rolls - F2 (Timpani1_Roll_v3_rr1_Sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 41.68
+},
+{
+"id": "373351",
+"set": "dev",
+"inst": "Flute - staccato",
+"title": "Flute - staccato - C5 (LDFlute_stac_C4_v2_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 72.04
+},
+{
+"id": "374506",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - D6 (VlnEns_Pizz_D5_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 86.0
+},
+{
+"id": "373907",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - F#4 (LLVln_Pizz_G4_f_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 66.9
+},
+{
+"id": "375422",
+"set": "dev",
+"inst": "Snare",
+"title": "Snare (snare2_p_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "372648",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - E#2 (PSBassoon_F1_v1_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 41.02
+},
+{
+"id": "373369",
+"set": "dev",
+"inst": "Glockenspiel",
+"title": "Glockenspiel - F#6 (glock_medium_G6.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 103.16
+},
+{
+"id": "373317",
+"set": "dev",
+"inst": "Flute - staccato",
+"title": "Flute - staccato - A5 (LDFlute_stac_A4_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 81.0
+},
+{
+"id": "372731",
+"set": "dev",
+"inst": "Cello Section - tight pizzicato",
+"title": "Cello Section - tight pizzicato - E4 (pizzT_E3_v2_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 64.06
+},
+{
+"id": "374517",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - D6 (VlnEns_Pizz_D5_v1_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 86.04
+},
+{
+"id": "374519",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - F4 (VlnEns_Pizz_F#3_v1_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 65.9
+},
+{
+"id": "374421",
+"set": "dev",
+"inst": "Viola Section - spiccato",
+"title": "Viola Section - spiccato - D6 (Violas_spic_D5_v1_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 86.08
+},
+{
+"id": "374532",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - F#5 (VlnEns_Pizz_G4_v2_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 79.0
+},
+{
+"id": "372964",
+"set": "dev",
+"inst": "Clarinet - staccato",
+"title": "Clarinet - staccato - A#3 (DCClar_stac_A#2_v2_rr1_sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 57.68
+},
+{
+"id": "372820",
+"set": "dev",
+"inst": "Cello Section - vibrato sustain",
+"title": "Cello Section - vibrato sustain - D5 (susvib_D4_v1_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 73.96
+},
+{
+"id": "373918",
+"set": "dev",
+"inst": "Timpani",
+"title": "Timpani - F3 (Timpani5_Hit_v3_rr1_Sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 54.4
+},
+{
+"id": "372662",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - F#3 (PSBassoon_G2_v2_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 55.0
+},
+{
+"id": "372978",
+"set": "dev",
+"inst": "Clarinet - staccato",
+"title": "Clarinet - staccato - D3 (DCClar_stac_D2_v3_rr1_sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 49.78
+},
+{
+"id": "374357",
+"set": "dev",
+"inst": "Viola Section - pizzicato",
+"title": "Viola Section - pizzicato - A4 (ViolaEns_pizz_A3_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 69.06
+},
+{
+"id": "374384",
+"set": "dev",
+"inst": "Viola Section - pizzicato",
+"title": "Viola Section - pizzicato - C5 (ViolaEns_pizz_C4_v2_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 72.02
+},
+{
+"id": "373261",
+"set": "dev",
+"inst": "F Horn - sustain",
+"title": "F Horn - sustain - A3 (MOHorn_sus_A2_v3_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 56.98
+},
+{
+"id": "374541",
+"set": "dev",
+"inst": "Violin Section - spiccato",
+"title": "Violin Section - spiccato - F4 (VlnEns_Spic_F#3_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 65.98
+},
+{
+"id": "372734",
+"set": "dev",
+"inst": "Cello Section - tight pizzicato",
+"title": "Cello Section - tight pizzicato - F#2 (pizzT_G1_v2_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 42.98
+},
+{
+"id": "373869",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - C5 (LLVln_Pizz_C5_p_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 72.0
+},
+{
+"id": "372954",
+"set": "dev",
+"inst": "Clarinet - staccato",
+"title": "Clarinet - staccato - A#3 (DCClar_stac_A#2_v1_rr1_sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 58.02
+},
+{
+"id": "373554",
+"set": "dev",
+"inst": "Harp",
+"title": "Harp - F#1 (KSHarp_G1_mp.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 30.72
+},
+{
+"id": "373916",
+"set": "dev",
+"inst": "Timpani",
+"title": "Timpani - C#3 (Timpani3_Hit_v3_rr1_Sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 49.46
+},
+{
+"id": "374444",
+"set": "dev",
+"inst": "Viola Section - vibrato sustain",
+"title": "Viola Section - vibrato sustain - D3 (ViolaEns_susvib_D2_v1_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 50.0
+},
+{
+"id": "372629",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - A2 (PSBassoon_A1_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 44.96
+},
+{
+"id": "373000",
+"set": "dev",
+"inst": "Clarinet - staccato",
+"title": "Clarinet - staccato - D4 (DCClar_stac_D3_v2_rr2_sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 61.68
+},
+{
+"id": "374476",
+"set": "dev",
+"inst": "Viola Section - tremolo",
+"title": "Viola Section - tremolo - F#5 (Violas_trem_G4_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 78.98
+},
+{
+"id": "374485",
+"set": "dev",
+"inst": "Viola Section - tremolo",
+"title": "Viola Section - tremolo - E5 (Violas_trem_E4_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 75.98
+},
+{
+"id": "375554",
+"set": "dev",
+"inst": "Gong",
+"title": "Gong (gong_smack_2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "374484",
+"set": "dev",
+"inst": "Viola Section - tremolo",
+"title": "Viola Section - tremolo - E3 (Violas_trem_E2_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 51.98
+},
+{
+"id": "375536",
+"set": "dev",
+"inst": "Gong",
+"title": "Gong (gong_hit_mp-mf.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "373565",
+"set": "dev",
+"inst": "Harp",
+"title": "Harp - D4 (KSHarp_D4_mf.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 61.88
+},
+{
+"id": "373568",
+"set": "dev",
+"inst": "Harp",
+"title": "Harp - E5 (KSHarp_E5_mf.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 75.88
+},
+{
+"id": "373883",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - E6 (LLVln_Pizz_E6_f_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 87.98
+},
+{
+"id": "373882",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - E5 (LLVln_Pizz_E5_f_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 76.06
+},
+{
+"id": "373888",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - A4 (LLVln_Pizz_A4_p_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 68.96
+},
+{
+"id": "372631",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - C3 (PSBassoon_C2_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 48.0
+},
+{
+"id": "372768",
+"set": "dev",
+"inst": "Cello Section - spiccato",
+"title": "Cello Section - spiccato - D5 (spic_D4_v1_RR1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 74.02
+},
+{
+"id": "373014",
+"set": "dev",
+"inst": "Clarinet - staccato",
+"title": "Clarinet - staccato - E#3 (DCClar_stac_F2_v3_rr2_sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 52.86
+},
+{
+"id": "374702",
+"set": "dev",
+"inst": "Xylophone",
+"title": "Xylophone - C7 (Xylo_Medium_C7_ff_01_far.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 108.16
+},
+{
+"id": "374705",
+"set": "dev",
+"inst": "Xylophone",
+"title": "Xylophone - F#5 (Xylo_Medium_G5_ff_01_far.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 91.16
+},
+{
+"id": "374704",
+"set": "dev",
+"inst": "Xylophone",
+"title": "Xylophone - F#4 (Xylo_Medium_G4_ff_01_far.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 79.14
+},
+{
+"id": "372740",
+"set": "dev",
+"inst": "Cello Section - tight pizzicato",
+"title": "Cello Section - tight pizzicato - C4 (pizzT_C3_v1_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 60.0
+},
+{
+"id": "373901",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - C5 (LLVln_Pizz_C5_f_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 71.94
+},
+{
+"id": "373908",
+"set": "dev",
+"inst": "Solo Violin - pizzicato",
+"title": "Solo Violin - pizzicato - F#5 (LLVln_Pizz_G5_f_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 79.02
+},
+{
+"id": "372849",
+"set": "dev",
+"inst": "Cello Section - tremolo",
+"title": "Cello Section - tremolo - E#3 (trem_F2_v1_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 53.04
+},
+{
+"id": "374530",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - F4 (VlnEns_Pizz_F#3_v2_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 65.98
+},
+{
+"id": "372658",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - D2 (PSBassoon_D1_v2_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 37.98
+},
+{
+"id": "375509",
+"set": "dev",
+"inst": "Cymbals",
+"title": "Cymbals (susp_hit_metal_2_f.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "373938",
+"set": "dev",
+"inst": "Timpani",
+"title": "Timpani - rolls - A#2 (Timpani2_Roll_v3_rr1_Sum.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 47.16
+},
+{
+"id": "375349",
+"set": "dev",
+"inst": "Snare",
+"title": "Snare (snare_ff2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "372649",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - F#3 (PSBassoon_G2_v1_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 55.0
+},
+{
+"id": "372646",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - E3 (PSBassoon_E2_v1_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 51.94
+},
+{
+"id": "374511",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - A3 (VlnEns_Pizz_A2_v1_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 56.94
+},
+{
+"id": "374514",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - B5 (VlnEns_Pizz_B4_v1_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 82.92
+},
+{
+"id": "374518",
+"set": "dev",
+"inst": "Violin Section - pizzicato",
+"title": "Violin Section - pizzicato - E5 (VlnEns_Pizz_E4_v1_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 75.94
+},
+{
+"id": "373335",
+"set": "dev",
+"inst": "Flute - staccato",
+"title": "Flute - staccato - C5 (LDFlute_stac_C4_v3_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 72.08
+},
+{
+"id": "372817",
+"set": "dev",
+"inst": "Cello Section - vibrato sustain",
+"title": "Cello Section - vibrato sustain - C2 (susvib_C1_v1_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 35.98
+},
+{
+"id": "375365",
+"set": "dev",
+"inst": "Snare",
+"title": "Snare (snare1_f_2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "372661",
+"set": "dev",
+"inst": "Bassoon - staccato",
+"title": "Bassoon - staccato - E#2 (PSBassoon_F1_v2_rr2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 41.0
+},
+{
+"id": "375726",
+"set": "dev",
+"inst": "Tambourine",
+"title": "Tambourine (tambourine_up_4.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "375724",
+"set": "dev",
+"inst": "Tambourine",
+"title": "Tambourine (tambourine_up_2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "372796",
+"set": "dev",
+"inst": "Cello Section - spiccato",
+"title": "Cello Section - spiccato - E4 (spic_E3_v1_RR2.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 64.04
+},
+{
+"id": "374544",
+"set": "dev",
+"inst": "Violin Section - spiccato",
+"title": "Violin Section - spiccato - A3 (VlnEns_Spic_A2_v2_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 56.98
+},
+{
+"id": "375557",
+"set": "dev",
+"inst": "Gong",
+"title": "Gong (gong_smack_low_1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis"
+},
+{
+"id": "374351",
+"set": "dev",
+"inst": "Viola Section - pizzicato",
+"title": "Viola Section - pizzicato - D6 (ViolaEns_pizz_D5_v1_rr1.wav)",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Samulis",
+"pit": 85.78
+},
+{
+"id": "398491",
+"set": "dev",
+"inst": "_kreide",
+"title": "writing - chalk - center 01.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Anthousai"
+},
+{
+"id": "398490",
+"set": "dev",
+"inst": "_kreide",
+"title": "writing - chalk - left to right 01.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Anthousai"
+},
+{
+"id": "365892",
+"set": "dev",
+"inst": "_kreide",
+"title": "writing_charcoal_board.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "rui_aires"
+},
+{
+"id": "231453",
+"set": "dev",
+"inst": "_kreide",
+"title": "Writing on black board",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "ta8keiteasy"
+},
+{
+"id": "231452",
+"set": "dev",
+"inst": "_kreide",
+"title": "Writing on black board 3",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "ta8keiteasy"
+},
+{
+"id": "231454",
+"set": "dev",
+"inst": "_kreide",
+"title": "Writing on black board1.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "ta8keiteasy"
+},
+{
+"id": "378400",
+"set": "dev",
+"inst": "_kreide",
+"title": "Writing by chalk on the blackboard.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "13FPanska_Stranska_Michaela"
+},
+{
+"id": "379893",
+"set": "dev",
+"inst": "_kreide",
+"title": "10_psani_kridou.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "13GPanska_Markova_Lucie"
+},
+{
+"id": "432642",
+"set": "eval",
+"inst": "_kreide",
+"title": "Chalk on Blackboard.mp3",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "DigPro120"
+},
+{
+"id": "233049",
+"set": "eval",
+"inst": "_kreide",
+"title": "Chalk.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "LukeUPF"
+},
+{
+"id": "210319",
+"set": "eval",
+"inst": "_kreide",
+"title": "20131209_writing on a blackboard_OlympusLS10_xy.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Soundscape_Leuphana"
+},
+{
+"id": "428338",
+"set": "dev",
+"inst": "_stift",
+"title": "Underlining Stroke on Paper",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "zembacraftworks"
+},
+{
+"id": "412155",
+"set": "dev",
+"inst": "_stift",
+"title": "Pencil Scribbles.m4a",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "chancelombardo"
+},
+{
+"id": "426376",
+"set": "dev",
+"inst": "_stift",
+"title": "Pencil writing",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pbharri"
+},
+{
+"id": "387927",
+"set": "dev",
+"inst": "_stift",
+"title": "Pencil Drawing on Paper - Closer Aspect",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "rylandbrooks"
+},
+{
+"id": "335501",
+"set": "dev",
+"inst": "_stift",
+"title": "writing-short-15",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "newagesoup"
+},
+{
+"id": "335504",
+"set": "dev",
+"inst": "_stift",
+"title": "writing-short-18",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "newagesoup"
+},
+{
+"id": "235502",
+"set": "dev",
+"inst": "_band",
+"title": "masking tape_pull and tear_long.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "ekfink"
+},
+{
+"id": "235501",
+"set": "dev",
+"inst": "_band",
+"title": "masking tape_pull and tear_short.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "ekfink"
+},
+{
+"id": "405386",
+"set": "dev",
+"inst": "_band",
+"title": "masking_tape_2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "jaguarrrr"
+},
+{
+"id": "405387",
+"set": "dev",
+"inst": "_band",
+"title": "masking_tape_1.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "jaguarrrr"
+},
+{
+"id": "405385",
+"set": "dev",
+"inst": "_band",
+"title": "masking_tape_3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "jaguarrrr"
+},
+{
+"id": "245194",
+"set": "dev",
+"inst": "_band",
+"title": "duct tape unroll 4",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "AlaskaRobotics"
+},
+{
+"id": "245200",
+"set": "dev",
+"inst": "_band",
+"title": "duct tape unroll 5",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "AlaskaRobotics"
+},
+{
+"id": "245199",
+"set": "dev",
+"inst": "_band",
+"title": "duct tape unroll 6",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "AlaskaRobotics"
+},
+{
+"id": "245197",
+"set": "dev",
+"inst": "_band",
+"title": "duct tape unroll 1",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "AlaskaRobotics"
+},
+{
+"id": "344645",
+"set": "dev",
+"inst": "_band",
+"title": "Tape.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Chubbers1995"
+},
+{
+"id": "127559",
+"set": "dev",
+"inst": "_band",
+"title": "Masking-Tape.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "romulofs"
+},
+{
+"id": "340510",
+"set": "dev",
+"inst": "_kelle",
+"title": "Steel_Disk_Scraping_Concrete_Fast_2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "mickyman5000"
+},
+{
+"id": "340512",
+"set": "dev",
+"inst": "_kelle",
+"title": "Steel_Disk_Scraping_Concrete_Fast_1.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "mickyman5000"
+},
+{
+"id": "340608",
+"set": "dev",
+"inst": "_kelle",
+"title": "Steel_Disk_Scraping_Concrete_2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "mickyman5000"
+},
+{
+"id": "340606",
+"set": "dev",
+"inst": "_kelle",
+"title": "Steel_Disk_Scrape_3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "mickyman5000"
+},
+{
+"id": "340605",
+"set": "dev",
+"inst": "_kelle",
+"title": "Steel_Disk_Scrape_2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "mickyman5000"
+},
+{
+"id": "413720",
+"set": "dev",
+"inst": "_kelle",
+"title": "Scrape - palette knife",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "are_the"
+},
+{
+"id": "391752",
+"set": "dev",
+"inst": "_kelle",
+"title": "METAL SFX & FOLEY, Metal scrapes on sand paper .wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Alexbuk"
+},
+{
+"id": "391767",
+"set": "dev",
+"inst": "_kelle",
+"title": "METAL SFX & FOLEY, Fast light metal scrapes on sand paper.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Alexbuk"
+},
+{
+"id": "406278",
+"set": "dev",
+"inst": "_holz",
+"title": "hit - wooden 09.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Anthousai"
+},
+{
+"id": "406277",
+"set": "dev",
+"inst": "_holz",
+"title": "hit - wooden 05.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Anthousai"
+},
+{
+"id": "406276",
+"set": "dev",
+"inst": "_holz",
+"title": "hit - wooden 06.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Anthousai"
+},
+{
+"id": "406275",
+"set": "dev",
+"inst": "_holz",
+"title": "hit - wooden 07.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Anthousai"
+},
+{
+"id": "406273",
+"set": "dev",
+"inst": "_holz",
+"title": "hit - wooden 01.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Anthousai"
+},
+{
+"id": "406272",
+"set": "dev",
+"inst": "_holz",
+"title": "hit - wooden 02.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Anthousai"
+},
+{
+"id": "406271",
+"set": "dev",
+"inst": "_holz",
+"title": "hit - wooden 03.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Anthousai"
+},
+{
+"id": "406270",
+"set": "dev",
+"inst": "_holz",
+"title": "hit - wooden 04.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Anthousai"
+},
+{
+"id": "406274",
+"set": "dev",
+"inst": "_holz",
+"title": "hit - wooden 08.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Anthousai"
+},
+{
+"id": "427393",
+"set": "dev",
+"inst": "_holz",
+"title": "Tap on Wooden Table",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "zembacraftworks"
+},
+{
+"id": "386226",
+"set": "dev",
+"inst": "_holz",
+"title": "Wood - Steel on Wood 1",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "ldezem"
+},
+{
+"id": "144946",
+"set": "dev",
+"inst": "_holz",
+"title": "Knock_3b.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Adam_N"
+},
+{
+"id": "392070",
+"set": "dev",
+"inst": "_metall",
+"title": "METAL SFX & FOLEY, light metal tap with reverb (empty canister hit with a coin).wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Alexbuk"
+},
+{
+"id": "386196",
+"set": "dev",
+"inst": "_metall",
+"title": "Leg vise - Clang",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "ldezem"
+},
+{
+"id": "400866",
+"set": "dev",
+"inst": "_metall",
+"title": "metallic thumps.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "eardeer"
+},
+{
+"id": "386195",
+"set": "dev",
+"inst": "_metall",
+"title": "Leg vise - Slide",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "ldezem"
+},
+{
+"id": "82801",
+"set": "dev",
+"inst": "_lineal",
+"title": "snapping ruler vibration.aif",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "payattention"
+},
+{
+"id": "340577",
+"set": "dev",
+"inst": "_lineal",
+"title": "Ratchet_Triple_Click_Slow.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "mickyman5000"
+},
+{
+"id": "386202",
+"set": "dev",
+"inst": "_lineal",
+"title": "Ratchet - Vlc - Tighten 4",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "ldezem"
+},
+{
+"id": "386204",
+"set": "dev",
+"inst": "_lineal",
+"title": "Ratchet - Vlc - Tighten 1 short",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "ldezem"
+},
+{
+"id": "386207",
+"set": "dev",
+"inst": "_lineal",
+"title": "Ratchet - Stahlwille - Tighten 1 short",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "ldezem"
+},
+{
+"id": "252015",
+"set": "dev",
+"inst": "_lineal",
+"title": "plastic ratchet sound.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "elementals"
+},
+{
+"id": "353108",
+"set": "eval",
+"inst": "_lineal",
+"title": "Analog Stopwatch Winding",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Kinoton"
+},
+{
+"id": "378558",
+"set": "dev",
+"inst": "_stempel",
+"title": "Asoada impact low tube.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "CawawaC"
+},
+{
+"id": "389665",
+"set": "dev",
+"inst": "_stempel",
+"title": "Thump; close.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "TylerAM"
+},
+{
+"id": "405705",
+"set": "dev",
+"inst": "_stempel",
+"title": "found matress hit.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "apinasaundi"
+},
+{
+"id": "398399",
+"set": "dev",
+"inst": "_stempel",
+"title": "Bang sound effect",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Caitlin_100"
+},
+{
+"id": "414848",
+"set": "dev",
+"inst": "_stempel",
+"title": "metal bang.mp3",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Link-Boy"
+},
+{
+"id": "401198",
+"set": "dev",
+"inst": "_stempel",
+"title": "GettingCloserThumps.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "eardeer"
+},
+{
+"id": "426389",
+"set": "dev",
+"inst": "_stempel",
+"title": "Oven Door close 2 incheswav.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Jbricker1997"
+},
+{
+"id": "386224",
+"set": "dev",
+"inst": "_stempel",
+"title": "Wood - Chopping 1 snappy",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "ldezem"
+},
+{
+"id": "414763",
+"set": "dev",
+"inst": "_schalter",
+"title": "Click",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "michorvath"
+},
+{
+"id": "249931",
+"set": "dev",
+"inst": "_schalter",
+"title": "pressing a light toggle switch",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "hintringer"
+},
+{
+"id": "242866",
+"set": "dev",
+"inst": "_schalter",
+"title": "click.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Reitanna"
+},
+{
+"id": "389512",
+"set": "dev",
+"inst": "_schalter",
+"title": "Keyboard Spacebar Hit",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "legoj15"
+},
+{
+"id": "406618",
+"set": "eval",
+"inst": "_schalter",
+"title": "Camera Button_Depress_Near_mono.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "_stubb"
+},
+{
+"id": "369839",
+"set": "dev",
+"inst": "_handy",
+"title": "Cell phone vibrate, on table hard surface.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "SpliceSound"
+},
+{
+"id": "83704",
+"set": "dev",
+"inst": "_handy",
+"title": "vibrating phone on table.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "GallerShades"
+},
+{
+"id": "426615",
+"set": "dev",
+"inst": "_handy",
+"title": "Cell Phone Vibrations_1.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "mrh4hn"
+},
+{
+"id": "217527",
+"set": "dev",
+"inst": "_handy",
+"title": "phone1_comp.aif",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "amrita6"
+},
+{
+"id": "432689",
+"set": "dev",
+"inst": "_handy",
+"title": "Old fashioned phone ringing",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Vortichez"
+},
+{
+"id": "389604",
+"set": "dev",
+"inst": "_handy",
+"title": "tele_Ring.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "KeeKee"
+},
+{
+"id": "415576",
+"set": "dev",
+"inst": "_handy",
+"title": "mehackit_phone_2.flac",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "hullum"
+},
+{
+"id": "402238",
+"set": "dev",
+"inst": "_zisch",
+"title": "Simple Swoosh_04.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "s-cheremisinov"
+},
+{
+"id": "402204",
+"set": "dev",
+"inst": "_zisch",
+"title": "Simple Swoosh_27.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "s-cheremisinov"
+},
+{
+"id": "402203",
+"set": "dev",
+"inst": "_zisch",
+"title": "Simple Swoosh_28.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "s-cheremisinov"
+},
+{
+"id": "402209",
+"set": "dev",
+"inst": "_zisch",
+"title": "Simple Swoosh_30.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "s-cheremisinov"
+},
+{
+"id": "402262",
+"set": "dev",
+"inst": "_zisch",
+"title": "Live Swoosh_28.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "s-cheremisinov"
+},
+{
+"id": "402196",
+"set": "dev",
+"inst": "_zisch",
+"title": "Simple Swoosh_16.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "s-cheremisinov"
+},
+{
+"id": "402197",
+"set": "dev",
+"inst": "_zisch",
+"title": "Simple Swoosh_17.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "s-cheremisinov"
+},
+{
+"id": "402194",
+"set": "dev",
+"inst": "_zisch",
+"title": "Simple Swoosh_22.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "s-cheremisinov"
+},
+{
+"id": "402195",
+"set": "dev",
+"inst": "_zisch",
+"title": "Simple Swoosh_23.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "s-cheremisinov"
+},
+{
+"id": "425694",
+"set": "dev",
+"inst": "_zisch",
+"title": "Woosh_High_Short_01.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "moogy73"
+},
+{
+"id": "425704",
+"set": "dev",
+"inst": "_zisch",
+"title": "Woosh_Low_Short_01.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "moogy73"
+},
+{
+"id": "389458",
+"set": "dev",
+"inst": "_zisch",
+"title": "Whoosh_1.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "lzmraul"
+},
+{
+"id": "388281",
+"set": "dev",
+"inst": "_zisch",
+"title": "Single Swish",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "deleted_user_6479820"
+},
+{
+"id": "402192",
+"set": "dev",
+"inst": "_zisch",
+"title": "Simple Swoosh_20.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "s-cheremisinov"
+},
+{
+"id": "402245",
+"set": "dev",
+"inst": "_zisch",
+"title": "Simple Swoosh_06.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "s-cheremisinov"
+},
+{
+"id": "395265",
+"set": "dev",
+"inst": "_zisch",
+"title": "Sword Movement Single 2",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "deleted_user_6479820"
+},
+{
+"id": "394099",
+"set": "dev",
+"inst": "_peitsche",
+"title": "Whip Crack Swish",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "deleted_user_6479820"
+},
+{
+"id": "364730",
+"set": "dev",
+"inst": "_peitsche",
+"title": "finger-snap-stereo-10.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "newagesoup"
+},
+{
+"id": "426255",
+"set": "dev",
+"inst": "_peitsche",
+"title": "Finger Snap.m4a",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Clurky"
+},
+{
+"id": "319154",
+"set": "dev",
+"inst": "_papier",
+"title": "Index Card Flips (handle business paper mvmt) 02.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "cmorris035"
+},
+{
+"id": "211246",
+"set": "dev",
+"inst": "_papier",
+"title": "PageRustle",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Tomoyo Ichijouji"
+},
+{
+"id": "256508",
+"set": "dev",
+"inst": "_papier",
+"title": "Riffle Card Shuffle",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Kodack"
+},
+{
+"id": "409608",
+"set": "dev",
+"inst": "_pinsel",
+"title": "Pincel en lienzo",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Pipe98x"
+},
+{
+"id": "389270",
+"set": "dev",
+"inst": "_pinsel",
+"title": "cepillo2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "DJames619"
+},
+{
+"id": "389247",
+"set": "dev",
+"inst": "_pinsel",
+"title": "Cepillo1.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "DJames619"
+},
+{
+"id": "336586",
+"set": "dev",
+"inst": "_pinsel",
+"title": "knife sharpen 01.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Anthousai"
+},
+{
+"id": "428634",
+"set": "dev",
+"inst": "_tippen",
+"title": "typing on a smartphone.mp3",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "HochfeldOnline"
+},
+{
+"id": "410427",
+"set": "dev",
+"inst": "_tippen",
+"title": "iPhone_typing_JTC.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "jamestcampbell"
+},
+{
+"id": "383669",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_D#4.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 62.54
+},
+{
+"id": "383664",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_E1.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 28.0
+},
+{
+"id": "383665",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_F#1.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 29.48
+},
+{
+"id": "383571",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_C4.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 60.02
+},
+{
+"id": "383615",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_A#1.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 33.94
+},
+{
+"id": "383645",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_D2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 38.04
+},
+{
+"id": "383647",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_D4.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 62.02
+},
+{
+"id": "383635",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_C#2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 37.04
+},
+{
+"id": "383691",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_F3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 53.02
+},
+{
+"id": "383561",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_G#1.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 31.78
+},
+{
+"id": "383550",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_A#3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 57.98
+},
+{
+"id": "383642",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_A2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 45.04
+},
+{
+"id": "383564",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_G#2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 43.82
+},
+{
+"id": "383696",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_B3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 58.62
+},
+{
+"id": "383689",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_F1.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 29.06
+},
+{
+"id": "383605",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_A#1.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 33.58
+},
+{
+"id": "383640",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_B1.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 35.04
+},
+{
+"id": "383590",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_G1.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 31.04
+},
+{
+"id": "383666",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_E4.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 63.82
+},
+{
+"id": "383667",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_D3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 49.7
+},
+{
+"id": "383606",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Effects_Slide2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen"
+},
+{
+"id": "383701",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_C3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 47.86
+},
+{
+"id": "383702",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_A#3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 58.08
+},
+{
+"id": "383706",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_G2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 43.06
+},
+{
+"id": "383639",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_A3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 57.04
+},
+{
+"id": "383638",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_B3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 59.0
+},
+{
+"id": "383680",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_E1.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 27.34
+},
+{
+"id": "383546",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_C#3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 48.98
+},
+{
+"id": "383547",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_C#4.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 61.12
+},
+{
+"id": "383641",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_A1.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 33.06
+},
+{
+"id": "383707",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_G1.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 30.98
+},
+{
+"id": "383679",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_E2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 39.86
+},
+{
+"id": "383671",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_E3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 51.88
+},
+{
+"id": "383683",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_E3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 52.0
+},
+{
+"id": "383609",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Effects_Slap5.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen"
+},
+{
+"id": "383695",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_B2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 47.04
+},
+{
+"id": "383699",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_C#4.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 60.46
+},
+{
+"id": "383549",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_A3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 57.0
+},
+{
+"id": "383650",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_C3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 48.0
+},
+{
+"id": "383553",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_C#2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 36.98
+},
+{
+"id": "383555",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_B2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 47.0
+},
+{
+"id": "383568",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_C3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 48.0
+},
+{
+"id": "383576",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_G#1.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 32.02
+},
+{
+"id": "383648",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_D3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 49.98
+},
+{
+"id": "383709",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_G#2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 44.0
+},
+{
+"id": "383700",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_C2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 35.98
+},
+{
+"id": "383685",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_F#1.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 30.0
+},
+{
+"id": "383587",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_A2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 44.82
+},
+{
+"id": "383585",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_F#2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 42.04
+},
+{
+"id": "383584",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_F#1.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 30.0
+},
+{
+"id": "383588",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_G3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 55.04
+},
+{
+"id": "383687",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_F#3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 54.02
+},
+{
+"id": "383591",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_G#3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 56.02
+},
+{
+"id": "383668",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_D2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 37.96
+},
+{
+"id": "383575",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_D2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 38.02
+},
+{
+"id": "383644",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_C2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 36.0
+},
+{
+"id": "383633",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Effects_Slap4.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen"
+},
+{
+"id": "383622",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Effects_Knock6.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen"
+},
+{
+"id": "383688",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_F#4.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 66.08
+},
+{
+"id": "383579",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_F1.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 29.04
+},
+{
+"id": "383708",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_G#3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 56.02
+},
+{
+"id": "383586",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_A3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 56.46
+},
+{
+"id": "383705",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_G3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 55.02
+},
+{
+"id": "383621",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Effects_Slap1.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen"
+},
+{
+"id": "383693",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_D#2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 38.96
+},
+{
+"id": "383544",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_G1.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 30.48
+},
+{
+"id": "383710",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_G#1.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 32.02
+},
+{
+"id": "383551",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_A1.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 33.0
+},
+{
+"id": "383566",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_E1.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 27.98
+},
+{
+"id": "383562",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_F2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 40.86
+},
+{
+"id": "383582",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_E3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 51.98
+},
+{
+"id": "383589",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_G2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 43.0
+},
+{
+"id": "383670",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_D#3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 50.68
+},
+{
+"id": "383694",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_B1.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 34.56
+},
+{
+"id": "383698",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_C#3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 48.86
+},
+{
+"id": "383548",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_A2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 45.0
+},
+{
+"id": "383690",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_F2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 40.98
+},
+{
+"id": "383558",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_F#2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 42.08
+},
+{
+"id": "383552",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_B3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 59.0
+},
+{
+"id": "383554",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_B1.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 34.98
+},
+{
+"id": "383569",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_C2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 35.98
+},
+{
+"id": "383578",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_F#3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 54.0
+},
+{
+"id": "383572",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_D#4.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 62.92
+},
+{
+"id": "383573",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_D#3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 50.98
+},
+{
+"id": "383570",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_D#2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 39.02
+},
+{
+"id": "383649",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_C4.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 60.02
+},
+{
+"id": "383580",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_F2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 41.04
+},
+{
+"id": "383703",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_A#2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 46.02
+},
+{
+"id": "383592",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_A1.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 32.78
+},
+{
+"id": "383662",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_D#2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 39.0
+},
+{
+"id": "383663",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_E2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 40.02
+},
+{
+"id": "383614",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_A#2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 46.0
+},
+{
+"id": "383610",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Effects_Slide6.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen"
+},
+{
+"id": "383603",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_A#3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 57.62
+},
+{
+"id": "383704",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_A#1.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 34.06
+},
+{
+"id": "383637",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_B2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 46.96
+},
+{
+"id": "383636",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_C#3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 49.02
+},
+{
+"id": "383697",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_C#2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 36.98
+},
+{
+"id": "383543",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_G2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 43.08
+},
+{
+"id": "383711",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_F4.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 65.0
+},
+{
+"id": "383545",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_G3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 54.56
+},
+{
+"id": "383559",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_F#3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 53.56
+},
+{
+"id": "383557",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_F1.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 28.34
+},
+{
+"id": "383565",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_G#3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 55.46
+},
+{
+"id": "383574",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_D3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 50.02
+},
+{
+"id": "383646",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_D#4.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 63.0
+},
+{
+"id": "383583",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_E4.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 64.04
+},
+{
+"id": "383604",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_A#2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 46.04
+},
+{
+"id": "383608",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Effects_Slap6.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen"
+},
+{
+"id": "383692",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_C4.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 59.44
+},
+{
+"id": "383651",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_D#3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 51.02
+},
+{
+"id": "383556",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_F#4.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 65.78
+},
+{
+"id": "383567",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_D4.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 62.02
+},
+{
+"id": "383560",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_F4.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 64.82
+},
+{
+"id": "383563",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_F3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 52.88
+},
+{
+"id": "383577",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_G#2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 43.98
+},
+{
+"id": "383643",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_C#4.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 60.98
+},
+{
+"id": "383581",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Bartok_F3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 53.02
+},
+{
+"id": "383681",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Stop_Finger_D4.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 61.54
+},
+{
+"id": "383682",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_E2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 39.94
+},
+{
+"id": "383684",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_E4.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 63.98
+},
+{
+"id": "383686",
+"set": "dev",
+"inst": "Bass",
+"title": "Standup_Bass_Normal_F#2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "pjcohen",
+"pit": 42.02
+},
+{
+"id": "434143",
+"set": "dev",
+"inst": "_pop",
+"title": "Cork pop.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "mfearnley"
+},
+{
+"id": "262510",
+"set": "eval",
+"inst": "_lampe",
+"title": "Gym Lights Powering Up",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "OBXJohn"
+},
+{
+"id": "249576",
+"set": "eval",
+"inst": "_schleif",
+"title": "Manual Floor Sanding",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "PhilllChabbb"
+},
+{
+"id": "383444",
+"set": "eval",
+"inst": "_schleif",
+"title": "Construction Sanding Wood Sandpaper",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "deleted_user_7146007"
+},
+{
+"id": "204948",
+"set": "eval",
+"inst": "_schleif",
+"title": "Sanding_a_Piece_Of_Wood.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "CapsLok"
+},
+{
+"id": "88470",
+"set": "eval",
+"inst": "_schleif",
+"title": "PapierSablé.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "davidou"
+},
+{
+"id": "412253",
+"set": "dev",
+"inst": "_schleif",
+"title": "Sanding on the car",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "varastad"
+},
+{
+"id": "430710",
+"set": "dev",
+"inst": "_klebrig",
+"title": "sticky",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Juandamb"
+},
+{
+"id": "17857",
+"set": "dev",
+"inst": "_zeichnen",
+"title": "drawing1.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "sukaton"
+},
+{
+"id": "17858",
+"set": "dev",
+"inst": "_zeichnen",
+"title": "drawing2.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "sukaton"
+},
+{
+"id": "17859",
+"set": "dev",
+"inst": "_zeichnen",
+"title": "drawing3.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "sukaton"
+},
+{
+"id": "17860",
+"set": "dev",
+"inst": "_zeichnen",
+"title": "drawing4.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "sukaton"
+},
+{
+"id": "422325",
+"set": "dev",
+"inst": "_trommel",
+"title": "44.flac",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "soneproject"
+},
+{
+"id": "422316",
+"set": "dev",
+"inst": "_trommel",
+"title": "3.flac",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "soneproject"
+},
+{
+"id": "422343",
+"set": "dev",
+"inst": "_trommel",
+"title": "9.flac",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "soneproject"
+},
+{
+"id": "432910",
+"set": "dev",
+"inst": "_klatsch",
+"title": "clap.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Kyanite_"
+},
+{
+"id": "388544",
+"set": "dev",
+"inst": "_klatsch",
+"title": "Clap 03.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "totalcult"
+},
+{
+"id": "388543",
+"set": "dev",
+"inst": "_klatsch",
+"title": "Clap 02.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "totalcult"
+},
+{
+"id": "424768",
+"set": "dev",
+"inst": "_klatsch",
+"title": "Clap.wav",
+"lic": "http://creativecommons.org/publicdomain/zero/1.0/",
+"up": "Shroke_Makee"
+}
+]

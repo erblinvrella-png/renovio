@@ -1,0 +1,7 @@
+film/tex/
+film/out/
+ton/klaenge/
+ton/stems/
+ton/*.wav
+__pycache__/
+bild/

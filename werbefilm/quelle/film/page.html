@@ -1,0 +1,3 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#000}</style><canvas id=c></canvas><script src=engine.js></script><script src=ui.js></script><script src=film.js></script>
+<script>(async()=>{try{const q=new URLSearchParams(location.search);window.eng=new Engine(document.getElementById('c'),+q.get('w')||1920,+q.get('h')||1080);await Film.load(eng);window.ready=true;}catch(e){window.err=String(e&&e.stack||e);}})();
+window.shot=async(t,n,o)=>{const a=performance.now();Film.frame(t,n,o||{});const px=eng.read();const b=performance.now();await fetch('/frame?n='+(o&&o.name||'f'),{method:'POST',body:px});return b-a;};</script>
