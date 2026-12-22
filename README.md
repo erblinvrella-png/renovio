@@ -12,5 +12,5 @@ Eigenständige Website für die Trileçe-Franchise Trilila, unabhängig von der 
 
 - Statische Seite ohne Build-Schritt: `trilila/index.html`, `style.css`, `app.js`
 - Bei einer eigenen Domain die Adressen in `og:url` und `og:image` in `trilila/index.html` anpassen.
-- Bewerbungen gehen in die Tabelle `trilila_applications` (`supabase/migrations/20261222123000_trilila_applications.sql`). Besucher können nur eintragen, gelesen wird im Supabase-Dashboard.
+- Bewerbungen gehen in die Tabelle `trilila_applications` (`supabase/migrations/20261222123000_trilila_applications.sql`). Besucher können nur eintragen, gelesen wird im Supabase-Dashboard. Die Migration muss einmal in Supabase ausgeführt werden, vorher meldet das Formular beim Absenden einen Fehler.
 - Die Bilder sind mit einem Bildmodell erstellte Entwürfe, keine Fotos eines bestehenden Ladens.
