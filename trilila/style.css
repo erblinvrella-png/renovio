@@ -283,6 +283,7 @@ footer :focus-visible { outline-color: var(--lila); }
   .inside .pins { margin-inline: calc(-1 * var(--pad)); }
   .pins img { border-radius: 0; }
   .pins .n { width: 24px; height: 24px; font-size: .8125rem; }
+  .pins b:first-of-type { translate: -90% -50%; }
   .tiles { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 620px) {
