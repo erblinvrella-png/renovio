@@ -95,7 +95,8 @@ svg use { fill: currentColor; }
 
 /* three milks */
 .milk { position: relative; display: grid; align-items: center; min-height: min(56.25vw, 940px); }
-.milk > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 0 50%; }
+.milk picture { position: absolute; left: 0; right: 0; top: 50%; translate: 0 -50%; aspect-ratio: 16 / 9; max-height: 100%; }
+.milk img { width: 100%; height: 100%; object-fit: cover; object-position: 0 50%; -webkit-mask-image: linear-gradient(#0000, #000 8%, #000 84%, #0000); mask-image: linear-gradient(#0000, #000 8%, #000 84%, #0000); }
 .milk-text { position: relative; margin-left: 53%; padding: 60px var(--side) 60px 0; }
 .milk dl { margin-top: 1.6em; }
 .milk dl div { display: grid; grid-template-columns: 9.2em 1fr; gap: 0 18px; padding: 14px 0; border-top: 1px solid var(--line); }
@@ -253,7 +254,8 @@ footer p { max-width: none; margin-top: 10px; font-size: 1rem; color: var(--soft
   .top .logo svg { width: 142px; }
   .menu { display: block; margin-left: auto; min-height: 44px; padding: 8px 0 8px 16px; border: 0; background: none; color: inherit; font: 500 1.125rem/1 Jost, sans-serif; cursor: pointer; }
   .milk { display: block; min-height: 0; }
-  .milk > img { position: static; height: auto; aspect-ratio: 5 / 4; }
+  .milk picture { position: static; display: block; translate: none; aspect-ratio: auto; max-height: none; }
+  .milk img { height: auto; aspect-ratio: 5 / 4; object-position: 0 70%; -webkit-mask-image: none; mask-image: none; }
   .milk-text { margin: 0; padding: 26px var(--side) 0; }
   .coffee { display: block; }
   .cups { width: 100%; }
@@ -300,6 +302,7 @@ footer p { max-width: none; margin-top: 10px; font-size: 1rem; color: var(--soft
   .go .line { display: none; }
 }
 @media (max-width: 700px) {
+  .milk img { aspect-ratio: 780 / 864; }
   .front { aspect-ratio: 4 / 5; object-position: 45% 50%; }
   .case { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .case-head, .case li:first-child { grid-column: 1 / -1; }
