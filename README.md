@@ -5,3 +5,12 @@ Handwerker-Marktplatz: Kunden stellen Aufträge ein, geprüfte Betriebe senden A
 - Web-App: `index.html`, `style.css`, `app.js` (läuft auf GitHub Pages unter https://renovio.net)
 - Backend: Supabase (Login, Datenbank, Speicher)
 - Edge Functions: `supabase/functions/konto` (E-Mail-Code), `supabase/functions/zahlung` (Mollie)
+
+## Trilila (`trilila/`)
+
+Eigenständige Website für die Trileçe-Franchise Trilila, unabhängig von der Renovio-App.
+
+- Statische Seite ohne Build-Schritt: `trilila/index.html`, `style.css`, `app.js`
+- Bei einer eigenen Domain die Adressen in `og:url` und `og:image` in `trilila/index.html` anpassen.
+- Bewerbungen gehen in die Tabelle `trilila_applications` (`supabase/migrations/20261222123000_trilila_applications.sql`). Besucher können nur eintragen, gelesen wird im Supabase-Dashboard.
+- Die Bilder sind mit einem Bildmodell erstellte Entwürfe, keine Fotos eines bestehenden Ladens.
