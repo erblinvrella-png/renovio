@@ -144,6 +144,11 @@ h3 { font-size: clamp(1.375rem, 1.2rem + .6vw, 1.75rem); line-height: 1.15; }
 .relax-row ul { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); min-width: calc(1036px + 2 * var(--pad)); padding-inline: max(var(--pad), calc((100% - 1360px) / 2)); }
 .relax-row li { padding-bottom: clamp(32px, 4vw, 56px); text-align: center; font-weight: 700; }
 .relax-row img { width: 100%; }
+@media (min-width: 620px) and (max-width: 1099px) {          /* four and three, so none hides off-screen */
+  .relax-row ul { grid-template-columns: repeat(8, minmax(0, 1fr)); min-width: 0; }
+  .relax-row li { grid-column: span 2; }
+  .relax-row li:nth-child(5) { grid-column: 2 / span 2; }
+}
 
 /* store */
 .store { padding-top: var(--gap); }
