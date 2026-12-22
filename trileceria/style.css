@@ -255,7 +255,7 @@ footer p { max-width: none; margin-top: 10px; font-size: 1rem; color: var(--soft
   .menu { display: block; margin-left: auto; min-height: 44px; padding: 8px 0 8px 16px; border: 0; background: none; color: inherit; font: 500 1.125rem/1 Jost, sans-serif; cursor: pointer; }
   .milk { display: block; min-height: 0; }
   .milk picture { position: static; display: block; translate: none; aspect-ratio: auto; max-height: none; }
-  .milk img { height: auto; aspect-ratio: 5 / 4; object-position: 0 70%; -webkit-mask-image: none; mask-image: none; }
+  .milk img { height: auto; aspect-ratio: 1; object-position: 0 25%; -webkit-mask-image: none; mask-image: none; }
   .milk-text { margin: 0; padding: 26px var(--side) 0; }
   .coffee { display: block; }
   .cups { width: 100%; }
