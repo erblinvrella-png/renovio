@@ -117,9 +117,9 @@ svg use { fill: currentColor; }
 .card dt { font-family: var(--display); font-size: 1.4rem; }
 .card dd { font-size: 1rem; color: var(--ink-soft); }
 .card p { margin-top: 18px; font-size: 1rem; line-height: 1.45; text-align: center; color: var(--ink-soft); }
-.six { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1.35fr; align-items: center; gap: clamp(24px, 4vw, 64px); margin-top: clamp(40px, 6vw, 96px); }
-.six img { order: 2; width: 100%; aspect-ratio: 9 / 7; object-fit: cover; }
-.six figcaption { padding-left: var(--side); }
+.four { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1.35fr; align-items: center; gap: clamp(24px, 4vw, 64px); margin-top: clamp(40px, 6vw, 96px); }
+.four img { order: 2; width: 100%; aspect-ratio: 9 / 7; object-fit: cover; }
+.four figcaption { padding-left: var(--side); }
 
 /* Relax */
 .relax { padding-top: var(--gap); }
@@ -261,9 +261,9 @@ footer p { max-width: none; margin-top: 10px; font-size: 1rem; color: var(--soft
   .cups { width: 100%; }
   .coffee-head { padding-right: var(--side); }
   .card { margin: -8% var(--side) 0; }
-  .six { grid-template-columns: minmax(0, 1fr); }
-  .six img { order: 0; }
-  .six figcaption { padding-right: var(--side); }
+  .four { grid-template-columns: minmax(0, 1fr); }
+  .four img { order: 0; }
+  .four figcaption { padding-right: var(--side); }
   .bar li { width: max(150px, 38vw); }
   .bar ul { display: flex; width: max-content; }
   .parts { grid-template-columns: 1fr 1fr; }
