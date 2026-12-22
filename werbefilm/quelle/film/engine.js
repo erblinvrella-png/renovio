@@ -57,7 +57,7 @@ void main(){
  float t=-ro.z/min(rd.z,-1e-3);vec3 P=ro+rd*min(t,60.);
  vec2 uv=P.xy*.25;vec4 w=texture(uWall,uv),f=texture(uFine,P.xy*2.+w.xy*.02);float px=length(fwidth(P.xy));
  vec4 m0=texture(uM0,u),m1=texture(uM1,u);
- float smoothK=m1.b,wet=uWet;
+ float smoothK=m1.b,ende=step(uOnRed,P.x),wet=uWet*ende;
  vec2 nxy=(w.xy*2.-1.)*uRelief*(1.-.93*smoothK)*(1.-.35*uClean)+(f.xy*2.-1.)*(.55-.45*smoothK)*smoothstep(.0022,.0004,px);
  float grain=f.b*.55+f.a*.45,hf=w.b;
  // Kreide haftet auf den Spitzen des Putzes
@@ -71,7 +71,7 @@ void main(){
  // Farbe deckt, folgt aber dem Relief
  float en=(fbm(P.xy*90.)-.5)*.35+(grain-.5)*.3;
  float pw=smoothstep(.40,.60,m1.r+en*.35*step(.01,m1.r)*step(m1.r,.99)),pr=smoothstep(.42,.58,m1.g+en*.3*step(.01,m1.g)*step(m1.g,.99));
- pw*=mix(1.,pr,uOnRed);pr*=1.-smoothstep(.45,.55,m1.a);
+ pw*=mix(1.,pr,ende);pr*=1.-smoothstep(.45,.55,m1.a);
  vec3 alb=uBase*(.55+.95*w.a)*(.80+.4*fbm(P.xy*.9+3.));
  alb=mix(alb,uBase*1.45,smoothK*.75);
  float rough=mix(.92,.42,smoothK);
@@ -308,7 +308,7 @@ class Engine {
     this.to(this.scene); g.disable(g.BLEND); g.disable(g.DEPTH_TEST); g.depthMask(true); g.clearDepth(1); g.clear(g.DEPTH_BUFFER_BIT);
     this.bindTex(0, o.wall); this.bindTex(1, o.fine); this.bindTex(2, this.mask.t[0]); this.bindTex(3, this.mask.t[1]); this.bindTex(5, this.shadow.t[0]);
     const wm = new Float32Array(24); this.warm.slice(0, 6).forEach((w, i) => wm.set(w, i * 4));
-    let P = this.use('wall', Object.assign({ uInv: this.inv, uWall: 0, uFine: 1, uM0: 2, uM1: 3, uTime: o.t, uRelief: o.relief == null ? 1.15 : o.relief, uBase: o.base, uRed: o.red, uWhite: o.white, uWarm: wm, uNWarm: Math.min(6, this.warm.length), uWarmCol: o.warmCol || [1, .62, .28], uClean: o.clean || 0, uWet: o.wet || 0, uOnRed: o.onRed || 0 }, this.L));
+    let P = this.use('wall', Object.assign({ uInv: this.inv, uWall: 0, uFine: 1, uM0: 2, uM1: 3, uTime: o.t, uRelief: o.relief == null ? 1.15 : o.relief, uBase: o.base, uRed: o.red, uWhite: o.white, uWarm: wm, uNWarm: Math.min(6, this.warm.length), uWarmCol: o.warmCol || [1, .62, .28], uClean: o.clean || 0, uWet: o.wet || 0, uOnRed: o.onRed == null ? 1e6 : o.onRed }, this.L));
     this.clearAttr(); this.attr(P, 'p', this.tri, 2); g.drawArrays(g.TRIANGLES, 0, 3);
     if (this.meshes.length) { g.enable(g.DEPTH_TEST); g.depthFunc(g.LEQUAL); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); P = this.use('obj', this.L); for (const [m, M, q] of this.meshes) this.drawObj(m, M, q, P, false); }
     for (const [d, q] of this.dusts) { g.enable(g.DEPTH_TEST); g.depthMask(false); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); P = this.use('dust', Object.assign({ uVP: this.vp, uR: this.right, uU: this.up, uT: q.t, uDrag: q.drag || 5, uGrav: q.grav == null ? .5 : q.grav, uScale: q.scale || 1, uFade: q.fade == null ? 1 : q.fade, uSwirl: q.swirl == null ? .02 : q.swirl, uCol: q.col || o.red, uDAmb: V.add(this.lamp.amb, V.mul(this.lamp.fill, .5)) }, this.L)); this.clearAttr(); this.attr(P, 'q', this.sq, 2); this.attr(P, 'p0', d.b, 3, 40, 0, 1); this.attr(P, 'v0', d.b, 3, 40, 12, 1); this.attr(P, 'a', d.b, 4, 40, 24, 1); g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, d.n); g.depthMask(true); }

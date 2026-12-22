@@ -185,7 +185,7 @@ const Film = {
   s1(t) {
     const e = this.e, T = this.T, c = this.c; if (t < c.sn1 + 2.6) {
       this.say('s1a', '01', 0, t, -.83, .235, .135); this.say('s1b', '01', 3, t, -.83, .085, .135); this.dot('s1b', -.83, .085, .135, t, c.sn1, {});
-      if (t < c.sn1 + .34) { const pull = E.io(lin(t, 1.0, c.sn1 - .25)), rel = t < c.sn1 - .034 ? 1 : 1 - lin(t, c.sn1 - .034, c.sn1), tr = pull * .0011 * Math.sin(t * 83) * lin(t, 2.2, c.sn1), u = Math.max(0, t - c.sn1), vb = t > c.sn1 ? Math.exp(-u * 11) : 0; e.obj(this.m.str, M4.id(), { kv: 2, mat: 1, col: srgb('#ee7f76'), rough: .85, d0: [(.012 + .125 * pull) * rel + tr + .004, 1.55, .022 * vb * Math.sin(u * 190), .010 * vb * Math.sin(u * 170 + 1)], d1: [-2.05, 2.3, .003, 0] }); }
+      if (t < c.sn1 + .46) { const pull = E.io(lin(t, 1.0, c.sn1 - .25)), rel = t < c.sn1 - .034 ? 1 : 1 - lin(t, c.sn1 - .034, c.sn1), tr = pull * .0011 * Math.sin(t * 83) * lin(t, 2.2, c.sn1), u = Math.max(0, t - c.sn1), vb = t > c.sn1 ? Math.exp(-u * 11) : 0; const sk = 1 - E.io(lin(t, c.sn1 + .18, c.sn1 + .46)); e.obj(this.m.str, M4.sc(1, sk, sk), { kv: 2, mat: 1, col: srgb('#ee7f76'), rough: .85, d0: [(.012 + .125 * pull) * rel + tr + .004, 1.55, .022 * vb * Math.sin(u * 190), .010 * vb * Math.sin(u * 170 + 1)], d1: [-2.05, 2.3, .003, 0] }); }
       if (t > c.sn1) e.dust(this.d1, { t: t - c.sn1, drag: 6.2, grav: .22, swirl: .05 });
     }
     if (t >= c.sn1) { const fr = t < c.sn1 + .9 ? 2.4 : Math.max(2.4, Math.min(9.55, this.cam(t).at[0] + 1.35 + 1.2 * lin(t, c.sn1 + .9, c.sn1 + 2))); e.stroke(this.L1, { ch: 'r', w: .0062, halo: .022, haloA: .9, cord: 150, rag: .5, to: fr + 3 }); }
@@ -230,7 +230,7 @@ const Film = {
     /* Satz fährt auf der krummen Linie */
     if (t < e3 + 1.6) { const T = this.T.wg, sz = .15, f = this.front(T, '03', 0, t), W = this.W, tb = this.wmap; e.writeOn(T, s => { let j = 0; while (j < tb.length - 2 && tb[j + 1][0] < s) j++; const q = clamp((s - tb[j][0]) / (tb[j + 1][0] - tb[j][0])), i = tb[j][1], a = W[Math.max(0, i - 3)], b = W[i + 3], u = W[i], v = W[i + 1]; return [mix(u[0], v[0], q), mix(u[1], v[1], q), Math.atan2(b[1] - a[1], b[0] - a[0])]; }, sz, { ch: 'W', dy: .034, ws: .07, la: (k, xc) => clamp((f - xc) / .5) }); }
     /* Zettelwirtschaft */
-    NOTES.forEach((q, i) => { const a = e3 - .30 + i * .125, f = lin(t, a, a + .34); if (f <= 0 || t > c.sn2 + .5) return; const o = t > c.sn2 ? 1 - lin(t, c.sn2 + .01, c.sn2 + .07) : 1; e.write(this.T[q[0]], q[1], q[2], q[3], { ch: 'w', rot: q[4], wx: f * (this.T[q[0]].w + .6), ws: .5, a: o }); if (t > c.sn2) e.dust(this.dn[i], { t: t - c.sn2, col: [.62, .60, .58], drag: 4.6, grav: 1.1, fade: .55 }); });
+    NOTES.forEach((q, i) => { const a = e3 - .30 + i * .125, f = lin(t, a, a + .34); if (f <= 0) return; const o = t > c.sn2 ? 1 - lin(t, c.sn2 + .01, c.sn2 + .07) : 1; if (o > 0) e.write(this.T[q[0]], q[1], q[2], q[3], { ch: 'w', rot: q[4], wx: f * (this.T[q[0]].w + .6), ws: .5, a: o }); if (t > c.sn2 && t < c.sn2 + 1.3) e.dust(this.dn[i], { t: t - c.sn2, col: [.62, .60, .58], drag: 4.6, grav: 1.1, fade: .55 * (1 - smooth(t, c.sn2 + .25, c.sn2 + 1.25)) }); });
     if (t > c.sn2 + .10 && t < c.sn2 + 3) e.dust(this.d2, { t: t - c.sn2 - .10, drag: 5, grav: .25, swirl: .08 });
     /* Zeit, das geradezuziehen. */
     if (t > this.vs('04') - .3 && t < c.sn2 + 1.6) { const q = E.out5(lin(t, c.sn2, c.sn2 + .17)), u = Math.max(0, t - c.sn2), ro = mix(.115, 0, q) + .012 * Math.exp(-u * 9) * Math.sin(u * 60) * (u > 0 ? 1 : 0), sz = .30, w = this.T.zg.w * sz, X = 16.62, y = mix(.03, .10, q), f = this.front(this.T.zg, '04', 0, t); e.area([X - w / 2 - .22, -.13, X + w / 2 + .30, .42], { ch: 'S', kind: 1, edge: .03, seed: 9, a: 0 }); e.write(this.T.zg, X - Math.cos(ro) * w / 2, y - Math.sin(ro) * w / 2, sz, { ch: 'W', rot: ro, wx: f, ws: .7 }); if (t > c.sn2 + .02) { const s = E.back(lin(t, c.sn2 + .02, c.sn2 + .2)); e.write(this.T.dot, X + w / 2 - .01, y, sz * s, { ch: 'R', rot: ro }); } }
@@ -257,14 +257,14 @@ const Film = {
     for (const [k, a, y] of [['fo', c.fo, .420], ['bu', c.bu, .210], ['or', c.or, .022]]) { e.stroke(this.lead[k], { ch: 'r', w: .006, halo: .010, haloA: .6, cord: 150, to: this.lead[k].len * E.out(lin(t, a - .22, a + .02)) }); this.show(k, t, a - .06, .26, 26.94, y, .125); this.dot(k, 26.94, y, .125, t, a + .20); }
   },
   s6(t) { // Linie weiter zum Telefon
-    const e = this.e, c = this.c, I = M4, v7 = this.vs('07'); const st = c.hs + 8 * c.hb; if (t < st) return; const fr = Math.max(HX + HS + .02, Math.min(32.7, this.cam(t).at[0] + 1.35)); if (t < c.send + 2.5) e.stroke(this.L6, { ch: 'r', w: .0068, halo: .022, haloA: .8, cord: 150, rag: .5, to: (t > c.send ? 32.7 : fr) - HX - HS });
+    const e = this.e, c = this.c, I = M4, v7 = this.vs('07'); const st = c.hs + 8 * c.hb; if (t < st) return; const fr = Math.max(HX + HS + .02, Math.min(32.7, this.cam(t).at[0] + 1.35)); if (t < this.vs('09') + 1) e.stroke(this.L6, { ch: 'r', w: .0068, halo: .022, haloA: .8, cord: 150, rag: .5, to: ((t > c.send ? 32.7 : fr) - HX - HS) * E.io(lin(t, st, st + .42)) });
     if (t > v7 - .9 && t < c.send + 1.3) {
       [['a1', 0, .312], ['a2', 4, .182], ['a3', 9, .052]].forEach(([k, i, y], n) => { const a = this.wt('07', i); this.show(k, t, a - .02, .34, 30.145, y, .112); this.dot(k, 30.145, y, .112, t, a + .30); });
       const k = E.out5(lin(t, v7 - .62, v7 + .10)), M = I.chain(I.tr(PH.x, PH.y - .10 * (1 - k), .030 + .30 * (1 - k)), I.ry(-.10 + .06 * smooth(t, v7, c.send) + .8 * (1 - k)), I.rx(-.03)); this.phone(M, UI.t1); this.show('bd', t, v7 + .35, .5, 30.147, -.196, .021, { k: .80 }); if (t > c.send) this.pulse(PH.x + .1, 32.70, c.send + .02, .55, t); }
   },
   phone(M, tex) { const e = this.e, I = M4; e.obj(this.m.phone, M, { col: [.055, .056, .062], metal: .85, rough: .32 }); e.obj(this.m.glass, I.mul(M, I.tr(0, 0, .0107)), { mat: 9, col: [.004, .004, .005], rough: .12, cast: 0 }); e.obj(this.m.scr, I.mul(M, I.tr(0, 0, .0111)), { mat: 3, tex, emit: .98, rough: .16, cast: 0 }); },
   /* Lichtimpuls, der durch die Linie läuft */
-  pulse(x0, x1, a, d, t) { const k = lin(t, a, a + d); if (k <= 0 || k >= 1) return; const x = mix(x0, x1, E.io(k)), e = this.e; e.warm.push([x, 0, .010, 2]); e.puls = (e.puls || []); e.puls.push(x); },
+  pulse(x0, x1, a, d, t) { const k = lin(t, a, a + d), h = lin(t, a, a + .05) * (1 - E.io(lin(t, a + d * .92, a + d + .16))); if (h <= 0) return; const x = mix(x0, x1, E.io(k)), e = this.e; e.warm.push([x, 0, .010 * h, 2]); e.puls = (e.puls || []); e.puls.push(x); },
   s7(t) {
     const e = this.e, c = this.c, I = M4, v8 = this.vs('08'); if (t < c.send + .1 || t > c.price + 1.5) { if (t < c.send) return; }
     const a0 = c.send + .16; if (t < this.vs('09') + 1) { e.stroke(this.house2, { ch: 'r', w: .0062, halo: .014, haloA: .7, cord: 150, to: this.house2.len * E.io(lin(t, a0, a0 + .75)) }); this.show('fk', t, a0 + .55, .35, 32.66, .385, .072, { ch: 'w', rot: .03 }); if (t > a0 + .75) e.warm.push([32.70 + .115, .23 * 1.17, .0075, 1]); }
@@ -316,7 +316,7 @@ const Film = {
       } else cam.focus = [cam.at[0], cam.at[1], .015];
       e.begin(cam, lamp, sub); this.draw(tt, cam);
       if (e.puls.length) { e.g.blendEquation(e.g.MAX); }
-      const c = this.c, fin = tt > c.roll - 1.2; e.finishSub({ t: tt, wall: this.wall, fine: this.fine, base: BASE, red: RED, white: WHITE, relief: 1.1, wet: fin ? mix(1, .35, lin(tt, c.roll + 1.6, c.roll + 3.4)) : 0, onRed: fin ? 1 : 0, warmCol: [1, .60, .27], motes: { c: [cam.at[0], cam.at[1]], box: [.62 * cam.eye[2], .36 * cam.eye[2], cam.eye[2] * .55, .55 / Math.max(1, cam.eye[2] / 2.2) ** 2], n: 420 } }, 1 / N, s === 0);
+      const c = this.c, fin = tt > c.roll - 1.2; e.finishSub({ t: tt, wall: this.wall, fine: this.fine, base: BASE, red: RED, white: WHITE, relief: 1.1, wet: fin ? mix(1, .35, lin(tt, c.roll + 1.6, c.roll + 3.4)) : 0, onRed: fin ? 43.4 : 1e6, /* rechts davon erscheint Weiß nur auf Rot (Rolle deckt das Logo auf) */ warmCol: [1, .60, .27], motes: { c: [cam.at[0], cam.at[1]], box: [.62 * cam.eye[2], .36 * cam.eye[2], cam.eye[2] * .55, .55 / Math.max(1, cam.eye[2] / 2.2) ** 2], n: 420 } }, 1 / N, s === 0);
     }
     const c = this.c, f = o.nofade ? 1 : (1 - E.io(lin(t, c.end - .55, c.end - .03))); e.post({ frame: Math.round(t * 30), bloom: mix(.30, .20, smooth(t, c.roll, c.roll + .5)), vig: mix(.70, .45, smooth(t, c.roll, c.roll + .5)), exp: 1.04, fade: f });
   },

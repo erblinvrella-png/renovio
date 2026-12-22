@@ -10,16 +10,16 @@ const name = x => path.join(dir, 'c' + String(x).padStart(5, '0') + '.mkv'); con
 const log = m => { fs.appendFileSync(path.join(dir, 'log.txt'), m + '\n'); console.log(m); };
 (async () => {
   await Promise.all(Array.from({ length: o.procs }, async (_, w) => {
-    let s = null, ff = null; const open = async () => { s = await S.start({ page: 'page.html', w: o.w, h: o.h, threads: o.threads }); s.on(async b => { if (!ff.stdin.write(b)) await new Promise(k => ff.stdin.once('drain', k)); }); };
+    let s = null, ff = null, end = null, z = 0; const open = async () => { s = await S.start({ page: 'page.html', w: o.w, h: o.h, threads: o.threads }); s.on(async b => { if (!ff.stdin.write(b)) await new Promise(k => ff.stdin.once('drain', k)); }); };
     while (todo.length) {
       const [x, y] = todo.shift(), tmp = name(x) + '.tmp.mkv'; let ok = false;
       for (let v = 0; v < 3 && !ok; v++) {
         try {
           if (!s) await open();
-          ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', o.w + 'x' + o.h, '-framerate', String(o.fps), '-i', '-', '-vf', 'vflip', '-c:v', 'libx264rgb', '-preset', 'ultrafast', '-qp', '3', '-threads', '2', '-pix_fmt', 'rgb24', tmp], { stdio: ['pipe', 'inherit', 'inherit'] }); const end = new Promise((k, r) => ff.on('close', c => c ? r(new Error('ffmpeg ' + c)) : k()));
-          for (let f = x; f <= y; f++) { await s.pg.evaluate(([t, n, m]) => window.shot(t, n, { name: 'f', max: m }), [f / o.fps, o.sub, o.max]); done++; }
-          ff.stdin.end(); await end; fs.renameSync(tmp, name(x)); ok = true; const el = (Date.now() - t0) / 1000; log(`${String(x).padStart(5)}–${y} fertig · ${done}/${total} Bilder · ${el.toFixed(0)} s · ${(el / done).toFixed(2)} s/Bild · Rest ${((total - done) * el / done / 60).toFixed(1)} min`);
-        } catch (e) { log(`Stück ${x}: Versuch ${v + 1} fehlgeschlagen: ${String(e.message).slice(0, 200)}`); try { ff && ff.kill(); await s.close(); } catch (_) { } s = null; }
+          ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', o.w + 'x' + o.h, '-framerate', String(o.fps), '-i', '-', '-vf', 'vflip', '-c:v', 'libx264rgb', '-preset', 'ultrafast', '-qp', '3', '-threads', '2', '-pix_fmt', 'rgb24', tmp], { stdio: ['pipe', 'inherit', 'inherit'] }); end = new Promise((k, r) => ff.on('close', (c, sig) => c || sig ? r(new Error('ffmpeg ' + (c || sig))) : k())); end.catch(() => { });
+          for (let f = x; f <= y; f++) { await s.pg.evaluate(([t, n, m]) => window.shot(t, n, { name: 'f', max: m }), [f / o.fps, o.sub, o.max]); }
+          ff.stdin.end(); await end; fs.renameSync(tmp, name(x)); ok = true; ff = null; done += y - x + 1; if (++z % 6 === 0) { await s.close(); s = null; } /* Speicher freigeben */ const el = (Date.now() - t0) / 1000; log(`${String(x).padStart(5)}–${y} fertig · ${done}/${total} Bilder · ${el.toFixed(0)} s · ${(el / done).toFixed(2)} s/Bild · Rest ${((total - done) * el / done / 60).toFixed(1)} min`);
+        } catch (e) { log(`Stück ${x}: Versuch ${v + 1} fehlgeschlagen: ${String(e.message).slice(0, 200)}`); try { if (ff) { ff.kill('SIGKILL'); await end.catch(() => { }); ff = null; } } catch (_) { } try { await s.close(); } catch (_) { } s = null; } // hart beenden und abwarten, sonst schreibt der alte Kodierer später in die fertige Datei
       }
     }
     if (s) await s.close();
