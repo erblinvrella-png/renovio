@@ -39,8 +39,8 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
     k: li.dataset.k, name: $('h3', li).textContent, color: li.style.getPropertyValue('--c'), shade: li.dataset.shade, fly: li.dataset.fly, tall: 'tall' in li.dataset,
   }));
   // where the toppings float: left, top, width (% of the picture), turn, seconds, way to go
-  const AIR = [[-13, 9, 10, -14, 5.5, 5, 7], [31, 4, 7, 22, 6.5, -5, 8], [63, 9, 12, 9, 7, -6, 9], [82, 27, 8, -26, 5, 5, -8], [80, 73, 9, 16, 6, -7, -6], [5, 89, 8, -18, 7.5, 5, -4], [69, 88, 5, 30, 6.2, 6, 5]];
-  const SIZE = { coconut: 1.55 }; // slim pieces need more room
+  const AIR = [[-13, 9, 10, -14, 5.5, 5, 7], [31, 4, 7, 22, 6.5, -5, 8], [63, 9, 12, 9, 7, -6, 9], [82, 27, 8, -26, 5, 5, -8], [80, 73, 9, 16, 6, -7, -6], [18, 87, 8, -18, 7.5, 5, -4], [69, 88, 5, 30, 6.2, 6, 5]];
+  const SIZE = { coconut: 1.55, biscuit: 1.25 }; // slim pieces need more room
   let at = 0, busy = false, timer = 0, stopped = calm.matches;
 
   const load = src => { const i = new Image(); i.src = src; return i.decode().catch(() => {}); };
@@ -62,6 +62,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
     cake.srcset = srcset(kind.k);
     shade.src = `img/shade-${kind.shade}.webp`;
     piece.classList.toggle('tall', kind.tall);
+    piece.dataset.k = kind.k;
     now.textContent = kind.name;
     scatter(kind);
   }
