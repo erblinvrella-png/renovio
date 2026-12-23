@@ -29,8 +29,6 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && nav.classList.contains('open')) { set(false); button.focus(); }
   });
-  // the bar turns solid once the opening picture has scrolled away
-  new IntersectionObserver(([hero]) => $('.top').classList.toggle('solid', !hero.isIntersecting), { rootMargin: '-90px 0px 0px' }).observe($('.hero-text'));
 }
 
 /* ---------- application form ---------- */
