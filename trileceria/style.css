@@ -55,11 +55,11 @@ p { text-wrap: pretty; }
 .menu { display: none; min-height: 46px; padding: 8px 0 8px 6px; border: 0; background: none; color: var(--text); font: 600 1.0625rem/1.2 "Instrument Sans", system-ui, sans-serif; cursor: pointer; }
 
 /* ---------- opening ---------- */
-.hero { display: grid; grid-template-columns: minmax(0, 48fr) minmax(0, 52fr); height: clamp(560px, calc(100svh - var(--bar)), 820px); }
+.hero { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 48fr) minmax(0, 52fr); height: clamp(560px, calc(100svh - var(--bar)), 820px); }
 .hero-text { align-self: center; padding: 40px clamp(28px, 5vw, 80px) 40px max(clamp(20px, 4vw, 48px), (100vw - 1240px) / 2); }
 .hero p { margin-top: 24px; font-size: clamp(1.1875rem, 1.1rem + .35vw, 1.375rem); color: var(--muted); }
 .go { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 36px; }
-.hero img { width: 100%; height: 100%; object-fit: cover; }
+.hero img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 65%; }
 
 /* ---------- sections ---------- */
 main > section:not(.hero) { padding: var(--space) var(--side); }
@@ -112,6 +112,7 @@ main > section:not(.hero) { padding: var(--space) var(--side); }
 
 /* ---------- application ---------- */
 .apply { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 clamp(28px, 5vw, 80px); align-items: start; }
+.apply .head img { width: 100%; margin-top: 40px; border-radius: 10px; }
 .form { padding: clamp(22px, 3.4vw, 48px); border-radius: 14px; background: var(--paper); color: var(--ink); container-type: inline-size; scroll-margin-top: calc(var(--bar) + 12px); }
 .form :focus-visible { outline-color: #8a5208; }
 .progress { display: none; }
@@ -130,7 +131,7 @@ main > section:not(.hero) { padding: var(--space) var(--side); }
 .form textarea { resize: vertical; }
 .form [aria-invalid]:not([type=radio], [type=checkbox]) { border-color: var(--error); }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
-.short { max-width: 270px; }
+.form .short input { max-width: 270px; }
 .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .pills { display: flex; flex-wrap: wrap; gap: 10px; }
 .choice label { position: relative; cursor: pointer; }
@@ -166,6 +167,8 @@ main > section:not(.hero) { padding: var(--space) var(--side); }
 footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 40px; padding: 44px var(--side) 56px; border-top: 1px solid var(--line); }
 footer nav { display: flex; flex-wrap: wrap; gap: 4px 28px; }
 footer nav a { padding: 10px 0; text-decoration: none; }
+footer p a { padding-block: 5px; }
+footer p a:hover { color: var(--gold); }
 footer p { flex-basis: 100%; max-width: 60em; color: var(--muted); font-size: 1rem; }
 
 @container (max-width: 620px) { .tiles { grid-template-columns: 1fr 1fr; } }
@@ -178,6 +181,7 @@ footer p { flex-basis: 100%; max-width: 60em; color: var(--muted); font-size: 1r
 }
 @media (max-width: 960px) {
   .apply { grid-template-columns: minmax(0, 1fr); }
+  .apply .head img { display: none; }
   .how ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sizes { grid-template-columns: minmax(0, 1fr); max-width: 620px; }
   .sizes text { font-size: 34px; }
@@ -193,9 +197,9 @@ footer p { flex-basis: 100%; max-width: 60em; color: var(--muted); font-size: 1r
   .top nav { display: none; position: absolute; left: 0; right: 0; top: 100%; flex-direction: column; gap: 0; margin: 0; padding: 8px var(--side) 24px; background: var(--bg); border-bottom: 1px solid var(--line); }
   .top nav.open { display: flex; }
   .top nav a { padding: 15px 0; border-bottom: 1px solid var(--line); font-size: 1.25rem; }
-  .hero { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .hero { grid-template: auto auto / minmax(0, 1fr); height: auto; }
   .hero-text { padding: clamp(36px, 8vw, 64px) clamp(20px, 4vw, 48px); }
-  .hero img { aspect-ratio: 5 / 4; }
+  .hero img { aspect-ratio: 1; }
   .coffee { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 700px) {
