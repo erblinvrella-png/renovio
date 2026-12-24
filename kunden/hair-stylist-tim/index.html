@@ -12,7 +12,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"HairSalon","name":"Ihr Hair Stylist Tim","telephone":"+491727793752","address":{"@type":"PostalAddress","streetAddress":"Feuerbacher-Tal-Straße 29","postalCode":"70469","addressLocality":"Stuttgart","addressCountry":"DE"},"openingHours":"Mo-Sa 10:00-21:00"}</script>
 <style>
 @font-face{font-family:Gabarito;src:url(fonts/gabarito.woff2) format("woff2");font-weight:400 900;font-display:block}
-:root{color-scheme:light;--red:#d3261c;--ink:#1c1113;--soft:#ffece5;--gut:max(16px,4.5vw)}
+:root{color-scheme:light;--red:#d3261c;--ink:#1c1113;--soft:#ffece5;--gut:max(16px,4.5vw,50vw - 690px)}
 *{box-sizing:border-box;min-width:0;margin:0}
 body{background:#fff;color:var(--ink);font:500 18px/1.35 Gabarito,"Trebuchet MS",sans-serif;overflow-x:clip}
 a{color:inherit;text-decoration:none}
@@ -31,50 +31,52 @@ svg{display:block;flex:none}
 #live i{width:12px;height:12px;border-radius:50%;background:#a79a98}
 #live.on i{background:#17a34a;animation:puls 1.8s infinite}
 @keyframes puls{from{box-shadow:0 0 0 0 #17a34a99}to{box-shadow:0 0 0 12px #17a34a00}}
-h1{position:relative;z-index:1;--f:min(51vw,54svh);font-weight:600;font-size:clamp(25px,3vw,42px);line-height:1;padding-top:clamp(4px,1.5svh,20px)}
+h1{position:relative;z-index:1;--f:min(54.8vw,max(240px,100svh - 345px));font-weight:600;font-size:clamp(27px,3vw,42px);line-height:1;padding-top:clamp(4px,1.5svh,20px)}
 #tim{display:block;width:max-content;font-size:var(--f);font-weight:800;line-height:.98;letter-spacing:.015em;margin-left:-.009em;padding-bottom:.02em}
 #tim span{display:inline-block}
 canvas{position:absolute;inset:0;width:100%;height:calc(100% + 70px);pointer-events:none}
 #vorn{z-index:2}
 
-#termin{position:relative;z-index:3;display:grid;gap:12px;padding:clamp(8px,2svh,26px) var(--gut) 40px;max-width:1500px;margin:auto}
-#tage,#zeiten{display:grid;gap:8px}
-#tage{grid-template-columns:repeat(6,minmax(0,1fr))}
-#zeiten{grid-template-columns:repeat(4,minmax(0,1fr));align-content:start}
+#termin{position:relative;z-index:3;display:grid;gap:12px;padding:clamp(6px,1.5svh,20px) var(--gut) 36px}
+h2{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:25px;line-height:1.2}
+h2 span{font-weight:500;font-size:18px}
+#tage,#zeiten{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 #termin button{border-radius:14px;background:var(--soft);transition:background .18s,color .18s,scale .18s}
 #termin button:active{scale:.94}
 #termin button[aria-pressed=true]{background:var(--ink);color:#fff}
+#termin button:disabled{background:none;box-shadow:inset 0 0 0 2px var(--soft);color:#a8928e;pointer-events:none}
 #tage button{height:66px;font-size:15px;line-height:1.1}
 #tage b{display:block;font-weight:700;font-size:25px}
-#zeiten button{height:50px;font-weight:600;font-size:19px;animation:pop .35s cubic-bezier(.2,1.5,.4,1) backwards;animation-delay:calc(var(--i)*22ms)}
-@keyframes pop{from{opacity:0;scale:.7}}
-#go{display:flex;align-items:center;justify-content:center;gap:14px;min-height:72px;padding:10px 20px;border-radius:18px;background:var(--red);color:#fff;font-weight:700;font-size:21px;line-height:1.2;transition:background .2s,scale .2s}
-#go small{display:block;font-weight:500;font-size:16px}
-#go svg{width:34px;height:34px;fill:#fff}
+#zeiten button{height:50px;font-weight:700;font-size:21px;animation:pop .3s ease-out backwards;animation-delay:calc(var(--i)*16ms)}
+sup{position:relative;top:-.5em;margin-left:.08em;font-size:.6em;line-height:0;vertical-align:baseline}
+@keyframes pop{from{opacity:0;scale:.86}}
+#go{display:flex;align-items:center;justify-content:center;gap:14px;min-height:74px;padding:10px 20px;border-radius:18px;background:var(--red);color:#fff;font-size:16px;line-height:1.25;transition:background .2s,scale .2s}
+#go:active{scale:.98}
+#go b{display:block;font-weight:700;font-size:22px;animation:roll .3s ease-out}
+@keyframes roll{from{opacity:0;translate:0 9px}}
+#go svg{width:36px;height:36px;fill:#fff}
 #note{font-size:16px;text-align:center;min-height:1.35em}
 
-footer{background:var(--red);color:#fff;padding:34px var(--gut) 38px}
-footer div{display:grid;gap:22px;max-width:1500px;margin:auto}
-footer a,footer p{display:block;font-size:17px}
-footer b{display:block;font-weight:700;font-size:clamp(23px,2vw,29px);line-height:1.15}
-footer a b{text-decoration:underline;text-decoration-color:#ffffff80;text-decoration-thickness:2px;text-underline-offset:5px}
+footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px;background:var(--red);color:#fff;padding:30px var(--gut) 34px;font-size:17px}
+footer>*{display:block}
+@media(max-width:599px){footer>:first-child,footer>:last-child{grid-column:1/-1}}
+footer b{display:block;font-weight:700;font-size:clamp(22px,2vw,28px);line-height:1.25}
+footer u{text-decoration-color:#ffffff80;text-decoration-thickness:2px;text-underline-offset:5px}
+footer svg{display:inline-block;height:.86em;margin-left:.15em;vertical-align:-.07em}
 footer :focus-visible{outline-color:#fff}
 
 @media(hover:hover){
  #termin button:hover{background:#ffd6c7}
  #termin button[aria-pressed=true]:hover{background:var(--ink)}
  #go:hover{background:var(--ink)}
- footer a:hover b{text-decoration-color:#fff}
+ footer a:hover u{text-decoration-color:#fff}
 }
 @media(min-width:900px){
- #termin{grid-template-columns:minmax(0,5fr) minmax(0,6fr) minmax(0,5fr);gap:12px 28px;padding-bottom:44px}
- #tage{align-content:stretch}
+ #termin{grid-template-columns:minmax(0,5fr) minmax(0,6fr) minmax(0,5fr);gap:12px 28px;padding-bottom:40px}
+ h2{grid-column:1/-1;justify-content:flex-start;gap:14px;font-size:28px}h2 span{font-size:20px}
  #tage button{height:108px;font-size:17px}#tage b{font-size:32px}
- #zeiten{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:1fr;align-content:stretch}
- #zeiten button{height:auto;min-height:50px}
- #go{min-height:108px}
  #note{grid-column:3}
- footer div{grid-template-columns:2fr 1fr 1fr 1fr}
+ footer{grid-template-columns:2fr 1fr 1fr 1fr}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -91,18 +93,19 @@ footer :focus-visible{outline-color:#fff}
 </header>
 <main>
 <section id="termin" aria-label="Termin">
+ <h2>Termin <span id="monat"></span></h2>
  <div id="tage" role="group" aria-label="Tag"></div>
  <div id="zeiten" role="group" aria-label="Uhrzeit"></div>
- <a id="go" href="https://wa.me/491727793752" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2zm0 18.200a8.200 8.200 0 0 1-4.200-1.150l-.3-.18-2.950.77.79-2.870-.2-.3A8.200 8.200 0 1 1 12 20.200zm4.500-6.130c-.25-.12-1.460-.72-1.690-.8-.22-.08-.39-.12-.55.13-.16.24-.63.8-.78.960-.14.16-.28.18-.53.060-.25-.12-1.040-.38-1.990-1.220-.73-.65-1.230-1.460-1.370-1.710-.14-.25-.02-.38.11-.5.110-.110.250-.290.370-.430.120-.150.160-.250.250-.410.080-.170.040-.310-.02-.430-.060-.120-.550-1.340-.760-1.830-.200-.480-.400-.410-.550-.420h-.470c-.160 0-.430.060-.650.310-.220.240-.860.840-.860 2.050s.880 2.380 1 2.540c.120.170 1.730 2.640 4.190 3.700.590.250 1.040.400 1.400.520.590.190 1.120.160 1.540.100.470-.070 1.460-.600 1.660-1.170.210-.580.210-1.070.150-1.170-.060-.110-.230-.170-.480-.290z"/></svg><span id="was">Termin anfragen</span></a>
+ <a id="go" href="https://wa.me/491727793752" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2zm0 18.200a8.200 8.200 0 0 1-4.200-1.150l-.3-.18-2.950.77.79-2.870-.2-.3A8.200 8.200 0 1 1 12 20.200zm4.500-6.130c-.25-.12-1.460-.72-1.690-.8-.22-.08-.39-.12-.55.13-.16.24-.63.8-.78.960-.14.16-.28.18-.53.060-.25-.12-1.040-.38-1.990-1.220-.73-.65-1.230-1.460-1.370-1.710-.14-.25-.02-.38.11-.5.110-.110.250-.290.370-.430.120-.150.160-.250.250-.410.080-.170.040-.310-.02-.430-.060-.120-.550-1.340-.760-1.830-.200-.480-.400-.410-.550-.420h-.470c-.160 0-.430.060-.650.310-.220.240-.860.840-.860 2.050s.880 2.380 1 2.540c.120.170 1.730 2.640 4.190 3.700.590.250 1.040.400 1.400.520.590.190 1.120.160 1.540.100.470-.070 1.460-.600 1.660-1.170.210-.580.210-1.070.150-1.170-.060-.110-.230-.170-.480-.290z"/></svg><span id="was"><b>Termin anfragen</b>per WhatsApp</span></a>
  <p id="note" aria-live="polite">Der Termin gilt, sobald Tim bestätigt.</p>
 </section>
 </main>
-<footer><div>
- <a href="https://www.google.com/maps/dir/?api=1&amp;destination=Ihr+Hair+Stylist+Tim%2C+Feuerbacher-Tal-Stra%C3%9Fe+29%2C+70469+Stuttgart" target="_blank" rel="noopener"><b>Feuerbacher-Tal-Straße 29</b>70469 Stuttgart-Feuerbach</a>
- <a href="tel:+491727793752"><b>0172 7793752</b>Anrufen</a>
+<footer>
+ <a href="https://www.google.com/maps/dir/?api=1&amp;destination=Ihr+Hair+Stylist+Tim%2C+Feuerbacher-Tal-Stra%C3%9Fe+29%2C+70469+Stuttgart" target="_blank" rel="noopener"><b><u>Feuerbacher-Tal-Straße 29</u></b>70469 Stuttgart-Feuerbach</a>
+ <a href="tel:+491727793752"><b><u>0172 7793752</u></b>Anrufen</a>
  <p><b>10–21 Uhr</b>Montag bis Samstag</p>
- <a href="https://www.google.com/maps/search/?api=1&amp;query=Ihr+Hair+Stylist+Tim%2C+Feuerbacher-Tal-Stra%C3%9Fe+29%2C+70469+Stuttgart" target="_blank" rel="noopener"><b>4,8 von 5</b>118 Bewertungen bei Google</a>
-</div></footer>
+ <a href="https://www.google.com/maps/search/?api=1&amp;query=Ihr+Hair+Stylist+Tim%2C+Feuerbacher-Tal-Stra%C3%9Fe+29%2C+70469+Stuttgart" target="_blank" rel="noopener" aria-label="4,8 von 5 Sternen, 118 Bewertungen bei Google"><b>4,8 <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2-6.2 3.2 1.2-6.8-5-4.9 6.9-1z"/></svg></b><u>118 Bewertungen bei Google</u></a>
+</footer>
 <script>
 {
  // Arbeitszeiten hier ändern (Minuten ab Mitternacht)
@@ -116,7 +119,8 @@ footer :focus-visible{outline-color:#fff}
  const easter=y=>{const a=y%19,b=y/100|0,c=y%100,h=(19*a+b-(b>>2)-((b-((b+8)/25|0)+1)/3|0)+15)%30,l=(32+2*(b%4)+2*(c>>2)-h-c%4)%7,m=(a+11*h+22*l)/451|0,n=h+l-7*m+114;return Date.UTC(y,(n/31|0)-1,n%31+1)/864e5};
  // Sonntage und Feiertage in Baden-Württemberg
  const shut=d=>{const t=date(d);return t.getUTCDay()===0||['1.1','6.1','1.5','3.10','1.11','25.12','26.12'].includes(t.getUTCDate()+'.'+(t.getUTCMonth()+1))||[-2,1,39,50,60].includes(d-easter(t.getUTCFullYear()))};
- const hours=(d,n)=>{const r=[];if(!shut(d))for(let m=OPEN;m<=CLOSE-STEP;m+=STEP)if(d>n.day||m>=n.min+LEAD)r.push(m);return r};
+ const ALL=[];for(let m=OPEN;m<=CLOSE-STEP;m+=STEP)ALL.push(m);
+ const hours=(d,n)=>shut(d)?[]:ALL.filter(m=>d>n.day||m>=n.min+LEAD);
  const name=(d,n)=>d===n.day?'Heute':fmt(d,{weekday:'short'}).replace('.','');
 
  let day=null, time=null, k1='', k2='';
@@ -133,10 +137,11 @@ footer :focus-visible{outline-color:#fff}
   if(!list.includes(day)){day=list[0];time=null}
   const h=hours(day,n);if(!h.includes(time))time=h[0];
   if(k1!==(k1=list.join()+n.day))$('tage').innerHTML=list.map(d=>`<button type="button" data-v="${d}" aria-label="${long(d)}">${name(d,n)}<b>${date(d).getUTCDate()}</b></button>`).join('');
-  if(k2!==(k2=day+':'+h.join()))$('zeiten').innerHTML=h.map((m,i)=>`<button type="button" data-v="${m}" style="--i:${i}">${hm(m)}</button>`).join('');
+  if(k2!==(k2=day+':'+h.join()))$('zeiten').innerHTML=ALL.map((m,i)=>`<button type="button" data-v="${m}" style="--i:${i}" aria-label="${hm(m)} Uhr"${h.includes(m)?'':' disabled'}>${m/60|0}<sup>${hm(m).slice(-2)}</sup></button>`).join('');
   for(const b of $('tage').children)b.setAttribute('aria-pressed',+b.dataset.v===day);
   for(const b of $('zeiten').children)b.setAttribute('aria-pressed',+b.dataset.v===time);
-  const t=`${name(day,{}).slice(0,2)}, ${fmt(day,{day:'numeric',month:'long'})}, ${hm(time)}<small>per WhatsApp anfragen</small>`;
+  put($('monat'),fmt(day,{month:'long'}));
+  const t=`<b>${name(day,{}).slice(0,2)}, ${fmt(day,{day:'numeric',month:'long'})}, ${hm(time)}</b>per WhatsApp anfragen`;
   if($('was').dataset.t!==t){$('was').dataset.t=t;$('was').innerHTML=t}
   $('go').href=`https://wa.me/${PHONE}?text=${encodeURIComponent(`Hallo Tim, haben Sie am ${long(day)} um ${hm(time)} Uhr einen Termin für mich?`)}`;
  };
@@ -152,61 +157,66 @@ footer :focus-visible{outline-color:#fff}
 }
 {
  // Die Haarsträhne: hinter T und m, vor dem i. Sie folgt Finger und Maus.
- const top=document.getElementById('top'), cs=['hinten','vorn'].map(i=>document.getElementById(i)), cx=cs.map(c=>c.getContext('2d'));
+ const top=document.getElementById('top'), cs=['hinten','vorn'].map(i=>document.getElementById(i)), dark=document.createElement('canvas');
+ const [g,v,s]=[...cs,dark].map(c=>c.getContext('2d'));
  const [T,I,M]=document.getElementById('tim').children, still=matchMedia('(prefers-reduced-motion:reduce)').matches;
- const TONES=[[92,14,20],[140,20,24],[196,34,26],[226,62,38],[250,120,78]], SHINE=[255,206,176];
- let W,H,F,base,x1,x2,lite=0,count=0,since=0,seed=7,hair=[],begin=0,seen=true,px=0,py=0,pull=0,want=0;
+ // Haarfarben, dahinter wie stark sie glänzen
+ const TONES=[[92,8,14,.25],[146,14,18,.4],[196,28,22,.6],[226,50,32,.8],[248,106,66,.95]], SHINE=[255,200,164];
+ let W,H,F,D,base,x1,x2,lite=0,count=0,since=0,seed=7,hair=[],begin=0,seen=true,tx=0,ty=0,px=0,py=0,pull=0,want=0;
  const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
  const size=()=>{
-  const r=top.getBoundingClientRect(),q=e=>e.getBoundingClientRect(),d=lite?1:Math.min(2,devicePixelRatio||1);
-  W=r.width;H=r.height+70;F=parseFloat(getComputedStyle(T).fontSize);
-  for(const [i,c] of cs.entries()){c.width=W*d;c.height=H*d;cx[i].setTransform(d,0,0,d,0,0);cx[i].lineCap=cx[i].lineJoin='round'}
-  x1=(q(T).right+q(I).left)/2-r.left;x2=(q(I).right+q(M).left)/2-r.left;base=q(T).top-r.top+F*.62;
-  seed=7;const n=(W<700?84:140)>>lite;
-  hair=Array.from({length:n},(_,i)=>{const u=i/(n-1)*2-1,wild=i%19===4;return{u:u*(wild?1.2:1)+(rnd()-.5)*.08,w:(wild?.5:.55+rnd()*.9)*Math.max(1.5,F/150)*(1+lite*.6),tone:Math.min(4,rnd()*5|0),p:rnd()*6.3,d:rnd()*.5}}).sort(()=>rnd()-.5);
+  const r=top.getBoundingClientRect(),q=e=>e.getBoundingClientRect();
+  D=lite?1:Math.min(2,devicePixelRatio||1);W=r.width;H=r.height+70;F=parseFloat(getComputedStyle(T).fontSize);
+  for(const c of [...cs,dark]){c.width=W*D;c.height=H*D}
+  for(const c of [g,s])c.setTransform(D,0,0,D,0,0);
+  g.lineCap=g.lineJoin='round';
+  x1=Math.round((q(T).right+q(I).left)/2-r.left);x2=Math.round((q(I).right+q(M).left)/2-r.left);base=q(T).top-r.top+F*.62;
+  // Schatten, den T und m auf die Haare werfen
+  s.font=`800 ${F}px Gabarito`;s.shadowColor='#2a0006d9';s.shadowBlur=F*.075*D;s.shadowOffsetY=F*.02*D;
+  const f=s.measureText('T'),A=f.fontBoundingBoxAscent,y=q(T).top-r.top+(q(T).height-A-f.fontBoundingBoxDescent)/2+A;
+  for(const e of [T,M])s.fillText(e.textContent,q(e).left-r.left,y);
+  seed=7;const n=(W<700?96:150)>>lite,thick=Math.max(1.25,F/250)*(1+lite*.5);
+  hair=Array.from({length:n},(_,i)=>{const u=i/(n-1)*2-1,wild=i%16===4;
+   return{u:u*(wild?1.28:1)+(rnd()-.5)*.08,w:(wild?.5:.55+rnd()*.75)*thick,tone:Math.max(0,Math.min(4,rnd()*5.6-Math.abs(u)**3*1.8|0)),p:rnd()*6.3,d:rnd()*.5,o:wild?.22:.1}}).sort(()=>rnd()-.5);
  };
  const frame=ms=>{
   if(!begin)begin=ms;
   // Langsames Gerät: weniger, dafür dickere Haare
   if(!since||ms-since>3000){since=ms;count=0}else if(++count===30){if(lite<2&&ms-since>1000){lite++;size()}since=0}
-  const t=still?3:(ms-begin)/1000, step=Math.max(7,F/26), n=Math.ceil((W+80)/step)+1, Y=[],C=[],K=[];
-  pull+=(want-pull)*.07;
+  const t=still?3:(ms-begin)/1000, step=Math.max(7,F/26), n=Math.ceil((W+80)/step)+1, S=F*.16, X=j=>j*step-40, Y=[],C=[],K=[];
+  const turn=k=>1.5*k-.4*t+.5*Math.sin(.8*k+.3*t), grow=d=>still?1:1-(1-Math.min(1,Math.max(0,(t-d)/1.5)))**3;
+  pull+=(want-pull)*.07;px+=(tx-px)*.2;py+=(ty-py)*.2;
   for(let j=0;j<n;j++){
-   const x=-40+j*step,k=x/F;
-   let y=base+F*(.15*Math.sin(1.75*k-.55*t+.4)+.06*Math.sin(3.3*k-.9*t));
+   const x=X(j),k=x/F;let y=base+F*(.15*Math.sin(1.75*k-.55*t+.4)+.06*Math.sin(3.3*k-.9*t));
    y+=(py-y)*.55*pull*Math.exp(-((x-px)**2)/(F*F*.16));
-   Y.push(y);C.push(Math.cos(1.5*k-.4*t+.5*Math.sin(.8*k+.3*t)));K.push(k);
+   Y.push(y);C.push(Math.cos(turn(k))*.86+.14);K.push(k);
   }
-  for(const g of cx)g.clearRect(0,0,W,H);
+  g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);v.clearRect(0,0,W*D,H*D);
   // Glanz wandert mit der Drehung der Strähne
-  const grads=TONES.map(c=>{const g=cx[0].createLinearGradient(-40,0,W+40,0);for(let j=0;j<=16;j++){const k=(-40+(W+80)*j/16)/F,a=1.5*k-.4*t+.5*Math.sin(.8*k+.3*t),l=Math.max(0,Math.sin(a*2+.6))**5*.8;g.addColorStop(j/16,`rgb(${c.map((v,i)=>v+(SHINE[i]-v)*l|0)})`)}return g});
-  const [g,v]=cx;
-  v.save();v.beginPath();v.rect(x1,0,x2-x1,H);v.clip();
-  for(const s of hair){
-   const grow=still?1:1-(1-Math.min(1,Math.max(0,(t-s.d)/1.5)))**3, end=Math.floor(n*grow);
-   if(end<3)continue;
-   const path=(c,a,b)=>{
-    c.beginPath();
-    for(let j=a;j<b;j++){
-     const y=Y[j]+F*.2*(s.u*(C[j]*.86+.14)+.1*Math.sin(4.2*K[j]+s.p+t*.8)),x=-40+j*step;
-     if(j===a)c.moveTo(x,y);else{c.quadraticCurveTo(ox,oy,(ox+x)/2,(oy+y)/2)}
-     ox=x;oy=y;
-    }
-    c.lineWidth=s.w;c.strokeStyle=grads[s.tone];c.stroke();
-   };
-   let ox=0,oy=0;
-   path(g,0,end);
-   const a=Math.max(0,Math.floor((x1+40)/step)-2),b=Math.min(end,Math.ceil((x2+40)/step)+3);
-   if(b>a+2)path(v,a,b);
+  const grads=TONES.map(c=>{const f=g.createLinearGradient(-40,0,W+40,0);for(let j=0;j<=20;j++){const l=Math.max(0,Math.sin(turn((-40+(W+80)*j/20)/F)*2+.6))**4*c[3];f.addColorStop(j/20,`rgb(${SHINE.map((z,i)=>c[i]+(z-c[i])*l|0)})`)}return f});
+  const trace=(f,a,b,on)=>{
+   const d=a<b?1:-1;let ox=X(a),oy=f(a);on?g.lineTo(ox,oy):g.moveTo(ox,oy);
+   for(let j=a+d;j!==b;j+=d){const x=X(j),y=f(j);g.quadraticCurveTo(ox,oy,(ox+x)/2,(oy+y)/2);ox=x;oy=y}
+  };
+  // Dichter Grund, darauf die einzelnen Haare
+  const tip=(n+8)*grow(.2),e=Math.min(n,Math.floor(tip)),fat=j=>S*(Math.abs(C[j])*.95+.08)*Math.min(1,(tip-j)/8);
+  if(e>2){g.beginPath();trace(j=>Y[j]-fat(j),0,e);trace(j=>Y[j]+fat(j),e-1,-1,1);g.fillStyle=grads[1];g.fill()}
+  for(const h of hair){
+   const b=Math.floor(n*grow(h.d));if(b<3)continue;
+   g.beginPath();trace(j=>Y[j]+S*(h.u*C[j]+h.o*Math.sin(4.2*K[j]+h.p+t*.8)),0,b);
+   g.lineWidth=h.w;g.strokeStyle=grads[h.tone];g.stroke();
   }
-  v.restore();
+  // Schatten unten an der Strähne und an den Buchstaben
+  g.globalCompositeOperation='source-atop';
+  if(e>2){g.beginPath();trace(j=>Y[j]+fat(j),0,e);g.lineWidth=S*.55;g.strokeStyle='rgba(70,0,12,.26)';g.stroke()}
+  g.drawImage(dark,0,0,W,H);
+  v.drawImage(cs[0],x1*D,0,(x2-x1)*D,H*D,x1*D,0,(x2-x1)*D,H*D);
   if(!still&&seen)requestAnimationFrame(frame);
  };
- const go=()=>{size();requestAnimationFrame(frame)};
- top.addEventListener('pointermove',e=>{const r=top.getBoundingClientRect();px=e.clientX-r.left;py=e.clientY-r.top;want=1});
+ for(const e of ['pointerdown','pointermove'])top.addEventListener(e,e=>{const r=top.getBoundingClientRect();tx=e.clientX-r.left;ty=e.clientY-r.top;if(pull<.05){px=tx;py=ty}want=1});
  for(const e of ['pointerleave','pointercancel'])top.addEventListener(e,()=>want=0);
  let first=true;
- const start=()=>{if(!first)return;first=false;go();
+ const start=()=>{if(!first)return;first=false;size();requestAnimationFrame(frame);
   new ResizeObserver(()=>{size();if(still)requestAnimationFrame(frame)}).observe(top);
   new IntersectionObserver(([e])=>{const was=seen;seen=e.isIntersecting;if(seen&&!was&&!still)requestAnimationFrame(frame)}).observe(top)};
  document.fonts.load('800 100px Gabarito','Tim').then(start,start);setTimeout(start,2500);
