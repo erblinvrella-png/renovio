@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scentaria</title>
+<meta name="claude:search" content="Storefront page for a perfume shop called Scentaria. Visitors pick a scent family, floral, citrus, woody or fresh, and open a shopping bag. Large colourful pictures of glass perfume bottles in bright sunlight on pink, yellow, orange and blue, with very little text. Also known as a fragrance store, parfum shop or landing page.">
+<meta name="description" content="Scentaria perfume shop.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f79fb2">
+<link rel="icon" href="img/icon.svg">
+<link rel="preload" href="fonts/yeseva.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Yeseva;src:url(fonts/yeseva.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Jost;src:url(fonts/jost.woff2) format("woff2");font-weight:400 600;font-display:swap}
+:root{color-scheme:light;--pink:#f79fb2;--red:#c0102f;--wine:#3a0412;--gut:max(16px,3vw)}
+*{box-sizing:border-box;min-width:0;margin:0}
+body{background:var(--pink);color:var(--wine);font:500 17px/1.4 Jost,"Century Gothic",sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+img{display:block;width:100%;height:100%;object-fit:cover}
+#hero img{object-position:50% 32%}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--wine);outline-offset:3px}
+h2,b,strong{font:400 1em/1.05 Yeseva,Georgia,serif}
+.btn{display:inline-flex;align-items:center;min-height:54px;padding:0 30px;border-radius:27px;background:var(--red);color:#fff;font-size:18px;transition:background .25s}
+.btn:hover{background:var(--wine)}
+
+header{position:absolute;z-index:2;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:12px var(--gut)}
+header nav{display:flex;gap:clamp(14px,2.4vw,34px)}
+header a{display:flex;align-items:center;min-height:44px;background:linear-gradient(currentColor,currentColor) 0 calc(50% + 13px)/0 2px no-repeat;transition:background-size .3s}
+header a:hover{background-size:100% 2px}
+#bag{display:grid;place-items:center;width:44px;height:44px;margin-right:-10px}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+
+#hero{position:relative;height:100svh;overflow:hidden;background:var(--pink)}
+#hero h1{height:100%}
+#hero .btn{position:absolute;left:50%;bottom:max(28px,5svh);translate:-50%;white-space:nowrap}
+
+#scents{display:flex;flex-direction:column}
+#scents button{position:relative;height:72vw;overflow:hidden;text-align:left;transition:height .6s cubic-bezier(.3,.8,.2,1),flex-grow .6s cubic-bezier(.3,.8,.2,1)}
+#scents button[aria-expanded=true]{height:112vw}
+#scents img{position:absolute;inset:0;object-position:50% 32%}
+#scents b{position:absolute;left:var(--gut);top:16px;font-size:clamp(32px,4.2vw,64px)}
+#scents b::after{content:attr(data-s);display:block;margin-top:.5em;font:500 17px/1.2 Jost,sans-serif;white-space:nowrap;opacity:0;transition:opacity .2s}
+#scents [aria-expanded=true] b::after{opacity:1;transition:opacity .4s .3s}
+#scents.now *{transition:none}
+#scents :focus-visible{outline-offset:-6px}
+
+footer{padding:clamp(40px,7vw,96px) var(--gut) 24px;background:var(--red);color:var(--pink)}
+footer strong{display:block;font-size:calc((100vw - 2*var(--gut))/4.95);line-height:1;margin-left:-.02em}
+footer div{display:flex;flex-wrap:wrap;gap:4px 28px;justify-content:space-between;align-items:center;margin-top:clamp(20px,4vw,56px)}
+footer nav{display:flex;flex-wrap:wrap;gap:0 26px}
+footer a{display:flex;align-items:center;min-height:44px}
+footer a:hover{color:#fff}
+footer :focus-visible{outline-color:#fff}
+
+dialog{width:min(440px,100vw);height:100dvh;max-width:none;max-height:none;margin:0 0 0 auto;border:0;padding:28px;background:#fff;color:var(--red)}
+dialog[open]{display:grid;align-content:center;justify-items:center;gap:26px;text-align:center}
+dialog::backdrop{background:#3a041299}
+dialog h2{font-size:38px;color:var(--wine)}
+#shut{position:absolute;top:12px;right:16px;display:grid;place-items:center;width:44px;height:44px}
+
+@media(min-aspect-ratio:1/1){
+ #hero{height:auto;aspect-ratio:16/9;max-height:100svh}
+ #hero .btn{left:6vw;bottom:9%;translate:none}
+}
+@media(min-width:600px){
+ #scents{flex-direction:row;height:min(100svh,62vw)}
+ #scents button,#scents button[aria-expanded=true]{flex:1 1 0;height:auto}
+ #scents button[aria-expanded=true]{flex-grow:2}
+ #scents b{top:clamp(16px,2.4vw,36px);left:clamp(16px,2vw,32px)}
+}
+@media(min-width:600px) and (hover:hover){#scents button:hover{flex-grow:1.25}#scents button[aria-expanded=true]:hover{flex-grow:2}}
+@media(prefers-reduced-motion:no-preference){
+ html{scroll-behavior:smooth}
+ #hero img{animation:in 1.8s cubic-bezier(.2,.8,.2,1)}
+ dialog[open]{animation:side .4s cubic-bezier(.2,.8,.2,1)}
+ @keyframes in{from{scale:1.07}}
+ @keyframes side{from{translate:100%}}
+}
+@media(prefers-reduced-motion:reduce){*,::after{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <nav aria-label="Scents"><a href="#floral">Floral</a><a href="#citrus">Citrus</a><a href="#woody">Woody</a><a href="#fresh">Fresh</a></nav>
+ <button id="bag" aria-label="Open bag"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M4.5 8.5h17l1 15h-19zM9 11V7a4 4 0 0 1 8 0v4"/></svg></button>
+</header>
+<main>
+<section id="hero">
+ <h1><picture><source media="(min-aspect-ratio:1/1)" srcset="img/wide.webp"><img src="img/tall.webp" alt="Scentaria" fetchpriority="high"></picture></h1>
+ <a class="btn" href="#scents">Shop perfumes</a>
+</section>
+<section id="scents" aria-label="Shop by scent">
+ <button id="floral" aria-expanded="false" style="background:#ff86ad"><img src="img/floral.webp" alt=""><b data-s="Coming soon">Floral</b></button>
+ <button id="citrus" aria-expanded="false" style="background:#ffcb3d"><img src="img/citrus.webp" alt=""><b data-s="Coming soon">Citrus</b></button>
+ <button id="woody" aria-expanded="false" style="background:#d9763f"><img src="img/woody.webp" alt=""><b data-s="Coming soon">Woody</b></button>
+ <button id="fresh" aria-expanded="false" style="background:#7fcdf0"><img src="img/fresh.webp" alt=""><b data-s="Coming soon">Fresh</b></button>
+</section>
+</main>
+<footer>
+ <strong>Scentaria</strong>
+ <div><nav aria-label="Footer"><a href="#floral">Floral</a><a href="#citrus">Citrus</a><a href="#woody">Woody</a><a href="#fresh">Fresh</a></nav><small>© Scentaria</small></div>
+</footer>
+<dialog id="cart" aria-labelledby="empty">
+ <button id="shut" aria-label="Close bag"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></svg></button>
+ <svg width="96" height="96" viewBox="0 0 26 26" style="stroke-width:1"><path d="M4.5 8.5h17l1 15h-19zM9 11V7a4 4 0 0 1 8 0v4"/></svg>
+ <h2 id="empty">Your bag is empty</h2>
+ <a class="btn" href="#scents">Shop perfumes</a>
+</dialog>
+<script>
+{
+ const $=i=>document.getElementById(i), panels=[...document.querySelectorAll('#scents button')];
+ const open=id=>panels.forEach(p=>p.setAttribute('aria-expanded',p.id===id));
+ const fromHash=()=>{const id=location.hash.slice(1);if(panels.some(p=>p.id===id))open(id)};
+ panels.forEach(p=>p.onclick=()=>open(p.getAttribute('aria-expanded')==='true'?'':p.id));
+ // from the menu, open at once so the jump lands in the right place
+ document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>{$('scents').classList.add('now');open(a.hash.slice(1));setTimeout(()=>$('scents').classList.remove('now'),60)});
+ addEventListener('hashchange',fromHash);fromHash();
+ $('bag').onclick=()=>$('cart').showModal();
+ $('shut').onclick=()=>$('cart').close();
+ $('cart').addEventListener('click',e=>{if(e.target===$('cart')||e.target.closest('a'))$('cart').close()});
+}
+</script>
+</body>
+</html>
