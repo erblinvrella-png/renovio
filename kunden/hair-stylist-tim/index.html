@@ -3,234 +3,213 @@
 <head>
 <meta charset="utf-8">
 <title>Ihr Hair Stylist Tim</title>
-<meta name="claude:search" content="Website eines Friseursalons in Stuttgart-Feuerbach. Zeigt live, ob gerade geöffnet ist, und lässt Tag und Uhrzeit für einen Termin wählen; die Uhrzeiten sind die Zähne eines großen schwarzen Kamms auf rotem Grund. Die Anfrage geht per WhatsApp raus. Große Fotos, wenig Text. Auch: Friseur, Barber, Terminbuchung.">
+<meta name="claude:search" content="Einfache Website eines Friseursalons in Stuttgart-Feuerbach. Eine animierte rote Haarsträhne fließt durch den großen Namen Tim. Zeigt live, ob geöffnet ist; Tag und Uhrzeit antippen und den Termin per WhatsApp anfragen. Weiß, Rot, sehr wenig Text. Auch: Friseur, Terminbuchung.">
 <meta name="description" content="Friseur in Stuttgart-Feuerbach. Montag bis Samstag 10 bis 21 Uhr. Termin online anfragen.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="img/icon.svg">
-<link rel="preload" href="fonts/serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"HairSalon","name":"Ihr Hair Stylist Tim","telephone":"+491727793752","address":{"@type":"PostalAddress","streetAddress":"Feuerbacher-Tal-Straße 29","postalCode":"70469","addressLocality":"Stuttgart","addressCountry":"DE"},"openingHours":"Mo-Sa 10:00-21:00"}</script>
 <style>
-@font-face{font-family:Schild;src:url(fonts/serif.woff2) format("woff2");font-weight:900;font-display:swap}
-@font-face{font-family:Proza;src:url(fonts/proza500.woff2) format("woff2");font-weight:500;font-display:swap}
-@font-face{font-family:Proza;src:url(fonts/proza700.woff2) format("woff2");font-weight:700;font-display:swap}
-:root{color-scheme:light;--red:#c4261d;--ink:#0e0c0c;--gut:max(16px,3.4vw)}
+@font-face{font-family:Gabarito;src:url(fonts/gabarito.woff2) format("woff2");font-weight:400 900;font-display:block}
+:root{color-scheme:light;--red:#d3261c;--ink:#1c1113;--soft:#ffece5;--gut:max(16px,4.5vw)}
 *{box-sizing:border-box;min-width:0;margin:0}
-html{background:var(--ink)}
-body{background:#fff;color:var(--ink);font:500 17px/1.45 Proza,Optima,"Segoe UI",sans-serif;overflow-x:clip}
-h1,h2,.big{font:900 1em/1.05 Schild,Rockwell,Georgia,serif;font-feature-settings:"lnum"}
+body{background:#fff;color:var(--ink);font:500 18px/1.35 Gabarito,"Trebuchet MS",sans-serif;overflow-x:clip}
 a{color:inherit;text-decoration:none}
-button,input{font:inherit;color:inherit}
-button{background:none;border:0;padding:0;cursor:pointer}
-img{display:block;width:100%;height:100%;object-fit:cover}
+button{font:inherit;color:inherit;border:0;padding:0;cursor:pointer}
 svg{display:block;flex:none}
-:focus-visible{outline:3px solid currentColor;outline-offset:3px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:8px 26px;border-radius:8px;background:#fff;color:var(--ink);font-weight:700;font-size:18px;text-align:center;transition:background .2s,color .2s}
-@media(hover:hover){.btn:hover{background:var(--ink);color:#fff}}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 
-/* Kopf: aufgebaut wie die Visitenkarte */
-#top{display:grid;grid-template-rows:56px minmax(200px,1fr) auto auto;height:100svh;min-height:560px;max-height:1100px}
-#top nav{display:flex;align-items:center;gap:clamp(18px,3vw,40px);padding:0 var(--gut);height:56px}
-#top nav a{display:flex;align-items:center;min-height:44px}
-#top nav a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
-#top nav .tel{margin-left:auto;color:var(--red);font-weight:700;white-space:nowrap}
-#top picture{display:block;overflow:hidden;background:#1b1818}
-#top picture img{object-position:50% 12%}
-h1{position:relative;z-index:1;background:var(--ink);color:#fff;padding:.16em var(--gut) 0;height:2.12em;font-size:calc((100vw - 2*var(--gut))/6.12);line-height:.98;white-space:nowrap}
-h1 span{display:block}
-#now{display:flex;flex-wrap:wrap;align-items:center;gap:20px 28px;background:var(--red);color:#fff;padding:clamp(26px,3.4vw,44px) var(--gut) 22px}
-#live{display:flex;align-items:center;gap:18px;flex:1 1 260px;font-size:18px;line-height:1.3}
-#live b{display:block;font:900 clamp(25px,2.8vw,38px)/1.1 Schild,Rockwell,Georgia,serif;margin-bottom:3px;font-feature-settings:"lnum"}
-#live i{flex:none;width:18px;height:18px;margin-left:4px;border-radius:50%;border:3px solid #fff}
-#live.on i{background:#fff;border:0;animation:puls 2s infinite}
-@keyframes puls{from{box-shadow:0 0 0 0 #fffc}to{box-shadow:0 0 0 14px #fff0}}
-#now .btn{flex:1 0 220px;max-width:460px}
+#top{position:relative;overflow-x:clip;padding:0 var(--gut)}
+#bar{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;height:68px}
+#bar svg{width:46px;height:46px;margin-left:-5px;fill:none;stroke:var(--red);stroke-width:3.6;stroke-linecap:round}
+#bar g{transform-origin:29px 24px;animation:auf 4s infinite}
+#bar g+g{animation-name:zu}
+@keyframes auf{0%,70%,82%,94%,100%{rotate:0deg}76%,88%{rotate:-17deg}}
+@keyframes zu{0%,70%,82%,94%,100%{rotate:0deg}76%,88%{rotate:17deg}}
+#live{display:flex;align-items:center;gap:10px;font-weight:600}
+#live i{width:12px;height:12px;border-radius:50%;background:#a79a98}
+#live.on i{background:#17a34a;animation:puls 1.8s infinite}
+@keyframes puls{from{box-shadow:0 0 0 0 #17a34a99}to{box-shadow:0 0 0 12px #17a34a00}}
+h1{position:relative;z-index:1;--f:min(51vw,54svh);font-weight:600;font-size:clamp(25px,3vw,42px);line-height:1;padding-top:clamp(4px,1.5svh,20px)}
+#tim{display:block;width:max-content;font-size:var(--f);font-weight:800;line-height:.98;letter-spacing:.015em;margin-left:-.009em;padding-bottom:.02em}
+#tim span{display:inline-block}
+canvas{position:absolute;inset:0;width:100%;height:calc(100% + 70px);pointer-events:none}
+#vorn{z-index:2}
 
-/* Termin */
-#termin{background:var(--red);color:#fff;padding:clamp(28px,5vw,72px) var(--gut) clamp(44px,6vw,88px)}
-#termin>div{display:grid;gap:34px clamp(40px,7vw,120px);max-width:1340px;margin:auto}
-h2{font-size:clamp(34px,4.4vw,54px)}
-#cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:20px;text-align:center}
-#cal span{padding:6px 0;font-weight:700;font-size:15px}
-#cal button{height:50px;border-radius:7px;background:var(--ink);font-weight:700;font-size:18px;transition:background .15s,color .15s}
-#cal button:disabled{background:none;font-weight:500;color:#ffffffa6;cursor:default}
-#cal button[aria-current]{box-shadow:inset 0 0 0 2px #fff}
-@media(hover:hover){#cal button:not(:disabled):hover{background:#3a2422}}
-#cal button[aria-pressed=true],#cal button[aria-pressed=true]:hover{background:#fff;color:var(--red)}
-#range,#tag{margin-top:10px;font-size:18px}
-#tag{font-weight:700;font-size:21px;margin:0 0 16px;scroll-margin-top:16px}
+#termin{position:relative;z-index:3;display:grid;gap:12px;padding:clamp(8px,2svh,26px) var(--gut) 40px;max-width:1500px;margin:auto}
+#tage,#zeiten{display:grid;gap:8px}
+#tage{grid-template-columns:repeat(6,minmax(0,1fr))}
+#zeiten{grid-template-columns:repeat(4,minmax(0,1fr));align-content:start}
+#termin button{border-radius:14px;background:var(--soft);transition:background .18s,color .18s,scale .18s}
+#termin button:active{scale:.94}
+#termin button[aria-pressed=true]{background:var(--ink);color:#fff}
+#tage button{height:66px;font-size:15px;line-height:1.1}
+#tage b{display:block;font-weight:700;font-size:25px}
+#zeiten button{height:50px;font-weight:600;font-size:19px;animation:pop .35s cubic-bezier(.2,1.5,.4,1) backwards;animation-delay:calc(var(--i)*22ms)}
+@keyframes pop{from{opacity:0;scale:.7}}
+#go{display:flex;align-items:center;justify-content:center;gap:14px;min-height:72px;padding:10px 20px;border-radius:18px;background:var(--red);color:#fff;font-weight:700;font-size:21px;line-height:1.2;transition:background .2s,scale .2s}
+#go small{display:block;font-weight:500;font-size:16px}
+#go svg{width:34px;height:34px;fill:#fff}
+#note{font-size:16px;text-align:center;min-height:1.35em}
 
-/* Der Kamm: links volle, rechts halbe Stunden */
-#kamm{position:relative;display:grid;grid-template-columns:1fr 1fr;column-gap:40px;padding:26px 0;grid-auto-rows:minmax(45px,1fr);flex:1}
-#zeit{display:flex;flex-direction:column}
-#kamm::before{content:"";position:absolute;z-index:1;inset:0 calc(50% - 23px);background:var(--ink);background-image:linear-gradient(#fff,#fff);background-size:2px calc(100% - 44px);background-position:11px 50%;background-repeat:no-repeat;border-radius:10px}
-#kamm::after{content:"";position:absolute;inset:0 0;border:solid var(--ink);border-width:19px 0;border-radius:16px 16px 16px 16px/19px;pointer-events:none}
-#kamm button{position:relative;font-weight:700;font-size:19px;font-variant-numeric:tabular-nums;isolation:isolate}
-#kamm button::before{content:"";position:absolute;z-index:-1;inset:3px -6px 3px 0;background:var(--ink);border-radius:22px 0 0 22px/50%;clip-path:polygon(0 9%,100% 0,100% 100%,0 91%);transition:background .25s}
-#kamm button:nth-child(even)::before{inset:3px 0 3px -6px;border-radius:0 22px 22px 0/50%;clip-path:polygon(0 0,100% 9%,100% 91%,0 100%)}
-@media(hover:hover){#kamm button:hover::before{background:#3a2422}}
-#kamm button[aria-pressed=true]{color:var(--red)}
-#kamm button[aria-pressed=true]::before{background:#fff}
-#kamm button:disabled{color:#ffffffb8;font-weight:500;cursor:default}
-#kamm button:disabled::before{background:#a81d15}
+footer{background:var(--red);color:#fff;padding:34px var(--gut) 38px}
+footer div{display:grid;gap:22px;max-width:1500px;margin:auto}
+footer a,footer p{display:block;font-size:17px}
+footer b{display:block;font-weight:700;font-size:clamp(23px,2vw,29px);line-height:1.15}
+footer a b{text-decoration:underline;text-decoration-color:#ffffff80;text-decoration-thickness:2px;text-underline-offset:5px}
+footer :focus-visible{outline-color:#fff}
 
-label{display:block;font-weight:700}
-input{display:block;width:100%;height:52px;margin:6px 0 16px;padding:0 16px;border:0;border-radius:8px;background:#fff;color:var(--ink)}
-input::placeholder{color:#6d6462}
-#go{width:100%;min-height:62px;margin-top:4px;background:var(--ink);color:#fff;font-size:19px}
-@media(hover:hover){#go:hover{background:#fff;color:var(--ink)}}
-#note{margin-top:14px}
-#note a{display:inline-block;font-weight:700;white-space:nowrap;text-decoration:underline;text-underline-offset:4px}
-
-/* Bilder */
-#salon{display:grid;grid-template-columns:1fr 1fr;background:var(--ink)}
-#salon div{overflow:hidden;aspect-ratio:3/4}
-#salon img{transition:scale .8s cubic-bezier(.2,.8,.2,1)}
-#salon div:hover img{scale:1.05}
-
-/* Kontakt */
-#kontakt{padding:clamp(48px,7vw,104px) var(--gut)}
-#kontakt>div{display:grid;gap:44px;max-width:1340px;margin:auto}
-.big{display:block;font-size:clamp(29px,3.3vw,44px);color:var(--red);margin-bottom:12px}
-#kontakt>div>div{display:flex;flex-direction:column;align-items:flex-start}
-#kontakt p{margin-bottom:20px}
-#kontakt .btn{white-space:nowrap;background:var(--red);color:#fff;margin-top:auto}
-@media(hover:hover){#kontakt .btn:hover{background:var(--ink)}}
-.star{display:inline-block;width:.8em;height:.8em;margin-left:.12em}
-footer{display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:space-between;background:var(--ink);color:#fff;padding:26px var(--gut);font-size:15px}
-
-@media(min-width:700px){
- h1{font-size:calc((100vw - 2*var(--gut))/10.7);height:1.04em;padding-top:.1em}
- h1 span{display:inline}
- #salon{grid-template-columns:repeat(4,1fr)}
+@media(hover:hover){
+ #termin button:hover{background:#ffd6c7}
+ #termin button[aria-pressed=true]:hover{background:var(--ink)}
+ #go:hover{background:var(--ink)}
+ footer a:hover b{text-decoration-color:#fff}
 }
-@media(min-width:860px){
- #kontakt>div{grid-template-columns:1.5fr 1fr 1fr}
- #termin>div{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr}
- #zeit{grid-area:1/2/3/3}
- #form{align-self:end}
+@media(min-width:900px){
+ #termin{grid-template-columns:minmax(0,5fr) minmax(0,6fr) minmax(0,5fr);gap:12px 28px;padding-bottom:44px}
+ #tage{align-content:stretch}
+ #tage button{height:108px;font-size:17px}#tage b{font-size:32px}
+ #zeiten{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:1fr;align-content:stretch}
+ #zeiten button{height:auto;min-height:50px}
+ #go{min-height:108px}
+ #note{grid-column:3}
+ footer div{grid-template-columns:2fr 1fr 1fr 1fr}
 }
-@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
-@media(prefers-reduced-motion:reduce){*,::before{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header id="top">
- <nav aria-label="Seite"><a href="#termin">Termin</a><a href="#kontakt">Kontakt</a><a class="tel" href="tel:+491727793752">0172 7793752</a></nav>
- <picture><source media="(min-aspect-ratio:1/1)" srcset="img/titel-breit.webp"><img src="img/titel-hoch.webp" alt="Bart und Haare werden mit Schere und Kamm in Form gebracht" fetchpriority="high"></picture>
- <h1><span>Ihr Hair</span> <span>Stylist Tim</span></h1>
- <div id="now">
-  <p id="live"><i></i><span><b>Montag bis Samstag</b><span>10 bis 21 Uhr</span></span></p>
-  <a class="btn" href="#termin">Termin wählen</a>
+ <div id="bar">
+  <svg viewBox="0 0 48 48" aria-hidden="true"><g><circle cx="11" cy="33" r="6"/><path d="M16 29.500L43 14"/></g><g><circle cx="11" cy="15" r="6"/><path d="M16 18.500L43 34"/></g></svg>
+  <p id="live"><i></i><span>Mo–Sa 10–21 Uhr</span></p>
  </div>
+ <canvas id="hinten" aria-hidden="true"></canvas>
+ <h1>Ihr Hair Stylist <span id="tim" aria-label="Tim"><span>T</span><span>i</span><span>m</span></span></h1>
+ <canvas id="vorn" aria-hidden="true"></canvas>
 </header>
 <main>
-<section id="termin" aria-labelledby="t1"><div>
- <div>
-  <h2 id="t1">Wann passt es?</h2>
-  <p id="range"></p>
-  <div id="cal"></div>
- </div>
- <div id="zeit">
-  <p id="tag" aria-live="polite"></p>
-  <div id="kamm" role="group" aria-labelledby="tag"></div>
- </div>
- <div id="form">
-  <label for="wer">Ihr Name</label><input id="wer" autocomplete="name" maxlength="60">
-  <label for="was">Was darf es sein?</label><input id="was" maxlength="120" placeholder="z. B. Haarschnitt">
-  <a class="btn" id="go" href="#tag">Uhrzeit wählen</a>
-  <p id="note" aria-live="polite"><span>Die Anfrage öffnet WhatsApp. Der Termin steht, sobald Tim zusagt.</span> Oder anrufen: <a href="tel:+491727793752">0172 7793752</a></p>
- </div>
-</div></section>
-<section id="salon" aria-label="Bilder">
- <div><img src="img/schnitt.webp" alt="Dunkles Haar wird mit der Schere geschnitten" loading="lazy"></div>
- <div><img src="img/kamm.webp" alt="Nach hinten gekämmtes Haar mit Holzkamm" loading="lazy"></div>
- <div><img src="img/rot.webp" alt="Langes, glattes rotes Haar von hinten" loading="lazy"></div>
- <div><img src="img/nacken.webp" alt="Kurzhaarschnitt mit sauberem Übergang im Nacken" loading="lazy"></div>
+<section id="termin" aria-label="Termin">
+ <div id="tage" role="group" aria-label="Tag"></div>
+ <div id="zeiten" role="group" aria-label="Uhrzeit"></div>
+ <a id="go" href="https://wa.me/491727793752" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2zm0 18.200a8.200 8.200 0 0 1-4.200-1.150l-.3-.18-2.950.77.79-2.870-.2-.3A8.200 8.200 0 1 1 12 20.200zm4.500-6.130c-.25-.12-1.460-.72-1.690-.8-.22-.08-.39-.12-.55.13-.16.24-.63.8-.78.960-.14.16-.28.18-.53.060-.25-.12-1.040-.38-1.990-1.220-.73-.65-1.230-1.460-1.370-1.710-.14-.25-.02-.38.11-.5.110-.110.250-.290.370-.430.120-.150.160-.250.250-.410.080-.170.040-.310-.02-.430-.060-.120-.550-1.340-.760-1.830-.200-.480-.400-.410-.550-.420h-.470c-.160 0-.430.060-.650.310-.220.240-.860.840-.860 2.050s.880 2.380 1 2.540c.120.170 1.730 2.640 4.190 3.700.590.250 1.040.400 1.400.520.590.190 1.120.160 1.540.100.470-.070 1.460-.600 1.660-1.170.210-.580.210-1.070.150-1.170-.060-.110-.230-.170-.480-.290z"/></svg><span id="was">Termin anfragen</span></a>
+ <p id="note" aria-live="polite">Der Termin gilt, sobald Tim bestätigt.</p>
 </section>
-<section id="kontakt" aria-label="Kontakt"><div>
- <div><strong class="big">Feuerbacher-Tal-Straße 29</strong><p>70469 Stuttgart-Feuerbach</p><a class="btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=Ihr+Hair+Stylist+Tim%2C+Feuerbacher-Tal-Stra%C3%9Fe+29%2C+70469+Stuttgart" target="_blank" rel="noopener">Route öffnen</a></div>
- <div><strong class="big">10–21 Uhr</strong><p>Montag bis Samstag<br>Sonn- und Feiertage geschlossen</p><a class="btn" href="tel:+491727793752">0172 7793752</a></div>
- <div><strong class="big">4,8<svg class="star" viewBox="0 0 24 24" role="img" aria-label="von 5 Sternen"><path fill="currentColor" d="M12 1l3.3 7.1 7.7.9-5.700 5.300 1.500 7.700L12 18.200 5.200 22l1.500-7.700L1 9l7.700-.9z"/></svg></strong><p>118 Bewertungen bei Google</p><a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Ihr+Hair+Stylist+Tim%2C+Feuerbacher-Tal-Stra%C3%9Fe+29%2C+70469+Stuttgart" target="_blank" rel="noopener">Bei Google ansehen</a></div>
-</div></section>
 </main>
-<footer><span>Ihr Hair Stylist Tim</span><span>Symbolbilder: Pexels, Unsplash</span></footer>
+<footer><div>
+ <a href="https://www.google.com/maps/dir/?api=1&amp;destination=Ihr+Hair+Stylist+Tim%2C+Feuerbacher-Tal-Stra%C3%9Fe+29%2C+70469+Stuttgart" target="_blank" rel="noopener"><b>Feuerbacher-Tal-Straße 29</b>70469 Stuttgart-Feuerbach</a>
+ <a href="tel:+491727793752"><b>0172 7793752</b>Anrufen</a>
+ <p><b>10–21 Uhr</b>Montag bis Samstag</p>
+ <a href="https://www.google.com/maps/search/?api=1&amp;query=Ihr+Hair+Stylist+Tim%2C+Feuerbacher-Tal-Stra%C3%9Fe+29%2C+70469+Stuttgart" target="_blank" rel="noopener"><b>4,8 von 5</b>118 Bewertungen bei Google</a>
+</div></footer>
 <script>
 {
  // Arbeitszeiten hier ändern (Minuten ab Mitternacht)
- const OPEN=10*60, CLOSE=21*60, STEP=30, LEAD=30, WEEKS=3, PHONE='491727793752';
+ const OPEN=10*60, CLOSE=21*60, STEP=60, LEAD=30, DAYS=6, PHONE='491727793752';
  const $=i=>document.getElementById(i), hm=m=>`${m/60|0}:${String(m%60).padStart(2,'0')}`;
  // Tage sind ganze Zahlen seit 1970, immer nach Stuttgarter Uhr
  const clock=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Berlin',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'});
  const now=()=>{const p={};for(const x of clock.formatToParts(new Date()))p[x.type]=+x.value;return{day:Date.UTC(p.year,p.month-1,p.day)/864e5,min:p.hour*60+p.minute}};
- const date=d=>new Date(d*864e5), wd=d=>(d+3)%7; // 0 = Montag
- const fmt=(d,o)=>date(d).toLocaleDateString('de-DE',{timeZone:'UTC',...o});
+ const date=d=>new Date(d*864e5), fmt=(d,o)=>date(d).toLocaleDateString('de-DE',{timeZone:'UTC',...o});
  const long=d=>fmt(d,{weekday:'long',day:'numeric',month:'long'});
  const easter=y=>{const a=y%19,b=y/100|0,c=y%100,h=(19*a+b-(b>>2)-((b-((b+8)/25|0)+1)/3|0)+15)%30,l=(32+2*(b%4)+2*(c>>2)-h-c%4)%7,m=(a+11*h+22*l)/451|0,n=h+l-7*m+114;return Date.UTC(y,(n/31|0)-1,n%31+1)/864e5};
- const free=d=>{ // Sonntage und Feiertage in Baden-Württemberg
-  const t=date(d);
-  return wd(d)===6||['1.1','6.1','1.5','3.10','1.11','25.12','26.12'].includes(t.getUTCDate()+'.'+(t.getUTCMonth()+1))||[-2,1,39,50,60].includes(d-easter(t.getUTCFullYear()));
- };
- const can=(d,m,n)=>!free(d)&&(d>n.day||d===n.day&&m>=n.min+LEAD);
- const last=CLOSE-STEP, nextOpen=d=>{while(free(d))d++;return d};
- const firstDay=n=>nextOpen(can(n.day,last,n)?n.day:n.day+1);
+ // Sonntage und Feiertage in Baden-Württemberg
+ const shut=d=>{const t=date(d);return t.getUTCDay()===0||['1.1','6.1','1.5','3.10','1.11','25.12','26.12'].includes(t.getUTCDate()+'.'+(t.getUTCMonth()+1))||[-2,1,39,50,60].includes(d-easter(t.getUTCFullYear()))};
+ const hours=(d,n)=>{const r=[];if(!shut(d))for(let m=OPEN;m<=CLOSE-STEP;m+=STEP)if(d>n.day||m>=n.min+LEAD)r.push(m);return r};
+ const name=(d,n)=>d===n.day?'Heute':fmt(d,{weekday:'short'}).replace('.','');
 
- let day=null, time=null, start=null, seen='';
- const slots=[];for(let m=OPEN;m<=last;m+=STEP)slots.push(m);
- $('kamm').innerHTML=slots.map(m=>`<button type="button" data-m="${m}">${hm(m)}</button>`).join('');
-
- const live=n=>{
-  const open=!free(n.day)&&n.min>=OPEN&&n.min<CLOSE, left=CLOSE-n.min, u=`um ${OPEN/60} Uhr`;
-  let a='Jetzt geöffnet', b=`bis ${CLOSE/60} Uhr`;
-  if(open&&left<=60)a=`Noch ${left} Min. geöffnet`;
-  if(!open){
-   const d=nextOpen(n.min<OPEN?n.day:n.day+1), k=d-n.day;
-   a='Gerade geschlossen';b=`Öffnet ${k===0?'heute':k===1?'morgen':fmt(d,k<7?{weekday:'long'}:{weekday:'long',day:'numeric',month:'long'})} ${u}`;
-  }
-  const el=$('live');el.classList.toggle('on',open);
-  const [x,y]=[el.querySelector('b'),el.querySelector('span span')];
-  if(x.textContent!==a)x.textContent=a;if(y.textContent!==b)y.textContent=b;
- };
- const cal=n=>{
-  const end=start+7*WEEKS-1, o={day:'numeric',month:'long'};
-  $('range').textContent=`${date(start).getUTCMonth()===date(end).getUTCMonth()?date(start).getUTCDate()+'.':fmt(start,o)} bis ${fmt(end,o)}`;
-  $('cal').innerHTML=['Mo','Di','Mi','Do','Fr','Sa','So'].map(x=>`<span aria-hidden="true">${x}</span>`).join('')
-   +Array.from({length:7*WEEKS},(_,i)=>{const d=start+i,ok=can(d,last,n);return `<button type="button" data-d="${d}" ${ok?'':'disabled'} ${d===n.day?'aria-current="date"':''} aria-label="${long(d)}${ok?'':', nicht buchbar'}">${date(d).getUTCDate()}</button>`}).join('');
- };
- const link=()=>{
-  const go=$('go');
-  if(time===null){go.href='#tag';go.removeAttribute('target');go.textContent='Uhrzeit wählen';return}
-  const wer=$('wer').value.trim(), was=$('was').value.trim();
-  const msg=['Hallo Tim, ich hätte gern einen Termin:',`${long(day)}, ${hm(time)} Uhr`,was&&`Wunsch: ${was}`,wer&&`Name: ${wer}`,'Passt das?'].filter(Boolean).join('\n');
-  go.href=`https://wa.me/${PHONE}?text=${encodeURIComponent(msg)}`;go.target='_blank';go.rel='noopener';
-  go.textContent=`${fmt(day,{weekday:'short',day:'numeric',month:'short'})}, ${hm(time)} Uhr anfragen`;
- };
- const say=t=>{const s=$('note').firstElementChild;if(s.textContent!==t)s.textContent=t};
- const INFO='Die Anfrage öffnet WhatsApp. Der Termin steht, sobald Tim zusagt.';
+ let day=null, time=null, k1='', k2='';
+ const put=(e,t)=>{if(e.textContent!==t)e.textContent=t};
  const draw=()=>{
-  const n=now(), first=firstDay(n);
-  live(n);
-  if(day===null||!can(day,last,n)){day=first;time=null}
-  if(time!==null&&!can(day,time,n)){time=null;say('Diese Uhrzeit ist gerade vorbei. Bitte eine andere wählen.')}
-  const s=first-wd(first), key=[s,n.day,first].join();
-  if(key!==seen){seen=key;start=s;cal(n)}
-  for(const b of $('cal').querySelectorAll('button'))b.setAttribute('aria-pressed',+b.dataset.d===day);
-  for(const b of $('kamm').children){const m=+b.dataset.m;b.disabled=!can(day,m,n);b.setAttribute('aria-pressed',m===time)}
-  const t=(day===n.day?'Heute, ':'')+long(day);if($('tag').textContent!==t)$('tag').textContent=t;
-  link();
+  const n=now(), list=[];
+  for(let d=n.day;list.length<DAYS;d++)if(hours(d,n).length)list.push(d);
+  // Live-Status
+  const on=!shut(n.day)&&n.min>=OPEN&&n.min<CLOSE, left=CLOSE-n.min;
+  let next=n.min<OPEN?n.day:n.day+1;while(shut(next))next++;
+  $('live').classList.toggle('on',on);
+  put($('live').lastElementChild,on?(left<=60?`Noch ${left} Min. geöffnet`:`Geöffnet bis ${CLOSE/60} Uhr`):`Öffnet ${next===n.day?'heute':next===n.day+1?'morgen':fmt(next,{weekday:'long'})} ${OPEN/60} Uhr`);
+  // Auswahl
+  if(!list.includes(day)){day=list[0];time=null}
+  const h=hours(day,n);if(!h.includes(time))time=h[0];
+  if(k1!==(k1=list.join()+n.day))$('tage').innerHTML=list.map(d=>`<button type="button" data-v="${d}" aria-label="${long(d)}">${name(d,n)}<b>${date(d).getUTCDate()}</b></button>`).join('');
+  if(k2!==(k2=day+':'+h.join()))$('zeiten').innerHTML=h.map((m,i)=>`<button type="button" data-v="${m}" style="--i:${i}">${hm(m)}</button>`).join('');
+  for(const b of $('tage').children)b.setAttribute('aria-pressed',+b.dataset.v===day);
+  for(const b of $('zeiten').children)b.setAttribute('aria-pressed',+b.dataset.v===time);
+  const t=`${name(day,{}).slice(0,2)}, ${fmt(day,{day:'numeric',month:'long'})}, ${hm(time)}<small>per WhatsApp anfragen</small>`;
+  if($('was').dataset.t!==t){$('was').dataset.t=t;$('was').innerHTML=t}
+  $('go').href=`https://wa.me/${PHONE}?text=${encodeURIComponent(`Hallo Tim, haben Sie am ${long(day)} um ${hm(time)} Uhr einen Termin für mich?`)}`;
  };
- $('cal').onclick=e=>{const b=e.target.closest('button');if(b){day=+b.dataset.d;say(INFO);draw()}};
- $('kamm').onclick=e=>{const b=e.target.closest('button');if(b){time=+b.dataset.m;say(INFO);draw()}};
- $('wer').oninput=$('was').oninput=link;
- $('go').onclick=()=>{draw();if(time!==null)say('Jetzt in WhatsApp auf Senden tippen.')};
- draw();
- setInterval(draw,10000);
+ const INFO=$('note').textContent;
+ $('tage').onclick=e=>{const b=e.target.closest('button');if(b){day=+b.dataset.v;put($('note'),INFO);draw()}};
+ $('zeiten').onclick=e=>{const b=e.target.closest('button');if(b){time=+b.dataset.v;put($('note'),INFO);draw()}};
+ $('go').onclick=()=>{draw();put($('note'),'Jetzt in WhatsApp auf Senden tippen.')};
+ draw();setInterval(draw,10000);
  document.addEventListener('visibilitychange',()=>document.hidden||draw());
-
- // Eingaben behalten, wenn eine neue Version der Seite geladen wird
  const hot=window.claude?.hot;
- hot?.snapshot(()=>({day,time,wer:$('wer').value,was:$('was').value}));
- hot?.ready?.(d=>{if(!d||d.day==null)return;day=d.day;time=d.time;$('wer').value=d.wer||'';$('was').value=d.was||'';draw()});
+ hot?.snapshot(()=>({day,time}));
+ hot?.ready?.(d=>{if(d?.day){day=d.day;time=d.time;draw()}});
+}
+{
+ // Die Haarsträhne: hinter T und m, vor dem i. Sie folgt Finger und Maus.
+ const top=document.getElementById('top'), cs=['hinten','vorn'].map(i=>document.getElementById(i)), cx=cs.map(c=>c.getContext('2d'));
+ const [T,I,M]=document.getElementById('tim').children, still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const TONES=[[92,14,20],[140,20,24],[196,34,26],[226,62,38],[250,120,78]], SHINE=[255,206,176];
+ let W,H,F,base,x1,x2,lite=0,count=0,since=0,seed=7,hair=[],begin=0,seen=true,px=0,py=0,pull=0,want=0;
+ const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+ const size=()=>{
+  const r=top.getBoundingClientRect(),q=e=>e.getBoundingClientRect(),d=lite?1:Math.min(2,devicePixelRatio||1);
+  W=r.width;H=r.height+70;F=parseFloat(getComputedStyle(T).fontSize);
+  for(const [i,c] of cs.entries()){c.width=W*d;c.height=H*d;cx[i].setTransform(d,0,0,d,0,0);cx[i].lineCap=cx[i].lineJoin='round'}
+  x1=(q(T).right+q(I).left)/2-r.left;x2=(q(I).right+q(M).left)/2-r.left;base=q(T).top-r.top+F*.62;
+  seed=7;const n=(W<700?84:140)>>lite;
+  hair=Array.from({length:n},(_,i)=>{const u=i/(n-1)*2-1,wild=i%19===4;return{u:u*(wild?1.2:1)+(rnd()-.5)*.08,w:(wild?.5:.55+rnd()*.9)*Math.max(1.5,F/150)*(1+lite*.6),tone:Math.min(4,rnd()*5|0),p:rnd()*6.3,d:rnd()*.5}}).sort(()=>rnd()-.5);
+ };
+ const frame=ms=>{
+  if(!begin)begin=ms;
+  // Langsames Gerät: weniger, dafür dickere Haare
+  if(!since||ms-since>3000){since=ms;count=0}else if(++count===30){if(lite<2&&ms-since>1000){lite++;size()}since=0}
+  const t=still?3:(ms-begin)/1000, step=Math.max(7,F/26), n=Math.ceil((W+80)/step)+1, Y=[],C=[],K=[];
+  pull+=(want-pull)*.07;
+  for(let j=0;j<n;j++){
+   const x=-40+j*step,k=x/F;
+   let y=base+F*(.15*Math.sin(1.75*k-.55*t+.4)+.06*Math.sin(3.3*k-.9*t));
+   y+=(py-y)*.55*pull*Math.exp(-((x-px)**2)/(F*F*.16));
+   Y.push(y);C.push(Math.cos(1.5*k-.4*t+.5*Math.sin(.8*k+.3*t)));K.push(k);
+  }
+  for(const g of cx)g.clearRect(0,0,W,H);
+  // Glanz wandert mit der Drehung der Strähne
+  const grads=TONES.map(c=>{const g=cx[0].createLinearGradient(-40,0,W+40,0);for(let j=0;j<=16;j++){const k=(-40+(W+80)*j/16)/F,a=1.5*k-.4*t+.5*Math.sin(.8*k+.3*t),l=Math.max(0,Math.sin(a*2+.6))**5*.8;g.addColorStop(j/16,`rgb(${c.map((v,i)=>v+(SHINE[i]-v)*l|0)})`)}return g});
+  const [g,v]=cx;
+  v.save();v.beginPath();v.rect(x1,0,x2-x1,H);v.clip();
+  for(const s of hair){
+   const grow=still?1:1-(1-Math.min(1,Math.max(0,(t-s.d)/1.5)))**3, end=Math.floor(n*grow);
+   if(end<3)continue;
+   const path=(c,a,b)=>{
+    c.beginPath();
+    for(let j=a;j<b;j++){
+     const y=Y[j]+F*.2*(s.u*(C[j]*.86+.14)+.1*Math.sin(4.2*K[j]+s.p+t*.8)),x=-40+j*step;
+     if(j===a)c.moveTo(x,y);else{c.quadraticCurveTo(ox,oy,(ox+x)/2,(oy+y)/2)}
+     ox=x;oy=y;
+    }
+    c.lineWidth=s.w;c.strokeStyle=grads[s.tone];c.stroke();
+   };
+   let ox=0,oy=0;
+   path(g,0,end);
+   const a=Math.max(0,Math.floor((x1+40)/step)-2),b=Math.min(end,Math.ceil((x2+40)/step)+3);
+   if(b>a+2)path(v,a,b);
+  }
+  v.restore();
+  if(!still&&seen)requestAnimationFrame(frame);
+ };
+ const go=()=>{size();requestAnimationFrame(frame)};
+ top.addEventListener('pointermove',e=>{const r=top.getBoundingClientRect();px=e.clientX-r.left;py=e.clientY-r.top;want=1});
+ for(const e of ['pointerleave','pointercancel'])top.addEventListener(e,()=>want=0);
+ let first=true;
+ const start=()=>{if(!first)return;first=false;go();
+  new ResizeObserver(()=>{size();if(still)requestAnimationFrame(frame)}).observe(top);
+  new IntersectionObserver(([e])=>{const was=seen;seen=e.isIntersecting;if(seen&&!was&&!still)requestAnimationFrame(frame)}).observe(top)};
+ document.fonts.load('800 100px Gabarito','Tim').then(start,start);setTimeout(start,2500);
 }
 </script>
 </body>
