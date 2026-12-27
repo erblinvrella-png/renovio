@@ -244,12 +244,12 @@
   /* ---- Balloon bomber: he drops things ---- */
   const PILOT = person({ ...F.goblin, rest: { an: [-.5, .5, 2], af: [2.7, .2, 1.4] }, item: null });
   F.balloon = flyer({
-    box: { x: -50, y: -150, w: 100, h: 172 }, bob: 3, slow: true,
+    box: { x: -64, y: -166, w: 128, h: 192 }, bob: 3, slow: true,
     draw(c, p) {
-      const sw = p.s * .06, throwing = p.anim === 'attack'; c.save(); c.translate(0, -8 + Math.sin(p.k * TAU) * 3); c.rotate(sw * .6 + p.lean * .3); line(c, 'M-15 -28 L-26 -82 M15 -28 L26 -82 M0 -28 L0 -72', INK, 5); line(c, 'M-15 -28 L-26 -82 M15 -28 L26 -82 M0 -28 L0 -72', '#d9b878', 2);
+      const sw = p.s * .06, throwing = p.anim === 'attack'; c.save(); c.translate(0, -8 + Math.sin(p.k * TAU) * 4); c.rotate(sw * 1.5 + p.lean * .3); line(c, 'M-15 -28 L-26 -82 M15 -28 L26 -82 M0 -28 L0 -72', INK, 5); line(c, 'M-15 -28 L-26 -82 M15 -28 L26 -82 M0 -28 L0 -72', '#d9b878', 2);
       piece(c, 'M-36 -104 C-38 -128 -20 -142 0 -142 C20 -142 38 -128 36 -104 C34 -88 20 -76 10 -66 L-10 -66 C-20 -76 -34 -88 -36 -104 Z', '#d8472f', { dx: 6, dy: 7 }); c.save(); c.clip(A.P('M-36 -104 C-38 -128 -20 -142 0 -142 C20 -142 38 -128 36 -104 C34 -88 20 -76 10 -66 L-10 -66 C-20 -76 -34 -88 -36 -104 Z')); fill(c, 'M-12 -144 C-20 -120 -16 -90 -6 -64 L6 -64 C16 -90 20 -120 12 -144 Z', '#f2d79a'); fill(c, 'M4 -144 C10 -120 9 -90 3 -64 L6 -64 C16 -90 20 -120 12 -144 Z', dark('#f2d79a', .2)); line(c, 'M-12 -144 C-20 -120 -16 -90 -6 -64 M12 -144 C20 -120 16 -90 6 -64', INK, 2.4); c.restore();
       piece(c, 'M16 -122 L30 -117 L28 -102 L14 -106 Z', '#e8a03a', { ow: 2.8, dx: 1.6, dy: 1.6 }); line(c, 'M14 -119 L18 -122 M29 -114 L32 -112 M26 -100 L28 -97 M12 -109 L10 -111', INK, 1.8); piece(c, 'M-7 -114 C-7 -121 9 -121 9 -114 C10 -109 7 -107 6 -103 L6 -99 L-5 -99 L-5 -103 C-6 -107 -8 -109 -7 -114 Z', INK, { ow: 1, s: 0, l: 0 }); dot(c, -2.6, -111, 2.4, '#f2d79a'); dot(c, 4.6, -111, 2.4, '#f2d79a');
-      slab(c, -12, -68, 24, 7, '#8a5329', 2, { ow: 3 }); c.save(); c.translate(0, -8); c.scale(.62, .62); PILOT.draw(c, p.ko ? R.pose('hurt', 0, PILOT) : R.pose(throwing ? 'attack' : 'idle', p.k, PILOT)); c.restore();
+      slab(c, -12, -68, 24, 7, '#8a5329', 2, { ow: 3 }); c.save(); c.translate(0, -7 - Math.abs(Math.sin(p.k * TAU * 1.5)) * 7); c.rotate(Math.sin(p.k * TAU * 3) * .09); c.scale(.62, .62); PILOT.draw(c, p.ko ? R.pose('hurt', 0, PILOT) : R.pose(throwing ? 'attack' : 'idle', p.k, PILOT)); c.restore();
       piece(c, 'M-19 -29 L19 -29 L15 0 L-15 0 Z', '#c08a48', { dx: 4, dy: 3 }); line(c, 'M-17 -19 L17 -19 M-16 -10 L16 -10 M-9 -28 L-8 -1 M0 -28 L0 -1 M9 -28 L8 -1', dark('#c08a48', .42), 1.8); slab(c, -21, -32, 42, 6, '#8a5329', 2.6, { ow: 3, dx: 0, dy: 2 }); if (!throwing || p.k < .45) { rod(c, -12, -1, -12, 6, '#d9b878', 1.6, { ow: 2 }); disc(c, -12, 10, 6.4, 6.4, '#3d4350', { ow: 3, dx: 2, dy: 2 }); } disc(c, 12, 8, 6.4, 6.4, '#3d4350', { ow: 3, dx: 2, dy: 2 }); c.restore();
     }
   });
@@ -257,9 +257,9 @@
   /* ---- Wraith ---- */
   const GH = '#bfe9ea';
   F.wraith = flyer({
-    box: { x: -58, y: -112, w: 118, h: 132 }, bob: 4, slow: true, ghost: true,
+    box: { x: -66, y: -124, w: 136, h: 152 }, bob: 4, slow: true, ghost: true,
     draw(c, p) {
-      const a = p.s * 3, b = p.c * 3; c.save(); c.translate(0, -8 + p.s * 3); c.rotate(p.lean); piece(c, `M-15 -74 C-26 -56 -24 -34 -30 ${-10 + a} C-34 ${2 + b} -42 ${4 + a} -46 ${8 + b} C-36 ${14 + a} -28 ${10 + b} -22 ${4 + a} C-20 ${12 + b} -14 ${16 + a} -10 ${20 + b} C-8 ${10 + a} -4 ${6 + b} 0 ${4 + a} C4 ${10 + b} 10 ${12 + a} 16 ${14 + b} C14 ${4 + a} 20 -12 20 -34 C22 -52 20 -64 14 -74 Z`, GH, { dx: 6, dy: 4, s: .3 });
+      const a = p.s * 6, b = p.c * 6; c.save(); c.translate(p.c * 3, -8 + p.s * 6); c.rotate(p.lean + p.c * .09); c.scale(1 - p.s * .035, 1 + p.s * .045); piece(c, `M-15 -74 C-26 -56 -24 -34 -30 ${-10 + a} C-34 ${2 + b} -42 ${4 + a} -46 ${8 + b} C-36 ${14 + a} -28 ${10 + b} -22 ${4 + a} C-20 ${12 + b} -14 ${16 + a} -10 ${20 + b} C-8 ${10 + a} -4 ${6 + b} 0 ${4 + a} C4 ${10 + b} 10 ${12 + a} 16 ${14 + b} C14 ${4 + a} 20 -12 20 -34 C22 -52 20 -64 14 -74 Z`, GH, { dx: 6, dy: 4, s: .3 });
       tube(c, `M-12 -54 C-16 -42 -6 -34 ${8 + p.fx * 10} ${-38 - p.fx * 6}`, GH, 8); for (const d of [-5, 0, 5]) rod(c, 10 + p.fx * 10, -38 - p.fx * 6, 19 + p.fx * 12, -38 + d - p.fx * 6, '#f4ffff', 2, { ow: 2.6 });
       piece(c, 'M-20 -62 C-25 -82 -16 -98 0 -103 C6 -106 11 -104 13 -102 C24 -96 27 -78 22 -62 C12 -52 -10 -52 -20 -62 Z', '#6fb3bd', { dx: 5, dy: 4 }); piece(c, 'M-8 -64 C-13 -78 -7 -91 6 -91 C18 -91 22 -78 19 -65 C11 -59 0 -59 -8 -64 Z', '#15303b', { ow: 3, s: 0, l: 0 });
       if (p.ko) line(c, 'M-2 -81 L3 -76 M3 -81 L-2 -76 M10 -81 L15 -76 M15 -81 L10 -76', '#eaffff', 2.4); else { piece(c, oval(1, -78, 3.6, 5), '#eaffff', { ow: 0, s: 0, l: 0 }); piece(c, oval(13, -78, 3.2, 4.8), '#eaffff', { ow: 0, s: 0, l: 0 }); } fill(c, oval(7.4, -67, 3.4 + p.open * 2, 2.6 + p.open * 5), '#eaffff'); c.restore();

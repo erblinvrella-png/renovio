@@ -1,4 +1,0 @@
-<!DOCTYPE html><meta charset="utf-8"><title>Icons</title><style>body{margin:0;background:#6d4a6b;font:11px sans-serif;color:#fff;display:flex;flex-wrap:wrap;gap:8px;padding:12px;width:1180px}div{text-align:center;width:96px}</style>
-<script src="../js/util.js"></script><script src="../js/art/paint.js"></script><script src="../js/art/icons.js"></script>
-<body><script>for (const k in LS.icons) { const d = document.createElement('div'); d.append(LS.icon(k, 72), LS.icon(k, 28), document.createElement('br'), k); document.body.append(d); }
-const k = document.createElement('canvas'); k.width = 700; k.height = 160; const c = k.getContext('2d'); document.body.append(k); for (const [id, x] of [['hen', 60], ['falcon', 220]]) for (const j of [0, .3, .6]) { const s = LS.paint.cutout(LS.bits[id].box, 1, 1, g => LS.bits[id].draw(g, { k: j, bob: 0, legN: Math.sin(j * 6), legF: -Math.sin(j * 6), head: 0 })); c.drawImage(s.img, x + j * 260 - s.ox, 120 - s.oy); }</script>

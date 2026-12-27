@@ -174,7 +174,7 @@
       if (p.glow && api.glow) api.glow(px, py + (p.glow[2] || 0) * U, p.glow[1] * U * (1 + (q.flare || 0) * .9), p.glow[0], .5 + (q.flare || 0) * .5); api.put(s, px, py, { r: q.r, sx: q.sx, sy: q.sy, flip: q.flipBy < 0 });
     };
     const back = [], mid = [], top = []; for (const p of parts) { const b = p.move && p.z === 2 && p.id.startsWith('sh') ? p.move(S).behind : false; (p.z === 0 || b ? back : p.z === 1 ? mid : top).push(p); }
-    const crew = D.crew ? D.crew(l, m) : [], man = (w, i) => { const a = S.crew ? S.crew(w, i, crew.length) : { anim: 'idle', i: 0 }, s = api.frame(w.art, a.anim, a.i); if (s) api.put(s, x + w.x * U, y + w.y * U, { flip: (w.flip ? -1 : 1) * (w.turn === false ? 1 : S.face) < 0 }); };
+    const crew = D.crew ? D.crew(l, m) : [], man = (w, i) => { const a = S.crew ? S.crew(w, i, crew.length) : { anim: 'idle', i: 0 }, s = api.frame(w.art, a.anim, a.i), side = (w.flip ? -1 : 1) * (w.turn === false ? 1 : S.face); if (s) api.put(s, x + (w.x + (a.x || 0) * side) * U, y + (w.y + (a.y || 0)) * U, { flip: side < 0, r: a.r, sx: 1, sy: a.sy }); };
     const sh = D.shade || 60; g.fillStyle = 'rgba(40,52,8,.3)'; g.beginPath(); g.ellipse(x + 3 * U, y + 5 * U, (sh + 9) * U, (sh * .37 + 5) * U, 0, 0, TAU); g.fill();
     const under = back.filter(p => p.under), rest = back.filter(p => !p.under), first = type === 'magic' && m; if (first) for (const p of rest) part(p);
     api.put(api.still(key + '.b', D.box, U, c => D.base(c, l, m)), x, y, {}); if (!first) { for (const p of under) part(p); for (const p of rest) part(p); }

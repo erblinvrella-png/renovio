@@ -30,8 +30,8 @@
       cast(b, u) { const f = b.crowd(u.x, u.y, 250, 66, false); return f && (() => b.lob(u, { kind: 'keg', dmg: 125 * u.k, type: 'blast', splash: 76, stun: 1 }, f, 0)); }
     },
     isolde: {
-      hit(b, u, f, far) { if (far) b.shoot(from(u), { kind: 'flame', foe: f, z: 42, dmg: d(b, u), type: 'magic', burn: 7 * u.k }); else { melee(b, u, f, .7, 'magic'); f.burn = { dps: 7 * u.k, t: 3, hero: 1 }; } },
-      cast(b, u) { return b.near(u.x, u.y, 340).length > 0 && (() => { const c = b.near(u.x, u.y, 360); for (let i = 0; i < 6 && c.length; i++) b.shoot(from(u), { kind: 'wisp', foe: c[i % c.length], z: 46, dmg: 46 * u.k, type: 'magic', burn: 9 * u.k, arc: 30 + i * 13, slowT: .25 + i * .07, side: i % 2 ? 1 : -1 }); }); }
+      hit(b, u, f, far) { if (far) b.shoot(from(u), { kind: 'flame', foe: f, z: 42, dmg: d(b, u), type: 'magic', burn: 6 * u.k }); else { melee(b, u, f, .7, 'magic'); f.burn = { dps: 6 * u.k, t: 3, hero: 1 }; } },
+      cast(b, u) { return b.near(u.x, u.y, 340).length > 0 && (() => { const c = b.near(u.x, u.y, 360); for (let i = 0; i < 6 && c.length; i++) b.shoot(from(u), { kind: 'wisp', foe: c[i % c.length], z: 46, dmg: 42 * u.k, type: 'magic', burn: 8 * u.k, arc: 30 + i * 13, slowT: .25 + i * .07, side: i % 2 ? 1 : -1 }); }); }
     },
     goran: {
       hit(b, u, f) { u.hits++; if (u.hits % 3 === 0) { for (const g of b.near(f.x, f.y, 58, q => !q.fly)) { b.hurt(g, d(b, u) * 1.3, 'phys', { hero: 1 }); b.stun(g, .8); } b.emit('stomp', { x: f.x, y: f.y, r: 58, small: 1 }); } else melee(b, u, f); },

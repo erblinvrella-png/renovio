@@ -6,6 +6,12 @@
   const { TAU, clamp } = LS.util;
   const INK = '#2b1607';
 
+  /* Browsers from before 2022 or so cannot draw rounded boxes; a plain set of four arcs does the same. */
+  for (const C of [window.Path2D, window.CanvasRenderingContext2D]) if (C && !C.prototype.roundRect) C.prototype.roundRect = function (x, y, w, h, r) {
+    const q = Math.min(Array.isArray(r) ? r[0] : r || 0, Math.abs(w) / 2, Math.abs(h) / 2);
+    this.moveTo(x + q, y); this.arcTo(x + w, y, x + w, y + h, q); this.arcTo(x + w, y + h, x, y + h, q); this.arcTo(x, y + h, x, y, q); this.arcTo(x, y, x + w, y, q); this.closePath();
+  };
+
   const rgbCache = new Map();
   function rgb(col) {
     if (Array.isArray(col)) return col;

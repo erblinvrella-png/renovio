@@ -116,8 +116,8 @@
     foeSwing(f, dt, u) {
       const T = Math.min(.62, f.D.rate * .62); f.atk += dt / T;
       if (!f.struck && f.atk >= .5) {
-        f.struck = true; const dmg = this.roll(f.D.dmg);
-        if (f.D.reach && Math.hypot(u.x - f.x, u.y - f.y) > 50) { this.shots.push({ kind: 'axe', sx: f.x + f.face * 14, sy: f.y, sz: 30, unit: u, tx: u.x, ty: u.y, tz: 16, x: f.x, y: f.y, z: 30, t: 0, T: Math.hypot(u.x - f.x, u.y - f.y) / 330, arc: 12, dmg, wob: 0 }); this.emit('sfx', { k: 'sling', x: f.x }); if ((f.thrown = (f.thrown || 0) + 1) >= 6) { f.thrown = 0; f.march = 2.2; } } // six throws, then a few steps on: nobody stands there for ever
+        f.struck = true; const dmg = this.roll(f.D.dmg); if (f.D.reach && !f.blockers.length && (f.thrown = (f.thrown || 0) + 1) >= 6) { f.thrown = 0; f.march = 2.2; } // six throws, then a few steps on: nobody stands there for ever
+        if (f.D.reach && Math.hypot(u.x - f.x, u.y - f.y) > 50) { this.shots.push({ kind: 'axe', sx: f.x + f.face * 14, sy: f.y, sz: 30, unit: u, tx: u.x, ty: u.y, tz: 16, x: f.x, y: f.y, z: 30, t: 0, T: Math.hypot(u.x - f.x, u.y - f.y) / 330, arc: 12, dmg, wob: 0 }); this.emit('sfx', { k: 'sling', x: f.x }); }
         else { if (f.D.sweep) { for (const q of this.units) if (!q.dead && gdist(q.x, q.y, f.x, f.y) < f.D.sweep) this.wound(q, dmg, f); this.emit('sweep', { x: f.x, y: f.y, r: f.D.sweep, face: f.face }); } else this.wound(u, dmg, f); this.emit('hit', { x: u.x, y: u.y - 18, kind: 'claw', big: f.big }); }
       }
       if (f.atk >= 1) { f.atk = -1; f.cd = f.D.rate - T; }
@@ -209,7 +209,7 @@
       if (z.kind === 'meteors') { while (z.n < z.count && z.t > z.n * .2) { z.n++; const c = this.near(z.x, z.y, z.r); let [x, y] = spot(.8); if (c.length && z.n % 3) { const q = this.lead(c[Math.floor(this.rand() * c.length)], .5); x = q.x; y = q.y; } this.shots.push({ kind: 'meteor', sx: x - 150, sy: y, sz: 430, tx: x, ty: y, tz: 0, x: x - 150, y, z: 430, t: 0, T: .5, arc: 0, splash: 54, air: true, dmg: z.dmg, type: 'true', show: 1, fire: { dps: 6 + this.n * 1.5, T: 1.6 }, wob: 0 }); } return; }
       if (z.kind === 'rain') { while (z.n < z.count && z.t > z.n * z.every) { z.n++; const [x, y] = spot(); this.shots.push({ kind: 'rain', sx: x - 60, sy: y, sz: 330, tx: x, ty: y, tz: 0, x: x - 60, y, z: 330, t: 0, T: .34, arc: 0, splash: 30, air: true, dmg: z.dmg, type: 'phys', ...by, quiet: 1, wob: 0 }); } return; }
       for (const f of this.near(z.x, z.y, z.r, f => !f.fly)) { if (z.slow) this.slow(f, z.kind, z.slow, .2); if (z.dps) this.hurt(f, z.dps * dt, 'true', { tick: 1, tower: z.tower, hero: z.hero }); }
-      if (z.heal) for (const u of this.units) if (!u.dead && gdist(u.x, u.y, z.x, z.y) < z.r) this.heal(u, z.heal * dt);
+      if (z.heal) for (const u of this.units) if (!u.dead && u.soaked !== this.time && gdist(u.x, u.y, z.x, z.y) < z.r) { u.soaked = this.time; this.heal(u, z.heal * dt); } // two puddles do not heal twice
     }
   }
   LS.Battle = Battle;

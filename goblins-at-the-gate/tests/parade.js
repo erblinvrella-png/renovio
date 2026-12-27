@@ -1,28 +1,53 @@
-/* Runs whole levels in a real browser, fast, with drawing, interface and sound switched on, and reports errors and timing.
-   node tests/parade.js 1 4 7 [hero=pip] [diff=1]     (SHOTS=folder also saves pictures) */
-const { chromium } = require('playwright'), path = require('path'), args = process.argv.slice(2), levels = args.filter(a => /^\d+$/.test(a)).map(a => a - 1), opt = k => (args.find(a => a.startsWith(k + '=')) || '').split('=')[1], shots = process.env.SHOTS;
+/* Plays in a real browser, fast, with drawing, interface and sound switched on, and reports errors, timing and what was missing.
+   node tests/parade.js levels 1 4 7      whole levels with a hasty player: builds, sells, upgrades, aims, opens rings, calls waves early
+   node tests/parade.js cast 0 6          heroes 0 to 5: all ten masteries with their abilities, every enemy, every hero ability, on ten maps
+   SHOTS=folder also saves pictures */
+const { chromium } = require('playwright'), path = require('path'), [what = 'levels', ...args] = process.argv.slice(2), nums = args.map(Number), shots = process.env.SHOTS;
 (async () => {
   const browser = await chromium.launch(), p = await browser.newPage({ viewport: { width: 1280, height: 720 } }), errs = new Map(); p.setDefaultTimeout(60000);
   const note = t => errs.set(t, (errs.get(t) || 0) + 1); p.on('console', m => { if (m.type() === 'error') note(m.text()); }); p.on('pageerror', e => note((e.stack || e.message).slice(0, 420)));
-  await p.addInitScript(() => localStorage.setItem('last-sheaf-save-v1', JSON.stringify({ all: true, stars: {}, perks: {} })));
-  await p.goto('file://' + path.join(__dirname, '..', 'index.html')); const ready = () => p.waitForFunction(() => window.LS && LS.app && LS.app.node && !LS.app.busy && !document.getElementById('curtain').classList.contains('shut')); await ready(); await p.mouse.click(700, 300);
-  let bad = 0;
-  for (const n of levels) {
-    const hero = opt('hero') || await p.evaluate(n => LS.heroOrder[(n + 3) % 12], n); p.evaluate(([n, hero, d]) => { LS.save.d.hero = hero; LS.save.d.diff = d; LS.app.go('battle', n); }, [n, hero, +(opt('diff') || 1)]); await p.waitForTimeout(500); await ready();
+  await p.addInitScript(() => localStorage.setItem('goblins-at-the-gate-v1', JSON.stringify({ all: true, stars: {}, perks: {} })));
+  await p.goto('file://' + path.join(__dirname, '..', 'index.html')); const ready = () => p.waitForFunction(() => window.LS && LS.app && LS.app.node && !LS.app.busy && !document.getElementById('gate').classList.contains('shut')); await ready(); await p.mouse.click(700, 300);
+  await p.evaluate(() => {
+    window.news = new Set(); window.mark = ''; window.go = true; const app = LS.app, hear = app.hear; app.hear = function (e) { news.add(e.t); if (e.t === 'sfx') news.add('sound ' + e.k); return hear.call(app, e); };
+    window.watch = (b, o) => { const v = app.view, draw = v.draw, cost = []; o.most = 0; v.draw = function (...a) { const t = performance.now(); draw.apply(v, a); cost.push(performance.now() - t); o.most = Math.max(o.most, b.foes.length); if (b.foes.concat(b.units, b.shots).some(f => isNaN(f.x) || isNaN(f.y) || f.hp !== undefined && isNaN(f.hp))) o.nan = true; }; return () => { delete v.draw; cost.sort((x, y) => x - y); o.frames = cost.length; o.mid = cost[cost.length >> 1]; o.slow = cost[cost.length * .98 | 0]; }; };
+  });
+  const enter = async (n, hero) => { p.evaluate(([n, hero]) => { LS.save.d.hero = hero; LS.save.d.diff = 1; LS.app.go('battle', n); }, [n, hero]); await p.waitForTimeout(500); await ready(); };
+  let bad = 0; const start = Date.now();
+
+  if (what === 'levels') for (const n of nums.map(k => k - 1)) {
+    const hero = await p.evaluate(n => LS.heroOrder[(n * 5 + 3) % 12], n); await enter(n, hero);
     const run = p.evaluate(n => new Promise(done => {
-      const app = LS.app, b = app.battle, v = app.view, T = LS.towerOrder, R = LS.util.rng(n + 5), draw = v.draw, cost = []; let k = 0, seen = 0, most = 0, bossAt = 0; window.mark = ''; window.go = true;
-      v.draw = function (...a) { const t = performance.now(); draw.apply(v, a); cost.push(performance.now() - t); most = Math.max(most, b.foes.length); }; b.coins = 1200; b.plots.forEach((q, i) => { if (i % 4) b.build(i, T[(i + n) % 5]); }); b.startWave();
+      const app = LS.app, b = app.battle, hud = app.hud, T = LS.towerOrder, R = LS.util.rng(n + 5), o = {}, stop = watch(b, o); let k = 0, seen = 0; b.coins = 900; b.plots.forEach((q, i) => { if (i % 3) b.build(i, T[(i + n) % 5]); }); hud.callWave();
+      const act = () => {
+        b.coins += 80; const i = R() * b.plots.length | 0, q = b.plots[i], f = b.foes[b.foes.length >> 1], x = R();
+        if (!q.tower) b.build(i, T[R() * 5 | 0]); else if (q.tower.m) b.upgrade(i, R() * 2 | 0); else b.upgrade(i, 1 + (R() * 2 | 0)); b.ability(); if (f && R() < .5) b.fireRain(f.x, f.y); if (f && R() < .7) { const c = b.closest(f.x, f.y); b.callMilitia(c.x, c.y); }
+        if (x < .1) { const r = b.roads[0], z = r.at(r.len * (.3 + R() * .5)); b.moveHero(z.x, z.y); } else if (x < .13 && q.tower) b.sell(i); else if (x < .3) hud.open(b.plots[R() * b.plots.length | 0]); else if (x < .4) hud.aimMode('meteors'); else if (x < .5) hud.aimMode('militia'); else if (x < .6 && q.tower && q.tower.flag) hud.aimMode('rally', i); else if (x < .7 && hud.canCall()) hud.callWave(); else { hud.close(); hud.cancel(); if (f && x < .85) hud.tap(f.x, f.y); }
+      };
       const tick = () => {
-        if (b.state !== 'play') { v.draw = draw; cost.sort((x, y) => x - y); done({ state: b.state, lives: b.lives, time: Math.round(b.time), hero: b.hero.id0 + ' lv ' + b.hero.lv, frames: cost.length, mid: cost[cost.length >> 1], slow: cost[cost.length * .98 | 0], most, bad: b.foes.concat(b.units).some(f => isNaN(f.x)) }); return; }
-        if (!window.go) { setTimeout(tick, 30); return; }
-        for (let j = 0; j < 34 && b.state === 'play'; j++) { b.step(1 / 60); k++; if (k % 150 === 0) { b.coins += 95; const i = R() * b.plots.length | 0, q = b.plots[i]; if (!q.tower) b.build(i, T[R() * 5 | 0]); else b.upgrade(i, 1 + (R() * 2 | 0)); b.ability(); const f = b.foes[b.foes.length >> 1]; if (f && R() < .4) b.thunder(f.x, f.y); else if (f && R() < .5) b.callNeighbours(f.x, f.y); if (R() < .05) { const r = b.roads[0], z = r.at(r.len * (.3 + R() * .5)); b.moveHero(z.x, z.y); } if (R() < .02 && q.tower) b.sell(i); if (R() < .1) { const z = b.plots[R() * b.plots.length | 0]; app.hud.open(z); } else app.hud.close(); } }
-        if (!seen && b.wave >= Math.ceil(b.level.waves.length * .7) && b.foes.length > 9) { seen = 1; app.hud.close(); window.go = false; window.mark = 'fight'; } const boss = b.foes.find(f => f.boss); if (boss && seen < 2 && boss.d > 330) { seen = 2; app.hud.close(); window.go = false; window.mark = 'boss'; }
-        requestAnimationFrame(tick);
+        if (b.state !== 'play') { stop(); done(Object.assign(o, { state: b.state, lives: b.lives, time: Math.round(b.time), hero: b.hero.id0 + ' lv ' + b.hero.lv, met: b.seen.size })); return; } if (!window.go) { setTimeout(tick, 30); return; }
+        for (let j = 0; j < 36 && b.state === 'play'; j++) { b.step(1 / 60); if (++k % 150 === 0) act(); }
+        if (b.time > 1500) { stop(); done(Object.assign(o, { state: 'endless', lives: b.lives, time: 1500, hero: b.hero.id0, met: 0 })); return; }
+        const boss = b.foes.find(f => f.boss); if (!seen && b.wave >= Math.ceil(b.level.waves.length * .7) && b.foes.length > 9) { seen = 1; window.go = false; window.mark = 'fight'; } else if (boss && seen < 2 && boss.d > 330) { seen = 2; window.go = false; window.mark = 'boss'; } requestAnimationFrame(tick);
       }; tick();
     }), n);
-    let over = false; run.then(() => { over = true; }); for (const m of ['fight', 'boss']) { while (!over && await p.evaluate(() => window.mark) !== m) await p.waitForTimeout(120); if (over) break; await p.waitForTimeout(260); if (shots) await p.screenshot({ path: `${shots}/level${n + 1}-${m}.png` }); await p.evaluate(() => { window.mark = ''; window.go = true; }); }
-    const r = await run; await p.waitForTimeout(1900); const sheet = await p.evaluate(() => document.querySelector('.sheet .ribbon') ? document.querySelector('.sheet .ribbon').textContent : 'none'); if (r.state !== 'won' && r.state !== 'lost' || r.bad || sheet === 'none') bad++;
-    console.log(`${String(n + 1).padStart(2)} ${r.state} with ${r.lives}, ${r.time} s, ${r.hero}, drawing ${r.mid.toFixed(1)} ms, slowest 2% ${r.slow.toFixed(1)} ms, up to ${r.most} husks, sheet "${sheet}"${r.bad ? ' NaN!' : ''}`);
+    let over = false; run.then(() => { over = true; }); for (const m of ['fight', 'boss']) { while (!over && await p.evaluate(() => window.mark) !== m) await p.waitForTimeout(100); if (over) break; await p.waitForTimeout(260); if (shots) await p.screenshot({ path: `${shots}/level${n + 1}-${m}.png` }); await p.evaluate(() => { window.mark = ''; window.go = true; }); }
+    const r = await run; await p.waitForTimeout(1900); const sheet = await p.evaluate(() => { const q = document.querySelector('.sheet .ribbon'); return q ? q.textContent : 'none'; }), fine = (r.state === 'won' && sheet === 'Victory!' || r.state === 'lost' && sheet === 'Defeat') && !r.nan; if (!fine) bad++;
+    console.log(`${fine ? 'ok ' : 'BAD'} level ${String(n + 1).padStart(2)} ${r.state} with ${r.lives}, ${r.time} s, ${r.hero}, met ${r.met} kinds, drawing ${r.mid.toFixed(1)} ms, slowest 2% ${r.slow.toFixed(1)} ms, up to ${r.most} enemies, sheet "${sheet}"${r.nan ? ' NaN!' : ''}`);
+  } else for (let n = nums[0] || 0; n < (nums[1] || 12); n++) {
+    const hero = await p.evaluate(n => LS.heroOrder[n], n); await enter(n % 10, hero);
+    const r = await p.evaluate(n => new Promise(done => {
+      const app = LS.app, b = app.battle, T = LS.towerOrder, o = {}, stop = watch(b, o), all = LS.foeOrder; b.timer = null; b.startWave = () => false; b.lives = 9999; let k = 0, cast = 0;
+      b.plots.forEach((q, i) => { b.coins = 1e6; const j = (i + n) % 10, t = T[j % 5]; b.build(i, t); b.upgrade(i); b.upgrade(i); b.upgrade(i, 1 + (j / 5 | 0)); for (let a = 0; a < 6; a++) b.upgrade(i, a % 2); });
+      const mid = b.roads[0].at(b.roads[0].len * .5), H = b.hero; H.x = mid.x; H.y = mid.y; H.home = [mid.x, mid.y]; H.max = H.hp = 4000;
+      for (let i = 0; i < all.length; i++) { const f = b.spawn(all[(i * 7 + n * 3) % all.length], i % b.roads.length, 60 + i / all.length * b.roads[i % b.roads.length].len * .8); f.max = f.hp = f.D.boss ? f.hp * .5 : f.hp * 1.6; } // the giants, the mini bosses and both shapes of the king together
+      const tick = () => {
+        for (let j = 0; j < 7; j++) { b.step(1 / 60); k++; for (const q of b.plots) if (q.tower && q.tower.stop <= 0 && q.tower.type !== 'sword' && b.near(q.x, q.y, q.tower.r * .95, f => !f.fly || q.tower.s.air).length) q.had = (q.had || 0) + 1; if (k % 60 === 30) { H.ab = 0; if (b.ability()) cast++; for (const q of Object.values(b.powers)) q.cd = 0; const f = b.foes[b.foes.length >> 1]; if (f) { b.fireRain(f.x, f.y); const c = b.closest(f.x, f.y); b.callMilitia(c.x, c.y); } } }
+        if (k < 1300) requestAnimationFrame(tick); else { stop(); done(Object.assign(o, { cast, hero: H.id0, left: b.foes.length, idle: b.plots.filter(q => q.tower && !q.tower.dealt && q.had > 240).map(q => q.tower.name), kings: b.seen.has('king2') })); }
+      }; tick();
+    }), n);
+    if (shots) await p.screenshot({ path: `${shots}/cast-${r.hero}.png` }); const fine = r.cast > 0 && !r.nan && !r.idle.length; if (!fine) bad++;
+    console.log(`${fine ? 'ok ' : 'BAD'} ${r.hero.padEnd(8)} map ${n % 10 + 1}, ability used ${r.cast} times, drawing ${r.mid.toFixed(1)} ms, slowest 2% ${r.slow.toFixed(1)} ms, up to ${r.most} enemies, ${r.left} left${r.kings ? ', king fell once' : ''}${r.idle.length ? ', never hit anything: ' + r.idle.join(', ') : ''}${r.nan ? ' NaN!' : ''}`);
   }
-  if (errs.size) { console.log('ERRORS'); for (const [t, k] of errs) console.log(k + 'x ' + t); } await browser.close(); process.exit(errs.size || bad ? 1 : 0);
-})().catch(e => { console.log('stopped: ' + e.stack.slice(0, 600)); process.exit(2); });
+  console.log('news: ' + await p.evaluate(() => [...news].sort().join(' '))); if (errs.size) { console.log('ERRORS'); for (const [t, k] of errs) console.log(k + 'x ' + t); } console.log(`${((Date.now() - start) / 1000).toFixed(0)} s, ${errs.size ? errs.size + ' kinds of error' : 'no errors'}, ${bad} bad`); await browser.close(); process.exit(errs.size || bad ? 1 : 0);
+})().catch(e => { console.log('stopped: ' + e.stack.slice(0, 700)); process.exit(2); });

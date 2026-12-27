@@ -55,7 +55,7 @@
         case 'poof': this.burst('poof', x, y, e.hen ? 1.15 : .85, .42, 6); if (e.hen) for (let i = 0; i < 6; i++) this.add({ k: 'feather', x: x + rr(-14, 14), y, z: rr(20, 46), vz: rr(-20, 20), T: rr(.7, 1.3), s: rr(5, 8), vr: rr(-3, 3), col: '#fffaf0' }); break;
         case 'dust': this.burst('dust', x, y, 1.4, .5); this.quake(3); break;
         case 'back': { const u = e.unit; u.seen = this.t; if (u.tower) { const v = this.life(u.tower); v.door = .75; } else this.burst('poof', u.x, u.y, .8, .4, 8); break; }
-        case 'fall': { const u = e.unit, s = this.sprite(u.hero ? 'hero' : 'troop', u.hero ? u.id0 : u.art, 'hurt', 0); this.add({ k: 'corpse', x: u.x, y: u.y, z: 1, vx: -u.face * 44, vz: 120, g: 520, T: u.hero ? 1.7 : 1.1, spr: s, face: u.face, fall: -u.face * 1.45 }); this.puffs(u.x, u.y, 3); if (u.hero) { this.word(u.x, u.y - 56, u.D.name.split(' ')[0] + ' is down!', '#ff9c8a', 18, 1.7); this.quake(3); } break; }
+        case 'fall': { const u = e.unit, s = this.sprite(u.hero ? 'hero' : 'troop', u.hero ? u.id0 : u.art, 'hurt', 0); this.add({ k: 'corpse', x: u.x, y: u.y, z: 1, vx: -u.face * 44, vz: 120, g: 520, T: u.hero ? 1.7 : 1.1, spr: s, face: u.face, fall: -1.45 }); this.puffs(u.x, u.y, 3); if (u.hero) { this.word(u.x, u.y - 56, u.D.name.split(' ')[0] + ' is down!', '#ff9c8a', 18, 1.7); this.quake(3); } break; }
         case 'heroback': { const u = e.unit; u.seen = this.t; this.burst('gold', u.x, u.y, 1.3, .5, 20); this.ring(u.x, u.y, 44, '#ffe9a8', .7, 6); this.flare(u.x, u.y, 24, 80, '#ffe27a', .6); this.stars(u.x, u.y, 0, 8); break; }
         case 'rewind': this.word(e.unit.x, e.unit.y - 60, 'Wound up!', '#ffd84a', 19, 1.3); this.ring(e.unit.x, e.unit.y, 50, '#ffd84a', .7, 6); this.stars(e.unit.x, e.unit.y, 0, 8); break;
         case 'level': this.word(e.unit.x, e.unit.y - 62, 'Level ' + e.unit.lv + '!', '#ffd84a', 20, 1.5); this.ring(e.unit.x, e.unit.y, 44, '#ffe27a', .6, 5); this.stars(e.unit.x, e.unit.y, 0, 10); this.flare(e.unit.x, e.unit.y, 24, 60, '#ffe27a', .5); break;
@@ -93,7 +93,7 @@
       const f = e.foe, fly = f.fly && !(f.hen > 0), z = fly ? SKY : 0, mid = f.h * .5 * f.scale + z, by = BY[e.kind] || (e.kind ? 'steel' : 'acid'), cols = BITS[f.type] || BITS.goblin;
       if (e.kind !== 'burst') {
         const flung = by === 'boom', hen = f.hen > 0, s = hen ? this.art('bits', 'hen', 0) : this.sprite('foe', f.type, 'hurt', 0);
-        this.add({ k: 'corpse', x: f.x, y: f.y, z: z + 1, vx: -f.face * (flung ? rr(50, 120) : rr(24, 60)), vy: flung ? rr(-30, 30) : 0, vz: f.big ? 70 : flung ? rr(190, 280) : fly ? 60 : rr(110, 170), g: 560, T: f.big ? 1.6 : 1.05, spr: s, face: f.face, sc: f.scale, fall: -f.face * (f.big ? 1.3 : 1.5), wild: flung && !f.big ? -f.face * rr(5, 9) : 0 });
+        this.add({ k: 'corpse', x: f.x, y: f.y, z: z + 1, vx: -f.face * (flung ? rr(50, 120) : rr(24, 60)), vy: flung ? rr(-30, 30) : 0, vz: f.big ? 70 : flung ? rr(190, 280) : fly ? 60 : rr(110, 170), g: 560, T: f.big ? 1.6 : 1.05, spr: s, face: f.face, sc: f.scale, fall: f.big ? -1.3 : -1.5, wild: flung && !f.big ? -rr(5, 9) : 0 });
         if (!f.big) this.bang(f.x, f.y - mid - 24, by, by === 'boom' ? .16 : .07);
       }
       if (f.big) { this.bits(f.x, f.y, mid, cols, 26, 180); this.burst('dust', f.x, f.y, 2, .6); this.quake(f.boss ? 8 : 4); this.ring(f.x, f.y, 90, '#fff3d8', .6, 7); if (f.boss) { this.stars(f.x, f.y, 20, 16, '#ffe27a', 40); this.flare(f.x, f.y, mid, 130, '#ffe27a', .6); } } else { this.bits(f.x, f.y, mid, cols, 6, 90); if (!fly) this.puffs(f.x, f.y, 3); }
