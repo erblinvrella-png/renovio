@@ -150,5 +150,5 @@
       glow: (c, p, n) => { halo(c, 8, -110, 30 + p.fx * 30, eye, .38 + p.fx * .4); if (burning) { halo(c, 0, -60, 100, '#ff8a2a', .3); halo(c, n[4] + Math.sin(n[6]) * 55, n[5] + Math.cos(n[6]) * 55, 44, '#ffb23a', .5); } }
     });
   };
-  F.king = king(false); F.king2 = king(true); F.king.special = 'cast'; F.king2.special = 'slam';
+  F.king = king(false); F.king2 = king(true); F.king.eyes = [[4, -108], [22, -108]]; /* where they glow on the title page */ F.king.special = 'cast'; F.king2.special = 'slam';
 })();

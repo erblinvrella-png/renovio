@@ -7,7 +7,7 @@
 
   class Battle {
     constructor(o) {
-      this.n = o.level; this.level = LS.levels[o.level]; this.map = LS.maps[o.level]; this.diff = LS.difficulty[o.diff ?? 1]; this.perks = o.perks || {}; this.rand = rng(o.seed || 7);
+      const def = o.def || { level: LS.levels[o.level], map: LS.maps[o.level] }; this.n = o.level || 0; this.level = def.level; this.map = def.map; this.diff = LS.difficulty[o.diff ?? 1]; this.perks = o.perks || {}; this.rand = rng(o.seed || 7);
       this.roads = this.map.roads.map(p => LS.path.build(p, this.map.r)); this.skies = this.roads.map(r => r.flyway()); this.net = LS.path.network(this.roads);
       this.coins = this.level.coins; this.lives = 20; this.time = 0; this.wave = 0; this.timer = null; this.state = 'play'; this.endT = 0; this.acc = 0;
       this.foes = []; this.units = []; this.shots = []; this.zones = []; this.queue = []; this.events = []; this.clock = 0;

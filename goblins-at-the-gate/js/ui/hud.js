@@ -124,11 +124,11 @@
       this.set('bar', key, () => {
         this.bar.hidden = !who; this.barHp = null; if (!who) return; const stat = (icon, v, label) => h('span.st', { title: label, 'aria-label': label + ': ' + v }, ui.icon(icon, 1.35), h('b', v)); let pic, name, sub, list, hp = true;
         if (q.tower) { const t = q.tower; pic = ui.towerPic(t.type, t.lv, t.m, 4.2); name = t.name; sub = t.m ? 'Mastery' : 'Level ' + ROMAN[t.lv]; list = rows(t.type, t.s).map(([l, v, icon]) => stat(icon, v.replace(' a second', '/s').replace(' paces', '').replace(' each', '').replace(' enemies', ''), l)); hp = false; }
-        else if (q.foe) { const f = q.foe, D = f.D; pic = ui.foePic(f.type, 4.2); name = D.name; sub = D.fly ? 'Flies' : D.boss ? 'Boss' : pace(D.speed); list = [stat('sword', D.dmg ? pair(D.dmg) : D.bomb ? pair(D.bomb) : 'None', 'Damage'), D.armour && stat('shield', pct(D.armour), 'Armour'), D.ward && stat('ward', pct(D.ward), 'Magic armour'), stat('boot', pace(D.speed), 'Speed'), stat('heart', '\u2212' + (D.lives || 1), 'Lives it costs')]; }
-        else { const u = q.unit; pic = u.hero ? ui.heroPic(u.id0, 4.2) : ui.troopPic(u.art, 4.2); name = u.hero ? u.D.name : SOLDIER[u.art] || 'Soldier'; sub = u.hero ? 'Level ' + u.lv + ' \u00b7 ' + u.D.role : u.kind === 'militia' ? 'Here for a short while' : 'Holds the road'; list = [stat('sword', pair(u.dmg), 'Damage'), u.armour > 0 && stat('shield', pct(u.armour), 'Armour'), u.range && stat('ring', num(u.range / 10), 'Range'), stat('clock', num(u.rate) + ' s', 'Seconds between hits')]; }
+        else if (q.foe) { const f = q.foe, D = f.D; pic = ui.foePic(f.type, 4.2); name = D.name; sub = D.fly ? 'Flies' : D.boss ? 'Boss' : pace(D.speed); list = [stat('sword', D.dmg ? pair(D.dmg) : D.bomb ? pair(D.bomb) : 'None', 'Damage'), D.armour > 0 && stat('shield', pct(D.armour), 'Armour'), D.ward > 0 && stat('ward', pct(D.ward), 'Magic armour'), stat('boot', pace(D.speed), 'Speed'), stat('heart', '\u2212' + (D.lives || 1), 'Lives it costs')]; }
+        else { const u = q.unit; pic = u.hero ? ui.heroPic(u.id0, 4.2) : ui.troopPic(u.art, 4.2); name = u.hero ? u.D.name : SOLDIER[u.art] || 'Soldier'; sub = u.hero ? 'Level ' + u.lv + ' \u00b7 ' + u.D.role : u.kind === 'militia' ? 'Here for a short while' : 'Holds the road'; list = [stat('sword', pair(u.dmg), 'Damage'), u.armour > 0 && stat('shield', pct(u.armour), 'Armour'), u.range > 0 && stat('ring', num(u.range / 10), 'Range'), stat('clock', num(u.rate) + ' s', 'Seconds between hits')]; }
         this.bar.replaceChildren(h('span.shot', pic), h('div', h('p.nm', h('b', name), h('small', sub)), h('p.sts', hp && (this.barHp = h('span.st.life', ui.icon('heart', 1.35), h('i', h('i')), h('b'))), list)));
       });
-      if (this.barHp && who) { this.set('barhp', Math.max(1, Math.ceil(who.hp)) + ' / ' + Math.round(who.max), x => { this.barHp.lastChild.textContent = x; this.barHp.style.setProperty('--hp', clamp(who.hp / who.max, 0, 1)); }); } else this.was.barhp = null;
+      if (this.barHp && who) { this.set('barhp', Math.max(1, Math.ceil(who.hp)) + ' / ' + Math.ceil(who.max), x => { this.barHp.lastChild.textContent = x; this.barHp.style.setProperty('--hp', clamp(who.hp / who.max, 0, 1)); }); } else this.was.barhp = null;
     }
 
     /* ---- Hero, spells, aiming ---- */
@@ -172,10 +172,12 @@
     /* ---- Buttons that sit on the map ---- */
     nameSpots() { for (const s of this.spots.children) s.setAttribute('aria-label', s.p.tower ? s.p.tower.name + ', ' + (s.p.tower.m ? 'mastery' : 'level ' + s.p.tower.lv) : 'Empty plot ' + (s.p.i + 1)); }
     seat() {
-      const v = this.v, key = v.S.toFixed(4) + v.cam.x.toFixed(1) + v.cam.y.toFixed(1) + v.w + 'x' + v.h; if (this.was.seat === key) return; this.was.seat = key; for (const s of this.spots.children) { const [x, y] = v.toScreen(s.p.x, s.p.y); s.style.transform = `translate(${x}px,${y}px)`; }
-      const R = ui.rem, pad = 3 * R, box = Object.values(this.corner).map(q => [q.offsetLeft - pad, q.offsetTop - pad, q.offsetLeft + q.offsetWidth + pad, q.offsetTop + q.offsetHeight + pad]), taken = [];
-      for (const q of this.calls) { // the first spot of the road that is in view and not under a panel
-        const road = this.b.roads[q.r]; let d = v.entry(road, 2.7 * R), at; for (; d < road.len * .4; d += 10) { at = road.at(d); const [x, y] = v.toScreen(at.x, at.y); if (!box.some(z => x > z[0] && x < z[2] && y > z[1] && y < z[3]) && !taken.some(z => Math.hypot(z[0] - x, z[1] - y) < 5 * R)) break; } at = road.at(d); [q.x, q.y] = v.toScreen(at.x, at.y); taken.push([q.x, q.y]); q.el.style.transform = `translate(${q.x}px,${q.y}px)`; q.el.style.setProperty('--a', Math.atan2(at.dy, at.dx).toFixed(2) + 'rad');
+      const v = this.v, key = v.S.toFixed(4) + v.cam.x.toFixed(1) + v.cam.y.toFixed(1) + v.w + 'x' + v.h; if (this.was.seat === key || !this.corner.bl.offsetWidth) return; this.was.seat = key; for (const s of this.spots.children) { const [x, y] = v.toScreen(s.p.x, s.p.y); s.style.transform = `translate(${x}px,${y}px)`; }
+      const R = ui.rem, pad = 2.5 * R, box = Object.values(this.corner).map(q => [q.offsetLeft - pad, q.offsetTop - pad, q.offsetLeft + q.offsetWidth + pad, q.offsetTop + q.offsetHeight + pad]), taken = [];
+      for (const q of this.calls) { // where the road comes into view; if a panel is in the way, just above or below it, or further along
+        const road = this.b.roads[q.r], start = v.entry(road, 2.7 * R), free = (x, y) => !box.some(z => x > z[0] && x < z[2] && y > z[1] && y < z[3]) && !taken.some(z => Math.hypot(z[0] - x, z[1] - y) < 5 * R); let d = start, at = road.at(d), [x, y] = v.toScreen(at.x, at.y);
+        if (!free(x, y)) { const z = box.find(w => x > w[0] && x < w[2] && y > w[1] && y < w[3]), up = z && (z[1] > v.h / 2 ? z[1] - 1 : z[3] + 1); if (z && Math.abs(up - y) < 5.5 * R && free(x, up)) y = up; else { for (d += 10; d < road.len * .6; d += 10) { at = road.at(d); [x, y] = v.toScreen(at.x, at.y); if (free(x, y)) break; } } }
+        q.x = x; q.y = y; taken.push([x, y]); q.el.style.transform = `translate(${q.x}px,${q.y}px)`; q.el.style.setProperty('--a', Math.atan2(at.dy, at.dx).toFixed(2) + 'rad');
       }
     }
 

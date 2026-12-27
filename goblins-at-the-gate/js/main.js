@@ -3,16 +3,22 @@
   'use strict';
   const { clamp } = LS.util, ui = LS.ui, h = ui.h, S = LS.save, audio = LS.audio, P = LS.pages, $ = id => document.getElementById(id);
   const wait = ms => new Promise(r => setTimeout(r, ms)), frame = () => new Promise(r => { let done = false; const go = () => { if (!done) { done = true; r(); } }; requestAnimationFrame(go); setTimeout(go, 120); });
-  const SOUND = { zap: 'zap', strike: 'thunder', leak: 'leak', build: 'build', upgrade: 'up', sell: 'sell', wave: 'wave', level: 'level', heroback: 'back', rewind: 'back', honk: 'honk', roar: 'roar', tune: 'tune', clock: 'clock', crow: 'rooster', caw: 'crow', horn: 'horn', freeze: 'ice', steam: 'steam', stomp: 'stomp', dig: 'dig', bash: 'stomp', nova: 'boom', phase: 'roar', cone: 'slug', sweep: 'steel', spin: 'steel' };
+  /* What a piece of news sounds like. The rest is decided in hear(). */
+  const SOUND = { zap: 'zap', strike: 'thunder', leak: 'leak', build: 'build', upgrade: 'up', sell: 'sell', wave: 'wave', level: 'level', heroback: 'back', rewind: 'back', roar: 'roar', tune: 'tune', clock: 'clock', horn: 'horn', freeze: 'ice', steam: 'steam', stomp: 'stomp', dig: 'dig', bash: 'thump', nova: 'boom', phase: 'roar', cone: 'slug', sweep: 'swish', spin: 'swish', drum: 'drum', screech: 'screech', shriek: 'shriek', rumble: 'rumble', chop: 'chop', heal: 'heal', mend: 'heal', flag: 'flag' };
+  const SHOT = { big: 'rocket', keg: 'lob' }, BLAST = { rocket: 'pop', egg: 'pop', shard: 'pop', slug: 'pop', barrel: 'crack', debris: 'crack' };
+  /* How deep a voice an enemy has */
+  const VOICE = { goblin: 1.35, nipper: 1.8, bat: 2, imp: 2.2, wolf: 1.2, barrel: 1, kobold: 1.5, orc: .75, ironorc: .65, thrower: .8, shaman: 1.1, cultist: .95, wraith: 1.6, berserk: .7, boar: .8, magma: .6, wyvern: 1.4, balloon: 1.2 }, NIGHT = ['moor', 'swamp', 'snow', 'ashen'];
 
   class App {
-    constructor() { this.stage = $('stage'); this.canvas = $('board'); ui.root = $('ui'); this.drapes = $('curtain'); this.view = new LS.View(this.canvas); this.name = null; this.node = null; this.speed = clamp(S.d.speed, 1, 3); this.quality = 1; this.paces = {}; this.at = S.next(); this.titleScene = new LS.scenes.Title(this.view); this.valley = new LS.scenes.Valley(this.view); this.last = performance.now(); }
+    constructor() { this.stage = $('stage'); this.canvas = $('board'); ui.root = $('ui'); this.gate = $('gate'); this.view = new LS.View(this.canvas); this.name = null; this.node = null; this.speed = clamp(S.d.speed, 1, 3); this.quality = 1; this.paces = {}; this.at = S.next(); this.full = false; this.titleScene = new LS.scenes.Title(this.view); this.kingdom = new LS.scenes.Kingdom(this.view); this.last = performance.now(); }
 
     async start() {
-      document.documentElement.style.setProperty('--grain', ui.grain()); this.resize(); addEventListener('resize', () => this.resize());
-      addEventListener('keydown', e => this.key(e)); document.addEventListener('visibilitychange', () => { if (document.hidden) { if (this.name === 'battle' && !this.paused && this.battle.state === 'play' && !this.busy) this.pause(true); audio.pause(true); } else { audio.pause(false); this.last = performance.now(); } });
-      if (document.fonts && document.fonts.load) await Promise.race([Promise.all(['700 20px Grenze', '700 20px "Grenze Gotisch"'].map(f => document.fonts.load(f))), wait(1500)]).catch(() => {});
-      this.enter('title'); requestAnimationFrame(t => this.frame(t)); await frame(); await frame(); this.stage.classList.add('up'); this.drapes.classList.remove('shut'); setTimeout(() => $('turn').classList.remove('show'), 3400);
+      const skin = ui.skins(), css = document.documentElement.style; css.setProperty('--wood', skin.wood); css.setProperty('--parch', skin.paper); css.setProperty('--hand', skin.hand); css.setProperty('--point', skin.point);
+      this.resize(); addEventListener('resize', () => this.resize()); addEventListener('keydown', e => this.key(e)); document.addEventListener('fullscreenchange', () => { this.full = !!document.fullscreenElement; });
+      document.addEventListener('visibilitychange', () => { if (document.hidden) { if (this.name === 'battle' && !this.paused && this.battle.state === 'play' && !this.busy) this.pause(true); audio.pause(true); } else { audio.pause(false); this.last = performance.now(); } });
+      // the name of the game is painted with this lettering, so it has to be here first
+      if (document.fonts && document.fonts.load) await Promise.race([Promise.all(['700 20px Skranji', '500 16px "Alegreya Sans"', '800 16px "Alegreya Sans"'].map(f => document.fonts.load(f))), wait(2500)]).catch(() => {});
+      this.enter('title'); requestAnimationFrame(t => this.frame(t)); await frame(); await frame(); this.gate.classList.remove('shut'); setTimeout(() => $('turn').classList.remove('show'), 3400);
     }
 
     /* A phone held upright gets the whole stage turned on its side */
@@ -22,38 +28,40 @@
     }
     pos(e) { return this.rot ? [e.clientY, innerWidth - e.clientX] : [e.clientX, e.clientY]; }
 
-    /* ---- Pages ---- */
+    /* ---- Pages. The gate falls shut, the page changes behind it, the gate opens. ---- */
     async go(name, arg, then) {
-      if (this.busy) return; this.busy = true; const words = name === 'battle' ? [h('small', arg === 9 ? 'The last stop' : 'Stop ' + (arg + 1)), h('b', LS.maps[arg].name)] : []; $('act').replaceChildren(...words);
-      audio.sfx('curtain'); this.drapes.classList.add('shut'); await wait(this.view.calm ? 200 : 620); ui.closeAll(); this.enter(name, arg); if (then) then(); await frame(); await frame(); if (name === 'battle') await wait(this.view.calm ? 300 : 750); audio.sfx('curtain'); this.drapes.classList.remove('shut'); this.last = performance.now(); this.busy = false;
+      if (this.busy) return; this.busy = true; const battle = name === 'battle'; $('act').replaceChildren(...battle ? [h('small', arg === 9 ? 'The last battle' : 'Level ' + (arg + 1)), h('b', LS.maps[arg].name)] : []);
+      audio.sfx('gate'); this.gate.classList.add('shut'); await wait(this.view.calm ? 200 : 560);
+      try { ui.closeAll(); this.enter(name, arg); if (then) then(); await frame(); await frame(); if (battle) await wait(this.view.calm ? 300 : 700); } finally { audio.sfx('gate'); this.gate.classList.remove('shut'); this.last = performance.now(); this.busy = false; }
     }
     enter(name, arg) {
-      if (this.hud) { this.hud.destroy(); this.hud = null; } if (this.node) this.node.remove(); this.node = null; this.view.fx.length = 0; this.canvas.style.cursor = 'default'; this.name = name; this.paused = this.still = false; this.stage.dataset.page = name; this.titleScene.dawn = name === 'ending'; if (name !== 'battle') this.battle = null;
+      if (this.hud) { this.hud.destroy(); this.hud = null; } if (this.node) this.node.remove(); this.node = null; ui.live = []; this.view.fx.length = 0; this.canvas.style.cursor = ''; this.name = name; this.paused = this.still = false; this.stage.dataset.page = name; if (name !== 'title' && name !== 'ending' || this.titleScene.dawn !== (name === 'ending')) this.titleScene.free(); this.titleScene.dawn = name === 'ending'; if (name !== 'battle') this.battle = null;
       const p = this.pace = this.paces[name] || (this.paces[name] = { q: 1, sum: 0, n: 0, first: 0, done: false }); if (!p.done) p.q = Math.min(1, p.q + .15); if (this.quality !== p.q) { this.quality = p.q; this.resize(); }
       if (name === 'battle') { const b = this.battle = new LS.Battle({ level: arg, diff: S.d.diff, hero: S.hasHero(S.d.hero) ? S.d.hero : 'maren', perks: S.d.perks, seed: (Date.now() & 0xffff) + 1 }); this.leaks = {}; this.at = arg; this.view.load(b); this.hud = new LS.Hud(this); this.node = this.hud.root; }
-      else { this.view.cam = { x: 640, y: 360, z: 1 }; this.view.cache.clear(); this.titleScene.key = ''; this.view.fit(); this.node = P[name](this); if (name === 'map') this.valley.d = undefined; }
+      else { this.view.cam = { x: 640, y: 360, z: 1 }; this.view.cache.clear(); this.view.warm = []; this.view.fit(); this.node = P[name](this); if (name === 'map') this.kingdom.d = undefined; }
       ui.root.prepend(this.node); if (this.node.seat) this.node.seat(); this.tune();
     }
     /* A sheet changed something the page behind it shows */
     refresh() { if (this.name !== 'map' && this.name !== 'title') return; const n = P[this.name](this); this.node.replaceWith(n); this.node = n; if (n.seat) n.seat(); }
-    tune() { const b = this.battle; if (!b) { audio.play(this.name === 'ending' ? 'day' : 'title'); return; } if (b.state !== 'play') return; audio.play(b.foes.some(f => f.boss && !f.dead) ? 'boss' : ['moor', 'fen', 'night', 'snow'].includes(b.map.biome) ? 'dusk' : 'day'); }
-    setSpeed(n) { this.speed = S.d.speed = n; S.write(); this.hud.speed.firstChild.textContent = n + '\u00d7'; }
+    tune() { const b = this.battle; if (!b) { audio.play(this.name === 'ending' ? 'day' : 'title'); return; } if (b.state !== 'play') return; audio.play(b.foes.some(f => f.boss && !f.dead) ? 'boss' : NIGHT.includes(b.map.biome) ? 'dusk' : 'day'); }
+    setSpeed(n) { this.speed = S.d.speed = n; S.write(); if (this.hud) this.hud.speed.firstChild.textContent = n + '\u00d7'; }
     pause(on) { if (this.name !== 'battle' || this.busy) return; if (on) { if (this.paused || this.battle.state !== 'play' || ui.stack.length) return; this.hud.cancel(); this.paused = true; this.still = false; P.pause(this); } else { this.paused = false; this.last = performance.now(); } }
 
     /* ---- News from the battle ---- */
     hear(e) {
       const b = this.battle; this.view.on(e); this.hud.on(e);
       switch (e.t) {
-        case 'sfx': audio.sfx(e.k, (e.d || 0) / this.speed); break;
-        case 'hit': if (e.kind === 'steel') audio.sfx('steel'); else if (e.kind === 'claw' || e.kind === 'nut') audio.sfx('claw'); break;
-        case 'die': audio.sfx(e.foe.big ? 'big' : 'die'); if (e.gold) audio.sfx('coin', .06); break;
-        case 'boom': audio.sfx(['rocket', 'slug', 'gourd', 'wicker'].includes(e.kind) ? 'pop' : 'boom'); break;
-        case 'fall': if (e.unit.hero) audio.sfx('down'); break;
+        case 'sfx': audio.sfx(SHOT[e.k] || e.k, (e.d || 0) / this.speed); break;
+        case 'hit': if (e.kind === 'steel' || e.kind === 'axe') audio.sfx('steel'); else if (e.kind === 'claw') audio.sfx('claw'); else if (e.kind === 'acid') audio.sfx('fizz'); break;
+        case 'die': if (e.foe.big) audio.sfx('big'); else audio.sfx('die', 0, VOICE[e.foe.type]); if (e.gold) audio.sfx('coin', .06); break;
+        case 'boom': audio.sfx(BLAST[e.kind] || 'boom'); break;
+        case 'fall': audio.sfx(e.unit.hero ? 'down' : 'fall'); break;
         case 'poof': audio.sfx(e.hen ? 'hen' : 'poof'); break;
         case 'aura': audio.sfx(e.kind); break;
         case 'splat': audio.sfx(e.kind === 'ale' ? 'pour' : 'splat'); break;
-        case 'hush': audio.sfx(e.by === 'ice' ? 'ice' : 'crow'); break;
+        case 'hush': audio.sfx(e.by === 'ice' ? 'ice' : 'screech'); break;
         case 'cast': if (e.unit.id0 === 'vesna') audio.sfx('falcon'); break;
+        case 'call': audio.sfx(e.fire ? 'swoosh' : 'muster'); break;
         case 'boss': audio.sfx('boss'); audio.play('boss'); break;
         case 'win': case 'lose': this.finish(e.t === 'win'); break;
         default: if (SOUND[e.t]) audio.sfx(SOUND[e.t]);
@@ -87,7 +95,7 @@
       if (this.name === 'battle') {
         if (this.paused) { if (!this.still) { this.view.draw(0, this.hud.view()); this.still = true; } return; }
         const b = this.battle, d = dt * this.speed; b.update(d); for (let i = 0; i < b.events.length; i++) this.hear(b.events[i]); b.events.length = 0; this.hud.tick(dt); this.view.draw(d, this.hud.view());
-      } else if (this.name === 'map') this.valley.draw(dt, this.at); else this.titleScene.draw(dt);
+      } else if (this.name === 'map') this.kingdom.draw(dt, this.at); else this.titleScene.draw(dt);
     }
   }
   const app = LS.app = new App(); app.start();

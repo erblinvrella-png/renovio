@@ -1,4 +1,4 @@
-/* The Last Sheaf – shared helpers.
+/* Goblins at the Gate – shared helpers.
    Every file adds to one namespace, LS, so the game runs straight from disk with no build step. */
 (function (root) {
   'use strict';

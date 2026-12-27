@@ -85,6 +85,10 @@
   I.gold = c => { for (const [x, y, k] of [[-12, 10, .56], [12, 11, .56], [0, -9, .66]]) at(c, x, y, 0, g => I.coin(g), k); };
   I.draught = c => { at(c, 0, 4, 0, g => S.jug.draw(g), 1.18); piece(c, 'M9 6 L16 6 L16 -1 L23 -1 L23 6 L30 6 L30 13 L23 13 L23 20 L16 20 L16 13 L9 13 Z', '#7be02e', { ow: 4, dx: 2, dy: 2 }); };
 
+  /* Banners on the kingdom map: red waits, blue is won, grey is shut */
+  const banner = (col, trim) => c => { rod(c, 0, 35, 0, -29, WOOD, 5, { ow: 4 }); rod(c, -23, -24, 23, -24, WOOD, 4.4, { ow: 3.6 }); piece(c, 'M-20 -23 L20 -23 L20 19 L10 11 L0 20 L-10 11 L-20 19 Z', col, { ow: 4.4, dx: 4, dy: 3 }); line(c, 'M-15 -18 L15 -18 M-15.5 -18 L-15.5 9 M15.5 -18 L15.5 9', trim, 2.4); disc(c, 0, -32, 5, 5, GOLD, { ow: 3.6 }); };
+  I.bannerRed = banner('#d8402a', '#ffd84a'); I.bannerBlue = banner('#3f78c9', '#ffd84a'); I.bannerGrey = banner('#8f877c', '#b5aea2');
+
   LS.icons = I;
   /* An icon as a <canvas>, sized in CSS px. The drawing is shared, the element is new each time. */
   const cache = new Map();
