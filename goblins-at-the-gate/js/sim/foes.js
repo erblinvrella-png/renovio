@@ -31,11 +31,12 @@
         f.sink = Math.max(0, f.clk / .45); if (f.clk <= 0) { f.mode = 'up'; f.clk = 3.8; f.sink = 0; } return true;
       }
     },
+    /* Heals the others, but not with a soldier at his throat: two shamans in a melee would keep each other alive for ever */
     shaman: {
       think(b, f, dt) {
         const hurt = k => b.near(f.x, f.y, 120, q => q !== f && q.hp < q.max * k && !q.boss);
         if (f.sp) return act(f, dt, .8, () => { for (const g of hurt(.97).slice(0, 5)) { g.hp = Math.min(g.max, g.hp + 34 + g.max * .1); b.emit('heal', { x: g.x, y: g.y - g.h * .6 - (g.fly ? SKY : 0), from: [f.x + f.face * 12, f.y - 38] }); } });
-        f.clk -= dt; if (f.clk <= 0 && hurt(.8).length) return begin(f, 'heal', 4.4);
+        f.clk -= dt; const u = f.blockers[0]; if (u && Math.hypot(u.x - f.x, u.y - f.y) < f.wide + 24) return; if (f.clk <= 0 && hurt(.8).length) return begin(f, 'heal', 4.4);
       }
     },
     boar: { think(b, f, dt) { charge(b, f, dt, { after: 1.5, lasts: 3, speed: 1.75, dmg: 26, stun: 1.3, r: 34 }); } },

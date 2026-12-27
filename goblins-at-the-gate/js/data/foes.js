@@ -10,7 +10,7 @@
     barrel: { name: 'Barrel Roller', hp: 150, speed: 56, dmg: [18, 26], rate: 1, gold: 14, h: 46, wide: 30, note: 'Bursts on the first soldier it meets. Three nippers climb out.' },
     ironorc: { name: 'Iron Orc', hp: 150, speed: 30, dmg: [8, 12], rate: 1.3, armour: .6, gold: 17, h: 51, note: 'Heavy armour. Arrows bounce off it; magic and acid do not.' },
     cultist: { name: 'Cultist', hp: 130, speed: 36, dmg: [7, 11], rate: 1.2, ward: .7, gold: 15, h: 49, note: 'A charm soaks up most magic. Use arrows and blasts.' },
-    shaman: { name: 'Shaman', hp: 140, speed: 32, dmg: [5, 8], rate: 1.3, gold: 21, h: 55, note: 'Heals everyone around him. Stop him first.' },
+    shaman: { name: 'Shaman', hp: 140, speed: 32, dmg: [5, 8], rate: 1.3, gold: 21, h: 55, note: 'Heals everyone around him, unless a soldier keeps him busy.' },
     kobold: { name: 'Kobold Digger', hp: 115, speed: 42, dmg: [7, 11], rate: 1.1, gold: 15, h: 40, note: 'Tunnels under your soldiers. Nothing can hit it down there.' },
     thrower: { name: 'Axe Thrower', hp: 85, speed: 36, dmg: [8, 12], rate: 1.5, reach: 125, gold: 13, h: 46, note: 'Stops to throw axes at soldiers from a distance.' },
     berserk: { name: 'Berserker', hp: 240, speed: 36, dmg: [14, 20], rate: 1.4, armour: .2, sweep: 56, gold: 26, h: 56, wide: 40, note: 'Two axes. Cuts every soldier around him at once.' },

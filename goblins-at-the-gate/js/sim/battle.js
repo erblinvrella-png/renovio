@@ -107,7 +107,7 @@
         f.moving = false; f.face = b.x >= f.x ? 1 : -1; f.run = 0; if (f.hen > 0) return;
         if (f.atk >= 0) this.foeSwing(f, dt * haste, b); else if (f.cd <= 0) { f.atk = 0; f.struck = false; } return;
       }
-      if (f.D.reach && f.hen <= 0) { const u = this.pickUnit(f.x, f.y, f.D.reach); if (u) { f.moving = false; f.face = u.x >= f.x ? 1 : -1; if (f.atk >= 0) this.foeSwing(f, dt * haste, u); else if (f.cd <= 0) { f.atk = 0; f.struck = false; } return; } }
+      if (f.march > 0) f.march -= dt; else if (f.D.reach && f.hen <= 0) { const u = this.pickUnit(f.x, f.y, f.D.reach); if (u) { f.moving = false; f.face = u.x >= f.x ? 1 : -1; if (f.atk >= 0) this.foeSwing(f, dt * haste, u); else if (f.cd <= 0) { f.atk = 0; f.struck = false; } return; } }
       if (f.atk >= 0) { f.atk = -1; f.cd = Math.max(f.cd, .3); }
       const v = (f.hen > 0 ? Math.min(26, f.D.speed) : f.D.speed * haste * (f.dash || 1)) * (1 - this.slowOf(f)); f.v = v; f.d += v * dt; f.pace += v * dt; f.moving = v > 1; f.run += dt; this.place(f);
       if (Math.abs(f.dx) > .22) f.face = Math.sign(f.dx);
@@ -117,7 +117,7 @@
       const T = Math.min(.62, f.D.rate * .62); f.atk += dt / T;
       if (!f.struck && f.atk >= .5) {
         f.struck = true; const dmg = this.roll(f.D.dmg);
-        if (f.D.reach && Math.hypot(u.x - f.x, u.y - f.y) > 50) { this.shots.push({ kind: 'axe', sx: f.x + f.face * 14, sy: f.y, sz: 30, unit: u, tx: u.x, ty: u.y, tz: 16, x: f.x, y: f.y, z: 30, t: 0, T: Math.hypot(u.x - f.x, u.y - f.y) / 330, arc: 12, dmg, wob: 0 }); this.emit('sfx', { k: 'sling', x: f.x }); }
+        if (f.D.reach && Math.hypot(u.x - f.x, u.y - f.y) > 50) { this.shots.push({ kind: 'axe', sx: f.x + f.face * 14, sy: f.y, sz: 30, unit: u, tx: u.x, ty: u.y, tz: 16, x: f.x, y: f.y, z: 30, t: 0, T: Math.hypot(u.x - f.x, u.y - f.y) / 330, arc: 12, dmg, wob: 0 }); this.emit('sfx', { k: 'sling', x: f.x }); if ((f.thrown = (f.thrown || 0) + 1) >= 6) { f.thrown = 0; f.march = 2.2; } } // six throws, then a few steps on: nobody stands there for ever
         else { if (f.D.sweep) { for (const q of this.units) if (!q.dead && gdist(q.x, q.y, f.x, f.y) < f.D.sweep) this.wound(q, dmg, f); this.emit('sweep', { x: f.x, y: f.y, r: f.D.sweep, face: f.face }); } else this.wound(u, dmg, f); this.emit('hit', { x: u.x, y: u.y - 18, kind: 'claw', big: f.big }); }
       }
       if (f.atk >= 1) { f.atk = -1; f.cd = f.D.rate - T; }

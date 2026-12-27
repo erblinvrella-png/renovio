@@ -82,7 +82,7 @@
     /* ---- The ring ---- */
     afford(o) { o.el.classList.toggle('poor', o.price > this.b.coins); }
     open(p, focus) {
-      this.close(); this.heroSel = false; this.peek(null); this.sel = { plot: p, tower: p.tower }; const t = p.tower, opts = t ? this.towerOpts(p, t) : this.buildOpts(p); sfx('open');
+      this.cancel(); this.close(); this.heroSel = false; this.peek(null); this.sel = { plot: p, tower: p.tower }; const t = p.tower, opts = t ? this.towerOpts(p, t) : this.buildOpts(p); sfx('open');
       const el = h('div.ring', { role: 'menu', 'aria-label': t ? t.name : 'Build a tower' }), info = h('div.info', { hidden: true }); this.ring = { el, info, opts, p, armed: null, show: t ? () => this.reach(t) : null };
       opts.forEach((o, i) => {
         const a = o.a * Math.PI / 180; o.el = h('button.opt' + (o.cls ? '.' + o.cls : ''), { type: 'button', role: 'menuitem', 'aria-label': o.label + (o.price ? ', ' + o.price + ' coins' : ''), style: { '--x': Math.cos(a).toFixed(3), '--y': Math.sin(a).toFixed(3), '--i': i } }, h('span.disc', o.pic, h('span.yes', ui.icon('check', 2.4))), o.price ? h('span.price', ui.icon('coin', 1.05), String(o.price)) : o.tag && h('span.price', o.tag)); let touch = false;
@@ -184,14 +184,14 @@
     /* ---- Pointer ---- */
     bind() {
       const cv = this.app.canvas, on = (t, f, o) => { cv.addEventListener(t, f, o); this.off.push(() => cv.removeEventListener(t, f, o)); }, pos = e => this.app.pos(e);
-      on('pointerdown', e => { LS.audio.start(); if (this.app.paused) return; cv.setPointerCapture(e.pointerId); const [x, y] = pos(e); this.pointers.set(e.pointerId, { x, y, x0: x, y0: y, moved: false, btn: e.button, touch: e.pointerType !== 'mouse' }); if (this.pointers.size === 2) { const [a, c] = [...this.pointers.values()]; this.pinch = { d: Math.hypot(a.x - c.x, a.y - c.y), x: (a.x + c.x) / 2, y: (a.y + c.y) / 2 }; a.moved = c.moved = true; if (this.mode) this.mode.at = null; } else if (this.mode && e.button === 0) this.mode.at = this.v.toBoard(x, y); });
+      on('pointerdown', e => { LS.audio.start(); if (this.app.paused) return; cv.setPointerCapture(e.pointerId); const [x, y] = pos(e); this.pointers.set(e.pointerId, { x, y, x0: x, y0: y, moved: false, btn: e.button, touch: e.pointerType !== 'mouse' }); if (this.pointers.size === 2) { const [a, c] = [...this.pointers.values()]; this.pinch = { d: Math.hypot(a.x - c.x, a.y - c.y), x: (a.x + c.x) / 2, y: (a.y + c.y) / 2 }; a.moved = c.moved = a.two = c.two = true; if (this.mode) this.mode.at = null; } else if (this.mode && e.button === 0) this.mode.at = this.v.toBoard(x, y); });
       on('pointermove', e => {
         const [x, y] = pos(e), p = this.pointers.get(e.pointerId); if (e.pointerType === 'mouse') { this.mouse = this.v.toBoard(x, y); const q = this.pick(...this.mouse); this.hover = q && q.plot && !q.plot.tower ? q.plot : null; cv.style.cursor = this.mode ? 'crosshair' : q ? 'var(--point)' : this.heroSel ? 'crosshair' : ''; }
         if (!p) return; const dx = x - p.x, dy = y - p.y; p.x = x; p.y = y; if (Math.hypot(x - p.x0, y - p.y0) > (p.touch ? 11 : 6)) p.moved = true;
         if (this.pointers.size === 2 && this.pinch) { const [a, c] = [...this.pointers.values()], d = Math.hypot(a.x - c.x, a.y - c.y), mx = (a.x + c.x) / 2, my = (a.y + c.y) / 2; this.v.zoom(d / Math.max(20, this.pinch.d), mx, my); this.v.pan(mx - this.pinch.x, my - this.pinch.y); this.pinch = { d, x: mx, y: my }; }
-        else if (this.mode && p.btn === 0) this.mode.at = this.v.toBoard(x, y); else if (p.moved && this.v.cam.z > 1.02) this.v.pan(dx, dy);
+        else if (this.mode && p.btn === 0 && !p.two) this.mode.at = this.v.toBoard(x, y); else if (p.moved && this.v.cam.z > 1.02 && !this.mode) this.v.pan(dx, dy);
       });
-      const up = e => { const p = this.pointers.get(e.pointerId); if (!p) return; this.pointers.delete(e.pointerId); if (this.pointers.size < 2) this.pinch = null; if (e.type === 'pointercancel' || this.app.paused) return; const at = this.v.toBoard(p.x, p.y); if (p.btn === 2) { if (this.mode) { this.cancel(); return; } if (!p.moved && this.b.moveHero(...at)) { this.heroSel = false; this.close(); sfx('tap'); } return; } if (p.btn !== 0) return; if (this.mode) { if (this.mode.at) this.fire(...at); return; } if (!p.moved) this.tap(...at, p.touch); };
+      const up = e => { const p = this.pointers.get(e.pointerId); if (!p) return; this.pointers.delete(e.pointerId); if (this.pointers.size < 2) this.pinch = null; if (e.type === 'pointercancel' || this.app.paused) return; const at = this.v.toBoard(p.x, p.y); if (p.btn === 2) { if (this.mode) { this.cancel(); return; } if (!p.moved && this.b.moveHero(...at)) { this.heroSel = false; this.close(); sfx('tap'); } return; } if (p.btn !== 0) return; if (this.mode) { if (this.mode.at && !p.two) this.fire(...at); return; } if (!p.moved) this.tap(...at, p.touch); };
       on('pointerup', up); on('pointercancel', up); on('pointerleave', () => { this.mouse = null; this.hover = null; }); on('contextmenu', e => e.preventDefault()); on('wheel', e => { e.preventDefault(); const [x, y] = pos(e); this.v.zoom(Math.exp(-e.deltaY * .0014), x, y); }, { passive: false });
     }
     /* What is under this spot? The nearest of hero, plots, enemies and soldiers wins. */

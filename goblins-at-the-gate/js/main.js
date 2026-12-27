@@ -76,7 +76,7 @@
 
     key(e) {
       if (e.ctrlKey || e.metaKey || e.altKey || this.busy) return; const top = ui.stack[ui.stack.length - 1], t = e.target;
-      if (top) { if (e.key === 'Escape' && !top.stay) { e.preventDefault(); top.close(); } else if (e.key === 'Tab') { const f = [...top.sheet.querySelectorAll('button:not(:disabled),input')]; if (f.length) { const a = document.activeElement, i = f.indexOf(a); if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } } } return; }
+      if (top) { if (e.key === 'Escape' && !top.stay || this.paused && ui.stack.length === 1 && (e.key.toLowerCase() === 'p' || e.key === ' ' && !(t && t.closest && t.closest('button')))) { e.preventDefault(); top.close(); } else if (e.key === 'Tab') { const f = [...top.sheet.querySelectorAll('button:not(:disabled),input')]; if (f.length) { const a = document.activeElement, i = f.indexOf(a); if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } } } return; }
       if ((e.key === ' ' || e.key === 'Enter') && t && t.closest && t.closest('button')) return; if (this.name === 'battle' && this.battle.state === 'play') { if (this.hud.key(e)) e.preventDefault(); } else if (e.key === 'Escape' && this.name === 'map') this.go('title');
     }
 
