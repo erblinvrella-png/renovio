@@ -1,0 +1,24 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Contact sheet</title>
+<style>body{margin:0;background:#c9a04a;font:14px sans-serif}canvas{display:block}</style>
+<canvas id="k"></canvas>
+<script src="../js/util.js"></script><script src="../js/art/paint.js"></script><script src="../js/art/rig.js"></script>
+<script src="../js/art/heroes.js"></script><script src="../js/art/troops.js"></script><script src="../js/art/foes.js"></script><script src="../js/art/bosses.js"></script>
+<script>
+/* Dev only: every puppet, big and at board size. ?set=heroes|foes&ids=a,b&bg=hex */
+const q = new URLSearchParams(location.search), set = q.get('set') || 'heroes', src = { foes: LS.foeArt, heroes: LS.heroArt, troops: LS.troopArt }[set];
+const ids = q.get('ids') ? q.get('ids').split(',') : Object.keys(src), big = +(q.get('big') || 2.1), k = document.getElementById('k');
+const cols = +(q.get('cols') || 4), CW = 330, CH = 420, rows = Math.ceil(ids.length / cols);
+k.width = cols * CW; k.height = rows * CH; const c = k.getContext('2d');
+c.fillStyle = '#' + (q.get('bg') || 'd2a54c'); c.fillRect(0, 0, k.width, k.height);
+ids.forEach((id, i) => {
+  const a = src[id], X = (i % cols) * CW, Y = Math.floor(i / cols) * CH, kd = a.kind;
+  const put = (anim, t, unit, x, y) => { const s = LS.paint.cutout(a.box, unit, 1, g => a.draw(g, LS.rig.pose(anim, t, kd, a.rest)), { rim: unit > 1 ? 3 : 1.7 });
+    c.save(); c.globalAlpha = .28; c.transform(1, 0, -.75, .28, x, y); c.drawImage(s.sh, -s.ox, -s.oy, s.w, s.h); c.restore();
+    c.drawImage(s.img, x - s.ox, y - s.oy); };
+  put(q.get('anim') || 'idle', +(q.get('t') || .1), big, X + 150, Y + (a.fly ? 170 : 285));
+  const u = +(q.get('u') || .5);
+  [['walk', .2], ['walk', .7], ['attack', .36], ['attack', .52], ['idle', .1]].forEach(([n, t], j) => put(n, t, u, X + 40 + j * 62, Y + (a.fly ? 370 : 385)));
+  c.fillStyle = '#3a1d2c'; c.fillText(id, X + 8, Y + 18);
+});
+document.title = 'ready';
+</script>

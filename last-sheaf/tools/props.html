@@ -1,0 +1,8 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Props</title><style>body{margin:0;background:#8fae55}canvas{display:block}</style><canvas id="k"></canvas>
+<script src="../js/util.js"></script><script src="../js/art/paint.js"></script><script src="../js/art/rig.js"></script><script src="../js/art/towers.js"></script><script src="../js/art/props.js"></script>
+<script>
+const k = document.getElementById('k'), ids = Object.keys(LS.props), cols = 13, CW = 124, CH = 136, rows = Math.ceil((ids.length + 4) / cols); k.width = cols * CW; k.height = rows * CH; const c = k.getContext('2d'); c.fillStyle = '#93b257'; c.fillRect(0, 0, k.width, k.height);
+const put = (box, fn, x, y, u, spin) => { const s = LS.paint.cutout(box, u, 1, fn, { rim: 1.9 }); c.save(); c.globalAlpha = .28; c.transform(1, 0, -.75, .28, x, y); c.drawImage(s.sh, -s.ox, -s.oy, s.w, s.h); c.restore(); c.drawImage(s.img, x - s.ox, y - s.oy); if (spin) { c.save(); c.translate(x + spin.x * u, y + spin.y * u); c.scale(u, u); LS.propSpin[spin.kind](c, .4); c.restore(); } };
+ids.forEach((id, i) => { const p = LS.props[id], x = (i % cols) * CW + 58, y = Math.floor(i / cols) * CH + 118; put(p.box, g => p.draw(g, LS.util.rng(i + 3), i % 4), x, y, Math.min(.5, 108 / p.box.h, 112 / p.box.w), p.spin); c.fillStyle = '#2a1a2c'; c.font = '11px sans-serif'; c.fillText(id, (i % cols) * CW + 4, Math.floor(i / cols) * CH + 12); });
+[['wagon', 1], ['wagon', .4], ['wagon', 0], ['field', 1]].forEach(([n, f], j) => { const i = ids.length + j, g = LS.goalArt[n]; put(g.box, q => g.draw(q, f), (i % cols) * CW + 58, Math.floor(i / cols) * CH + 118, .46); });
+</script>

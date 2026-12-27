@@ -1,0 +1,11 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Towers</title><style>body{margin:0;background:#8fae55}canvas{display:block}</style><canvas id="k"></canvas>
+<script src="../js/util.js"></script><script src="../js/art/paint.js"></script><script src="../js/art/rig.js"></script><script src="../js/art/troops.js"></script><script src="../js/art/towers.js"></script>
+<script>
+/* Dev only: every tower state with its crew */
+const k = document.getElementById('k'), U = .62, S = 1.5, C = LS.paint.cutout, types = ['archer', 'sword', 'magic', 'powder', 'bee'];
+const st = [[1, 0], [2, 0], [3, 0], [3, 1], [3, 2]]; k.width = 5 * 215; k.height = 5 * 225; const c = k.getContext('2d'); c.fillStyle = '#93b257'; c.fillRect(0, 0, k.width, k.height);
+types.forEach((t, j) => st.forEach(([l, m], i) => { const a = LS.towerArt[t], x = 105 + i * 215, y = 195 + j * 225;
+  const lay = fn => { const s = C(a.box, U * S, 1, g => a[fn](g, l, m)); if (fn === 'back') { c.save(); c.globalAlpha = .3; c.transform(1, 0, -.75, .28, x, y); c.drawImage(s.sh, -s.ox, -s.oy, s.w, s.h); c.restore(); } c.drawImage(s.img, x - s.ox, y - s.oy); };
+  lay('back'); const crew = q => { const A = LS.troopArt[q.art], s = C(A.box, .36 * (q.s || 1) * S, 1, g => A.draw(g, LS.rig.pose('idle', .1, A.kind, A.rest))); c.drawImage(s.img, x + q.x * U * S - s.ox, y + q.y * U * S - s.oy); };
+  const cr = a.crew(l, m); if (t !== 'powder' && t !== 'bee') cr.forEach(crew); if (a.front) lay('front'); if (a.top) lay('top'); if (t === 'powder' || t === 'bee') cr.forEach(crew); }));
+</script>
