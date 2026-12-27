@@ -147,7 +147,7 @@
     teach(dt) {
       if (this.lesson < 0) return; const b = this.b, built = b.stats.built, step = (n, text) => { this.lesson = n; this.lessonT = 0; if (text) this.say(text, 0); }; this.lessonT += dt; const L = this.lesson, tap = ui.touch ? 'Tap' : 'Click';
       if (L === 0) { if (this.sel && !this.hint.hidden) this.say(null); if (this.hint.hidden && !this.sel) this.say(tap + ' a glowing stone ring beside the road to build a tower.', 0); if (built) step(1, 'Swordsmen hold the road, archers shoot what they hold. Build one of each.'); }
-      else if (L === 1) { if (b.wave) step(3); else if (built > 1 || b.coins < 70) step(2, 'Ready? ' + tap + ' the skull at the start of the road to call the first wave.'); }
+      else if (L === 1) { if (b.wave) { this.say(null); step(3); } else if (built > 1 || b.coins < 70) step(2, 'Ready? ' + tap + ' the skull at the start of the road to call the first wave.'); }
       else if (L === 2) { if (b.wave) { this.say(null); step(3); } }
       else if (L === 3 && this.lessonT > 5) { this.pose0 = b.hero.home.join(); step(4, ui.touch ? 'Tap your hero, then a spot on the road to send them there.' : 'Click your hero, then a spot on the road. Or just right-click the spot.'); }
       else if (L === 4 && (b.hero.home.join() !== this.pose0 || this.lessonT > 14)) { this.say(null); step(5); }
