@@ -21,6 +21,7 @@
   I.mute = c => { piece(c, 'M-24 -8 L-12 -8 L2 -21 L2 21 L-12 8 L-24 8 Z', CREAM, { s: .2 }); line(c, 'M11 -8 L25 8 M25 -8 L11 8', RED, 5); };
   I.music = c => { line(c, 'M-8 16 L-8 -18 L18 -24 L18 9', CREAM, 5); line(c, 'M-8 -10 L18 -16', CREAM, 5); disc(c, -15, 17, 8.4, 6.6, CREAM, { s: .2 }); disc(c, 11, 11, 8.4, 6.6, CREAM, { s: .2 }); };
   I.close = c => line(c, 'M-14 -14 L14 14 M14 -14 L-14 14', CREAM, 8);
+  I.share = c => { line(c, 'M0 9 V-20 M-10 -11 L0 -21 L10 -11', CREAM, 6.5); line(c, 'M-10 -3 H-17 V20 H17 V-3 H10', CREAM, 6.5); };
   I.back = c => piece(c, 'M-26 0 L-3 -21 L-3 -8 L24 -8 L24 8 L-3 8 L-3 21 Z', CREAM, { s: .2 });
   I.check = c => line(c, 'M-18 1 L-5 14 L19 -14', CREAM, 9);
   I.lock = c => { line(c, 'M-11 -4 L-11 -12 C-11 -27 11 -27 11 -12 L11 -4', STEEL, 6); piece(c, box(-18, -5, 36, 29, 6), GOLD, { s: .32 }); dot(c, 0, 7, 4.6, PLUM); line(c, 'M0 8 L0 16', PLUM, 4); };

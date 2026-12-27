@@ -8,7 +8,8 @@
   P.title = app => h('div.page.title',
     h('header.logo', h('h1', { 'aria-label': 'The Last Sheaf' }, ui.logo()), h('p', 'Bring the harvest home.')),
     h('nav.menu', ui.btn(S.total() ? 'Continue' : 'Play', () => app.go('map'), { cls: 'huge', icon: 'play', iconSize: 2.2 })),
-    h('div.hung', ui.token('heart', 'Heroes', () => P.heroes(app), { rim: 2 }), ui.token('book', 'Book of Husks', () => P.book(app), { rim: 2 }), ui.token('gear', 'Settings', () => P.settings(app))));
+    h('div.hung', ui.token('heart', 'Heroes', () => P.heroes(app), { rim: 2 }), ui.token('book', 'Book of Husks', () => P.book(app), { rim: 2 }), ui.token('gear', 'Settings', () => P.settings(app)),
+      h('claude-share', { hidden: true }, ui.token('share', 'Share', () => {})))); // only on claude.ai, which shows this tag and does the sharing
 
   /* ---- The valley ---- */
   P.map = app => {
