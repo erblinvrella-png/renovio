@@ -11,8 +11,11 @@ const worth = (type, lv, m) => { // rough strength of a tower
   return m === 2 ? 95 : s.dps * s.time / s.rate * (m ? 1.6 : 1.35);
 };
 
+/* How a sensible player spends skill points: ability, habit, own move, training */
+const plan = lv => { const up = [0, 0, 0, 0]; for (const k of [2, 0, 1, 3, 2, 1, 0, 3, 2, 3, 1, 0].slice(0, lv - 1)) up[k]++; return up; };
+
 function play(o) {
-  const b = new LS.Battle({ level: o.level, diff: o.diff ?? 1, hero: o.hero || 'maren', perks: o.perks, seed: o.seed || 1 }), style = o.style || 'mix', types = style.startsWith('only:') ? [style.slice(5)] : LS.towerOrder, rnd = LS.util.rng((o.seed || 1) * 97);
+  const b = new LS.Battle({ level: o.level, diff: o.diff ?? 1, hero: o.hero || 'maren', xp: o.xp || 0, up: o.up || plan(LS.heroLevel(o.xp || 0)), perks: o.perks, seed: o.seed || 1 }), style = o.style || 'mix', types = style.startsWith('only:') ? [style.slice(5)] : LS.towerOrder, rnd = LS.util.rng((o.seed || 1) * 97);
   const skill = style === 'casual' ? .55 : 1;
   const leaks = {}; let think = 0, heroAt = 0, waveLives = [], w = 0; const T = b.level.waves.length;
   const cov = b.plots.map(p => b.roads.map(r => r.p.reduce((n, q) => n + (gdist(p.x, p.y, q[0], q[1]) < 160 ? 1 : 0), 0) / 100));
@@ -37,6 +40,6 @@ function play(o) {
     if (danger && rnd() < skill) { if (b.near(h.x, h.y, 150).length > 2 || (danger.boss && b.near(h.x, h.y, 150).length)) b.ability(); if (danger.left < danger.path.len * .6 && !danger.fly) { const q = danger.path.at(Math.min(danger.path.len - 40, danger.d + 46)); b.callMilitia(q.x, q.y); } const g = b.crowd(640, 360, 2000, 95); if (g && (b.near(g.x, g.y, 95).length > 4 || danger.left < 260 || g.boss)) b.fireRain(g.x, g.y); }
   }
   const mix = {}; b.plots.forEach(p => { if (p.tower) { const k = p.tower.type; mix[k] = (mix[k] || 0) + Math.round(p.tower.dealt); } });
-  return { leaks, state: b.state, lives: Math.max(0, b.lives), wave: b.wave, of: T, time: Math.round(b.time), lv: b.hero ? b.hero.lv : 0, coins: b.coins, waveLives, mix, hero: b.hero ? Math.round(b.hero.dealt) : 0, built: b.plots.filter(p => p.tower).length, battle: b };
+  return { leaks, state: b.state, lives: Math.max(0, b.lives), wave: b.wave, of: T, time: Math.round(b.time), lv: b.hero ? b.hero.lv : 0, coins: b.coins, waveLives, mix, hero: b.hero ? Math.round(b.hero.dealt) : 0, won: b.hero ? Math.round(b.hero.won) : 0, built: b.plots.filter(p => p.tower).length, battle: b };
 }
-module.exports = { play, LS };
+module.exports = { play, plan, LS };

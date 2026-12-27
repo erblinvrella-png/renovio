@@ -78,7 +78,7 @@
   B.towerStep = function (t, dt) {
     for (let i = 0; i < 3; i++) if (t.act[i] >= 0) { t.act[i] += dt / ACT; if (t.act[i] >= 1) t.act[i] = -1; }
     if (t.kick > 0) t.kick = Math.max(0, t.kick - dt * 3); if (t.away > 0) t.away -= dt; if (t.stop > 0) { t.stop -= dt; t.beam = null; return; } if (t.hasteT > 0) t.hasteT -= dt;
-    if (t.type === 'sword') return; const h = this.hero, far = h && h.id0 === 'vesna' && !h.dead && gdist(h.x, h.y, t.x, t.y) < 180; t.r = t.s.range * (far ? 1.12 : 1);
+    if (t.type === 'sword') return; const h = this.hero, far = h && h.id0 === 'vesna' && !h.dead && gdist(h.x, h.y, t.x, t.y) < 180; t.r = t.s.range * (far ? 1 + h.sk.habit.far : 1);
     const sp = (t.hasteT > 0 ? 1 + t.hasteK : 1) * (1 + t.light); if (t.cd > 0) t.cd -= dt * sp; if (this.time - t.born < .55 || (this.clock > 0 && !this.foes.length)) return; FIRE[t.s.id || t.type](this, t, dt, sp);
   };
   const swing = (t, i, f) => { t.act[i] = 0; t.face = f.x >= t.x ? 1 : -1; t.tilt = clamp(.16 + Math.hypot(f.x - t.x, f.y - t.y) / 330, .24, .78); };
@@ -133,11 +133,11 @@
   LS.towerFire = FIRE;
 
   /* ---- Things in the air ---- */
-  const SPEED = { arrow: 560, bolt: 1150, orb: 380, rocket: 330, big: 260, flask: 330, glob: 230, flame: 360, note: 300, brew: 420, slug: 950, wisp: 250 };
-  const ARC = { arrow: d => d * .1, flask: d => 16 + d * .12, glob: () => 22, brew: () => 26 };
+  const SPEED = { arrow: 560, bolt: 1150, orb: 380, rocket: 330, big: 260, flask: 330, glob: 230, flame: 360, note: 300, brew: 420, slug: 950, wisp: 250, shield: 480, knife: 620, frost: 520, rat: 215, spit: 420, fireball: 340 };
+  const ARC = { arrow: d => d * .1, rat: () => 0, shield: () => 0, flask: d => 16 + d * .12, glob: () => 22, brew: () => 26 };
   B.shoot = function (t, o) {
     const f = o.foe, d = Math.hypot(f.x - t.x, f.y - t.y), m = t.type ? muzzle(t, o.crew) : [0, 40], ox = o.ox ?? m[0] * (t.type === 'alch' ? t.face : 1), z = o.z ?? m[1];
-    this.shots.push(Object.assign({ sx: t.x + ox, sy: t.y, sz: z, tx: f.x, ty: f.y, tz: f.h * .5 + (f.fly ? SKY : 0), x: t.x + ox, y: t.y, z, t: 0, T: Math.max(.09, d / SPEED[o.kind]) + (o.slowT || 0), arc: ARC[o.kind] ? ARC[o.kind](d) : 4, tower: t.type ? t : null, hero: t.hero ? 1 : 0, wob: this.rand() * 6 }, o)); this.emit('sfx', { k: o.kind, x: t.x, d: o.delay || 0 });
+    this.shots.push(Object.assign({ sx: t.x + ox, sy: t.y, sz: z, tx: f.x, ty: f.y, tz: o.low ? 2 : f.h * .5 + (f.fly ? SKY : 0), x: t.x + ox, y: t.y, z, t: 0, T: Math.max(.09, d / SPEED[o.kind]) + (o.slowT || 0), arc: ARC[o.kind] ? ARC[o.kind](d) : 4, tower: t.type ? t : null, hero: t.hero ? 1 : 0, wob: this.rand() * 6 }, o)); this.emit('sfx', { k: o.kind, x: t.x, d: o.delay || 0 });
   };
   B.lob = function (t, o, f, delay) {
     const m = t.type ? muzzle(t) : [0, 30], d = Math.hypot(f.x - t.x, f.y - t.y), T = .5 + d / 430, q = this.lead(f, T + delay), gun = t.type === 'powder' ? 21 : 0, sx = t.x + m[0] * (t.type === 'alch' ? t.face : 1) + (gun ? t.face * Math.sin(t.tilt) * gun : 0), sz = m[1] + (gun ? (Math.cos(t.tilt) - .88) * gun : 0); // from the tip of the barrel
@@ -148,21 +148,29 @@
       s.delay -= dt; if (s.foe && (s.foe.dead || s.foe.hidden)) { const g = s.tower ? this.aim(s.tower.x, s.tower.y, s.tower.r, true) : null; if (g) s.foe = g; else { s.done = true; return; } }
       if (s.delay <= 0 && s.tower) { s.tower.kick = 1; this.emit('muzzle', { tower: s.tower, kind: s.kind, x: s.sx, y: s.sy, z: s.sz }); } return;
     }
-    s.t += dt; const q = s.foe || s.unit; if (q) { if (q.dead || q.hidden) { s.foe = s.unit = null; } else { s.tx = q.x; s.ty = q.y; s.tz = s.foe ? q.h * .5 + (q.fly ? SKY : 0) : 18; } }
+    s.t += dt; const q = s.foe || s.unit; if (q) { if (q.dead || q.hidden) { s.foe = s.unit = null; } else { s.tx = q.x; s.ty = q.y; s.tz = s.low ? 2 : s.foe ? q.h * .5 + (q.fly ? SKY : 0) : (q.fly ? q.h : 18); } }
     const p = Math.min(1, s.t / s.T); s.x = lerp(s.sx, s.tx, p); s.y = lerp(s.sy, s.ty, p); s.z = lerp(s.sz, s.tz, p) + s.arc * 4 * p * (1 - p); if (p >= 1) { s.done = true; this.land(s); }
   };
   B.land = function (s) {
     const by = { tower: s.tower, hero: s.hero, kind: s.kind };
     if (s.kind === 'axe') { if (s.unit) this.wound(s.unit, s.dmg, null); this.emit('hit', { x: s.tx, y: s.ty - 16, kind: 'axe' }); return; }
-    if (s.kind === 'egg') { for (const u of this.units) if (!u.dead && gdist(u.x, u.y, s.tx, s.ty) < s.r) this.wound(u, s.dmg, null); this.emit('boom', { x: s.tx, y: s.ty, z: 0, r: s.r, kind: 'egg' }); return; }
+    if (s.kind === 'egg') { for (const u of this.units) if (!u.dead && !u.fly && gdist(u.x, u.y, s.tx, s.ty) < s.r) this.wound(u, s.dmg, null); this.emit('boom', { x: s.tx, y: s.ty, z: 0, r: s.r, kind: 'egg' }); return; }
     if (s.puddle) { this.zone({ kind: 'slime', x: s.tx, y: s.ty, ...s.puddle, tower: s.tower }); this.emit('splat', { x: s.tx, y: s.ty, kind: 'slime' }); return; }
     if (s.acid) { const c = this.near(s.tx, s.ty, s.splash), f = s.foe; if (f && !f.dead && !c.includes(f)) c.push(f); for (const g of c) this.corrode(g, s.acid); this.emit('hit', { x: s.tx, y: s.ty - s.tz, kind: 'acid', r: s.splash }); return; }
     if (s.splash) {
       this.blast(s.tx, s.ty, s.splash, s.dmg, s.type, { ...by, air: s.air, stun: s.stun, show: s.show }); if (s.fire) this.zone({ kind: 'fire', x: s.tx, y: s.ty, r: s.splash * .95, T: s.fire.T, dps: s.fire.dps, slow: s.fire.slow, tower: s.tower, hero: s.hero });
       if (s.shards) for (const g of this.near(s.tx, s.ty, 175, g => !g.fly && gdist(g.x, g.y, s.tx, s.ty) > s.splash * .5).slice(0, s.shards.n)) this.shots.push({ kind: 'shard', foe: g, sx: s.tx, sy: s.ty, sz: 8, tx: g.x, ty: g.y, tz: g.h * .5, x: s.tx, y: s.ty, z: 8, t: 0, T: .16 + Math.hypot(g.x - s.tx, g.y - s.ty) / 420, arc: 26, dmg: s.shards.dmg, type: 'blast', tower: s.tower, wob: this.rand() * 6 });
-      if (!s.quiet) this.emit('boom', { x: s.tx, y: s.ty, z: s.tz, r: s.splash, kind: s.kind }); else this.emit('hit', { x: s.tx, y: s.ty, kind: 'arrow' }); return;
+      if (!s.quiet) this.emit('boom', { x: s.tx, y: s.ty, z: s.tz, r: s.splash, kind: s.kind, big: s.big }); else this.emit('hit', { x: s.tx, y: s.ty, kind: 'arrow' });
+      if (s.hops > 0) { const c = this.near(s.tx, s.ty, 125, f => !f.fly && gdist(f.x, f.y, s.tx, s.ty) > 12), g = c[Math.floor(this.rand() * Math.min(3, c.length))], x = g ? g.x : s.tx, y = g ? g.y : s.ty; this.shots.push({ ...s, foe: null, hops: s.hops - 1, sx: s.tx, sy: s.ty, sz: 4, tx: x, ty: y, tz: 0, x: s.tx, y: s.ty, z: 4, t: 0, T: .5, arc: 46, done: false }); } // a hot potato goes on to the next one
+      return;
     }
-    const f = s.foe; if (!f || f.dead) return;
+    if (s.home) { // a thrown shield goes on to the next one, and at last back to its owner
+      const u = s.home, hit = s.foe && !s.foe.dead ? s.foe : null, on = (o) => this.shots.push({ ...s, delay: 0, done: false, sx: s.tx, sy: s.ty, sz: s.tz, x: s.tx, y: s.ty, z: s.tz, t: 0, ...o }); if (s.back) return; if (hit) { if (s.stun) this.stun(hit, s.stun); this.hurt(hit, s.dmg, s.type, by); this.emit('hit', { x: s.tx, y: s.ty - s.tz, kind: 'shield' }); }
+      const g = s.hops > 0 ? this.near(s.tx, s.ty, 150, q => !s.met.includes(q))[0] : null; if (g) { s.met.push(g); on({ foe: g, unit: null, hops: s.hops - 1, T: Math.max(.1, Math.hypot(g.x - s.tx, g.y - s.ty) / 480) }); } else if (!u.dead) on({ foe: null, unit: u, back: 1, T: Math.max(.12, Math.hypot(u.x - s.tx, u.y - s.ty) / 480) }); return;
+    }
+    if (s.chill) { const f = s.foe; for (const g of this.near(s.tx, s.ty, 48)) { this.stun(g, s.chill); g.froze = Math.max(g.froze || 0, g.boss ? s.chill * .4 : s.chill); this.hurt(g, g === f ? s.dmg : s.dmg * .5, s.type, by); } this.emit('hit', { x: s.tx, y: s.ty - s.tz, kind: 'frost' }); return; }
+    if (s.warm) for (const g of this.near(s.tx, s.ty, s.warm, q => q !== s.foe)) this.hurt(g, s.dmg * s.share, s.type, by);
+    const f = s.foe; if (!f || f.dead) { if (s.warm) this.emit('hit', { x: s.tx, y: s.ty - s.tz, kind: s.kind }); return; }
     if (s.mark) { f.mark = Math.max(f.markT > 0 ? f.mark : 0, s.mark); f.markT = 4; } if (s.dazzle) this.slow(f, 'dazzle', s.dazzle, 1); if (s.slow) this.slow(f, 'shot', s.slow, 1.6); if (s.bleed) f.bleed = { dps: s.bleed, t: 3, tower: s.tower };
     if (s.burn) f.burn = { dps: s.burn, t: 3, hero: s.hero }; if (s.poison) f.poison = { dps: s.poison, t: 4, hero: s.hero }; if (s.sleep && !f.boss) { f.sleep = Math.max(f.sleep, s.sleep); f.atk = -1; } if (s.stun) this.stun(f, s.stun);
     this.hurt(f, s.dmg, s.type, { ...by, pierce: s.pierce, crit: s.crit, show: s.show }); this.emit('hit', { x: s.tx, y: s.ty - s.tz, kind: s.kind, crit: s.crit });

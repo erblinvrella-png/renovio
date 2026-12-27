@@ -58,6 +58,20 @@
     face: (c, p) => { head(c, SKIN.fair); face(c, p, { skin: SKIN.fair, brow: 1.2, browCol: '#b5702a', mouth: 'grin' }); piece(c, 'M-18 -6 C-22 2 -19 10 -13 10 L-9 -4 Z', '#d08a34', { ow: 3, dx: 1.6, dy: 1.6 }); piece(c, 'M-19 -9 C-20 -26 -8 -30 2 -30 C14 -30 22 -24 21 -10 Z', '#8a94a0', { dx: 5, dy: 4 }); slab(c, -23, -13, 48, 6, '#aab4be', 3, { ow: 3.2, dx: 0, dy: 2 }); rod(c, -23, -11, -38, -17, '#5a3318', 4.4); disc(c, 5, -22, 3, 2.4, light('#8a94a0', .5), { ow: 0, s: 0, l: 0 }); }
   });
 
+  /* ---- Saplings: Alder plants them, they hold the road and mean it ---- */
+  const BARK = '#a0703f', LEAF = '#7cc242', LEAF2 = '#5a9e35';
+  const leaf = (c, x, y, a, s, col = LEAF) => at(c, x, y, a, g => { piece(g, 'M0 1 C-9 -4 -9 -16 0 -22 C9 -16 9 -4 0 1 Z', col, { ow: 3, dx: 2, dy: 2 }); line(g, 'M0 -2 L0 -16', dark(col, .34), 1.4); }, s);
+  T.sapling = person({
+    ...FOOT, kind: 'swing', box: { x: -62, y: -96, w: 140, h: 112 }, step: 23, stride: 11.5, lift: 9, bounce: 6, hip: 15, sh: 29, sw: 10, al: [9.5, 9.5], aw: 6.4, lw: 8.4, gap: 6.4, hx: 2, hh: 42, hand: 4.4, sweep: 17, smear: '#dff0a8', rest: { an: [.7, .5, 1.5], af: [.6, .5, 1.5] }, skin: BARK, pants: BARK, boot: BARK,
+    foot: (g, b) => { piece(g, 'M-4.6 -7 C-5 -2 -10 -1 -12 4.6 L-3 4 L1 5 L5 4 L13 4.6 C11 0 5 -2 4.6 -7 Z', b, { ow: 3.4, dx: 2, dy: 1.6 }); },
+    torso: (c, p) => { const w = p.sway * 1.4; piece(c, `M-12 -34 C-15 -24 -12 -16 -15 -8 L-7 -12 L0 -6 L7 -12 L14 -8 C11 -16 14 -24 12 -34 Z`, BARK, { dx: 4, dy: 3, in: g => line(g, 'M-6 -30 C-8 -22 -5 -16 -7 -10 M5 -30 C7 -22 4 -16 6 -11', dark(BARK, .34), 1.8) }); leaf(c, -9 + w, -14, 2.5, .62, LEAF2); leaf(c, 0 + w, -11, 3.1, .7); leaf(c, 9 + w, -14, 3.8, .62, LEAF2); },
+    item: c => { line(c, 'M0 3 L0 -15 M0 -8 L6 -15', INK, 7.4); line(c, 'M0 3 L0 -15 M0 -8 L6 -15', BARK, 3.6); leaf(c, 0, -14, -.3, .5); }, off: c => { line(c, 'M0 3 L0 -13 M0 -7 L-5 -13', INK, 7.4); line(c, 'M0 3 L0 -13 M0 -7 L-5 -13', dark(BARK, .14), 3.6); leaf(c, 0, -12, .4, .44, LEAF2); }, offOver: false,
+    face: (c, p) => {
+      const w = p.sway * .12; for (const [x, y, a, s, col] of [[-10, -9, -1.35, .92, LEAF2], [12, -9, 1.35, .92, LEAF2], [-6, -13, -.62, 1.08, LEAF], [8, -13, .62, 1.08, LEAF], [1, -14, 0, 1.24, '#a5d95a']]) leaf(c, x, y, a + w * (1 + Math.abs(a)), s, col);
+      piece(c, 'M-15 5 C-18 -9 -10 -17 1 -17 C12 -17 19 -9 17 5 C15 13 -11 13 -15 5 Z', BARK, { dx: 4, dy: 4, in: g => line(g, 'M-10 -13 C-8 -9 -11 -4 -10 1', dark(BARK, .34), 1.8) }); face(c, p, { skin: BARK, brow: 1.4, browCol: '#5a3a1e', mouth: 'grim', nose: 0 });
+    }
+  });
+
   /* ---- Crews. They stand behind a wall, so all their charm is in the upper half ---- */
   const CREW = { box: { x: -66, y: -112, w: 140, h: 124 }, hip: 19, sh: 42, sw: 11, al: [11.5, 11], aw: 9, lw: 9.4, gap: 6.6, hx: 3, hh: 59, hand: 5, boot: '#5a3a24' };
   const bow = (c, p, col = '#8a5226', s = 1) => { const q = 7 + p.draw * 19, d = `M${-25 * s} 7 C${-17 * s} -6 -7 -5 0 -4 C7 -5 ${17 * s} -6 ${25 * s} 7`; line(c, `M${-25 * s} 7 L0 ${p.aim > .5 ? q : 7} L${25 * s} 7`, '#fff6dc', 1.7); tube(c, d, col, 3.8, { ow: 3.6 }); slab(c, -3, -6.6, 6, 6, '#5a3318', 2, { ow: 2.4, dx: 1, dy: 1 }); if (p.aim > .6 && p.k < .53) { line(c, `M0 ${q} L0 -17`, INK, 4); line(c, `M0 ${q} L0 -17`, '#e9d3a2', 2); fill(c, 'M-4 -15 L0 -25 L4 -15 Z', INK); fill(c, 'M-2.2 -16.4 L0 -22 L2.2 -16.4 Z', STEEL); piece(c, `M-3.4 ${q + 1} L0 ${q - 6} L3.4 ${q + 1} L3 ${q + 5} L-3 ${q + 5} Z`, RED, { ow: 1.8, s: 0, l: 0 }); } };

@@ -4,8 +4,8 @@
   const { clamp } = LS.util, ui = LS.ui, h = ui.h, S = LS.save, audio = LS.audio, P = LS.pages, $ = id => document.getElementById(id);
   const wait = ms => new Promise(r => setTimeout(r, ms)), frame = () => new Promise(r => { let done = false; const go = () => { if (!done) { done = true; r(); } }; requestAnimationFrame(go); setTimeout(go, 120); });
   /* What a piece of news sounds like. The rest is decided in hear(). */
-  const SOUND = { zap: 'zap', strike: 'thunder', leak: 'leak', build: 'build', upgrade: 'up', sell: 'sell', wave: 'wave', level: 'level', heroback: 'back', rewind: 'back', roar: 'roar', tune: 'tune', clock: 'clock', horn: 'horn', freeze: 'ice', steam: 'steam', stomp: 'stomp', dig: 'dig', bash: 'thump', nova: 'boom', phase: 'roar', cone: 'slug', sweep: 'swish', spin: 'swish', drum: 'drum', screech: 'screech', shriek: 'shriek', rumble: 'rumble', chop: 'chop', heal: 'heal', mend: 'heal', flag: 'flag' };
-  const SHOT = { big: 'rocket', keg: 'lob' }, BLAST = { rocket: 'pop', egg: 'pop', shard: 'pop', slug: 'pop', barrel: 'crack', debris: 'crack' };
+  const SOUND = { zap: 'zap', strike: 'thunder', leak: 'leak', build: 'build', upgrade: 'up', sell: 'sell', wave: 'wave', level: 'level', heroback: 'back', rewind: 'back', roar: 'roar', tune: 'tune', clock: 'clock', horn: 'horn', freeze: 'ice', steam: 'steam', stomp: 'stomp', dig: 'dig', bash: 'thump', nova: 'boom', phase: 'roar', cone: 'slug', sweep: 'swish', spin: 'swish', own: 'own', pounce: 'thump', blaze: 'blaze', crack: 'rumble', sprout: 'grow', roots: 'grow', slash: 'slash', cut: 'slash', drum: 'drum', screech: 'screech', shriek: 'shriek', rumble: 'rumble', chop: 'chop', heal: 'heal', mend: 'heal', flag: 'flag' };
+  const SHOT = { big: 'rocket', keg: 'lob' }, HIT = { steel: 'steel', axe: 'steel', knife: 'steel', shield: 'clang', claw: 'claw', rat: 'claw', acid: 'fizz', frost: 'ice' }, BLAST = { rocket: 'pop', egg: 'pop', shard: 'pop', slug: 'pop', barrel: 'crack', debris: 'crack' };
   /* How deep a voice an enemy has */
   const VOICE = { goblin: 1.35, nipper: 1.8, bat: 2, imp: 2.2, wolf: 1.2, barrel: 1, kobold: 1.5, orc: .75, ironorc: .65, thrower: .8, shaman: 1.1, cultist: .95, wraith: 1.6, berserk: .7, boar: .8, magma: .6, wyvern: 1.4, balloon: 1.2 }, NIGHT = ['moor', 'swamp', 'snow', 'ashen'];
 
@@ -14,7 +14,7 @@
 
     async start() {
       const skin = ui.skins(), css = document.documentElement.style; css.setProperty('--wood', skin.wood); css.setProperty('--parch', skin.paper); css.setProperty('--hand', skin.hand); css.setProperty('--point', skin.point);
-      this.resize(); addEventListener('resize', () => this.resize()); addEventListener('keydown', e => this.key(e)); document.addEventListener('fullscreenchange', () => { this.full = !!document.fullscreenElement; });
+      this.resize(); addEventListener('resize', () => this.resize()); addEventListener('keydown', e => this.key(e)); addEventListener('pagehide', () => this.settle()); document.addEventListener('fullscreenchange', () => { this.full = !!document.fullscreenElement; });
       document.addEventListener('visibilitychange', () => { if (document.hidden) { if (this.name === 'battle' && !this.paused && this.battle.state === 'play' && !this.busy) this.pause(true); audio.pause(true); } else { audio.pause(false); this.last = performance.now(); } });
       // the name of the game is painted with this lettering, so it has to be here first
       if (document.fonts && document.fonts.load) await Promise.race([Promise.all(['700 20px Skranji', '500 16px "Alegreya Sans"', '800 16px "Alegreya Sans"'].map(f => document.fonts.load(f))), wait(2500)]).catch(() => {});
@@ -30,14 +30,18 @@
 
     /* ---- Pages. The gate falls shut, the page changes behind it, the gate opens. ---- */
     async go(name, arg, then) {
-      if (this.busy) return; this.busy = true; const battle = name === 'battle'; $('act').replaceChildren(...battle ? [h('small', arg === 9 ? 'The last battle' : 'Level ' + (arg + 1)), h('b', LS.maps[arg].name)] : []);
+      if (this.busy) return; this.busy = true; const battle = name === 'battle'; $('act').replaceChildren(...battle ? [h('small', arg === LS.levels.length - 1 ? 'The last battle' : 'Level ' + (arg + 1)), h('b', LS.maps[arg].name)] : []);
       audio.sfx('gate'); this.gate.classList.add('shut'); await wait(this.view.calm ? 200 : 560);
       try { ui.closeAll(); this.enter(name, arg); if (then) then(); await frame(); await frame(); if (battle) await wait(this.view.calm ? 300 : 700); } finally { audio.sfx('gate'); this.gate.classList.remove('shut'); this.last = performance.now(); this.busy = false; }
     }
+    /* What the hero has learned so far is kept, however the battle ends: won, lost, left or closed */
+    settle() {
+      const b = this.battle, u = b && b.hero; if (!u) return null; const n = u.won - (b.kept || 0), from = b.from || (b.from = S.hero(u.id0)); if (n > 0) { b.kept = u.won; S.learn(u.id0, n); } return { id: u.id0, won: Math.round(u.won), from, to: S.hero(u.id0) };
+    }
     enter(name, arg) {
-      if (this.hud) { this.hud.destroy(); this.hud = null; } if (this.node) this.node.remove(); this.node = null; ui.live = []; this.view.fx.length = 0; this.canvas.style.cursor = ''; this.name = name; this.paused = this.still = false; this.stage.dataset.page = name; if (name !== 'title' && name !== 'ending' || this.titleScene.dawn !== (name === 'ending')) this.titleScene.free(); this.titleScene.dawn = name === 'ending'; if (name !== 'battle') this.battle = null;
+      this.settle(); if (this.hud) { this.hud.destroy(); this.hud = null; } if (this.node) this.node.remove(); this.node = null; ui.live = []; this.view.fx.length = 0; this.canvas.style.cursor = ''; this.name = name; this.paused = this.still = false; this.stage.dataset.page = name; if (name !== 'title' && name !== 'ending' || this.titleScene.dawn !== (name === 'ending')) this.titleScene.free(); this.titleScene.dawn = name === 'ending'; if (name !== 'battle') this.battle = null;
       const p = this.pace = this.paces[name] || (this.paces[name] = { q: 1, sum: 0, n: 0, first: 0, done: false }); if (!p.done) p.q = Math.min(1, p.q + .15); if (this.quality !== p.q) { this.quality = p.q; this.resize(); }
-      if (name === 'battle') { const b = this.battle = new LS.Battle({ level: arg, diff: S.d.diff, hero: S.hasHero(S.d.hero) ? S.d.hero : 'maren', perks: S.d.perks, seed: (Date.now() & 0xffff) + 1 }); this.leaks = {}; this.at = arg; this.view.load(b); this.hud = new LS.Hud(this); this.node = this.hud.root; }
+      if (name === 'battle') { const id = S.hasHero(S.d.hero) ? S.d.hero : 'maren', H = S.hero(id), b = this.battle = new LS.Battle({ level: arg, diff: S.d.diff, hero: id, xp: H.xp, up: H.up, perks: S.d.perks, seed: (Date.now() & 0xffff) + 1 }); b.from = H; this.leaks = {}; this.at = arg; this.view.load(b); this.hud = new LS.Hud(this); this.node = this.hud.root; }
       else { this.view.cam = { x: 640, y: 360, z: 1 }; this.view.cache.clear(); this.view.warm = []; this.view.fit(); this.node = P[name](this); if (name === 'map') this.kingdom.d = undefined; }
       ui.root.prepend(this.node); if (this.node.seat) this.node.seat(); this.tune();
     }
@@ -52,11 +56,11 @@
       const b = this.battle; this.view.on(e); this.hud.on(e);
       switch (e.t) {
         case 'sfx': audio.sfx(SHOT[e.k] || e.k, (e.d || 0) / this.speed); break;
-        case 'hit': if (e.kind === 'steel' || e.kind === 'axe') audio.sfx('steel'); else if (e.kind === 'claw') audio.sfx('claw'); else if (e.kind === 'acid') audio.sfx('fizz'); break;
+        case 'hit': if (HIT[e.kind]) audio.sfx(HIT[e.kind]); break;
         case 'die': if (e.foe.big) audio.sfx('big'); else audio.sfx('die', 0, VOICE[e.foe.type]); if (e.gold) audio.sfx('coin', .06); break;
         case 'boom': audio.sfx(BLAST[e.kind] || 'boom'); break;
         case 'fall': audio.sfx(e.unit.hero ? 'down' : 'fall'); break;
-        case 'poof': audio.sfx(e.hen ? 'hen' : 'poof'); break;
+        case 'poof': audio.sfx(e.hen ? 'hen' : e.dark ? 'dark' : 'poof'); break;
         case 'aura': audio.sfx(e.kind); break;
         case 'splat': audio.sfx(e.kind === 'ale' ? 'pour' : 'splat'); break;
         case 'hush': audio.sfx(e.by === 'ice' ? 'ice' : 'screech'); break;
@@ -69,8 +73,9 @@
       if (e.t === 'leak') this.leaks[e.foe.type] = (this.leaks[e.foe.type] || 0) + e.n;
     }
     finish(won) {
-      const b = this.battle, i = b.n; this.hud.close(); this.hud.cancel(); this.hud.root.classList.add('over'); audio.jingle(won ? 'win' : 'lose'); let info;
-      if (won) { const before = S.total(), first = S.record(i, S.d.diff, b.stars()); info = { hero: first && b.level.hero, gain: S.total() - before, first: i === 9 && !S.d.ended }; if (i === 9) { S.d.ended = true; S.write(); } } else info = P.advice(this, this.leaks);
+      const b = this.battle, i = b.n; this.hud.close(); this.hud.cancel(); this.hud.root.classList.add('over'); audio.jingle(won ? 'win' : 'lose'); const had = S.heroes(), last = i === LS.levels.length - 1; let info;
+      if (won) { const before = S.total(); S.record(i, S.d.diff, b.stars()); info = { gain: S.total() - before, first: last && !S.d.ended }; if (last) { S.d.ended = true; S.write(); } } else info = P.advice(this, this.leaks);
+      info.learned = this.settle(); info.joined = S.heroes().filter(q => !had.includes(q));
       setTimeout(() => { if (this.battle === b) P.result(this, won, info); }, won ? 1300 : 1100);
     }
 
@@ -94,7 +99,7 @@
       this.keepPace(real); // before the drawing: a new size wipes the canvas
       if (this.name === 'battle') {
         if (this.paused) { if (!this.still) { this.view.draw(0, this.hud.view()); this.still = true; } return; }
-        const b = this.battle, d = dt * this.speed; b.update(d); for (let i = 0; i < b.events.length; i++) this.hear(b.events[i]); b.events.length = 0; this.hud.tick(dt); this.view.draw(d, this.hud.view());
+        const b = this.battle, v = this.view; let d = dt * this.speed; if (v.pause > 0) { v.pause -= dt; d *= .05; } else if (v.linger > 0) { v.linger -= dt; d *= .38; } b.update(d); for (let i = 0; i < b.events.length; i++) this.hear(b.events[i]); b.events.length = 0; this.hud.tick(dt); this.view.draw(d, this.hud.view());
       } else if (this.name === 'map') this.kingdom.draw(dt, this.at); else this.titleScene.draw(dt);
     }
   }

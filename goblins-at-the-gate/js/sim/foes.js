@@ -5,7 +5,7 @@
   /* A wind-up, then an effect: f.sp = {k, p} lets the picture follow along */
   const act = (f, dt, T, fn) => { f.sp.p += dt / T; if (f.sp.p >= .6 && !f.sp.did) { f.sp.did = true; fn(f.sp.k); } if (f.sp.p >= 1) f.sp = null; return true; };
   const begin = (f, k, wait) => { f.clk = wait; f.sp = { k, p: 0 }; f.atk = -1; return true; };
-  const units = (b, x, y, r, fn) => { for (const u of b.units) if (!u.dead && gdist(u.x, u.y, x, y) < r) fn(u); };
+  const units = (b, x, y, r, fn) => { for (const u of b.units) if (!u.dead && !u.fly && !(u.dark > 0) && gdist(u.x, u.y, x, y) < r) fn(u); };
   const knock = (b, u, dmg, t) => { b.wound(u, dmg, null); if (!u.dead) { u.stun = Math.max(u.stun, t); u.fallen = t; } };
   const call = (b, f, type, n, gap = 14) => { if (b.foes.length > 70) return; for (let i = 0; i < n; i++) b.spawn(type, f.road, Math.max(16, f.d - 24 - i * gap)); };
   /* Silences the nearest towers for a while */

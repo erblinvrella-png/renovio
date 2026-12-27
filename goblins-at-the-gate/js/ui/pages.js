@@ -4,13 +4,17 @@
   const ui = LS.ui, h = ui.h, S = LS.save, sfx = k => LS.audio.sfx(k), P = LS.pages = {};
   const plural = (n, one, many = one + 's') => n + ' ' + (n === 1 ? one : many), pct = v => Math.round(v * 100) + '%';
   const later = fn => requestAnimationFrame(() => setTimeout(fn, 0));
+  const fill = (e, ...kids) => e.replaceChildren(...kids.flat(9).filter(q => q !== null && q !== undefined && q !== false));
   const drop = side => { ui.live = ui.live.filter(q => !side.contains(q.k)); };
+
+  /* The way into the hero hall; the red number says how many skill points the chosen hero has left */
+  const crown = app => { const n = S.hero(S.d.hero).free; return ui.token('crown', 'Heroes' + (n > 0 ? ', ' + plural(n, 'skill point') + ' to spend' : ''), () => P.heroes(app), { badge: n > 0 && n }); };
 
   /* ---- Title ---- */
   P.title = app => {
     const name = h('h1', { 'aria-label': 'Goblins at the Gate' });
     const root = h('div.page.title', h('div.masthead', name, h('div.sign', ui.btn(S.total() ? 'Continue' : 'Play', () => app.go('map'), { cls: 'go.huge', icon: 'play', iconSize: 2.5 }))),
-      h('nav.shelf', ui.token('crown', 'Heroes', () => P.heroes(app)), ui.token('book', 'Book of enemies and towers', () => P.book(app)), ui.token('gear', 'Settings', () => P.settings(app)),
+      h('nav.shelf', crown(app), ui.token('book', 'Book of enemies and towers', () => P.book(app)), ui.token('gear', 'Settings', () => P.settings(app)),
         h('claude-share', { hidden: true }, ui.token('share', 'Share', () => {})))); // only on claude.ai, which shows this tag and does the sharing
     root.seat = () => { const w = app.view.w / ui.rem, hh = app.view.h / ui.rem, size = Math.round(Math.min(38, w * .5, hh * .95) * 10) / 10; if (root.size === size + '|' + ui.rem) return; root.size = size + '|' + ui.rem; name.replaceChildren(ui.logo(size)); };
     return root;
@@ -26,36 +30,51 @@
     });
     const say = h('div.hint', { role: 'status', hidden: true }); let timer; const note = t => { say.hidden = false; say.replaceChildren(h('span', t)); clearTimeout(timer); timer = setTimeout(() => { say.hidden = true; }, 2200); };
     const root = h('div.page.map', stops, h('div.tl', ui.token('back', 'Back to the title', () => app.go('title'), { size: 2.1 }), h('h2.place', 'The Kingdom of Aldermark')),
-      h('div.tr', h('button.purse', { type: 'button', title: 'Upgrades: spend your stars', 'aria-label': `Upgrades. ${S.total()} of 30 stars` + (free > 0 ? `, ${free} to spend` : ''), onclick: () => { LS.audio.start(); sfx('tap'); P.perks(app); } }, ui.icon('star', 2.1), h('b', S.total() + ' / 30'), free > 0 && h('em', plural(free, 'star') + ' to spend')), ui.token('crown', 'Heroes', () => P.heroes(app)), ui.token('book', 'Book of enemies and towers', () => P.book(app)), ui.token('gear', 'Settings', () => P.settings(app))), h('div.tc', say));
+      h('div.tr', h('button.purse', { type: 'button', title: 'Upgrades: spend your stars', 'aria-label': `Upgrades. ${S.total()} of ${S.max} stars` + (free > 0 ? `, ${free} to spend` : ''), onclick: () => { LS.audio.start(); sfx('tap'); P.perks(app); } }, ui.icon('star', 2.1), h('b', S.total() + ' / ' + S.max), free > 0 && h('em', plural(free, 'star') + ' to spend')), crown(app), ui.token('book', 'Book of enemies and towers', () => P.book(app)), ui.token('gear', 'Settings', () => P.settings(app))), h('div.tc', say));
     root.seat = () => stops.forEach((s, i) => { const [x, y] = v.toScreen(...LS.stops[i]); s.style.transform = `translate(${x}px,${y}px)`; }); return root;
   };
 
   /* ---- One level ---- */
   P.level = (app, i) => {
-    const L = LS.levels[i], M = LS.maps[i], D = LS.foes[L.boss], types = LS.foeOrder.filter(t => !LS.foes[t].boss && L.waves.some(w => w.some(g => g.type === t))), pic = h('div.view'), hero = h('button.herochip', { type: 'button', onclick: () => { sfx('tap'); P.heroes(app, fill); } }), what = h('p.small'), seg = h('div.seg', { role: 'radiogroup', 'aria-label': 'Difficulty' });
-    const fill = () => { const H = LS.heroes[S.d.hero]; hero.replaceChildren(h('span.shot', ui.heroPic(S.d.hero, 3.4)), h('span', h('b', H.name), h('small', H.role)), h('em', 'Change')); };
-    const pick = to => { seg.replaceChildren(...LS.difficulty.map((q, k) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(k === S.d.diff), onclick: () => { sfx('tap'); S.d.diff = k; S.write(); pick(k); } }, h('b', q.name), S.stars(i, k) ? ui.stars(S.stars(i, k), 3, .78) : null))); what.textContent = LS.difficulty[S.d.diff].desc; if (to !== undefined) seg.children[to].focus({ preventScroll: true }); }; fill(); pick();
+    const L = LS.levels[i], M = LS.maps[i], D = LS.foes[L.boss], types = LS.foeOrder.filter(t => !LS.foes[t].boss && L.waves.some(w => w.some(g => g.type === t))), pic = h('div.view'), hero = h('button.herochip', { type: 'button', onclick: () => { sfx('tap'); P.heroes(app, chip); } }), what = h('p.small'), seg = h('div.seg', { role: 'radiogroup', 'aria-label': 'Difficulty' });
+    const chip = () => { const H = LS.heroes[S.d.hero], q = S.hero(S.d.hero); fill(hero, h('span.shot', ui.heroPic(S.d.hero, 3.4)), h('span', h('b', H.name), h('small', `Level ${q.lv} \u00b7 ${H.role}`)), q.free > 0 && h('span.badge', plural(q.free, 'point')), h('em', 'Change')); };
+    const pick = to => { seg.replaceChildren(...LS.difficulty.map((q, k) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(k === S.d.diff), onclick: () => { sfx('tap'); S.d.diff = k; S.write(); pick(k); } }, h('b', q.name), S.stars(i, k) ? ui.stars(S.stars(i, k), 3, .78) : null))); what.textContent = LS.difficulty[S.d.diff].desc; if (to !== undefined) seg.children[to].focus({ preventScroll: true }); }; chip(); pick();
     const sheet = ui.sheet('level', `${i + 1}. ${M.name}`, [
       h('div.half', pic, h('p.lead', L.text), h('div.who', h('small', plural(L.waves.length, 'wave') + ' of'), types.map(t => h('span.cell', { title: S.d.seen[t] || S.d.all ? LS.foes[t].name : 'Not met yet' }, ui.foePic(t, 2.5, S.d.seen[t] || S.d.all ? {} : { flat: '#b48f5e' }))))),
-      h('div.half', h('div.bossrow', h('span.shot', ui.foePic(L.boss, 4.4)), h('div', h('small', i === 9 ? 'The last boss' : 'Mini boss'), h('b', D.name), h('span', D.note))), h('div', seg, what), hero, ui.btn('To battle!', () => { sheet.close(); app.go('battle', i); }, { cls: 'go.wide', icon: 'sword', iconSize: 2 }))]);
+      h('div.half', h('div.bossrow', h('span.shot', ui.foePic(L.boss, 4.4)), h('div', h('small', D.last ? 'The last boss' : D.lord ? 'Boss' : 'Mini boss'), h('b', D.name), h('span', D.note))), h('div', seg, what), hero, ui.btn('To battle!', () => { sheet.close(); app.go('battle', i); }, { cls: 'go.wide', icon: 'sword', iconSize: 2 }))]);
     later(() => { if (pic.isConnected) pic.append(ui.mapPic(i, 27)); }); // painting a whole field takes a moment: the sheet opens first
   };
 
-  /* ---- Heroes ---- */
-  const bar = (icon, label, k) => h('div.stat', ui.icon(icon, 1.35), h('span', label), h('i', { style: { '--v': Math.max(.08, Math.min(1, k)).toFixed(2) } }));
+  /* ---- The hero hall: who fights, and what they have learned ---- */
+  const pace = v => v < 28 ? 'Slow' : v < 48 ? 'Steady' : v < 70 ? 'Fast' : 'Very fast', stride = v => v < 70 ? 'Slow' : v < 85 ? 'Steady' : v < 110 ? 'Fast' : 'Very fast';
+  const LOOKS = [1, 4, 8], pips = (n, of = 3) => h('span.pips', { role: 'img', 'aria-label': `rank ${n} of ${of}` }, Array.from({ length: of }, (_, i) => h('i' + (i < n ? '.on' : ''))));
   P.heroes = (app, done) => {
-    let cur = S.d.hero; const grid = h('div.heads', { role: 'listbox', 'aria-label': 'Heroes' }), side = h('div.who-is');
-    const show = id => {
-      cur = id; const H = LS.heroes[id], own = S.hasHero(id), art = LS.heroArt[id]; for (const c of grid.children) c.setAttribute('aria-selected', String(c.dataset.id === id)); drop(side);
-      side.replaceChildren(
-        h('div.left-side', h('div.stand', ui.puppet(art, 14, { key: id, h: 18, special: true, sound: H.range ? 'arrow' : 'steel' })),
-          own ? S.d.hero === id ? h('p.chosen', ui.icon('check', 1.6), 'Fights for you') : ui.btn('Choose', () => { S.d.hero = id; S.write(); sfx('back'); if (done) { done(); sheet.close(); } else { draw(); show(id); } }, { cls: 'go.wide' }) : h('p.shutout', ui.icon('lock', 1.6), `Win level ${S.heroLevel(id)}`)),
-        h('div.facts', h('h3', H.name), h('p.sub', H.title + ' \u00b7 ' + H.role), h('p.bio', H.bio),
-          h('div.stats', bar('heart', 'Health', H.hp / 340), bar('sword', 'Damage', (H.dmg[0] + H.dmg[1]) / 2 / H.rate / 30), bar('ring', 'Range', (H.range || 34) / 200), bar('boot', 'Speed', H.speed / 150)),
-          h('div.trait', ui.icon(id, 3), h('div', h('b', H.ability.name), h('small', 'every ' + H.ability.cd + ' s'), h('p', H.ability.desc))), h('div.trait', ui.icon('up', 2.4), h('div', h('b', H.passive.name), h('small', 'always'), h('p', H.passive.desc)))));
+    let cur = S.d.hero, worn = null; const grid = h('div.heads', { role: 'listbox', 'aria-label': 'Heroes' }), side = h('div.who-is'), stage = h('div.left-side'), facts = h('div.facts'), note = h('div.note', h('p', 'Every hero learns from every battle, won or lost. Whoever fights learns the most.'), h('p', 'Each new level brings one point to spend, and better gear waits at levels 4 and 8.')); side.append(stage, facts);
+    const stand = (id, lv) => { // the hero in one of its three outfits
+      const look = LS.heroLook(id, lv), H = LS.heroes[id], q = S.hero(id), now = LS.heroLook(id, q.lv), own = S.hasHero(id); worn = lv; drop(stage);
+      stage.replaceChildren(h('div.stand', ui.puppet(LS.heroArt[look], 14, { key: look, h: 17.4, special: true, fly: H.fly, sound: H.range ? 'arrow' : 'steel' })),
+        h('div.looks', LOOKS.map(n => { const l = LS.heroLook(id, n); return h('button.look' + (n > q.lv ? '.far' : ''), { type: 'button', 'aria-pressed': String(l === look), 'aria-label': `As it looks from level ${n}` + (l === now ? ', now' : ''), onclick: () => { sfx('tap'); stand(id, n); stage.querySelectorAll('.look')[LOOKS.indexOf(n)].focus({ preventScroll: true }); } }, h('span.shot', ui.heroPic(id, 3.9, { lv: n })), h('small', 'Level ' + n)); })),
+        own ? S.d.hero === id ? h('p.chosen', ui.icon('check', 1.6), 'Fights for you') : ui.btn('Choose', () => { S.d.hero = id; S.write(); sfx('back'); if (done) sheet.close(); else { draw(); show(id); } }, { cls: 'go.wide' }) : h('p.shutout', ui.icon('lock', 1.6), S.heroHow(id)));
     };
-    const draw = () => grid.replaceChildren(...LS.heroOrder.map(id => { const own = S.hasHero(id), short = LS.heroes[id].name.replace('Brother ', '').split(' ')[0]; return h('button.head' + (own ? '' : '.locked') + (S.d.hero === id ? '.mine' : ''), { type: 'button', role: 'option', 'data-id': id, 'aria-selected': String(id === cur), 'aria-label': LS.heroes[id].name + (own ? S.d.hero === id ? ', chosen' : '' : ', locked'), onclick: () => { sfx('tap'); show(id); } }, h('span.shot', ui.heroPic(id, 5.5, own ? {} : { flat: '#4c4238' })), !own && ui.icon('lock', 2.2), h('span', short)); }));
-    draw(); const sheet = ui.sheet('heroes', done ? 'Who fights for you?' : 'Heroes', [grid, side], { onclose: done ? null : () => app.refresh() }); show(cur);
+    const learn = id => {
+      const H = LS.heroes[id], own = S.hasHero(id), q = S.hero(id), top = q.lv >= LS.heroTop, k = LS.heroPower(q.lv, q.up[3]), need = top ? 0 : LS.heroXP[q.lv] - q.xp, was = facts.scrollTop;
+      const KIND = { ability: 'every ' + H.ability.cd + ' s', habit: 'always', own: 'all by itself', training: '' };
+      fill(facts, h('h3', H.name), h('p.sub', H.title + ' \u00b7 ' + H.role), h('p.bio', H.bio),
+        h('div.grade', h('b.lv', q.lv), h('div', h('i.xpbar', { style: { '--v': LS.heroPart(q.xp).toFixed(3) } }, h('i')), h('small', top ? 'The highest level there is' : `${need.toLocaleString('en')} more for level ${q.lv + 1}`)), own && q.free > 0 && h('span.badge', plural(q.free, 'point') + ' to spend'), q.up.some(Boolean) && ui.token('undo', 'Take the points back', () => { S.forget(id); draw(); learn(id); }, { cls: 'undo', size: 1.6, sound: 'sell' })),
+        h('div.sum', [['heart', 'Health', Math.round(H.hp * k)], ['sword', 'Damage', H.dmg.map(v => Math.round(v * k)).join('\u2013')], ['ring', 'Range', H.range || 'Close'], ['boot', 'Speed', stride(H.speed)]].map(([icon, label, v]) => h('span', { title: label, 'aria-label': label + ': ' + v }, ui.icon(icon, 1.35), h('b', v)))),
+        LS.skillParts.map((part, i) => {
+          const rank = q.up[i], more = own && q.free > 0 && rank < 3, idle = i > 1 && !rank, name = part === 'training' ? 'Hard Training' : H[part].name;
+          return h('div.skill' + (idle ? '.idle' : '') + (more ? '.own' : ''), ui.icon(['', 'h.', 'o.'][i] === undefined ? 'training' : ['', 'h.', 'o.'][i] + id, 3), h('div', h('div.sk', h('b', name), h('small', idle ? 'not learned yet' : KIND[part]), pips(rank)),
+            h('p', LS.skillBits(id, part, idle ? 1 : rank, k).map(t => !Array.isArray(t) ? t : more && !idle && t[0] !== t[1] ? [h('b', t[0]), h('em', { 'aria-label': 'then ' + t[1] }, t[1])] : h('b', t[0])))),
+            own && rank < 3 && ui.token('plus', `Learn ${name}, rank ${rank + 1}`, () => { if (!S.train(id, i)) return; sfx('level'); draw(); learn(id); const b = facts.querySelectorAll('.skill')[i].querySelector('.token:not(:disabled)') || facts.querySelector('.skill .token:not(:disabled)') || sheet.sheet; b.focus({ preventScroll: true }); }, { cls: 'more', size: 1.7, disabled: !more, sound: null }));
+        })); facts.scrollTop = was;
+    };
+    const show = id => { cur = id; for (const c of grid.children) c.setAttribute('aria-selected', String(c.dataset.id === id)); stand(id, S.hero(id).lv); facts.scrollTop = 0; learn(id); };
+    const draw = () => grid.replaceChildren(...LS.heroOrder.map(id => {
+      const own = S.hasHero(id), q = S.hero(id), short = LS.heroes[id].name.replace('Brother ', '').split(' ')[0];
+      return h('button.head' + (own ? '' : '.locked') + (S.d.hero === id ? '.mine' : ''), { type: 'button', role: 'option', 'data-id': id, 'aria-selected': String(id === cur), 'aria-label': LS.heroes[id].name + (own ? `, level ${q.lv}` + (S.d.hero === id ? ', chosen' : '') + (q.free > 0 ? ', ' + plural(q.free, 'point') + ' to spend' : '') : ', locked'), onclick: () => { sfx('tap'); show(id); } }, h('span.shot', ui.heroPic(id, 5, own ? {} : { flat: '#4c4238' })), own ? h('b.lv', q.lv) : ui.icon('lock', 2.1), own && q.free > 0 && h('i.dot'), h('span', short));
+    }));
+    draw(); const sheet = ui.sheet('heroes', done ? 'Who fights for you?' : 'The Hero Hall', [h('div.roll', grid, note), side], { onclose: done || (() => app.refresh()) }); show(cur);
   };
 
   /* ---- Upgrades: stars buy small, lasting gains ---- */
@@ -76,13 +95,12 @@
   };
 
   /* ---- The book: everyone who comes, and everything you can build ---- */
-  const pace = v => v < 28 ? 'Slow' : v < 48 ? 'Steady' : v < 70 ? 'Fast' : 'Very fast';
   P.book = () => {
     const known = t => S.d.all || S.d.seen[t], tabs = h('div.seg.tabs', { role: 'tablist' }), grid = h('div.heads'), side = h('div.who-is'); let tab = 'foes';
     const facts = list => h('dl', list.filter(Boolean).map(([icon, k, v]) => [h('dt', ui.icon(icon, 1.25), k), h('dd', v)])), mark = id => { for (const c of grid.children) c.setAttribute('aria-selected', String(c.dataset.id === id)); drop(side); };
     const foe = t => {
       mark(t); const D = LS.foes[t]; if (!known(t)) { side.replaceChildren(h('div.stand', ui.foePic(t, 11, { flat: '#3a4a5a' })), h('div.facts', h('h3', 'Not met yet'), h('p.bio', 'You will find out further up the road.'))); return; }
-      side.replaceChildren(h('div.stand', ui.puppet(LS.foeArt[t], 14, { key: t, h: 17.5, fly: D.fly, sound: 'claw' })), h('div.facts', h('h3', D.name), h('p.sub', D.boss ? t.startsWith('king') ? 'The last boss' : 'Mini boss' : D.fly ? 'Flies' : D.big ? 'Giant' : 'On foot'), h('p.bio', D.note), facts([['heart', 'Health', D.hp], ['sword', 'Damage', D.dmg ? D.dmg.join('\u2013') : D.bomb ? D.bomb.join('\u2013') + ' a bomb' : 'None'], ['boot', 'Speed', pace(D.speed)], D.armour && ['shield', 'Armour', 'Stops ' + pct(D.armour) + ' of arrows and blades'], D.ward && ['ward', 'Magic armour', 'Stops ' + pct(D.ward) + ' of magic'], ['skull', 'Costs', plural(D.lives || 1, 'life', 'lives') + ' if it gets through'], D.gold && ['coin', 'Pays', plural(D.gold, 'coin')]])));
+      side.replaceChildren(h('div.stand', ui.puppet(LS.foeArt[t], 14, { key: t, h: 17.5, fly: D.fly, sound: 'claw' })), h('div.facts', h('h3', D.name), h('p.sub', D.boss ? D.last ? 'The last boss' : D.lord ? 'Boss' : 'Mini boss' : D.fly ? 'Flies' : D.big ? 'Giant' : 'On foot'), h('p.bio', D.note), facts([['heart', 'Health', D.hp], ['sword', 'Damage', D.dmg ? D.dmg.join('\u2013') : D.bomb ? D.bomb.join('\u2013') + ' a bomb' : 'None'], ['boot', 'Speed', pace(D.speed)], D.armour && ['shield', 'Armour', 'Stops ' + pct(D.armour) + ' of arrows and blades'], D.ward && ['ward', 'Magic armour', 'Stops ' + pct(D.ward) + ' of magic'], ['skull', 'Costs', plural(D.lives || 1, 'life', 'lives') + ' if it gets through'], D.gold && ['coin', 'Pays', plural(D.gold, 'coin')]])));
     };
     const tower = id => {
       mark(id); const [type, lv, m] = id.split('|'), T = LS.towers[type], M = +m ? T.mastery[m - 1] : null, s = LS.towerStats(type, +lv, +m, [0, 0], S.d.perks);
@@ -108,14 +126,20 @@
   };
 
   /* ---- After the last wave ---- */
+  /* What the hero took home: the bar fills up to where it stands now */
+  const grown = (app, L) => {
+    if (!L) return null; const { id, from, to } = L, up = to.lv - from.lv, dressed = LS.heroLook(id, from.lv) !== LS.heroLook(id, to.lv);
+    return h('div.grown' + (up ? '.up' : ''), h('span.shot', ui.heroPic(id, 4.4)), h('b.lv', to.lv), h('div', h('b', up ? `${LS.heroes[id].name.replace('Brother ', '').split(' ')[0]} is level ${to.lv} now!` : LS.heroes[id].name), h('i.xpbar', { style: { '--a': up ? 0 : LS.heroPart(from.xp).toFixed(3), '--v': LS.heroPart(to.xp).toFixed(3) } }, h('i')), h('span', `+${Math.max(0, to.xp - from.xp).toLocaleString('en')} experience` + (dressed ? ', and new armour' : ''))), to.free > 0 && ui.btn('Train', () => P.heroes(app), { cls: 'plain' }));
+  };
   P.result = (app, won, info) => {
-    const b = app.battle, i = b.n, last = i === 9;
+    const b = app.battle, i = b.n, last = i === LS.levels.length - 1;
     if (won) {
-      const n = b.stars(), row = h('div.bigstars', { role: 'img', 'aria-label': n + ' of 3 stars' }, [0, 1, 2].map(k => h('span', { style: { '--i': k } }, ui.icon('starout', k === 1 ? 6 : 4.8), k < n && ui.icon('star', k === 1 ? 6 : 4.8)))), H = info.hero && LS.heroes[info.hero];
-      for (let k = 0; k < n; k++) setTimeout(() => { if (app.battle === b) sfx('star'); }, 500 + k * 380);
-      ui.sheet('result.won' + (H ? '.two' : ''), 'Victory!', [row, h('p.lead', `${plural(b.lives, 'life', 'lives')} left, ${plural(b.stats.kills, 'enemy', 'enemies')} beaten.` + (n < 3 ? ` Keep ${n === 1 ? LS.starAt[0] : LS.starAt[1]} or more lives for ${n === 1 ? 'two' : 'three'} stars.` : ' Not bad at all.')), H && h('div.newhero', h('span.shot', ui.heroPic(info.hero, 4.8)), h('div', h('small', 'New hero'), h('b', H.name), h('span', H.bio))), info.gain > 0 && h('p.gain', ui.icon('star', 1.5), h('b', '+' + info.gain), ' to spend on upgrades'),
-        last ? ui.btn(info.first ? 'See the morning' : 'To the map', () => app.go(info.first ? 'ending' : 'map'), { cls: 'go.wide' }) : ui.btn('Next level', () => { app.at = i + 1; app.go('map', null, () => P.level(app, i + 1)); }, { cls: 'go.wide', icon: 'sword', iconSize: 2 }), h('div.row', ui.btn('Map', () => app.go('map'), { cls: 'plain' }), ui.btn('Play again', () => app.go('battle', i), { cls: 'plain' }))], { stay: true });
-    } else ui.sheet('result.lost', 'Defeat', [h('div.foerow', h('span.shot', ui.foePic(info.worst || 'goblin', 6))), h('p.lead', `You held out ${plural(Math.max(0, b.wave - 1), 'wave')} of ${b.level.waves.length}.`), h('p.tip-text', info.tip), ui.btn('Try again', () => app.go('battle', i), { cls: 'go.wide', icon: 'sword', iconSize: 2 }), h('div.row', S.points() > 0 && ui.btn('Upgrades', () => P.perks(app), { cls: 'plain', icon: 'star', iconSize: 1.5 }), ui.btn('Heroes', () => P.heroes(app), { cls: 'plain' }), ui.btn('Map', () => app.go('map'), { cls: 'plain' }))], { stay: true });
+      const n = b.stars(), row = h('div.bigstars', { role: 'img', 'aria-label': n + ' of 3 stars' }, [0, 1, 2].map(k => h('span', { style: { '--i': k } }, ui.icon('starout', k === 1 ? 6 : 4.8), k < n && ui.icon('star', k === 1 ? 6 : 4.8)))), come = info.joined;
+      for (let k = 0; k < n; k++) setTimeout(() => { if (app.battle === b) sfx('star'); }, 500 + k * 380); if (info.learned && info.learned.to.lv > info.learned.from.lv) setTimeout(() => { if (app.battle === b) sfx('level'); }, 700 + n * 380);
+      ui.sheet('result.won' + (come.length ? '.two' : ''), 'Victory!', [h('div.col', row, h('p.lead', `${plural(b.lives, 'life', 'lives')} left, ${plural(b.stats.kills, 'enemy', 'enemies')} beaten.` + (n < 3 ? ` Keep ${n === 1 ? LS.starAt[0] : LS.starAt[1]} or more lives for ${n === 1 ? 'two' : 'three'} stars.` : ' Not bad at all.')), info.gain > 0 && h('p.gain', ui.icon('star', 1.5), h('b', '+' + info.gain), ' to spend on upgrades'), grown(app, info.learned)),
+        h('div.col', come.map(id => h('div.newhero', h('span.shot', ui.heroPic(id, 4.8)), h('div', h('small', 'New hero'), h('b', LS.heroes[id].name), h('span', LS.heroes[id].bio)))),
+          last ? ui.btn(info.first ? 'See the morning' : 'To the map', () => app.go(info.first ? 'ending' : 'map'), { cls: 'go.wide' }) : ui.btn('Next level', () => { app.at = i + 1; app.go('map', null, () => P.level(app, i + 1)); }, { cls: 'go.wide', icon: 'sword', iconSize: 2 }), h('div.row', ui.btn('Map', () => app.go('map'), { cls: 'plain' }), ui.btn('Play again', () => app.go('battle', i), { cls: 'plain' })))], { stay: true });
+    } else ui.sheet('result.lost', 'Defeat', [h('div.col', h('div.foerow', h('span.shot', ui.foePic(info.worst || 'goblin', 5.4))), h('p.lead', `You held out ${plural(Math.max(0, b.wave - 1), 'wave')} of ${b.level.waves.length}.`), grown(app, info.learned)), h('div.col', h('p.tip-text', info.tip), ui.btn('Try again', () => app.go('battle', i), { cls: 'go.wide', icon: 'sword', iconSize: 2 }), h('div.row', S.points() > 0 && ui.btn('Upgrades', () => P.perks(app), { cls: 'plain', icon: 'star', iconSize: 1.5 }), ui.btn('Heroes', () => P.heroes(app), { cls: 'plain' }), ui.btn('Map', () => app.go('map'), { cls: 'plain' })))], { stay: true });
   };
   /* One useful sentence about what went wrong */
   P.advice = (app, leaks) => {

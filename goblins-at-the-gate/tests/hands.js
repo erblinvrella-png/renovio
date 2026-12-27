@@ -1,7 +1,8 @@
 /* Plays with real clicks, keys and taps in a real browser and checks what the game does.
-   node tests/hands.js mouse | touch | upright     (needs Playwright; SHOTS=<folder> keeps pictures) */
+   node tests/hands.js mouse | touch | upright [fight | pages]     (needs Playwright; SHOTS=<folder> keeps pictures)
+   fight is everything on the field, pages is everything around it; without a second word both are played, one after the other */
 const { chromium } = require('playwright'), path = require('path');
-const mode = process.argv[2] || 'mouse', touch = mode !== 'mouse', size = { mouse: [1280, 720], touch: [844, 390], upright: [390, 844] }[mode];
+const mode = process.argv[2] || 'mouse', part = process.argv[3] || 'all', touch = mode !== 'mouse', size = { mouse: [1280, 720], touch: [844, 390], upright: [390, 844] }[mode];
 const shots = process.env.SHOTS, report = {};
 (async () => {
   const browser = await chromium.launch(), cx = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: touch, isMobile: touch, deviceScaleFactor: 1 }), p = await cx.newPage(); p.setDefaultTimeout(4000);
@@ -11,7 +12,7 @@ const shots = process.env.SHOTS, report = {};
   // where a board spot is on the glass, also when the stage is turned
   const spot = (x, y) => ev(([x, y]) => { const [a, b] = LS.app.view.toScreen(x, y); return LS.app.rot ? [innerWidth - b, a] : [a, b]; }, [x, y]);
   const tap = async (x, y, o) => { if (touch) await p.touchscreen.tap(x, y); else await p.mouse.click(x, y, o); await wait(130); }, at = async (x, y, o) => tap(...await spot(x, y), o);
-  const press = async (sel, o = {}) => { const q = p.locator(sel).first(), r = await q.boundingBox({ timeout: 2500 }).catch(() => null); if (!r) { bad.push('nothing to press: ' + sel); return; } const x = r.x + r.width / 2, y = r.y + r.height / 2, hit = await ev(([x, y, sel]) => { const e = document.elementFromPoint(x, y); return e ? (e.closest('button,input') || e).className : null; }, [x, y, sel]); if (hit === 'board' || hit === null) bad.push('something else is on top of ' + sel + ': ' + hit); await tap(x, y); if (o.twice && touch) await tap(x, y); };
+  const press = async (sel, o = {}) => { const q = p.locator(sel).first(); if (o.scroll) await q.scrollIntoViewIfNeeded({ timeout: 2500 }).catch(() => {}); const r = await q.boundingBox({ timeout: 2500 }).catch(() => null); if (!r) { bad.push('nothing to press: ' + sel); return; } const x = r.x + r.width / 2, y = r.y + r.height / 2, hit = await ev(([x, y, sel]) => { const e = document.elementFromPoint(x, y); return e ? (e.closest('button,input') || e).className : null; }, [x, y, sel]); if (hit === 'board' || hit === null) bad.push('something else is on top of ' + sel + ': ' + hit); await tap(x, y); if (o.twice && touch) await tap(x, y); };
   const onGlass = sel => ev(sel => { const l = [...document.querySelectorAll(sel)]; return l.length > 0 && l.every(b => { const g = b.getBoundingClientRect(); return g.width > 0 && g.bottom <= innerHeight + 1 && g.right <= innerWidth + 1 && g.top >= -1 && g.left >= -1; }); }, sel);
   // a choice on the ring: mouse needs one click, a finger needs two (the first explains)
   const opt = async (k, twice) => { await wait(330); await press(`.ring .opt >> nth=${k}`); if (touch || twice) await press(`.ring .opt >> nth=${k}`); await wait(140); };
@@ -22,13 +23,16 @@ const shots = process.env.SHOTS, report = {};
   await p.goto('file://' + path.join(__dirname, '..', 'index.html')); await settled();
   is('title shows', await ev(() => LS.app.name === 'title')); is('Play is on screen', await onGlass('.btn.huge')); await snap('title');
   await press('.btn.huge'); await settled(); is('Play opens the kingdom', await ev(() => LS.app.name === 'map')); is('sound runs after the first click', await ev(() => LS.audio.ready));
+  const purse = await ev(() => LS.levels[0].coins);
+  if (part === 'pages') { await ev(() => { LS.save.d.seen.goblin = 1; LS.save.d.hero = 'barley'; LS.save.write(); LS.app.go('battle', 0); }); await wait(300); await settled(); }
+  else {
   // a locked level explains itself, the first one opens
-  await press('.stop >> nth=3 >> .shield'); is('locked level stays locked', await ev(() => LS.ui.stack.length === 0 && !document.querySelector('.map .hint').hidden)); is('all ten levels can be reached', await onGlass('.stop .shield'));
+  await press('.stop >> nth=3 >> .shield'); is('locked level stays locked', await ev(() => LS.ui.stack.length === 0 && !document.querySelector('.map .hint').hidden)); is('every level can be reached', await onGlass('.stop .shield'));
   await press('.stop >> nth=0 >> .shield'); await wait(300); is('level sheet opens', await ev(() => LS.ui.stack.length === 1)); is('To battle! is on screen', await onGlass('.sheet.level .btn')); await snap('level');
   await press('.seg button >> nth=0'); is('difficulty changes', await ev(() => LS.save.d.diff === 0)); await press('.seg button >> nth=1');
   await press('.herochip'); await wait(300); await press('.head[data-id=barley]'); await press('.left-side .btn'); await wait(300); is('hero changes', await ev(() => LS.save.d.hero === 'barley'), await ev(() => LS.save.d.hero));
   is('back on the level sheet', await ev(() => LS.ui.stack.length === 1)); await press('.sheet.level .btn'); await settled(); is('battle opens', await ev(() => LS.app.name === 'battle' && LS.app.battle.n === 0 && LS.app.battle.hero.id0 === 'barley'));
-  s = await S(); const purse = await ev(() => LS.levels[0].coins), cost = await ev(() => LS.towerOrder.map(t => LS.app.battle.price(t))); is('the purse is full', s.coins === purse, s.coins); is('first lesson', /stone ring/.test(s.hint), s.hint); await snap('start');
+  s = await S(); const cost = await ev(() => LS.towerOrder.map(t => LS.app.battle.price(t))); is('the purse is full', s.coins === purse, s.coins); is('first lesson', /stone ring/.test(s.hint), s.hint); await snap('start');
 
   // build all five kinds, by hand
   const P = await ev(() => LS.app.battle.plots.map(q => [q.x, q.y])), high = i => [P[i][0], P[i][1] - 26];
@@ -79,17 +83,25 @@ const shots = process.env.SHOTS, report = {};
     await pinch(); s = await S(); is('two fingers zoom', s.zoom > 1.3, s.zoom); is('pinch opens nothing', !s.ring); await snap('zoom'); await press('.fit'); s = await S(); is('whole map again', s.zoom === 1, s.zoom);
     await ev(() => { LS.app.battle.powers.meteors.cd = 0; }); await press('.fire'); await pinch(true); s = await S(); is('a pinch while aiming casts nothing', s.mode === 'meteors' && s.fire === 0, [s.mode, s.fire]); await press('.hud .hint button'); await press('.fit');
   }
+  }
+  if (part !== 'fight') {
   // lose, try again, win, next level
-  await ev(() => { LS.app.battle.lives = 0; }); await wait(1900); is('defeat', await ev(() => !!document.querySelector('.sheet.lost'))); is('defeat buttons on screen', await onGlass('.sheet.lost .btn')); await snap('lost'); await press('.sheet.lost .btn'); await settled(); s = await S(); is('try again starts fresh', s.coins === purse && s.wave === 0 && s.lives === 20 && s.towers.every(t => !t), s);
-  await ev(() => { const b = LS.app.battle; b.wave = b.level.waves.length; b.timer = null; b.lives = 14; }); await wait(4200); is('victory', await ev(() => !!document.querySelector('.sheet.won'))); is('two stars saved', await ev(() => LS.save.stars(0) === 2), await ev(() => LS.save.stars(0))); is('a hero joins', await ev(() => !!document.querySelector('.newhero') && LS.save.hasHero('ottoline'))); is('victory buttons on screen', await onGlass('.sheet.won .btn')); await snap('won');
+  await ev(() => { LS.app.battle.xp(100); LS.app.battle.lives = 0; }); await wait(1900); is('the hero keeps what the lost battle taught', await ev(() => LS.save.hero('barley').xp >= 100 && /experience/.test(document.querySelector('.sheet.lost .grown').textContent)), await ev(() => LS.save.d.heroes)); is('defeat', await ev(() => !!document.querySelector('.sheet.lost'))); is('defeat buttons on screen', await onGlass('.sheet.lost .btn')); await snap('lost'); await press('.sheet.lost .btn'); await settled(); s = await S(); is('try again starts fresh', s.coins === purse && s.wave === 0 && s.lives === 20 && s.towers.every(t => !t), s);
+  is('and brings it along', await ev(() => LS.app.battle.hero.xp >= 100)); await ev(() => { const b = LS.app.battle; b.xp(600); b.wave = b.level.waves.length; b.timer = null; b.lives = 14; }); await wait(4200); is('victory', await ev(() => !!document.querySelector('.sheet.won'))); is('two stars saved', await ev(() => LS.save.stars(0) === 2), await ev(() => LS.save.stars(0))); is('a hero joins', await ev(() => !!document.querySelector('.newhero') && LS.save.hasHero('ottoline'))); is('victory buttons on screen', await onGlass('.sheet.won .btn')); await snap('won');
+  is('the hero went up a level', await ev(() => LS.save.hero('barley').lv === 2 && LS.save.hero('barley').free === 1 && /level 2/.test(document.querySelector('.sheet.won .grown').textContent)), await ev(() => LS.save.hero('barley')));
   await press('.sheet.won .btn.wide'); await settled(); await wait(300); is('next level sheet', await ev(() => LS.app.name === 'map' && /^2\. /.test(document.querySelector('.sheet.level h2').textContent))); await press('.sheet.level > .x'); await wait(260);
+  // the hero hall: every head, the three looks, one point to spend and to take back
+  await press('.map .tr .token >> nth=0'); await wait(300); is('fifteen heroes in the hall', await ev(() => document.querySelectorAll('.sheet.heroes .head').length === LS.heroOrder.length)); is('the hall fits on the screen', await onGlass('.sheet.heroes .head') && (touch || await onGlass('.sheet.heroes .skill'))); const heads = await ev(() => LS.heroOrder);
+  for (const id of heads) { await press(`.head[data-id=${id}]`); const t = await ev(id => { const s = document.querySelector('.sheet.heroes').textContent; return s.includes(LS.heroes[id].own.name) && !/undefined|NaN|\[object|[{}]/.test(s); }, id); is(id + ' has a page in the hall', t); }
+  await press('.head[data-id=barley]'); await press('.look >> nth=2'); is('the look of level 8 can be seen', await ev(() => document.querySelectorAll('.look')[2].getAttribute('aria-pressed') === 'true')); await press('.sheet.heroes .skill .token.more >> nth=2', { scroll: true }); is('a point is spent', await ev(() => { const q = LS.save.hero('barley'); return q.free === 0 && q.up[2] === 1; }), await ev(() => LS.save.hero('barley'))); await snap('hall'); await press('.sheet.heroes .undo', { scroll: true }); is('and taken back', await ev(() => { const q = LS.save.hero('barley'); return q.free === 1 && q.up[2] === 0; }), await ev(() => LS.save.hero('barley'))); await press('.sheet.heroes .skill .token.more >> nth=2', { scroll: true }); await press('.sheet.heroes > .x'); await wait(260);
   // upgrades: spend a star
   await press('.purse'); await wait(300); await press('.sheet.perks .learn .btn'); is('a star is spent', await ev(() => LS.save.spent() === 1), await ev(() => LS.save.spent())); await press('.sheet.perks > .x'); await wait(260);
   // the book, both halves
   await press('.map .tr .token >> nth=1'); await wait(300); await press('.sheet.book .head >> nth=0'); is('the book knows the goblin', await ev(() => /Goblin/.test(document.querySelector('.sheet.book .facts').textContent))); await press('.sheet.book .seg button >> nth=1'); await wait(200); await press('.sheet.book .head >> nth=4'); is('the book knows the alchemist', await ev(() => /Alchemist/.test(document.querySelector('.sheet.book .facts').textContent)), await ev(() => document.querySelector('.sheet.book .facts').textContent.slice(0, 60))); await press('.sheet.book > .x'); await wait(260);
   // everything is still there after closing the page
-  await p.reload(); await settled(); is('progress survives a reload', await ev(() => LS.save.stars(0) === 2 && LS.save.spent() === 1 && LS.save.d.hero === 'barley' && LS.save.hasHero('ottoline'))); is('title says Continue', await ev(() => document.querySelector('.btn.huge').textContent === 'Continue'));
+  await p.reload(); await settled(); is('progress survives a reload', await ev(() => LS.save.stars(0) === 2 && LS.save.spent() === 1 && LS.save.d.hero === 'barley' && LS.save.hasHero('ottoline') && LS.save.hero('barley').up[2] === 1 && LS.save.hero('barley').lv === 2)); is('title says Continue', await ev(() => document.querySelector('.btn.huge').textContent === 'Continue'));
   // start over asks first
   await press('.shelf .token >> nth=2'); await wait(300); await press('.wipe .btn'); is('start over asks', await ev(() => LS.save.stars(0) === 2 && document.querySelectorAll('.wipe .btn').length === 2)); await press('.wipe .btn >> nth=0'); await settled(); is('start over forgets', await ev(() => LS.save.stars(0) === 0));
-  console.log(`${mode}: ${n - bad.length} of ${n} checks pass` + (bad.length ? '\n  ' + bad.join('\n  ') : '') + (errs.length ? '\nERRORS\n' + errs.join('\n') : ', no errors')); await browser.close(); process.exit(bad.length || errs.length ? 1 : 0);
+  }
+  console.log(`${mode} ${part}: ${n - bad.length} of ${n} checks pass` + (bad.length ? '\n  ' + bad.join('\n  ') : '') + (errs.length ? '\nERRORS\n' + errs.join('\n') : ', no errors')); await browser.close(); process.exit(bad.length || errs.length ? 1 : 0);
 })().catch(e => { console.log(mode + ' stopped: ' + e.stack.slice(0, 700) + '\n  before that: ' + (report.bad || []).join('\n  ')); process.exit(2); });

@@ -26,7 +26,7 @@
   /* A plank with a word on it. cls: go (green), red, plain (wood), wide, huge */
   ui.btn = (label, fn, o = {}) => h('button.btn' + (o.cls ? '.' + o.cls : ''), { type: 'button', onclick: tap(fn, o.sound), disabled: o.disabled }, h('span', o.icon && ui.icon(o.icon, o.iconSize || 2), h('b', label)));
   /* A round button with a picture on it */
-  ui.token = (icon, label, fn, o = {}) => h('button.token' + (o.cls ? '.' + o.cls : ''), { type: 'button', 'aria-label': label, title: label + (o.key && !ui.touch ? ' (' + o.key + ')' : ''), onclick: tap(fn, o.sound) }, ui.icon(icon, o.size || 2.4), o.key && h('kbd', o.key));
+  ui.token = (icon, label, fn, o = {}) => h('button.token' + (o.cls ? '.' + o.cls : ''), { type: 'button', 'aria-label': label, title: label + (o.key && !ui.touch ? ' (' + o.key + ')' : ''), onclick: tap(fn, o.sound), disabled: o.disabled }, ui.icon(icon, o.size || 2.4), o.key && h('kbd', o.key), o.badge ? h('em.badge', o.badge) : null);
 
   /* ---- Pictures. Each is painted once per size and then copied. ---- */
   const shelf = new Map();
@@ -55,12 +55,13 @@
   const flyer = id => LS.foes[id].fly;
   ui.foePic = (id, rem, o = {}) => picture('f' + id + (o.flat || ''), rem, rem, (c, w, hh) => { const a = LS.foeArt[id], p = pose(a, flyer(id) ? 'walk' : 'idle', flyer(id) ? .1 : 0); fitted(c, w, hh, 'f' + id, a.box, g => a.draw(g, p, 0), { ...o, over: o.flat ? null : a.over && (g => a.over(g, p, 0)) }); });
   /* Head and shoulders: [centre x, centre y, width], in drawing units */
-  const FACE = { maren: [2, -72, 74], wren: [0, -74, 76], barley: [0, -70, 76], ottoline: [2, -72, 78], isolde: [2, -78, 82], goran: [2, -70, 80], pip: [12, -72, 92], vesna: [2, -72, 74], granny: [2, -74, 88], piper: [2, -78, 84], bruna: [10, -76, 90], tock: [2, -74, 78] };
-  function bust(key, art, id, rem, o) {
-    return picture(key + id + (o.flat || ''), rem, rem, (c, w) => { const [x, y, W] = FACE[id] || [2, -66, 74], u = w / W, p = pose(art), s = A.cutout(art.box, u, 1, g => art.draw(g, p, 0), { rim: Math.max(1, w * .02) }); c.drawImage(o.flat ? A.tint(s.img, o.flat) : s.img, w / 2 - x * u - s.ox, w / 2 - y * u - s.oy); });
+  const FACE = { maren: [4, -77, 74], wren: [2, -81, 78], barley: [4, -69, 72], ottoline: [3, -81, 80], isolde: [6, -77, 78], goran: [4, -69, 82], pip: [10, -72, 88], vesna: [2, -80, 78], granny: [6, -74, 88], piper: [4, -80, 84], bruna: [8, -83, 90], tock: [2, -81, 82], cinder: [18, -52, 88], cinder1: [20, -68, 96], cinder2: [22, -84, 104], sable: [4, -76, 74], alder: [2, -90, 102] };
+  function bust(key, art, id, face, rem, o) {
+    return picture(key + id + (o.flat || ''), rem, rem, (c, w) => { const [x, y, W] = FACE[id] || FACE[face] || [2, -66, 74], u = w / W, p = pose(art), s = A.cutout(art.box, u, 1, g => art.draw(g, p, 0), { rim: Math.max(1, w * .02) }); c.drawImage(o.flat ? A.tint(s.img, o.flat) : s.img, w / 2 - x * u - s.ox, w / 2 - y * u - s.oy); });
   }
-  ui.heroPic = (id, rem, o = {}) => bust('h', LS.heroArt[id], id, rem, o);
-  ui.troopPic = (id, rem, o = {}) => bust('s', LS.troopArt[id], id, rem, o);
+  /* A hero as it looks at this level; without o.lv at the level it has now */
+  ui.heroPic = (id, rem, o = {}) => { const look = LS.heroLook(id, o.lv || LS.save.hero(id).lv); return bust('h', LS.heroArt[look], look, id, rem, o); };
+  ui.troopPic = (id, rem, o = {}) => bust('s', LS.troopArt[id], id, id, rem, o);
   /* A tower is many parts and a crew: measured once at board size, then drawn to fit */
   function tower(c, u, x, y, type, lv, m) {
     const k = u / .62, still = { t: .4, kick: 0, open: 0, load: 1, face: 1, aim: .5, beam: 0, away: 0 };
@@ -78,14 +79,14 @@
 
   /* A living figure: breathes, and strikes when you tap it */
   ui.puppet = (a, rem, o = {}) => {
-    const hr = o.h || rem, d = Math.min(2, dpr()), k = A.canvas(rem * ui.rem * d, hr * ui.rem * d), c = k.getContext('2d'), base = o.fly ? 'walk' : 'idle', t = measure('p' + o.key, a.box, .5, g => a.draw(g, pose(a, base), 0)), u = Math.min(k.height * .8 / t.h, k.width * .72 / t.w), cache = {};
-    let time = 0, hit = -1, move = 'attack';
+    const hr = o.h || rem, d = Math.min(2, dpr()), k = A.canvas(rem * ui.rem * d, hr * ui.rem * d), c = k.getContext('2d'), base = o.fly ? 'walk' : 'idle', t = measure('p' + o.key, a.box, .5, g => a.draw(g, pose(a, base), 0)), u = Math.min(k.height * .8 / t.h, k.width * .84 / t.w), cache = {};
+    let time = 0, hit = -1, move = 'attack', turn = -1;
     const q = { k, tick(dt) {
-      time += dt; if (hit >= 0 && (hit += dt / (move === 'special' ? .95 : .62)) >= 1) hit = -1; const anim = hit >= 0 ? move : base, n = count(a, anim), i = hit >= 0 ? Math.min(n - 1, hit * n | 0) : Math.floor(time * (o.fly ? 1.7 : .85) * n) % n, key = anim + i; if (q.was === key) return; q.was = key;
+      time += dt; if (hit >= 0 && (hit += dt / (move === 'attack' ? .62 : .95)) >= 1) hit = -1; const anim = hit >= 0 ? move : base, n = count(a, anim), i = hit >= 0 ? Math.min(n - 1, hit * n | 0) : Math.floor(time * (o.fly ? 1.7 : .85) * n) % n, key = anim + i; if (q.was === key) return; q.was = key;
       const p = pose(a, anim, i / n), s = cache[key] || (cache[key] = A.cutout(a.box, u, 1, g => a.draw(g, p, i), { rim: 2 * d, over: a.over && (g => a.over(g, p, i)) })); c.clearRect(0, 0, k.width, k.height); const x = k.width / 2 - (t.x + t.w / 2) * u, y = k.height * .9 - (o.fly ? k.height * .1 + (t.y + t.h) * u : 0);
       c.fillStyle = 'rgba(43,22,7,.32)'; c.beginPath(); c.ellipse(k.width / 2, k.height * .905, Math.min(k.width * .36, t.w * u * .4), k.height * .034, 0, 0, Math.PI * 2); c.fill(); c.drawImage(s.img, x - s.ox, y - s.oy);
     } };
-    k.className = 'pic puppet'; k.style.width = rem + 'rem'; k.style.height = hr + 'rem'; k.addEventListener('click', () => { if (hit < 0) { hit = 0; move = o.special && Math.random() < .4 ? 'special' : 'attack'; LS.audio.sfx(o.sound || 'steel'); } }); q.tick(0); ui.live.push(q); return k;
+    k.className = 'pic puppet'; k.style.width = rem + 'rem'; k.style.height = hr + 'rem'; k.addEventListener('click', () => { if (hit < 0) { hit = 0; move = !o.special ? 'attack' : ['attack', 'special', 'own'][++turn % 3]; LS.audio.sfx(o.sound || 'steel'); } }); q.tick(0); ui.live.push(q); return k;
   };
 
   /* ---- The name of the game ---- */

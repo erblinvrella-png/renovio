@@ -4,10 +4,10 @@
 (function () {
   'use strict';
   const { TAU, clamp, lerp, ease } = LS.util, A = LS.paint, { INK, piece, fill, line, disc, dot, tube, oval, dark, light } = A;
-  const FRAMES = { idle: 10, walk: 12, attack: 14, special: 14, hurt: 1 };
+  const FRAMES = { idle: 12, walk: 16, attack: 18, special: 20, own: 18, fidget: 18, hurt: 1 };
   const seg = (k, a, b) => clamp((k - a) / (b - a), 0, 1), sin = Math.sin, cos = Math.cos, PI = Math.PI;
   const E = { io: ease.inOut, o: ease.out, i: t => t * t, l: t => t, b: ease.back };
-  const REST = { y: 0, sx: 1, sy: 1, lean: 0, tilt: 0, an: [.3, .75, 2.5], af: [.1, .7, 2.3], fn: [0, 0, 0], ff: [0, 0, 0], jump: 0, fx: 0, draw: 0, aim: 0, open: 0, gone: 0, up: 0 };
+  const REST = { y: 0, sx: 1, sy: 1, lean: 0, tilt: 0, an: [.3, .75, 2.5], af: [.1, .7, 2.3], fn: [0, 0, 0], ff: [0, 0, 0], jump: 0, fx: 0, draw: 0, aim: 0, open: 0, gone: 0, up: 0, lag: 0 };
   const mix = (a, b, t) => typeof a === 'number' ? a + (b - a) * t : a.map((v, i) => v + (b[i] - v) * t);
   function play(keys, k, rest) {
     let i = 0; while (i < keys.length - 2 && k > keys[i + 1][0]) i++;
@@ -42,6 +42,12 @@
   /* the same spell with the staff in the far hand, and a slam for figures that carry their club on the shoulder */
   MOVES.castF = MOVES.cast.map(([t, q, e]) => [t, { ...q, ...(q.an ? { an: [q.af[0] * .8, q.af[1], q.af[2]], af: [q.an[0] * .78, q.an[1] + .1, q.an[2] + (t === .5 || t === .66 ? .2 : -.1)] } : {}) }, e]);
   MOVES.claw = MOVES.swing;
+  /* two blades, two cuts in one breath */
+  MOVES.flurry = [[0, {}], [.14, { an: [-.7, 1.9, 1.4], af: [2.3, .9, 3.7], lean: -.16, y: -1, sy: 1.04, ...back }, 'o'], [.3, { an: [1.4, .1, 1.5], af: [2.5, .9, 4.1], lean: .24, y: 2, sy: .94, sx: 1.06, fx: .7, ...lunge }, 'i'], [.38, { an: [1.2, .4, 1.9], af: [2.6, 1, 4.4], lean: .14, y: 0, ...lunge }, 'l'], [.49, { an: [.2, 1.5, 2.4], af: [1.2, .1, .9], lean: .34, y: 3, sy: .9, sx: 1.08, open: 1, fx: 1, fn: [-13, 0, .5], ff: [15, 0, 0] }, 'i'], [.66, { an: [.2, 1.3, 2.4], af: [.7, .2, .5], lean: .3, y: 3, sy: .93, fn: [-12, 0, .4], ff: [14, 0, 0] }, 'o'], [1, {}]];
+  /* round and round: the body turns by narrowing and widening */
+  MOVES.whirl = [0, .08, .16, .24, .32, .4, .48, .56, .64, .72, .8].map((t, i) => [t, i ? { sx: cos((i - 1) / 9 * TAU * 2) * (i === 10 ? 1 : 1.04), an: [1.6, .1, 1.5], af: [1.5, .1, 1.7], y: 2, sy: .95, open: 1, fx: 1 } : {}, 'l']).concat([[1, {}]]);
+  /* a look over the shoulder and a stretch, for whoever has waited a while */
+  MOVES.fidget = [[0, {}], [.16, { tilt: -.14, lean: -.05, sy: 1.015 }], [.34, { tilt: -.12, lean: -.05, sy: 1.02 }], [.5, { tilt: .12, lean: .06, y: 1, sy: .985 }], [.66, { tilt: .06, lean: .04, y: 1.5, sy: .97, fn: [-2, -3, .15] }], [.82, { tilt: -.04, y: -1, sy: 1.03 }], [1, {}]];
 
   /* One foot of a walk: on the ground it slides back evenly, then it swings forward in an arc */
   function step(ph, reach, high) { ph -= Math.floor(ph); if (ph < .5) return [lerp(reach, -reach, ph * 2), 0, 0]; const t = ph * 2 - 1; return [lerp(-reach, reach, ease.inOut(t)), -high * sin(t * PI), lerp(.7, -.35, t)]; }
@@ -57,8 +63,9 @@
       p = { ...rest, y: 0, sy: 1 + s * .022, sx: 1 - s * .014, tilt: rest.tilt + sin(k * TAU - 1) * .03, an: [rest.an[0] + s * .05, rest.an[1], rest.an[2] + s * .05], af: [rest.af[0] - s * .05, rest.af[1], rest.af[2] - s * .04] };
       p.blink = k > .78 && k < .9;
     } else if (anim === 'hurt') p = { ...rest, lean: -.42, tilt: -.3, y: 2, open: 1, an: [2.1, .4, 3.4], af: [2.4, .3, 1.9], fn: [5, -5, -.5], ff: [13, -9, -.7], ko: true };
-    else p = play(MOVES[anim === 'special' ? S.special || 'roar' : S.kind || 'swing'] || MOVES.swing, k, rest);
-    p.anim = anim; p.k = k; p.s = s; p.c = c; p.sway = anim === 'walk' ? sin(k * TAU * 2 - 1.2) : s * .4; return p;
+    else { const m = MOVES[anim === 'special' ? S.special || 'roar' : anim === 'own' ? S.own || S.special || 'roar' : anim === 'fidget' ? 'fidget' : S.kind || 'swing'] || MOVES.swing; p = play(m, k, rest); if (k > 0) p.lag = clamp(play(m, Math.max(0, k - .09), rest).lean - p.lean, -.4, .4); }
+    // cloth and hair arrive a moment after the body does: lag says how far behind they are
+    p.anim = anim; p.k = k; p.s = s; p.c = c; p.sway = anim === 'walk' ? sin(k * TAU * 2 - 1.2) : s * .4 + (p.lag || 0) * 4.5; return p;
   }
 
   /* Angles that put the end of a two-part limb on a point */
@@ -84,7 +91,7 @@
       if (S.two) { const r = S.two === true ? 12 : S.two; f[4] = n[4] + sin(n[6]) * r; f[5] = n[5] + cos(n[6]) * r; [f[2], f[3]] = ik(sw, -sh, f[4], f[5], al[0], al[1], 1); }
       return { n, f };
     }
-    const leg = (c, p, ft, x, far) => { const tx = x + ft[0], ty = ft[1] - (far ? 1.6 : 0), hy = -hip + clamp(p.y, -6, 9) * .8, k = ik(x * hw / gap, hy, tx, ty - 5, ll[0], ll[1], -1), col = far ? dark(S.pants, .16) : S.pants, boot = far ? dark(S.boot, .14) : S.boot; limb(c, x * hw / gap, hy, k[0], k[1], tx, ty - 5, lw, col); A.at(c, tx, ty, ft[2], g => S.foot ? S.foot(g, boot, far) : piece(g, S.bare ? PAW : BOOT, boot, { dx: 2.2, dy: 1.6, w: 1.5 })); };
+    const leg = (c, p, ft, x, far) => { const tx = x + ft[0], ty = ft[1] - (far ? 1.6 : 0), hy = -hip + clamp(p.y, -6, 9) * .8, k = ik(x * hw / gap, hy, tx, ty - 5, ll[0], ll[1], -1), col = far ? dark(S.pants, .16) : S.pants, boot = far ? dark(S.boot, .14) : S.boot; limb(c, x * hw / gap, hy, k[0], k[1], tx, ty - 5, lw, col); if (S.shin) { const d = new Path2D(); d.moveTo(lerp(k[0], tx, .3), lerp(k[1], ty - 5, .3)); d.lineTo(tx, ty - 6); tube(c, d, far ? dark(S.shin, .16) : S.shin, lw + 1.4, { cap: 'butt', ow: 3.8 }); } if (S.knee) disc(c, k[0] + 1, k[1], lw * .5, lw * .48, far ? dark(S.knee, .16) : S.knee, { ow: 3, dx: 1.4, dy: 1.4, w: 1.2 }); A.at(c, tx, ty, ft[2], g => S.foot ? S.foot(g, boot, far) : piece(g, S.bare ? PAW : BOOT, boot, { dx: 2.2, dy: 1.6, w: 1.5 })); };
     const armD = (c, a, far) => { limb(c, a[0], a[1], a[2], a[3], a[4], a[5], aw, far ? dark(S.sleeve || S.skin, .14) : S.sleeve || S.skin); if (S.fore) { const x0 = lerp(a[2], a[4], .25), y0 = lerp(a[3], a[5], .25); const d = new Path2D(); d.moveTo(x0, y0); d.lineTo(lerp(a[2], a[4], .85), lerp(a[3], a[5], .85)); tube(c, d, far ? dark(S.fore, .14) : S.fore, aw + .8, { cap: 'butt' }); } };
     const fist = (c, a, far) => disc(c, a[4], a[5], hand, hand, far ? dark(S.glove || S.skin, .12) : S.glove || S.skin, { dx: 1.6, dy: 1.4, w: 1.2 });
     const body = (c, p, fn) => { c.save(); if (p.jump) c.translate(0, -p.jump); c.scale(p.sx, p.sy); fn(); c.restore(); };
@@ -93,13 +100,14 @@
       draw(c, p) {
         const { n, f } = joints(p);
         body(c, p, () => {
-          upper(c, p, g => { if (S.back) S.back(g, p); if (!S.offFront) { if (S.off && !S.offOver) hold(g, f[4], f[5], f[6], q => S.off(q, p)); armD(g, f, true); if (S.off && S.offOver) hold(g, f[4], f[5], f[6], q => S.off(q, p)); fist(g, f, true); } });
+          upper(c, p, g => { if (S.back) S.back(g, p); if (!S.offFront) { if (S.off && !S.offOver) hold(g, f[4], f[5], f[6], q => S.off(q, p)); armD(g, f, true); if (S.off && S.offOver) hold(g, f[4], f[5], f[6], q => S.off(q, p)); fist(g, f, true); } if (S.capF) { g.save(); g.translate(sw, -sh); S.capF(g, p); g.restore(); } });
           leg(c, p, p.ff, gap, true); leg(c, p, p.fn, -gap, false);
           upper(c, p, g => {
             S.torso(g, p); if (S.offFront) { armD(g, f, true); hold(g, f[4], f[5], f[6], q => S.off(q, p)); fist(g, f, true); }
             g.save(); g.translate(hx, -hh); g.rotate(p.tilt); S.face(g, p); g.restore(); if (S.front) S.front(g, p);
-            if (S.shield) { armD(g, n); g.save(); g.translate(n[4], n[5]); S.shield(g, p); g.restore(); }
-            else { if (S.item && !S.itemOver) hold(g, n[4], n[5], n[6], q => S.item(q, p)); armD(g, n); if (S.item && S.itemOver) hold(g, n[4], n[5], n[6], q => S.item(q, p)); fist(g, n); }
+            const cap = () => { if (S.cap) { g.save(); g.translate(-sw, -sh); S.cap(g, p); g.restore(); } }; // a shoulder plate sits on top of the arm
+            if (S.shield) { armD(g, n); cap(); if (p.gone > .5) fist(g, n); else { g.save(); g.translate(n[4], n[5]); S.shield(g, p); g.restore(); } }
+            else { if (S.item && !S.itemOver) hold(g, n[4], n[5], n[6], q => S.item(q, p)); armD(g, n); cap(); if (S.item && S.itemOver) hold(g, n[4], n[5], n[6], q => S.item(q, p)); fist(g, n); }
           });
         });
       },
@@ -107,11 +115,13 @@
       over(c, p) {
         const { n, f } = joints(p);
         body(c, p, () => upper(c, p, g => {
-          if (p.anim === 'attack' && S.sweep && p.k > .37 && p.k < .6) {
-            const a = S.kind === 'swingF' ? f : n, R = S.sweep, q = p.k < .46 ? 1 : 1 - (p.k - .46) / .14, x = a[0], y = a[1], r1 = al[0] + al[1] + R, r0 = al[0] + al[1] + R * .35, a1 = a[6] * .75 + .25, a0 = a1 + 1.9 * q; if (S.kind !== 'thrust' && S.kind !== 'thrustF') {
-              g.globalAlpha = .82 * q; g.fillStyle = S.smear || '#fffbe8'; g.beginPath(); for (let i = 0; i <= 12; i++) { const u = lerp(a0, a1, i / 12); g.lineTo(x + sin(u) * r1, y + cos(u) * r1); } for (let i = 12; i >= 0; i--) { const u = lerp(a0, a1, i / 12), r = lerp(r1, r0, i / 12); g.lineTo(x + sin(u) * r, y + cos(u) * r); } g.fill(); g.globalAlpha = 1;
-            }
+          const blow = p.anim === 'attack' ? S.kind || 'swing' : p.anim === 'own' ? S.own : null, stab = blow === 'thrust' || blow === 'thrustF', col = S.smear || '#ffe9a0', core = S.core || '#fffdf2';
+          if (S.sweep && blow && (blow.startsWith('swing') || blow === 'twin' || blow === 'claw' || blow === 'slam') && p.k > .36 && p.k < .64) for (const a of blow === 'twin' ? [n, f] : [blow === 'swingF' ? f : n]) {
+            const R = S.sweep, q = p.k < .46 ? 1 : 1 - (p.k - .46) / .18, x = a[0], y = a[1], r1 = al[0] + al[1] + R, a1 = a[6] * .75 + .25, a0 = a1 + 2.1 * q;
+            // three crescents, one inside the other: colour outside, white heat along the edge
+            for (const [hue, op, thin, in_] of [[col, .5, .62, 1.05], [col, .75, .36, 1], [core, .95, .17, .97]]) { g.globalAlpha = op * q; g.fillStyle = hue; g.beginPath(); for (let i = 0; i <= 14; i++) { const u = lerp(a0, a1, i / 14); g.lineTo(x + sin(u) * r1 * in_, y + cos(u) * r1 * in_); } for (let i = 14; i >= 0; i--) { const t = i / 14, u = lerp(a0, a1, t), r = r1 * in_ - r1 * thin * sin(Math.min(1, t * 1.25) * PI * .5) * (t < 1 ? 1 : .8); g.lineTo(x + sin(u) * r, y + cos(u) * r); } g.fill(); } g.globalAlpha = 1;
           }
+          if (S.sweep && p.k > .26 && p.k < .6 && (stab || blow === 'flurry')) { const a = blow === 'thrustF' || blow === 'flurry' && p.k > .4 ? f : n, q = blow === 'flurry' ? p.k < .4 ? 1 - Math.abs(p.k - .31) / .09 : 1 - Math.abs(p.k - .5) / .1 : p.k < .42 ? 0 : 1 - (p.k - .42) / .18; if (q > 0) { g.save(); g.translate(a[4], a[5]); g.rotate(PI - a[6]); for (const [hue, op, w] of [[col, .6, 9], [core, .95, 3.6]]) { g.globalAlpha = op * q; g.fillStyle = hue; g.beginPath(); g.moveTo(-w * q, -S.sweep * .35); g.quadraticCurveTo(0, -S.sweep * 1.1, 0, -S.sweep * 1.5); g.quadraticCurveTo(0, -S.sweep * 1.1, w * q, -S.sweep * .35); g.quadraticCurveTo(0, -S.sweep * .1, -w * q, -S.sweep * .35); g.fill(); } g.restore(); } }
           if (S.glow) S.glow(g, p, n, f);
         }));
       }
@@ -130,7 +140,7 @@
   }
   function beast(S) {
     const h = S.hip ?? 26, L = S.len ?? 22, lw = S.lw ?? 8, ll = S.ll || [h * .55, h * .55], pads = S.pads || S.leg;
-    const leg = (c, p, i, x, far) => { const f = p.legs[i], tx = x + f[0], ty = f[1] - (far ? 3 : 0), a = p.pitch || 0, hx = x * cos(a) * p.sx, hy = -h + p.y + x * sin(a) - (far ? 2 : 0), k = ik(hx, hy, tx, ty - 4, ll[0], ll[1], i < 2 ? 1 : -1), col = far ? dark(S.leg, .22) : S.leg; limb(c, hx, hy, k[0], k[1], tx, ty - 4, lw, col); A.at(c, tx, ty, f[2], g => S.hoof ? S.hoof(g, far) : piece(g, S.paw || PAW, far ? dark(pads, .2) : pads, { dx: 1.8, dy: 1.4, w: 1.2 })); };
+    const leg = (c, p, i, x, far) => { const f = p.legs[i], tx = x + f[0], ty = f[1] - (far ? 3 : 0), a = p.pitch || 0, hx = x * cos(a) * p.sx, hy = -h + p.y + x * sin(a) - (far ? 2 : 0), k = ik(hx, hy, tx, ty - 4, ll[0], ll[1], i < 2 ? 1 : -1), own = i < 2 && S.fleg || S.leg, col = far ? dark(own, .22) : own; limb(c, hx, hy, k[0], k[1], tx, ty - 4, lw, col); A.at(c, tx, ty, f[2], g => S.hoof ? S.hoof(g, far, i) : piece(g, S.paw || PAW, far ? dark(pads, .2) : pads, { dx: 1.8, dy: 1.4, w: 1.2 })); };
     return {
       ...S, frames: FRAMES, pose: (anim, k) => beastPose(anim, k, S),
       draw(c, p) {
@@ -178,5 +188,5 @@
     if (o.ear !== 0) piece(c, `M${-r * .42} -1 C${-r * .72} -5 ${-r * .84} 4.6 ${-r * .46} 7 Z`, dark(skin, .05), { ow: 2.4, ink: dark(skin, .5), s: .2, l: .3, dx: 1, dy: 1, w: 1 });
   }
 
-  LS.rig = { FRAMES, MOVES, pose, play, step, ik, limb, hold, person, beast, flyer, eyes, face, head, seg, BOOT, PAW };
+  LS.rig = { FRAMES, MOVES, pose, play, step, ik, limb, hold, person, beast, flyer, flyPose, eyes, face, head, seg, BOOT, PAW };
 })();

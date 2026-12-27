@@ -39,6 +39,9 @@
       'goblin 20 .4; king @8 r1; orc 10 1.1 @14; ironorc 8 1.3 @26 r1; shaman 4 2.5 @32; cyclops 2 5 @40; boar 8 1.5 @50 r1; wyvern 10 1.1 @58'])
   ];
 
+  /* What there is to learn in a level: every enemy counts as many points as it pays coins */
+  LS.worth = l => LS.levels[l].waves.reduce((n, w) => n + w.reduce((m, g) => m + g.n * LS.foes[g.type].gold, 0), 0);
+
   LS.starAt = [6, 18];                                           // lives left for the second and the third star
 
   LS.difficulty = [
@@ -54,7 +57,7 @@
     magic: { name: 'Magic', tiers: [['Long Staves', '8% more range'], ['Focus', '12% more damage'], ['Dazzle', 'Magic slows its target by a fifth']] },
     powder: { name: 'Gunpowder', tiers: [['Wider Blasts', '12% bigger explosions'], ['Fine Powder', '12% more damage'], ['Bulk Order', 'Costs 12% less']] },
     alch: { name: 'Alchemists', tiers: [['Slow Burn', 'Acid lasts 1 s longer'], ['Strong Brew', '15% more damage'], ['Both Hands', 'Every throw sends a second flask']] },
-    hero: { name: 'Heroes', tiers: [['Hearty', '15% more health'], ['Well Rested', 'Abilities ready 20% sooner'], ['Head Start', 'Begin at level 3, return 35% sooner']] },
+    hero: { name: 'Heroes', tiers: [['Hearty', '15% more health'], ['Well Rested', 'Abilities ready 20% sooner'], ['Quick Learner', '30% more experience, return 35% sooner']] },
     power: { name: 'Spells', tiers: [['Third Man', 'Three militia instead of two'], ['Hotter Fire', '30% stronger fire rain'], ['On Call', 'Both spells ready 20% sooner']] }
   };
   LS.perkOrder = ['archer', 'sword', 'magic', 'powder', 'alch', 'hero', 'power'];
