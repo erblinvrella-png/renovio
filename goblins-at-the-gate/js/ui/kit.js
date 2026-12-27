@@ -64,15 +64,15 @@
   ui.troopPic = (id, rem, o = {}) => bust('s', LS.troopArt[id], id, id, rem, o);
   /* A tower is many parts and a crew: measured once at board size, then drawn to fit */
   function tower(c, u, x, y, type, lv, m) {
-    const k = u / .62, still = { t: .4, kick: 0, open: 0, load: 1, face: 1, aim: .5, beam: 0, away: 0 };
+    const k = u / LS.TU, still = { t: .4, kick: 0, open: 0, load: 1, face: 1, aim: .5, beam: 0, away: 0 };
     LS.towerDraw({
       g: c, still: (key, box, unit, draw, rim) => A.cutout(box, unit, 1, draw, { rim: (rim ?? 1) * k }), put: (s, px, py, o) => LS.View.prototype.put.call({ c }, s, px, py, o),
-      frame: (id, anim, i) => { const a = LS.troopArt[id], p = pose(a, anim, i / count(a, anim)); return A.cutout(a.box, .42 * k, 1, g => a.draw(g, p, i), { rim: k, over: a.over && (g => a.over(g, p, i)) }); }
+      frame: (id, anim, i) => { const a = LS.troopArt[id], p = pose(a, anim, i / count(a, anim)); return A.cutout(a.box, LS.CREW * k, 1, g => a.draw(g, p, i), { rim: k, over: a.over && (g => a.over(g, p, i)) }); }
     }, u, x, y, type, lv, m, still);
   }
   ui.towerPic = (type, lv, m, rem) => picture('t' + type + lv + m, rem, rem, (c, w, hh) => {
-    const t = measure('t' + type + lv + m, { x: -100, y: -190, w: 200, h: 230 }, 1, g => tower(g, .62, 0, 0, type, lv, m)), k = Math.min(w * .96 / t.w, hh * .96 / t.h);
-    tower(c, .62 * k, w / 2 - (t.x + t.w / 2) * k, hh / 2 - (t.y + t.h / 2) * k, type, lv, m);
+    const t = measure('t' + type + lv + m, { x: -100, y: -214, w: 200, h: 250 }, 1, g => tower(g, LS.TU, 0, 0, type, lv, m)), k = Math.min(w * .96 / t.w, hh * .96 / t.h);
+    tower(c, LS.TU * k, w / 2 - (t.x + t.w / 2) * k, hh / 2 - (t.y + t.h / 2) * k, type, lv, m);
   });
   /* A small picture of a whole battlefield */
   ui.mapPic = (n, rem) => picture('m' + n, rem, rem * .5625, (c, w, hh) => { const b = LS.board.paint(LS.maps[n], .5), W = b.W, k = b.img.width / W.w; c.drawImage(b.img, -W.x0 * k, -W.y0 * k, 1280 * k, 720 * k, 0, 0, w, hh); for (const q of b.live) { const s = q.spr, z = w / 1280; c.save(); c.translate(q.x * z, q.y * z); c.scale(q.m * z, z); c.drawImage(s.img, -s.ox, -s.oy, s.w, s.h); c.restore(); } const D = LS.gate[LS.maps[n].finale ? 'beacon' : 'house'], [x, y] = LS.maps[n].goal, s = A.cutout(D.box, .8 * w / 1280, 1, g => D.draw(g, 0), { rim: 1 }); c.drawImage(s.img, x * w / 1280 - s.ox, y * w / 1280 - s.oy); });

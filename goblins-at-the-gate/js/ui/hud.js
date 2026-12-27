@@ -100,7 +100,7 @@
     }
     /* Keep the ring on the stage and the card beside it */
     place(now) {
-      const r = this.ring, v = this.v, R = ui.rem, [sx, sy] = v.toScreen(r.p.x, r.p.y - (r.p.tower ? 26 : 8)), rad = 5.7 * R, m = rad + 2.7 * R, x = clamp(sx, m, v.w - m), y = clamp(sy, m - .4 * R, v.h - m - .4 * R); if (!now && r.x === x && r.y === y) return; r.x = x; r.y = y; r.el.style.transform = `translate(${x}px,${y}px)`;
+      const r = this.ring, v = this.v, R = ui.rem, [sx, sy] = v.toScreen(r.p.x, r.p.y - (r.p.tower ? 40 : 8)), rad = 5.7 * R, m = rad + 2.7 * R, x = clamp(sx, m, v.w - m), y = clamp(sy, m - .4 * R, v.h - m - .4 * R); if (!now && r.x === x && r.y === y) return; r.x = x; r.y = y; r.el.style.transform = `translate(${x}px,${y}px)`;
       for (const k in this.corner) { const q = this.corner[k], x0 = q.offsetLeft, y0 = q.offsetTop; q.classList.toggle('dim', x + m > x0 && x - m < x0 + q.offsetWidth && y + m > y0 && y - m < y0 + q.offsetHeight); }
       if (r.info.hidden) return; const iw = r.info.offsetWidth, ih = r.info.offsetHeight, right = x + m + iw + .4 * R < v.w; r.info.style.transform = `translate(${right ? x + m : Math.max(.4 * R, x - m - iw)}px,${clamp(y - ih / 2, .6 * R, v.h - ih - .6 * R)}px)`;
     }
@@ -197,7 +197,7 @@
     /* What is under this spot? The nearest of hero, plots, enemies and soldiers wins. */
     pick(x, y, touch) {
       const b = this.b, u = b.hero, pad = touch ? 9 / this.v.S : 0; let best = null, bd = 1; const near = (o, dx, dy, rx, ry, w = 1) => { const d = Math.hypot(dx / (rx + pad), dy / (ry + pad)) * w; if (d < bd) { bd = d; best = o; } };
-      for (const p of b.plots) if (p.tower) near({ plot: p }, x - p.x, y - (p.y - 32), 36, 52, .8); else near({ plot: p }, x - p.x, y - (p.y - 6), 42, 27, .8); if (!u.dead) near({ unit: u }, x - u.x, y - (u.y - 26 - (u.fly ? LS.SKY : 0)), 21, 34, .8);
+      for (const p of b.plots) if (p.tower) near({ plot: p }, x - p.x, y - (p.y - 46), 44, 66, .8); else near({ plot: p }, x - p.x, y - (p.y - 8), 48, 32, .8); if (!u.dead) near({ unit: u }, x - u.x, y - (u.y - 26 - (u.fly ? LS.SKY : 0)), 21, 34, .8);
       for (const q of b.units) if (!q.hero && !q.dead) near({ unit: q }, x - q.x, y - (q.y - 20), 14, 24); for (const f of b.foes) if (!f.dead && !f.hidden) near({ foe: f }, x - f.x, y - (f.y - f.h * f.scale * .5 - (this.v.aloft(f) ? LS.SKY : 0)), f.big ? 38 : 17, f.h * f.scale * .5 + 6); return best;
     }
     tap(x, y, touch) {

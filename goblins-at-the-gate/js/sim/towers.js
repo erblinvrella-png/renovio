@@ -8,11 +8,12 @@
 
   /* Where shots leave each tower: [sideways, height], per crew member; levels 1-3, then the two masteries */
   const MUZZLE = {
-    archer: [[[0, 55]], [[-10, 62], [10, 61]], [[-10, 68], [10, 67]], [[2, 83]], [[-18, 65], [0, 63], [18, 65]]],
-    magic: [[[0, 92]], [[0, 104]], [[0, 117]], [[0, 102]], [[0, 102]]],
-    powder: [[[0, 44]], [[0, 53]], [[0, 62]], [[0, 56]], [[0, 64]]],
-    alch: [[[13, 45]], [[14, 53]], [[14, 60]], [[14, 61]], [[14, 61]]]
+    archer: [[[0, 75]], [[-13, 84], [13, 82]], [[-14, 92], [14, 91]], [[2, 107]], [[-23, 93], [0, 91], [23, 93]]],
+    magic: [[[0, 110]], [[0, 131]], [[0, 154]], [[0, 141]], [[0, 150]]],
+    powder: [[[0, 66]], [[0, 85]], [[0, 106]], [[0, 98]], [[0, 99]]],
+    alch: [[[18, 66]], [[20, 79]], [[20, 90]], [[20, 90]], [[20, 90]]]
   };
+  const BARREL = [30, 35, 42, 0, 40];                            // how long the barrel is that a cannon ball leaves through
   const muzzle = (t, i = 0) => { const q = MUZZLE[t.type][t.m ? 2 + t.m : t.lv - 1]; return q[i % q.length]; };
   LS.muzzle = muzzle;
 
@@ -90,7 +91,7 @@
   const FIRE = {
     archer(b, t) { if (t.cd > 0) return; const f = b.aim(t.x, t.y, t.r); if (!f) return; const s = t.s, i = t.lv > 1 ? t.n++ % 2 : 0, c = crit(b, s); t.cd = s.rate; swing(t, i, f); b.shoot(t, { kind: 'arrow', foe: f, crew: i, delay: LOOSE, dmg: b.roll(s.dmg) * (c ? 2 : 1), type: 'phys', crit: c }); },
     hawk(b, t, dt, sp) {
-      timed(t, 1, dt * sp, (q, r) => { let f = null; for (const g of b.near(t.x, t.y, t.r, g => g.d > 14)) if (!f || g.hp > f.hp) f = g; if (!f) return false; t.away = 1.5; const x = t.x - 24, z = 84; b.shots.push({ kind: 'hawk', foe: f, sx: x, sy: t.y, sz: z, tx: f.x, ty: f.y, tz: 20, x, y: t.y, z, t: 0, T: .75, arc: 34, dmg: q.v[r], type: 'true', tower: t, show: 1, wob: 0 }); b.emit('sfx', { k: 'falcon', x: t.x }); return true; });
+      timed(t, 1, dt * sp, (q, r) => { let f = null; for (const g of b.near(t.x, t.y, t.r, g => g.d > 14)) if (!f || g.hp > f.hp) f = g; if (!f) return false; t.away = 1.5; const x = t.x - 33, z = 106; b.shots.push({ kind: 'hawk', foe: f, sx: x, sy: t.y, sz: z, tx: f.x, ty: f.y, tz: 20, x, y: t.y, z, t: 0, T: .75, arc: 34, dmg: q.v[r], type: 'true', tower: t, show: 1, wob: 0 }); b.emit('sfx', { k: 'falcon', x: t.x }); return true; });
       if (t.cd > 0) return; const f = b.aim(t.x, t.y, t.r); if (!f) return; const s = t.s, c = crit(b, s), k = s.sk[0]; t.cd = s.rate; swing(t, 0, f); b.shoot(t, { kind: 'bolt', foe: f, delay: LOOSE, dmg: b.roll(s.dmg) * (c ? 2 : 1), type: 'phys', pierce: s.pierce, crit: c, mark: k ? k.v[k.r] : 0 });
     },
     volley(b, t, dt, sp) {
@@ -115,7 +116,7 @@
     rocket(b, t, dt, sp) {
       timed(t, 1, dt * sp, (q, r) => { const f = b.crowd(t.x, t.y, t.r, 74); if (!f) return false; swing(t, 0, f); b.shoot(t, { kind: 'big', foe: f, delay: .2, dmg: q.v[r], type: 'blast', splash: 78, air: true, slowT: .75, arc: 120 }); return true; });
       if (t.cd > 0) return; const s = t.s, c = b.near(t.x, t.y, t.r, f => f.d > 14); if (!c.length) return; t.cd = s.rate; t.n++; swing(t, 0, c[0]); const k = s.sk[0], n = s.salvo + (k && t.n % 3 === 0 ? k.v[k.r] : 0);
-      for (let i = 0; i < n; i++) { const f = c[Math.floor(b.rand() * Math.min(c.length, 9))]; b.shoot(t, { kind: 'rocket', foe: f, ox: (i % 5 - 2) * 9.3, delay: .2 + i * .1, dmg: b.roll(s.dmg), type: 'blast', splash: s.splash, air: true, slowT: .4, arc: 46 + (i * 37 % 30) }); }
+      for (let i = 0; i < n; i++) { const f = c[Math.floor(b.rand() * Math.min(c.length, 9))]; b.shoot(t, { kind: 'rocket', foe: f, ox: (i % 5 - 2) * 14.4, delay: .2 + i * .1, dmg: b.roll(s.dmg), type: 'blast', splash: s.splash, air: true, slowT: .4, arc: 46 + (i * 37 % 30) }); }
     },
     mortar(b, t) { if (t.cd > 0) return; const f = b.crowd(t.x, t.y, t.r, 50, false); if (!f) return; const s = t.s, [k, q] = s.sk; t.cd = s.rate; swing(t, 0, f); b.lob(t, { kind: 'pot', dmg: b.roll(s.dmg), type: 'blast', splash: s.splash, fire: { dps: s.burn, T: s.burnT + (k ? k.t[k.r] : 0), slow: k ? k.v[k.r] : 0 }, shards: q ? { n: q.n[q.r], dmg: q.v[q.r] } : null }, f, .2); },
     alch(b, t) {
@@ -140,7 +141,7 @@
     this.shots.push(Object.assign({ sx: t.x + ox, sy: t.y, sz: z, tx: f.x, ty: f.y, tz: o.low ? 2 : f.h * .5 + (f.fly ? SKY : 0), x: t.x + ox, y: t.y, z, t: 0, T: Math.max(.09, d / SPEED[o.kind]) + (o.slowT || 0), arc: ARC[o.kind] ? ARC[o.kind](d) : 4, tower: t.type ? t : null, hero: t.hero ? 1 : 0, wob: this.rand() * 6 }, o)); this.emit('sfx', { k: o.kind, x: t.x, d: o.delay || 0 });
   };
   B.lob = function (t, o, f, delay) {
-    const m = t.type ? muzzle(t) : [0, 30], d = Math.hypot(f.x - t.x, f.y - t.y), T = .5 + d / 430, q = this.lead(f, T + delay), gun = t.type === 'powder' ? 21 : 0, sx = t.x + m[0] * (t.type === 'alch' ? t.face : 1) + (gun ? t.face * Math.sin(t.tilt) * gun : 0), sz = m[1] + (gun ? (Math.cos(t.tilt) - .88) * gun : 0); // from the tip of the barrel
+    const m = t.type ? muzzle(t) : [0, 30], d = Math.hypot(f.x - t.x, f.y - t.y), T = .5 + d / 430, q = this.lead(f, T + delay), gun = t.type === 'powder' ? BARREL[t.m ? 2 + t.m : t.lv - 1] : 0, sx = t.x + m[0] * (t.type === 'alch' ? t.face : 1) + (gun ? t.face * Math.sin(t.tilt) * gun : 0), sz = m[1] + (gun ? (Math.cos(t.tilt) - .88) * gun : 0); // from the tip of the barrel
     this.shots.push(Object.assign({ sx, sy: t.y, sz, tx: q.x, ty: q.y, tz: 0, x: sx, y: t.y, z: sz, t: 0, T, arc: 62 + d * .22, delay, tower: t.type ? t : null, hero: t.hero ? 1 : 0, wob: 0 }, o)); this.emit('sfx', { k: o.kind === 'jug' ? 'flask' : 'lob', x: t.x, d: delay });
   };
   B.shotStep = function (s, dt) {

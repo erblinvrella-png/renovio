@@ -35,7 +35,7 @@ const shots = process.env.SHOTS, report = {};
   s = await S(); const cost = await ev(() => LS.towerOrder.map(t => LS.app.battle.price(t))); is('the purse is full', s.coins === purse, s.coins); is('first lesson', /stone ring/.test(s.hint), s.hint); await snap('start');
 
   // build all five kinds, by hand
-  const P = await ev(() => LS.app.battle.plots.map(q => [q.x, q.y])), high = i => [P[i][0], P[i][1] - 26];
+  const P = await ev(() => LS.app.battle.plots.map(q => [q.x, q.y])), high = i => [P[i][0], P[i][1] - 40];
   await at(...P[2]); s = await S(); is('ring opens on a plot', s.ring); await at(P[2][0], P[2][1] - 4); s = await S(); is('second press closes the ring', !s.ring);
   if (!touch) { await at(...P[2]); await wait(330); const r = await p.locator('.ring .opt >> nth=2').boundingBox(); await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await wait(160); is('pointing at a tower explains it', await ev(() => { const i = LS.app.hud.ring.info; return !i.hidden && /Magic/.test(i.textContent) && i.querySelectorAll('dd').length > 2; })); await p.keyboard.press('Escape'); await wait(80); s = await S(); is('Escape closes the ring', !s.ring); }
   await at(...P[2]); await opt(0); s = await S(); is('archers built', s.towers[2] && s.towers[2].type === 'archer', s.towers[2]); is('archers paid', s.coins === purse - cost[0], s.coins);

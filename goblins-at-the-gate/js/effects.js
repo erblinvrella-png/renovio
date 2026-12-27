@@ -81,7 +81,7 @@
         case 'shriek': this.waves(x, y - 20, e.r, '#ffffff', 7); this.word(x + 10, y - 66, 'SKREEE!', '#fff', 26, 1); break;
         case 'tune': this.waves(x, y, e.r, '#ffe9a8'); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; this.add({ k: 'note', x, y, z: 30, vx: Math.cos(a) * 130, vy: Math.sin(a) * 86, vz: 20, T: 1.1, col: ['#ffd84a', '#ff8f7a', '#8fe0c8'][i % 3] }); } break;
         case 'freeze': this.waves(x, y, e.r, '#c9efff'); this.burst('frost', x, y, e.r / 62, .8); this.bits(x, y, 20, BITS.giant, 16, 190); this.flare(x, y, 20, 130, '#9adfff', .5); this.bang(x, y - 90, 'ice', .7); break;
-        case 'hush': { const t = e.tower; if (e.by === 'ice') { this.burst('frost', t.x, t.y + 4, .62, .6); this.bits(t.x, t.y, 40, BITS.giant, 9, 90); } else for (let i = 0; i < 4; i++) this.add({ k: 'batty', x: t.x, y: t.y, z: rr(30, 80), vx: rr(-60, 60), vz: rr(-10, 30), T: .6, s: .6 }); break; }
+        case 'hush': { const t = e.tower; if (e.by === 'ice') { this.burst('frost', t.x, t.y + 4, .8, .6); this.bits(t.x, t.y, 40, BITS.giant, 9, 90); } else for (let i = 0; i < 4; i++) this.add({ k: 'batty', x: t.x, y: t.y, z: rr(40, 110), vx: rr(-60, 60), vz: rr(-10, 30), T: .6, s: .6 }); break; }
         case 'heal': this.add({ k: 'mote', x: e.from[0], y: e.from[1], x2: x, y2: y, T: .4, col: '#9cff6a' }); this.word(x, y, '+', '#9cff6a', 20, .8); break;
         case 'mend': for (let i = 0; i < 4; i++) this.add({ k: 'text', x: x + rr(-12, 12), y: y - rr(4, 30), vz: 34, T: rr(.5, .9), str: '+', col: '#b6ff7a', s: 19 }); break;
         case 'aura': { const u = e.unit, col = e.kind === 'forge' ? '#ffa23c' : '#ffe27a'; this.waves(u.x, u.y, e.r, col, 8); this.flare(u.x, u.y, 24, 110, col, .5); this.burst('gold', u.x, u.y, 1.2, .4, 30); break; }
@@ -93,9 +93,9 @@
         case 'dig': this.burst('earth', x, y, 1, .45); this.bits(x, y, 4, ['#8a5a34', '#6b4426', '#b98350'], 8, 80); break;
         case 'rumble': this.quake(3); this.burst('dust', x, y, 1.2, .45); break;
         case 'steam': for (let i = 0; i < 14; i++) this.add({ k: 'puff', x: x + rr(-24, 24), y, z: rr(40, 90), vz: rr(40, 90), vx: rr(-30, 30), T: rr(.7, 1.3), s: rr(9, 16), col: '#ffffff' }); this.word(x, y - 116, 'Overheated!', '#ffb52e', 18, 1.6); break;
-        case 'build': this.burst('dust', e.tower.x, e.tower.y, 1.2, .5); break;
-        case 'upgrade': { const t = e.tower; if (e.how === 'skill') { this.burst('gold', t.x, t.y, 1.4, .5, 44); this.stars(t.x, t.y, 20, 8, '#ffe27a', 26); } else { this.burst('dust', t.x, t.y, 1.35, .5); this.ring(t.x, t.y, 56, '#ffe27a', .5, 6); this.stars(t.x, t.y, 10, 12, '#ffe27a', 28); this.flare(t.x, t.y, 40, 80, '#ffe27a', .4); } break; }
-        case 'sell': this.burst('dust', x, y, 1.4, .5); this.bits(x, y, 20, ['#a86f38', '#aab0b4', '#7a4b23'], 12, 110); this.add({ k: 'coin', x, y, z: 40, vz: 46, g: 50, T: 1.2, str: '+' + e.n }); break;
+        case 'build': this.burst('dust', e.tower.x, e.tower.y, 1.5, .5); break;
+        case 'upgrade': { const t = e.tower; if (e.how === 'skill') { this.burst('gold', t.x, t.y, 1.8, .5, 60); this.stars(t.x, t.y, 30, 10, '#ffe27a', 34); } else { this.burst('dust', t.x, t.y, 1.75, .5); this.ring(t.x, t.y, 70, '#ffe27a', .5, 7); this.stars(t.x, t.y, 14, 14, '#ffe27a', 36); this.flare(t.x, t.y, 56, 104, '#ffe27a', .4); } break; }
+        case 'sell': this.burst('dust', x, y, 1.8, .5); this.bits(x, y, 34, ['#a86f38', '#aab0b4', '#7a4b23'], 12, 110); this.add({ k: 'coin', x, y, z: 40, vz: 46, g: 50, T: 1.2, str: '+' + e.n }); break;
         case 'flag': case 'order': this.ring(x, y, 22, '#ffe27a', .45, 4); this.mark = { x, y, t: 0, k: e.t }; break;
         case 'call': if (!e.fire) for (const u of b.units) if (u.kind === 'militia' && u.life > 19.9) u.seen = this.t; break;
         case 'leak': { const f = e.foe, g = b.map.goal; this.jolt = 1; this.quake(4); this.add({ k: 'enter', x: f.x, y: f.y, z: f.fly && !(f.hen > 0) ? SKY : 0, T: .45, spr: this.foeSprite(f), face: f.face, sc: f.scale, gx: g[0], gy: g[1] }); this.word(g[0] + rr(-26, 26), g[1] - 120, '\u2212' + e.n, '#ff6a52', 30, 1.4); for (let i = 0; i < Math.min(6, e.n + 1); i++) this.add({ k: 'heart', x: g[0] + rr(-22, 22), y: g[1], z: 60, vx: rr(-90, 90), vz: rr(130, 230), g: 420, T: 1.1, vr: rr(-4, 4) }); break; }

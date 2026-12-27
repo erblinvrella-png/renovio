@@ -32,7 +32,7 @@
     async go(name, arg, then) {
       if (this.busy) return; this.busy = true; const battle = name === 'battle'; $('act').replaceChildren(...battle ? [h('small', arg === LS.levels.length - 1 ? 'The last battle' : 'Level ' + (arg + 1)), h('b', LS.maps[arg].name)] : []);
       audio.sfx('gate'); this.gate.classList.add('shut'); await wait(this.view.calm ? 200 : 560);
-      try { ui.closeAll(); this.enter(name, arg); if (then) then(); await frame(); await frame(); if (battle) await wait(this.view.calm ? 300 : 700); } finally { audio.sfx('gate'); this.gate.classList.remove('shut'); this.last = performance.now(); this.busy = false; }
+      try { ui.closeAll(); this.enter(name, arg); if (then) then(); this.view.rush = battle; await frame(); await frame(); if (battle) await wait(this.view.calm ? 300 : 700); } finally { this.view.rush = false; audio.sfx('gate'); this.gate.classList.remove('shut'); this.last = performance.now(); this.busy = false; }
     }
     /* What the hero has learned so far is kept, however the battle ends: won, lost, left or closed */
     settle() {

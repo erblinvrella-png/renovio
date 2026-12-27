@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const { TAU, clamp, lerp, ease, TILT } = LS.util, A = LS.paint, { INK, alpha, cutout, canvas } = A, W = LS.board.W, SKY = LS.SKY;
-  const TU = .62, CREW = .42, GATE = .7, BUILD = .7, LET = .52, GIVE = { archer: .05, sword: 0, magic: .045, powder: .1, alch: .065 };              // sizes of towers, their crew and the castle; seconds a scaffold stands; when a shot leaves; how far a tower gives
+  const { TU, CREW } = LS, GATE = .84, BUILD = .7, LET = .52, GIVE = { archer: .05, sword: 0, magic: .045, powder: .1, alch: .065 };              // sizes of towers, their crew and the castle; seconds a scaffold stands; when a shot leaves; how far a tower gives
   const R = Math.random, rr = (a, b) => a + (b - a) * R(), FRAMES = LS.rig.FRAMES;
   const SETS = { hero: 'heroArt', foe: 'foeArt', troop: 'troopArt', crew: 'troopArt' };
   const BARS = { foe: ['#e8351f', '#ff8a6a'], ally: ['#62cf2a', '#b4f57a'], hero: ['#3fb8f0', '#a8e6ff'] };
@@ -31,7 +31,10 @@
       // draw the figures of this battle ahead of time, a few on every frame, so nothing stutters when they first appear
       this.warm = []; const queue = (set, id, list) => { const a = LS[SETS[set]][id]; for (const n of list) for (let i = 0; i < this.frames(a, n); i++) this.warm.push([set, id, n, i]); };
       this.queue = queue; if (b.hero) this.dress(b.hero); const types = [...new Set(b.level.waves.flatMap(w => w.map(g => g.type)))]; for (const k of types) queue('foe', k, ['walk', 'hurt', 'attack']); for (const k of types) if (LS.foes[k].boss || LS.foeMind[k]) queue('foe', k, ['special']); queue('troop', 'militia', ['walk', 'attack', 'idle', 'hurt']);
+      const first = this.warm; this.warm = []; this.readyTower('site', 1, 0); for (const k of LS.towerOrder) this.readyTower(k, 1, 0); this.warm = this.warm.concat(first);
     }
+    /* The sprites of a tower that may be built next */
+    readyTower(type, l, m) { for (const [key, box, draw, rim] of LS.towerSprites(type, l, m)) this.warm.push(() => this.still(key, box, TU, draw, rim)); const D = LS.towerArt[type]; for (const id of new Set((D.crew ? D.crew(l, m) : []).map(w => w.art))) for (const n of ['idle', 'attack']) for (let i = 0; i < FRAMES[n]; i++) this.warm.push(['crew', id, n, i]); if (type === 'sword') this.queue('troop', m === 1 ? 'guard' : m === 2 ? 'great' : 'sword' + l, ['idle', 'walk', 'attack', 'hurt']); }
     /* Everything one hero can do, in the clothes it wears now */
     dress(u) { for (const k of [...this.cache.keys()]) if (k.startsWith('hero.') && !k.startsWith('hero.' + u.look + '.')) this.cache.delete(k); this.queue('hero', u.look, ['idle', 'walk', 'attack', 'special', 'hurt', ...(u.up[2] ? ['own'] : []), 'fidget']); if (u.id0 === 'alder' && u.up[2]) this.queue('troop', 'sapling', ['idle', 'attack', 'walk']); }
     /* Paint the board as sharp as this screen needs; again later if the window has grown */
@@ -74,7 +77,7 @@
 
     /* ---- One frame ---- */
     draw(dt, ui = {}) {
-      const c = this.c, b = this.b; if (!b || !this.board) return; this.dt = dt; this.t += dt; if (!(b.clock > 0)) this.ft += dt; const t0 = performance.now(); while (this.warm.length && performance.now() - t0 < 3) this.sprite(...this.warm.shift());
+      const c = this.c, b = this.b; if (!b || !this.board) return; this.dt = dt; this.t += dt; if (!(b.clock > 0)) this.ft += dt; const t0 = performance.now(); while (this.warm.length && performance.now() - t0 < (this.rush ? 34 : 3)) { const q = this.warm.shift(); typeof q === 'function' ? q() : this.sprite(...q); }
       this.shake = Math.max(0, this.shake - dt * 22); this.jolt = Math.max(0, this.jolt - dt * 2.4); const S = this.S * this.dpr, qx = this.shake ? (R() - .5) * this.shake : 0, qy = this.shake ? (R() - .5) * this.shake : 0;
       c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = this.board.biome.base; c.fillRect(0, 0, this.cv.width, this.cv.height); c.setTransform(S, 0, 0, S, this.cv.width / 2 - (this.cam.x + qx) * S, this.cv.height / 2 - (this.cam.y + qy) * S);
       c.drawImage(this.board.img, W.x0, W.y0, W.w, W.h); this.ground(dt, ui);
@@ -86,7 +89,7 @@
       for (const u of b.units) if (!u.dead && !(u.dark > 0)) { this.shade(u.x, u.y + 1, (u.hero ? 17 : 12) * (u.z ? 1 - Math.min(.5, u.z / 130) : 1), u.fly ? .24 : .3); (u.fly ? air : list).push([u.y + (u.hero ? .5 : 0), () => this.unit(u, dt)]); }
       for (const q of this.fx) if (q.k === 'corpse') list.push([q.y, () => this.corpse(q)]); for (const q of this.pets) { this.pet(q, dt); if (q.away < 1) list.push([q.y, () => this.drawPet(q)]); }
       list.push([b.map.goal[1], () => this.gate()]); list.sort((p, q) => p[0] - q[0]); for (const q of list) q[1]();
-      air.sort((p, q) => p[0] - q[0]); for (const q of air) q[1]();
+      this.behind(); air.sort((p, q) => p[0] - q[0]); for (const q of air) q[1]();
       for (const p of b.plots) if (p.tower && p.tower.beam && !(p.tower.stop > 0)) this.beam(p.tower);
       for (const s of b.shots) this.shot(s, dt); for (const z of b.zones) if (z.kind === 'cloud') this.stormCloud(z);
       this.particles(dt); for (const l of this.board.lights) this.shine(l.x, l.y, l.r * (1 + Math.sin(this.t * 7 + l.x) * .06 + Math.sin(this.t * 17 + l.y) * .03), l.c, l.a * .7);
@@ -138,13 +141,20 @@
     }
 
     /* ---- Towers ---- */
-    plot(p, ui) { const D = LS.towerArt.plot, on = ui.hover === p || (ui.sel && ui.sel.plot === p), s = this.still('plot', D.box, TU, g => D.base(g, 1, 0)); if (on || ui.nudge) this.shine(p.x, p.y - 6, 58, '#ffe27a', on ? .6 : .34 + Math.sin(this.t * 4) * .2); this.put(s, p.x, p.y - (ui.nudge && !on ? Math.abs(Math.sin(this.t * 3 + p.i)) * 3 : 0), on ? { flash: .2 } : undefined); }
+    plot(p, ui) { const D = LS.towerArt.plot, on = ui.hover === p || (ui.sel && ui.sel.plot === p), s = this.still('plot', D.box, TU, g => D.base(g, 1, 0)); if (on || ui.nudge) this.shine(p.x, p.y - 6, 74, '#ffe27a', on ? .6 : .34 + Math.sin(this.t * 4) * .2); this.put(s, p.x, p.y - (ui.nudge && !on ? Math.abs(Math.sin(this.t * 3 + p.i)) * 3 : 0), on ? { flash: .2 } : undefined); }
+    /* Towers are tall. Whoever is behind one still shimmers through, so nobody gets lost there. */
+    behind() {
+      const b = this.b, list = []; for (const p of b.plots) if (p.tower) list.push(p.tower); if (!list.length) return;
+      for (const q of b.foes.concat(b.units)) { if (q.dead || !q.ghost || q.hidden || q.dark > 0) continue; let k = 0; for (const t of list) if (q.y < t.y && q.y > t.y - this.loft(t)) k = Math.max(k, clamp((56 - Math.abs(q.x - t.x)) / 18, 0, 1)); if (k > .02) { const [s, x, y, o] = q.ghost; this.put(s, x, y, { ...o, a: (o.a ?? 1) * k * .5 }); } }
+    }
+    loft(t) { return t.type === 'sword' ? [84, 108, 124, 124, 112][t.m ? 2 + t.m : t.lv - 1] : LS.muzzle(t)[1] + 20; }
     /* What only the picture needs to know about a tower */
     life(t) { return t.v || (t.v = { t: R() * 9, aim: .5, door: 0 }); }
     tower(t, dt) {
-      const c = this.c, b = this.b, v = this.life(t), age = b.time - t.born, held = t.stop > 0, x = t.x, y = t.y; if (!held && !(b.clock > 0)) v.t += dt * (t.hasteT > 0 ? 1.7 : 1); v.aim += (t.tilt - v.aim) * Math.min(1, dt * 10); v.door = Math.max(0, v.door - dt);
-      if (t.fresh && age < BUILD) { LS.towerDraw(this.kit, TU, x, y, 'site', 1, 0, { t: v.t, kick: 0, open: 0, load: 1, face: 1, aim: .5 }); if (R() < dt * 9) this.burst('dust', x + rr(-20, 20), y + rr(-4, 8), .5, .35, rr(0, 26)); if (R() < dt * 14) this.bits(x + rr(-16, 16), y, rr(10, 40), ['#cf9a55', '#a86f38', '#aab0b4'], 1, 70); this.bar(x, y - 74, age / BUILD, 36, 'ally'); return; }
-      const q = age - (t.fresh ? BUILD : 0), pop = q < .36 ? ease.back(clamp(q / .36, 0, 1)) : 1, solo = t.type !== 'sword'; if (t.fresh && !v.done) { v.done = true; this.burst('dust', x, y, 1.35, .5); this.ring(x, y, 54, '#fff3d8', .4, 5); }
+      const c = this.c, b = this.b, v = this.life(t), stage = t.lv + t.m * 3; if (v.stage !== stage) { v.stage = stage; if (!t.m) for (const m of t.lv < 3 ? [0] : [1, 2]) this.readyTower(t.type, Math.min(3, t.lv + 1), m); }
+      const age = b.time - t.born, held = t.stop > 0, x = t.x, y = t.y; if (!held && !(b.clock > 0)) v.t += dt * (t.hasteT > 0 ? 1.7 : 1); v.aim += (t.tilt - v.aim) * Math.min(1, dt * 10); v.door = Math.max(0, v.door - dt);
+      if (t.fresh && age < BUILD) { LS.towerDraw(this.kit, TU, x, y, 'site', 1, 0, { t: v.t, kick: 0, open: 0, load: 1, face: 1, aim: .5 }); if (R() < dt * 9) this.burst('dust', x + rr(-28, 28), y + rr(-4, 10), .6, .35, rr(0, 40)); if (R() < dt * 14) this.bits(x + rr(-24, 24), y, rr(10, 60), ['#cf9a55', '#a86f38', '#aab0b4'], 1, 70); this.bar(x, y - 112, age / BUILD, 44, 'ally'); return; }
+      const q = age - (t.fresh ? BUILD : 0), pop = q < .36 ? ease.back(clamp(q / .36, 0, 1)) : 1, solo = t.type !== 'sword'; if (t.fresh && !v.done) { v.done = true; this.burst('dust', x, y, 1.75, .5); this.ring(x, y, 68, '#fff3d8', .4, 6); }
       const give = (p, a) => p > 0 && p < 1 ? -Math.sin(p * TAU) * (1 - p) * a : 0, j = give(1 - clamp(t.kick, 0, 1), GIVE[t.type]) + give(1 - v.door / .75, .05); // the whole tower gives a little when it fires, or when its door flies open
       c.save(); if (pop !== 1 || j) { c.translate(x, y); c.scale(lerp(1.2, 1, pop) * (1 - j * .6), lerp(.62, 1, pop) * (1 + j)); c.translate(-x, -y); } this.veil = held ? (t.stopBy === 'ice' ? '#bfeaff' : '#3a2a55') : null;
       LS.towerDraw(this.kit, TU, x, y, t.type, t.lv, t.m, {
@@ -152,11 +162,11 @@
         crew: (w, i, n) => { const a = n === 1 ? Math.max(t.act[0], t.act[1]) : t.act[i]; if (!solo || !(a >= 0) || held) return { anim: 'idle', i: Math.floor(v.t * 7 + i * 3.3) % 12, y: held ? 0 : -Math.abs(Math.sin(v.t * 2.3 + i * 2.1)) * 1.6 };
           const w1 = Math.min(1, a / LET), w2 = clamp((a - LET) / (1 - LET), 0, 1), up = Math.sin(w2 * Math.PI) * (1 - w2 * .4); return { anim: 'attack', i: Math.min(FRAMES.attack - 1, Math.floor(a * FRAMES.attack)), x: w2 > 0 ? up * 3.4 : -w1 * 2.6, y: w2 > 0 ? -up * 8.5 : w1 * 2.4, r: w2 > 0 ? up * .13 : -w1 * .07, sy: w2 > 0 ? 1 + up * .05 : 1 - w1 * .06 }; }
       }); this.veil = null; c.restore();
-      if (t.hasteT > 0) { this.shine(x, y - 34, 54, '#ff9a3c', .3 + Math.sin(this.t * 9) * .08); if (R() < dt * 9) this.add({ k: 'spark', x: x + rr(-22, 22), y, z: rr(10, 60), vz: rr(40, 90), T: .5, col: '#ffb24a' }); } else if (t.light > 0 && R() < dt * 3) this.add({ k: 'star', x: x + rr(-22, 22), y, z: rr(4, 50), vz: 26, T: .8, s: rr(2, 4), vr: 3, col: '#cfe0ff' });
-      if (held && t.stopBy === 'ice') { const s = this.art('shotArt', 'ice', 0); this.put(s, x - 25, y + 9); this.put(s, x + 27, y + 11, { flip: true, sx: .84 }); } else if (held) for (let i = 0; i < 4; i++) { const p = this.t * 2.8 + i * 1.6, s = this.sprite('foe', 'bat', 'walk', Math.floor(this.t * 20 + i * 3) % 12); this.put(s, x + Math.cos(p) * 34, y - 56 + Math.sin(p) * 15, { flip: Math.sin(p) > 0, sx: .62 }); }
+      if (t.hasteT > 0) { this.shine(x, y - 48, 76, '#ff9a3c', .3 + Math.sin(this.t * 9) * .08); if (R() < dt * 9) this.add({ k: 'spark', x: x + rr(-30, 30), y, z: rr(10, 80), vz: rr(40, 90), T: .5, col: '#ffb24a' }); } else if (t.light > 0 && R() < dt * 3) this.add({ k: 'star', x: x + rr(-30, 30), y, z: rr(4, 70), vz: 26, T: .8, s: rr(2, 4), vr: 3, col: '#cfe0ff' });
+      if (held && t.stopBy === 'ice') { const s = this.art('shotArt', 'ice', 0); this.put(s, x - 34, y + 11, { sx: 1.3 }); this.put(s, x + 36, y + 13, { flip: true, sx: 1.1 }); } else if (held) for (let i = 0; i < 4; i++) { const p = this.t * 2.8 + i * 1.6, s = this.sprite('foe', 'bat', 'walk', Math.floor(this.t * 20 + i * 3) % 12); this.put(s, x + Math.cos(p) * 46, y - 76 + Math.sin(p) * 20, { flip: Math.sin(p) > 0, sx: .62 }); }
     }
     beam(t) {
-      const c = this.c, f = t.beam; if (!f || f.dead) return; const x0 = t.x, y0 = t.y - 101, x1 = f.x, y1 = f.y - f.h * .5 - (this.aloft(f) ? SKY : 0), k = .4 + t.ramp * .6, dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L; c.save(); c.lineCap = 'round';
+      const c = this.c, f = t.beam; if (!f || f.dead) return; const x0 = t.x, y0 = t.y - LS.muzzle(t)[1], x1 = f.x, y1 = f.y - f.h * .5 - (this.aloft(f) ? SKY : 0), k = .4 + t.ramp * .6, dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L; c.save(); c.lineCap = 'round';
       for (const [w, col, a] of [[16 * k, '#6a35d6', .55], [10 * k, '#b48cff', .9], [4 * k, '#ffffff', 1]]) { c.strokeStyle = col; c.globalAlpha = a; c.lineWidth = w; c.beginPath(); for (let i = 0; i <= 16; i++) { const p = i / 16, s = Math.sin(p * 12 - this.t * 22) * 3 * Math.sin(p * Math.PI), x = x0 + dx * p + nx * s, y = y0 + dy * p + ny * s; i ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); } c.restore();
       this.shine(x1, y1, 26 + 24 * t.ramp, '#b48cff', .9); this.shine(x0, y0, 24, '#d9c4ff', .9); if (R() < this.dt * 20) this.sparks(x1, y1, 0, 1, '#e9ddff', 140); if (R() < this.dt * 6) this.burst('magic', x1 + rr(-8, 8), y1 + rr(-8, 8), .5, .24);
     }
@@ -175,7 +185,7 @@
       if (this.b.clock > 0) { o.tint = '#e6d8b0'; o.ta = .45; } else if (f.froze > 0) { o.tint = '#a9e2ff'; o.ta = .62; } else if (f.markT > 0) { o.tint = '#ff5a3a'; o.ta = .16 + Math.sin(this.t * 10) * .08; } else if (f.slows.wet && f.slows.wet.t > 0) { o.tint = '#8fc8ff'; o.ta = .3; } else if (f.acid.size) { o.tint = '#6fd02a'; o.ta = .3; } else if (f.poison) { o.tint = '#c46ae0'; o.ta = .26; }
       if (f.hasteT > 0) { this.shine(f.x, y - f.h * .4, f.h * .8, '#ff7a3a', .34); if (R() < dt * 6) this.add({ k: 'text', x: f.x + rr(-10, 10), y: y - f.h * .5, vz: 40, T: .5, str: '\u00bb', col: '#ffb27a', s: 15 }); }
       if (f.rising > 0) { const k = f.rising / 3; o.r = -ease.inOut(clamp(k * 1.6 - .3, 0, 1)) * 1.45; if (R() < dt * 40) this.add({ k: 'flame', x: f.x + rr(-34, 34), y: f.y + rr(-4, 8), vz: rr(30, 80), T: .6, s: rr(8, 15) }); this.shine(f.x, f.y - 30, 120, '#ff8a2c', .5 * (1 - k)); }
-      if (sink > 0) { c.save(); c.beginPath(); c.rect(f.x - 90, f.y - 160, 180, 163); c.clip(); this.put(s, x, y + sink * 52, o); c.restore(); this.put(this.art('shotArt', 'mound', Math.floor(this.t * 12) % 4), f.x, f.y + 4, { sx: sink }); } else this.put(s, x, y, o);
+      if (sink > 0) { c.save(); c.beginPath(); c.rect(f.x - 90, f.y - 160, 180, 163); c.clip(); this.put(s, x, y + sink * 52, o); c.restore(); this.put(this.art('shotArt', 'mound', Math.floor(this.t * 12) % 4), f.x, f.y + 4, { sx: sink }); f.ghost = null; } else { this.put(s, x, y, o); f.ghost = fly ? null : [s, x, y, o]; }
       if (f.froze > 0 && !fly) { const q = this.art('shotArt', 'ice', 0), k = Math.min(1, f.froze * 5) * f.scale; this.put(q, f.x - (f.big ? 24 : 11), f.y + 5, { sx: .62 * k }); this.put(q, f.x + (f.big ? 26 : 12), f.y + 6, { flip: true, sx: .52 * k }); }
       if (f.roots > 0) { if (!f.rootT) f.rootT = this.t; this.put(this.art('shotArt', 'roots', 0), f.x, f.y + 5, { sx: f.scale * (f.big ? 1.35 : .82), sy: f.scale * (f.big ? 1.25 : .82) * ease.back(clamp((this.t - f.rootT) * 4, 0, 1)) * Math.min(1, f.roots * 5) }); } else f.rootT = 0;
       const top = y - (f.hen > 0 ? 30 : f.h * f.scale), up = fly ? SKY : 0;
@@ -192,7 +202,7 @@
       const o = { flip: w < 0, sx: (1 + hit * .7 - fast) * lerp(.7, 1, grow) * Math.max(.16, Math.abs(w)), sy: (1 - hit * .7 + fast) * grow, flash: hit * .8 }, lift = drop + (u.z || 0) + (u.fly ? SKY + Math.sin(this.t * 2.6) * 4 : 0) + (won ? Math.abs(Math.sin(this.t * 6 + own)) * 7 : 0);
       if (u.iced > 0) { u.iced -= dt; o.tint = '#a9dcf5'; o.ta = .6; } if (u.stun > 0 && u.fallen > 0) { u.fallen -= dt; o.r = -Math.min(1, u.fallen * 4) * 1.4; } if (!tree && u.life !== undefined && u.life < 2) o.a = .55 + Math.sin(this.t * 16) * .35; if (u.fury > 0) this.shine(u.x, u.y - 20, 34, '#ff9a3c', .5);
       if (u.leap && R() < dt * 46) this.add({ k: 'puff', x: u.x + rr(-8, 8), y: u.y, z: (u.z || 0) + rr(6, 30), T: .34, s: rr(4, 7), col: '#fff6dc' }); if (u.moving && !u.fly && u.speed > 88 && R() < dt * 5) this.add({ k: 'puff', x: u.x - u.face * 10, y: u.y, z: 2, vx: -u.face * 24, vz: 12, T: .36, s: 4.4, col: '#efdcb0' });
-      this.put(s, u.x - u.face * hit * 16, u.y - lift, o); if (u.stun > 0) { const top = o.r ? u.y - 16 : this.head(u) + 2; for (let i = 0; i < 3; i++) { const p = this.t * 5 + i * TAU / 3; this.tinyStar(u.x + Math.cos(p) * 11, top + Math.sin(p) * 3.6, 4.4, '#ffe27a'); } }
+      this.put(s, u.x - u.face * hit * 16, u.y - lift, o); u.ghost = u.fly ? null : [s, u.x - u.face * hit * 16, u.y - lift, o]; if (u.stun > 0) { const top = o.r ? u.y - 16 : this.head(u) + 2; for (let i = 0; i < 3; i++) { const p = this.t * 5 + i * TAU / 3; this.tinyStar(u.x + Math.cos(p) * 11, top + Math.sin(p) * 3.6, 4.4, '#ffe27a'); } }
       if (u.id0 === 'barley' && R() < dt * 3) this.add({ k: 'text', x: u.x + rr(-60, 60), y: u.y + rr(-30, 30), vz: 22, T: .8, str: '+', col: '#b6ff7a', s: 15 }); else if (u.id0 === 'isolde' && R() < dt * 5) this.add({ k: 'spark', x: u.x + rr(-14, 14), y: u.y, z: rr(20, 60), vz: rr(20, 50), T: .5, col: '#ffb24a' });
     }
     bar(x, y, k, w, kind, f) {
