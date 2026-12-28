@@ -200,10 +200,11 @@
       for (const p of b.plots) if (p.tower) near({ plot: p }, x - p.x, y - (p.y - 46), 44, 66, .8); else near({ plot: p }, x - p.x, y - (p.y - 8), 48, 32, .8); if (!u.dead) near({ unit: u }, x - u.x, y - (u.y - 26 - (u.fly ? LS.SKY : 0)), 21, 34, .8);
       for (const q of b.units) if (!q.hero && !q.dead) near({ unit: q }, x - q.x, y - (q.y - 20), 14, 24); for (const f of b.foes) if (!f.dead && !f.hidden) near({ foe: f }, x - f.x, y - (f.y - f.h * f.scale * .5 - (this.v.aloft(f) ? LS.SKY : 0)), f.big ? 38 : 17, f.h * f.scale * .5 + 6); return best;
     }
+    /* A press on the board. A tower that is shut wants help first. */
     tap(x, y, touch) {
       const q = this.pick(x, y, touch), b = this.b; this.peek(null);
       if (this.heroSel) { if (q && q.unit && q.unit.hero) { this.heroSel = false; this.sel = null; this.say(null); return; } if (q && q.plot) { this.say(null); if (!b.tear(q.plot.i)) this.open(q.plot); return; } if (b.moveHero(x, y)) sfx('tap'); this.heroSel = false; this.sel = null; this.say(null); return; }
-      if (q && q.plot) { if (b.tear(q.plot.i)) return; if (this.sel && this.sel.plot === q.plot) this.close(); else this.open(q.plot); return; } // a tower that is shut wants help first if (q && q.unit && q.unit.hero) { this.pickHero(); return; }
+      if (q && q.plot) { if (b.tear(q.plot.i)) return; if (this.sel && this.sel.plot === q.plot) this.close(); else this.open(q.plot); return; } if (q && q.unit && q.unit.hero) { this.pickHero(); return; }
       if (q) { const same = this.sel && (this.sel.foe || this.sel.unit) === (q.foe || q.unit); this.close(); if (!same) { this.sel = q; sfx('tap'); } return; }
       if (this.ring || this.sel) { this.close(); sfx('page'); return; } const pet = this.v.poke(x, y); if (pet) sfx(pet);
     }
