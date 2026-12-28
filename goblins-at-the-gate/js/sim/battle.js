@@ -26,8 +26,11 @@
     /* ---- Clock ---- */
     update(dt) {
       this.acc = Math.min(this.acc + dt, .25);
-      while (this.acc >= STEP) { this.acc -= STEP; this.step(STEP); }
+      while (this.acc >= STEP) { this.acc -= STEP; if (this.acc < STEP) this.remember(); this.step(STEP); }
+      this.between = this.acc / STEP;
     }
+    /* Where everybody was one step ago. A picture is drawn between that and now, so nobody jerks on a screen that is faster or slower than this. */
+    remember() { for (const l of [this.foes, this.units, this.shots]) for (const q of l) { q.px = q.x; q.py = q.y; q.pz = q.z || 0; } }
     step(dt) {
       if (this.state === 'won' || this.state === 'lost') return;
       this.time += dt;
@@ -185,7 +188,7 @@
       if (f && (f.dead || f.hidden || f.free || f.back > 0 || gdist(u.home[0], u.home[1], f.x, f.y) > reach)) { this.release(u); f = null; }
       if (!f || (u.atk < 0 && f.blockers[0] !== u)) { const g = this.seek(u, f); if (g && g !== f) { this.release(u); u.foe = f = g; g.blockers.push(u); } }
       if (f) {
-        const i = f.blockers.indexOf(u), lead = f.blockers[0], side = i <= 0 ? (u.x >= f.x ? 1 : -1) : (lead.x >= f.x ? 1 : -1), w = f.wide * f.scale, s = [[side * w, 1], [side * (w - 5), 15], [side * (w - 5), -13], [-side * w, 3], [-side * (w - 5), 16]][Math.min(4, Math.max(0, i))];
+        const i = f.blockers.indexOf(u), lead = f.blockers[0], side = i <= 0 ? (u.x >= f.x ? 1 : -1) : (lead.x >= f.x ? 1 : -1), w = f.wide * f.scale + (u.hero ? 12 : 6), s = [[side * w, 1], [side * (w - 5), 15], [side * (w - 5), -13], [-side * w, 3], [-side * (w - 5), 16]][Math.min(4, Math.max(0, i))];
         const there = this.walk(u, f.x + s[0], f.y + s[1], u.speed * 1.25, dt); if (there || Math.hypot(u.x - f.x, u.y - f.y) < w + 6) { u.moving = false; u.face = f.x >= u.x ? 1 : -1; this.unitSwing(u, f, dt); } return;
       }
       if (u.range) { const g = this.aim(u.x, u.y, u.range, true); if (g && !(u.atk < 0 && Math.hypot(u.home[0] - u.x, u.home[1] - u.y) > 14)) { u.moving = false; u.face = g.x >= u.x ? 1 : -1; this.unitSwing(u, g, dt, true); return; } }

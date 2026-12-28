@@ -119,7 +119,7 @@
       this.keepPace(real); // before the drawing: a new size wipes the canvas
       if (this.name === 'battle') {
         if (this.paused) { if (!this.still) { this.view.draw(0, this.hud.view()); this.still = true; } return; }
-        const b = this.battle, v = this.view; if (this.speech) { v.direct(dt); this.speech.tick(dt); v.draw(dt, this.speech ? {} : this.hud.view()); return; } if (this.due && !this.busy && !ui.stack.length) this.cue(dt); let d = dt * this.speed; if (v.pause > 0) { v.pause -= dt; d *= .05; } else if (v.linger > 0) { v.linger -= dt; d *= .38; } b.update(d); for (let i = 0; i < b.events.length; i++) this.hear(b.events[i]); b.events.length = 0; this.hud.tick(dt); this.view.draw(d, this.hud.view());
+        const b = this.battle, v = this.view; if (this.speech) { v.direct(dt); this.speech.tick(dt); v.draw(dt, this.speech ? {} : this.hud.view()); return; } if (this.due && !this.busy && !ui.stack.length) this.cue(dt); let d = dt * this.speed; if (v.pause > 0) { v.pause -= dt; d *= .05; } else if (v.linger > 0) { v.linger -= dt; d *= .38; } b.update(d); for (let i = 0; i < b.events.length; i++) this.hear(b.events[i]); b.events.length = 0; v.drift(dt); this.hud.tick(dt); v.draw(d, this.hud.view());
       } else if (this.name === 'tale') { /* its pictures draw themselves */ } else if (this.name === 'map') (this.at < LS.upper ? this.kingdom : this.below).draw(dt, this.at); else this.titleScene.draw(dt);
     }
   }

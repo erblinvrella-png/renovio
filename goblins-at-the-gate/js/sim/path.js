@@ -60,6 +60,11 @@
       const d = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y);
       if (d < STEP * G * 1.45) { nodes[i].n.push([j, d]); nodes[j].n.push([i, d]); }
     }
+    // two roads that only come close to each other: one can cross over where the gap is smallest
+    for (;;) {
+      const mark = new Int32Array(nodes.length).fill(-1); let k = 0; for (let s = 0; s < nodes.length; s++) { if (mark[s] >= 0) continue; const st = [s]; mark[s] = k; while (st.length) for (const [v] of nodes[st.pop()].n) if (mark[v] < 0) { mark[v] = k; st.push(v); } k++; }
+      if (k < 2) break; let b = null; for (let i = 0; i < nodes.length; i++) if (!mark[i]) for (let j = 0; j < nodes.length; j++) if (mark[j]) { const d = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y); if (!b || d < b[0]) b = [d, i, j]; } nodes[b[1]].n.push([b[2], b[0]]); nodes[b[2]].n.push([b[1], b[0]]);
+    }
     const nearest = (x, y) => { let b = 0, bd = Infinity; nodes.forEach((q, i) => { const d = (q.x - x) ** 2 + (q.y - y) ** 2; if (d < bd) { bd = d; b = i; } }); return b; };
     return {
       nodes,
@@ -73,8 +78,11 @@
           for (const [v, w] of nodes[u].n) { const nd = dist[u] + w; if (nd < dist[v]) { dist[v] = nd; prev[v] = u; heap.push([nd + h(v), v]); } }
         }
         if (dist[g] === Infinity) return [[bx, by]];
-        const out = []; for (let u = g; u >= 0; u = prev[u]) out.push([nodes[u].x, nodes[u].y]); out.reverse();
-        const thin = out.filter((_, i) => i % 2 === 1); thin.push([bx, by]); return thin;
+        const way = []; for (let u = g; u >= 0; u = prev[u]) way.push([nodes[u].x, nodes[u].y]); way.push([ax, ay]); way.reverse(); way.push([bx, by]);
+        // nobody walks along the middle line: straight on for as long as the feet stay on the road, so bends are cut like a runner cuts them
+        const on = (x, y) => { if ((x - ax) ** 2 + (y - ay) ** 2 < 2500 || (x - bx) ** 2 + (y - by) ** 2 < 2500) return true; for (const q of nodes) if ((q.x - x) ** 2 + (q.y - y) ** 2 < 500) return true; return false; };
+        const free = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 10); for (let i = 1; i < n; i++) if (!on(lerp(a[0], b[0], i / n), lerp(a[1], b[1], i / n))) return false; return true; };
+        const out = []; for (let i = 0; i < way.length - 1;) { let j = i + 1; while (j + 1 < way.length && free(way[i], way[j + 1])) j++; out.push(way[j]); i = j; } return out;
       }
     };
   }

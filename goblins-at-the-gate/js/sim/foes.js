@@ -42,7 +42,7 @@
 
   LS.foeMind = {
     barrel: {
-      think(b, f) { const u = f.blockers[0]; if (u && Math.hypot(u.x - f.x, u.y - f.y) < f.wide + 8) { units(b, f.x, f.y, 52, q => b.wound(q, b.roll(f.D.dmg), null)); b.kill(f, { kind: 'burst' }); return true; } },
+      think(b, f) { const u = f.blockers[0]; if (u && Math.hypot(u.x - f.x, u.y - f.y) < f.wide + 19) { units(b, f.x, f.y, 56, q => b.wound(q, b.roll(f.D.dmg), null)); b.kill(f, { kind: 'burst' }); return true; } },
       onDeath(b, f) { b.emit('boom', { x: f.x, y: f.y, z: 10, r: 40, kind: 'barrel' }); for (let i = 0; i < 3; i++) drop(b, 'nipper', f.road, f.d - 12 + i * 13, f, { off: (i - 1) * 14, z: 16, up: 34, T: .42 }); }
     },
     kobold: {

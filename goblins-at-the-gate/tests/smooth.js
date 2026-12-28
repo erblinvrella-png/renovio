@@ -1,0 +1,32 @@
+/* How evenly everybody moves on the screen, measured frame by frame with a clock of our own: 60, 90 and 144 pictures a second, with the small stutters a real screen has.
+   node tests/smooth.js            says what fails
+   node tests/smooth.js numbers    prints what was measured as well */
+const { chromium } = require('playwright'), path = require('path'), talk = process.argv[2] === 'numbers';
+(async () => {
+  const browser = await chromium.launch(), p = await browser.newPage({ viewport: { width: 1280, height: 720 } }), errs = []; p.setDefaultTimeout(60000); p.on('pageerror', e => { const t = (e.stack || e.message).slice(0, 300); if (!errs.includes(t)) errs.push(t); });
+  await p.addInitScript(() => localStorage.setItem('goblins-at-the-gate-v1', JSON.stringify({ all: true, stars: {}, perks: {}, tales: Object.fromEntries(['harvest', 'barrel', 'washing', 'lid', 'silk', 'oath', 'warm', ...[...'sbf'].flatMap(k => Array.from({ length: 15 }, (_, i) => k + i))].map(k => [k, 1])) })));
+  await p.goto('file://' + path.join(__dirname, '..', 'index.html')); const ready = () => p.waitForFunction(() => window.LS && LS.app && LS.app.node && !LS.app.busy && !document.getElementById('gate').classList.contains('shut')); await ready();
+  await p.evaluate(() => { LS.save.d.hero = 'maren'; LS.app.go('battle', 0); }); await p.waitForTimeout(700); await ready(); await p.waitForTimeout(500);
+  let n = 0, bad = 0; const is = (what, ok, more) => { n++; if (!ok) { bad++; console.log('FAIL ' + what + (more !== undefined ? '  ' + more : '')); } else if (talk) console.log('ok   ' + what + (more !== undefined ? '  ' + more : '')); };
+  // from here on the pictures come when this test says so
+  await p.evaluate(() => {
+    const app = LS.app, v = app.view, foe = v.foe, unit = v.unit; window.requestAnimationFrame = () => 0; app.keepPace = () => {}; let now = performance.now() + 60; app.last = now; const R = LS.util.rng(3);
+    window.seen = new Map(); const keep = (q, k) => { let l = seen.get(q); if (!l) seen.set(q, l = []); l.push(k); }; v.foe = function (f, dt) { keep(f, [f.x, f.y]); return foe.call(v, f, dt); }; v.unit = function (u, dt) { keep(u, [u.x, u.y]); return unit.call(v, u, dt); };
+    window.run = (hz, sec, each) => { const N = Math.round(hz * sec); seen.clear(); for (let i = 0; i < N; i++) { now += 1000 / hz * (1 + (R() - .5) * .12); app.frame(now); if (each) each(i); } };
+    window.pace = (l, from, to) => { const s = []; for (let i = from + 1; i < to; i++) s.push(Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1])); const m = s.reduce((a, b) => a + b, 0) / s.length; return { mean: m, off: Math.sqrt(s.reduce((a, b) => a + (b - m) ** 2, 0) / s.length) / m, least: Math.min(...s) / m, most: Math.max(...s) / m }; };
+    app.battle.timer = null; app.battle.startWave = () => false;
+  });
+  /* 1. A goblin on a straight piece of road goes the same way on every picture */
+  for (const hz of [60, 90, 144]) {
+    const r = await p.evaluate(hz => { const b = LS.app.battle; b.foes.length = 0; const f = b.spawn('goblin', 0, 200, 0); f.gait = 1; b.hero.x = 1100; b.hero.home = [1100, 205]; run(hz, .5); run(hz, 1.2); const l = seen.get(f); return pace(l, 0, l.length); }, hz);
+    is(`a goblin walks evenly at ${hz} pictures a second`, r.off < .1 && r.least > .7 && r.most < 1.3, `spread ${(r.off * 100).toFixed(0)}%, slowest step ${r.least.toFixed(2)}, longest ${r.most.toFixed(2)}`);
+  }
+  /* 2. Slow motion is as even as the rest */
+  { const r = await p.evaluate(() => { const app = LS.app, b = app.battle; b.foes.length = 0; const f = b.spawn('goblin', 0, 200, 0); f.gait = 1; run(60, .5); app.view.linger = 9; run(60, 1.2); app.view.linger = 0; const l = seen.get(f); return pace(l, 0, l.length); }); is('slow motion is even as well', r.off < .1 && r.most < 1.4, `spread ${(r.off * 100).toFixed(0)}%, slowest step ${r.least.toFixed(2)}, longest ${r.most.toFixed(2)}`); }
+  /* 3. The hero gets going and comes to a stop, instead of jerking from nothing to full speed */
+  { const r = await p.evaluate(() => { const b = LS.app.battle, u = b.hero, d = b.roads[0]; b.foes.length = 0; const a = d.at(200), z = d.at(420); u.x = a.x; u.y = a.y; u.home = [a.x, a.y]; u.route = null; run(60, .5); b.moveHero(z.x, z.y); run(60, 4); const l = seen.get(u), v = []; for (let i = 1; i < l.length; i++) v.push(Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]) * 60); const top = Math.max(...v); let jerk = 0; for (let i = 1; i < v.length; i++) jerk = Math.max(jerk, Math.abs(v[i] - v[i - 1])); const e = l[l.length - 1]; return { top, jerk: jerk / u.speed, there: Math.hypot(e[0] - z.x, e[1] - z.y) }; });
+    is('the hero starts and stops softly', r.jerk < .45, `biggest change of speed from one picture to the next: ${(r.jerk * 100).toFixed(0)}% of full speed`); is('and arrives where the flag is', r.there < 1.5, r.there.toFixed(2) + ' px off'); }
+  /* 4. Drawing never changes the battle: after the same number of steps everything stands in the same place, whether the screen shows 60, 144 or 37 pictures a second */
+  { const r = await p.evaluate(() => { const app = LS.app, out = [], v = app.view; for (const hz of [60, 144, 37]) { const b = app.battle = new LS.Battle({ level: 1, seed: 5 }); b.addHero('maren', { xp: 900, up: [1, 0, 1, 0] }); v.load(b); v.warm = []; b.coins = 900; ['archer', 'sword', 'magic', 'powder', 'alch'].forEach((t, i) => b.build(i, t)); b.timer = null; for (let i = 0; i < 9; i++) b.spawn(['goblin', 'wolf', 'orc'][i % 3], 0, 360 + i * 30, 0); const step = b.step, hero = b.hero; let k = 0, shot = null; b.step = function (d) { if (k === 100) b.moveHero(400, 470); step.call(b, d); if (++k === 420) shot = [b.foes.length, b.coins, b.foes.map(f => f.x.toFixed(4) + ',' + f.y.toFixed(4) + ',' + f.hp.toFixed(3)).join(' '), b.units.map(u => u.x.toFixed(4) + ',' + u.y.toFixed(4) + ',' + u.hp.toFixed(3)).join(' '), b.shots.length].join('|'); }; for (let i = 0; i < 2000 && !shot; i++) { b.update(1 / hz); b.events.length = 0; v.draw(1 / hz, {}); } out.push(shot); } return out; }); is('drawing never changes the battle', r[0] && r[0] === r[1] && r[1] === r[2], r[0] === r[1] && r[1] === r[2] ? r[0].length + ' numbers and signs compared' : '\n' + r.join('\n').slice(0, 1500)); }
+  is('no errors', !errs.length, errs.join('\n')); console.log(`${n - bad} of ${n} hold`); await browser.close(); process.exit(bad ? 1 : 0);
+})().catch(e => { console.log('stopped: ' + e.stack.slice(0, 700)); process.exit(2); });
