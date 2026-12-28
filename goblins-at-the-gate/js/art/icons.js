@@ -133,6 +133,7 @@
   const banner = (col, trim) => c => { rod(c, 0, 35, 0, -29, WOOD, 5, { ow: 4 }); rod(c, -23, -24, 23, -24, WOOD, 4.4, { ow: 3.6 }); piece(c, 'M-20 -23 L20 -23 L20 19 L10 11 L0 20 L-10 11 L-20 19 Z', col, { ow: 4.4, dx: 4, dy: 3 }); line(c, 'M-15 -18 L15 -18 M-15.5 -18 L-15.5 9 M15.5 -18 L15.5 9', trim, 2.4); disc(c, 0, -32, 5, 5, GOLD, { ow: 3.6 }); };
   I.bannerRed = banner('#d8402a', '#ffd84a'); I.bannerBlue = banner('#3f78c9', '#ffd84a'); I.bannerGrey = banner('#8f877c', '#b5aea2');
 
+  { const big = I['o.barley']; I['o.barley'] = c => at(c, 0, -2, 0, big, .93); }
   LS.icons = I;
   /* An icon as a <canvas>, sized in CSS px. The drawing is shared, the element is new each time. */
   const cache = new Map();

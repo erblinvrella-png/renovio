@@ -174,7 +174,7 @@
     const SK = SKIN.tan, HAIR = T(t, '#5a2f1c', '#5a2f1c', '#7a3a1c'), IR = T(t, '#68717e', '#55606f', '#3b404d'), TR = T(t, '#a9b3bd', GOLD, GOLD), AP = T(t, '#7a4b2a', '#6a3a22', '#4f2a1f'), HOT = '#ff8a1f';
     const horn = (c, x, y, m, s, r) => { c.save(); c.translate(x, y); c.scale(m * s, s); c.rotate(r); piece(c, 'M-6 6 C-16 2 -22 -8 -20 -24 C-16 -14 -9 -10 0 -8 C4 -7 6 -4 5 1 Z', '#f6ead0', { ow: 3.6 / s, dx: 3, dy: 3 }); piece(c, 'M-7 7 C-12 4 -12 -4 -6 -9 L5 -8 C8 -3 7 4 3 8 Z', TR, { ow: 3 / s, dx: 2, dy: 2 }); c.restore(); };
     return person({
-      ...BODY, unit: .57, box: { x: -112, y: -168, w: 234, h: 200 }, kind: 'swing', special: 'slam', own: 'slam', sweep: 44, smear: T(t, '#ffe2a6', '#ffd37a', '#ff9a2a'), core: T(t, '#fffdf2', '#fffdf2', '#fff0a0'), step: 32, stride: 14.6, lift: 9, bounce: 4.4, swag: 1.2, hip: 21, sh: 50, sw: 20.6, al: [15.6, 15], aw: 16, lw: 15, gap: 10.4, hx: 5, hh: 64, hand: 8.2, hw: 8.4, armN: .1, armF: .3, rest: { an: [.42, 1.85, 3.98], af: [.32, .75, 1.4], lean: .03 }, skin: SK, fore: T(t, AP, IR, IR), pants: '#4a4f5a', shin: T(t, null, IR, IR), boot: '#43301f', foot: T(t, boots('#5a3a24', '#7a838f'), sabaton(IR, TR), sabaton(IR, TR)),
+      ...BODY, unit: .57, box: { x: -112, y: -168, w: 234, h: 200 }, kind: 'swing', special: 'slam', own: 'slam', sweep: 44, smear: T(t, '#ffe2a6', '#ffd37a', '#ff9a2a'), core: T(t, '#fffdf2', '#fffdf2', '#fff0a0'), step: 32, stride: 14.6, lift: 9, bounce: 4.4, swag: 1.2, hip: 21, sh: 50, sw: 20.6, al: [15.6, 15], aw: 16, lw: 15, gap: 10.4, hx: 5, hh: 64, hand: 8.2, hw: 8.4, armN: .1, armF: .3, rest: { an: T(t, [.36, 1.8, 4.06], [.3, 1.72, 4.18], [.2, 1.62, 4.34]), af: [.32, .75, 1.4], lean: .03 }, skin: SK, fore: T(t, AP, IR, IR), pants: '#4a4f5a', shin: T(t, null, IR, IR), boot: '#43301f', foot: T(t, boots('#5a3a24', '#7a838f'), sabaton(IR, TR), sabaton(IR, TR)),
       torso: (c, p) => {
         const w = p.sway * 1.6; piece(c, 'M-20 -56 C-30 -42 -29 -20 -21 -9 L23 -9 C31 -21 31 -43 20 -56 C10 -61 -9 -61 -20 -56 Z', SK, { dx: 7, dy: 5, w: 3 }); line(c, 'M-22 -40 C-19 -34 -19 -28 -23 -23 M-18 -44 C-14 -36 -14 -27 -18 -19', '#3f86c4', 2.6);
         piece(c, `M-14 -46 L17 -46 L${23 + w} -3 C${8 + w} 2 ${-8 + w} 2 ${-20 + w} -3 Z`, AP, { ow: 3.8, dx: 5, dy: 3, in: g => { line(g, `M${-19 + w} -8 C${-6 + w} -4 ${8 + w} -4 ${23 + w} -8`, dark(AP, .4), 2); if (t) line(g, 'M-15 -42 L18 -42', TR, 2.6); if (t > 1) line(g, `M-8 -20 L-4 -14 L-7 -8 M10 -22 L7 -15 L12 -8`, HOT, 2.4); } });
@@ -182,7 +182,7 @@
         if (t) piece(c, 'M-10 -44 L13 -44 L10 -30 L2 -25 L-7 -30 Z', IR, { ow: 3.4, dx: 3, dy: 3, in: g => line(g, 'M1.6 -46 L1.6 -24', dark(IR, .4), 2) }); slab(c, -23, -21, 47, 7.4, '#43301f', 2.4, { ow: 3.4, dx: 1.4, dy: 2 }); slab(c, -6, -23, 14, 11.4, TR, 2.6, { ow: 3.2, dx: 2.4, dy: 2.4 }); if (t) disc(c, 1, -17.4, 3, 3, HOT, { ow: 2.2, dx: 1, dy: 1, l: .8 });
       },
       capF: c => plate(c, T(t, 1, 1.2, 1.36), dark(IR, .1), { trim: TR }),
-      cap: (c, p) => { plate(c, T(t, 1.14, 1.44, 1.62), IR, { trim: TR, lames: T(t, 0, 1, 1), spike: T(t, null, '#dfe5ea', '#ffd24a') }); if (t > 1) line(c, 'M-14 -6 L-8 -1 L-11 5 M3 -14 L6 -7 L2 -2', HOT, 2.6); void p; },
+      cap: (c, p) => { if (t) c.translate(-3 * t, 1.6 * t); plate(c, T(t, 1.14, 1.36, 1.46), IR, { trim: TR, lames: T(t, 0, 1, 1), spike: T(t, null, '#dfe5ea', '#ffd24a') }); if (t > 1) line(c, 'M-14 -6 L-8 -1 L-11 5 M3 -14 L6 -7 L2 -2', HOT, 2.6); void p; },
       item: (c, p) => {
         const s = T(t, 1.06, 1.2, 1.36); rod(c, 0, 22, 0, -30, T(t, '#a86f38', '#7a4b2a', '#4a2a20'), 7); line(c, 'M-3.4 18 L3.4 13 M-3.4 11 L3.4 6 M-3.4 4 L3.4 -1', '#43301f', 2.4); disc(c, 0, 24, 5, 5, TR, { ow: 3.4, dx: 1.6, dy: 1.6 }); c.save(); c.translate(0, -40); c.scale(s, s);
         slab(c, -22, -15, 44, 28, IR, 4, { dx: 6, dy: 6, w: 3, in: g => { if (t > 1) line(g, 'M-20 -6 L-12 -2 L-16 5 L-8 12 M8 -15 L12 -6 L6 1 L14 13 M-6 -14 L-2 -8', HOT, 3); } }); slab(c, -28, -12, 10, 22, light(IR, .2), 3, { ow: 3.8, dx: 2.4, dy: 3 }); slab(c, 18, -12, 10, 22, IR, 3, { ow: 3.8, dx: 2.4, dy: 3 }); slab(c, -6, -17, 12, 32, TR, 2.4, { ow: 3.4, dx: 2.6, dy: 1 });
@@ -486,25 +486,6 @@
   };
 
   for (const id in make) for (let t = 0; t < 3; t++) H[id + (t || '')] = make[id](t);
-  /* The room every look needs, measured over all its frames: x, y, width, height */
-  const FIT = {
-    maren: [-73, -153, 173, 177], maren1: [-73, -157, 179, 185], maren2: [-73, -173, 189, 213],
-    wren: [-69, -131, 143, 149], wren1: [-75, -133, 149, 151], wren2: [-79, -137, 161, 157],
-    barley: [-91, -153, 167, 181], barley1: [-91, -159, 177, 193], barley2: [-95, -161, 185, 197],
-    ottoline: [-91, -133, 199, 151], ottoline1: [-91, -135, 209, 153], ottoline2: [-91, -143, 217, 161],
-    isolde: [-75, -163, 223, 181], isolde1: [-75, -171, 231, 189], isolde2: [-75, -181, 245, 201],
-    goran: [-103, -159, 185, 197], goran1: [-103, -163, 187, 203], goran2: [-103, -169, 193, 213],
-    pip: [-93, -117, 187, 141], pip1: [-93, -123, 187, 147], pip2: [-93, -123, 187, 147],
-    vesna: [-59, -121, 133, 139], vesna1: [-67, -143, 145, 161], vesna2: [-77, -153, 157, 175],
-    granny: [-77, -143, 165, 161], granny1: [-85, -151, 183, 169], granny2: [-95, -159, 197, 177],
-    piper: [-63, -127, 133, 145], piper1: [-69, -129, 139, 147], piper2: [-73, -131, 143, 149],
-    bruna: [-95, -169, 203, 189], bruna1: [-95, -175, 203, 195], bruna2: [-95, -177, 203, 197],
-    tock: [-109, -149, 201, 189], tock1: [-113, -157, 215, 205], tock2: [-121, -167, 231, 223],
-    sable: [-95, -131, 187, 155], sable1: [-101, -139, 201, 169], sable2: [-113, -149, 225, 189],
-    cinder: [-63, -109, 163, 107], cinder1: [-85, -135, 201, 133], cinder2: [-109, -167, 245, 167],
-    alder: [-85, -179, 189, 201], alder1: [-85, -179, 189, 201], alder2: [-85, -189, 189, 211],
-  };
-  for (const id in FIT) if (H[id]) { const [x, y, w, h] = FIT[id]; H[id].box = { x, y, w, h }; }
 
   const FALC = '#6f86a8', RED = '#cc3a2e';
   /* Small creatures that other things need */

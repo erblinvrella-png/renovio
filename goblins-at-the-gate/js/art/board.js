@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const { TAU, rng, clamp } = LS.util;
-  const A = LS.paint, { INK, P, light, dark, alpha, canvas, cutout, line, fill, piece } = A;
+  const A = LS.paint, { INK, P, light, dark, alpha, canvas, free, cutout, line, fill, piece } = A;
   const W = { x0: -200, y0: -120, w: 1680, h: 960 };           // everything that gets painted
   const U = .5;                                                  // scenery scale
 
@@ -199,11 +199,11 @@
     return out.sort((a, b) => a.y - b.y);
   }
 
-  const sprites = new Map();
+  let sprites = new Map(); // the scenery of the battlefield that is being painted
   function propSprite(q, res) { const def = LS.props[q.id], s = Math.round(q.s * 10) / 10, key = [q.id, q.v, q.seed % 3, s, res].join(); let k = sprites.get(key); if (!k) { k = cutout(def.box, U * s, res, g => def.draw(g, rng((q.seed % 3) * 17 + q.v + 3), q.v), { rim: .9 }); sprites.set(key, k); } return k; }
 
   function paint(map, res) {
-    sprites.clear(); const b = BIOME[map.biome], r = rng(map.seed), roads = map.roads.map(p => LS.path.build(p, map.r)), k = canvas(W.w * res, W.h * res), c = k.getContext('2d'); c.scale(res, res); c.translate(-W.x0, -W.y0);
+    sprites = new Map(); const b = BIOME[map.biome], r = rng(map.seed), roads = map.roads.map(p => LS.path.build(p, map.r)), k = canvas(W.w * res, W.h * res), c = k.getContext('2d'); c.scale(res, res); c.translate(-W.x0, -W.y0);
     ground(c, r, b); (map.fields || []).forEach(f => field(c, r, f, b)); const ripples = [];
     for (const v of map.rivers || []) { const q = v.road = LS.path.build(v.p, 120), B = bounds(v.p); if (v.void) { LS.floors.chasm(c, r, ribbon(q, v.w / 2, map.seed, 9), b, [B[0] - 80, B[1], B[2] + 160, B[3]]); continue; } water(c, r, b, ribbon(q, v.w / 2, map.seed, 6), [B[0] - 80, B[1], B[2] + 160, B[3]]); for (let d = 30; d < q.len; d += 34) { const s = q.at(d, (r() - .5) * v.w * .7); ripples.push([s.x, s.y, r() * 9, s.dx, s.dy]); } }
     for (const p of map.ponds || []) { const B = bounds(p); water(c, r, b, blob(p), B); for (let i = 0; i < B[2] * B[3] / 5200; i++) { const x = B[0] + r() * B[2], y = B[1] + r() * B[3]; if (inside(p, x, y, -14)) ripples.push([x, y, r() * 9, 0, 0]); } }
@@ -217,7 +217,8 @@
     for (const q of still.sort((u, v) => u.y - v.y)) { if (q.wall) { rampart(c, r, q.wall, (x, y) => !roads.some(z => z.p.some(p => Math.abs(p[0] - x) < 54 && p[1] > y - 92 && p[1] < y + 46)) && !map.plots.some(p => Math.abs(p[0] - x) < 74 && p[1] > y - 100 && p[1] < y + 60) && Math.hypot(map.goal[0] - x, map.goal[1] - y) > 150 && !map.props.some(p => Math.abs(p[1] - x) < 44 && p[2] > y - 60 && p[2] < y + 26)); continue; } const s = propSprite(q, res); c.save(); c.translate(q.x, q.y); c.scale(q.m, 1); c.drawImage(s.img, -s.ox, -s.oy, s.w, s.h); c.restore(); }
     if (b.gloom) LS.floors.gloom(c, W, b, roads, lights, map);
     if (b.dusk) { const g = c.createRadialGradient(620, 330, 330, 640, 360, 1000); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, b.dusk); c.fillStyle = g; c.fillRect(W.x0, W.y0, W.w, W.h); } else { const g = c.createRadialGradient(620, 330, 520, 640, 360, 1060); g.addColorStop(0, 'rgba(20,40,0,0)'); g.addColorStop(1, b.bank ? 'rgba(40,70,120,.20)' : 'rgba(30,50,0,.22)'); c.fillStyle = g; c.fillRect(W.x0, W.y0, W.w, W.h); }
-    return { img: k, roads, lights, live, ripples, biome: b, W };
+    const shown = new Set(live.map(q => q.spr)); for (const s of sprites.values()) if (!shown.has(s)) free(s.img);
+    return { img: k, roads, lights, live, ripples, biome: b, W, free() { free(k); for (const s of shown) free(s.img); } };
   }
 
   LS.board = { paint, W, BIOME, U, blob, bounds, inside, splotch, ribbon, water, tuftAt, ground };

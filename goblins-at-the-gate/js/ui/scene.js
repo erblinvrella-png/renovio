@@ -112,8 +112,9 @@
   const TOP = STOPS.length;                                       // the rest of the stops lie below: js/ui/below.js adds them
   class Kingdom {
     constructor(v) { this.v = v; this.img = null; this.t = 0; }
+    free() { if (this.img) { this.img.width = this.img.height = 0; this.img = null; } }
     build() {
-      const v = this.v, res = clamp(Math.ceil(v.base * v.dpr * 2) / 2, 1, 2); if (this.img && this.res === res) return; if (this.img) this.img.width = 0; this.res = res; const r = rng(77), k = canvas(W.w * res, W.h * res), c = k.getContext('2d'); c.scale(res, res); c.translate(-W.x0, -W.y0); c.lineJoin = c.lineCap = 'round'; const land = B.blob(COAST), sea = '#2f8fd0';
+      const v = this.v, res = clamp(Math.ceil(v.base * v.dpr * 2) / 2, 1, 2); if (this.img && this.res === res) return; this.free(); this.res = res; const r = rng(77), k = canvas(W.w * res, W.h * res), c = k.getContext('2d'); c.scale(res, res); c.translate(-W.x0, -W.y0); c.lineJoin = c.lineCap = 'round'; const land = B.blob(COAST), sea = '#2f8fd0';
       // the sea, getting lighter towards the beach
       c.fillStyle = sea; c.fillRect(W.x0, W.y0, W.w, W.h); for (let i = 0; i < 60; i++) { c.fillStyle = alpha(r() < .5 ? light(sea, .14) : dark(sea, .1), .6); c.fill(B.splotch(r, W.x0 + r() * W.w, W.y0 + r() * W.h, 60 + r() * 90, 12 + r() * 18, 10)); } for (const [w, col] of [[86, alpha('#4fb0e2', .7)], [56, '#6cc8ec'], [30, '#c2ecf8'], [22, '#ead09a']]) { c.strokeStyle = col; c.lineWidth = w; c.stroke(land); } c.strokeStyle = '#7a5527'; c.lineWidth = 7; c.stroke(land);
       c.save(); c.fillStyle = '#93c642'; c.fill(land); c.clip(land); for (let i = 0; i < 90; i++) { c.fillStyle = alpha(i % 2 ? '#83b639' : '#a6d452', .7); c.fill(B.splotch(r, W.x0 + r() * W.w, W.y0 + r() * W.h, 40 + r() * 80, 18 + r() * 34, 11)); }

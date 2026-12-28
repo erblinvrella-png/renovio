@@ -81,6 +81,24 @@
   function halo(c, x, y, r, col, a = .8) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, alpha(col, a)); g.addColorStop(.45, alpha(col, a * .4)); g.addColorStop(1, alpha(col, 0)); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
 
   function canvas(w, h) { const k = document.createElement('canvas'); k.width = Math.max(1, Math.ceil(w)); k.height = Math.max(1, Math.ceil(h)); return k; }
+  /* Hands the memory of a picture back at once: phones give a page only so much of it, and browsers take their time to clean up by themselves */
+  function free(k) { if (k) k.width = k.height = 0; }
+  /* Pictures in stock, each { img, … }. Knows how much room they take; when it is more than allowed, the ones nobody has asked for go first. */
+  class Shelf extends Map {
+    constructor(most) { super(); this.most = most; this.bytes = 0; this.now = 0; this.bin = []; }
+    get(k) { const s = super.get(k); if (s) s.used = this.now; return s; }
+    set(k, s) { this.delete(k); s.used = this.now; s.bytes = 0; this.grow(s, s.img); return super.set(k, s); }
+    grow(s, img) { const n = img.width * img.height * 4; s.bytes = (s.bytes || 0) + n; this.bytes += n; }
+    /* Somebody may still be falling over in this picture: it is emptied a little later */
+    delete(k) { const s = super.get(k); if (!s) return false; this.bytes -= s.bytes; s.used = this.now; this.bin.push(s); return super.delete(k); }
+    empty(s) { free(s.img); for (const c in s.tint) free(s.tint[c]); }
+    clear() { for (const s of [...this.values(), ...this.bin]) this.empty(s); this.bin = []; super.clear(); this.bytes = 0; }
+    /* t: seconds, counted anywhere. Call it now and then. */
+    tidy(t) {
+      this.now = t; while (this.bin.length && t - this.bin[0].used > 4) this.empty(this.bin.shift()); if (this.bytes < this.most) return; const idle = this.bytes > this.most * 1.25 ? 3 : 10;
+      for (const [k] of [...this].filter(q => t - q[1].used > idle).sort((a, b) => a[1].used - b[1].used)) { if (this.bytes < this.most * .85) break; this.delete(k); }
+    }
+  }
   function tint(src, col) {
     const k = canvas(src.width, src.height), c = k.getContext('2d');
     c.drawImage(src, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = col; c.fillRect(0, 0, k.width, k.height); return k;
@@ -97,11 +115,11 @@
     if (rim) {
       out = canvas(raw.width, raw.height); const oc = out.getContext('2d'), back = tint(raw, o.rimCol || INK), n = rim * res > 1.6 ? 12 : 8;
       for (let i = 0; i < n; i++) oc.drawImage(back, Math.cos(i / n * TAU) * rim * res, Math.sin(i / n * TAU) * rim * res);
-      oc.drawImage(raw, 0, 0);
+      oc.drawImage(raw, 0, 0); free(back); free(raw);
     }
     if (o.over) { const oc = out.getContext('2d'); oc.save(); if (rim) place(oc); o.over(oc); oc.restore(); }
-    return { img: out, ox: pad - box.x * unit, oy: pad - box.y * unit, w: raw.width / res, h: raw.height / res };
+    return { img: out, ox: pad - box.x * unit, oy: pad - box.y * unit, w: out.width / res, h: out.height / res };
   }
 
-  LS.paint = { INK, rgb, css, blend, dark, light, alpha, P, oval, box, poly, piece, fill, line, disc, dot, slab, tube, rod, at, halo, canvas, tint, cutout };
+  LS.paint = { INK, rgb, css, blend, dark, light, alpha, P, oval, box, poly, piece, fill, line, disc, dot, slab, tube, rod, at, halo, canvas, free, Shelf, tint, cutout };
 })();

@@ -56,7 +56,7 @@
   add('support', 236, 214, 196, (c, r, v) => {
     for (const m of [-1, 1]) { for (const [x, y] of [[m * 94, 5], [m * 82, 8]]) disc(c, x, y, 10, 6.4, S.DSTONE, { ow: 3.4, dx: 3, dy: 2 }); timber(c, m * 88, 6, m * 82, -146, 13, m < 0 ? WOOD : dark(WOOD, .14), { ow: 4 }); timber(c, m * 84, -100, m * 50, -148, 8, dark(WOOD, .08), { ow: 3.6 }); for (const y of [-40, -110]) { line(c, `M${m * 86 - 8} ${y} l16 2 M${m * 86 - 8} ${y + 5} l16 2`, INK, 4.4); line(c, `M${m * 86 - 8} ${y} l16 2 M${m * 86 - 8} ${y + 5} l16 2`, '#e6d2a6', 2); } }
     timber(c, -108, -150, 108, -158, 15, WOOD2, { ow: 4.2, bolts: true }); timber(c, -96, -170, 90, -174, 8, WOOD, { ow: 3.6 }); if (v & 1) { slab(c, 46, -142, 42, 22, WOOD2, 2, { ow: 3.4, dx: 3, dy: 3 }); line(c, 'M54 -131 l18 0 m-6 -5 l6 5 -6 5', INK, 3); }
-  }, { parts: [Object.assign(lantern('lamp', -34, -148, { r: 50 }), {}), Object.assign(lantern('lamp2', 30, -150, { r: 50 }), { key: 'lamp' })], glow: [0, -126, 120, '#ffc24a', .5] });
+  }, { parts: [lantern('lamp', -34, -148, { r: 34 }), Object.assign(lantern('lamp2', 30, -150, { r: 34 }), { key: 'lamp' })], glow: [0, -126, 100, '#ffc24a', .3] });
   add('camp_goods', 128, 92, 78, c => { crate(c, -30, 0, 34); crate(c, -22, -34, 24, WOOD); cask(c, 10, 2, 14, 34); cask(c, 36, 6, 12, 27); bags(c, [[-4, 12, 1], [-26, 12, .9]]); S.shot(c, 50, 10, .5); });
 
 
@@ -177,7 +177,7 @@
   }, { parts: [Object.assign(lantern('lamp', 0, -84, { r: 60 }), {})], ...G(0, -40, 130, '#ff9a3c', .7) });
 
   /* Water, or something hotter, that comes down over the edge of the rock and lands at (0, 0) */
-  const falling = (id, col, foam, hot, glow) => add(id, 116, 176, 156, () => {}, { ...glow, parts: [{ id: 'fall', x: 0, y: 0, z: 1, frames: 10, rim: .01, box: { x: -58, y: -156, w: 116, h: 176 }, draw(c, k) {
+  const falling = (id, col, foam, hot, glow) => add(id, 116, 176, 156, () => {}, { ...glow, parts: [{ id: 'fall', x: 0, y: 0, z: 1, frames: 10, rim: .01, box: { x: -58, y: -160, w: 116, h: 190 }, draw(c, k) {
     const r = rng(9), d = 'M-26 -150 C-30 -100 -34 -40 -36 0 L36 0 C34 -40 30 -100 26 -150 Z'; line(c, d, INK, 5); fill(c, d, col); c.save(); c.clip(new Path2D(d)); for (let i = 0; i < 15; i++) { const x = -32 + r() * 64, L = 26 + r() * 40, y = -190 + ((r() + k) % 1) * 200, w = 2.4 + r() * 4, q = i % 3; line(c, `M${x * .8} ${y} L${x} ${y + L}`, q ? light(col, q === 1 ? .5 : .8) : dark(col, .2), w); } c.restore();
     piece(c, 'M-34 -146 C-30 -158 30 -158 34 -146 C28 -138 -28 -138 -34 -146 Z', light(col, .4), { ow: 4, s: 0, l: 0 }); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + k * TAU * .125, x = cos(a) * 36, y = 4 + sin(a) * 8, s = 8 + sin((k + i * .3) * TAU) * 2.4; dot(c, x, y, s + 2, INK); } for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + k * TAU * .125, x = cos(a) * 36, y = 4 + sin(a) * 8, s = 8 + sin((k + i * .3) * TAU) * 2.4; dot(c, x, y, s, i % 2 ? foam : light(foam, .5)); } fill(c, oval(0, 4, 34, 8), foam); for (let i = 0; i < 6; i++) { const q = (k + i / 6) % 1, x = (i - 2.5) * 13; dot(c, x + sin(i) * 8 * q, 2 - sin(q * Math.PI) * (16 + i % 3 * 6), 2.6 * (1 - q * .5), light(foam, .6)); }
   }, move: q => ({ k: q.t * (hot ? .7 : 1.4) }) }] });

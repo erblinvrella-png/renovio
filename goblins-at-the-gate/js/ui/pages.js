@@ -5,7 +5,7 @@
   const plural = (n, one, many = one + 's') => n + ' ' + (n === 1 ? one : many), pct = v => Math.round(v * 100) + '%';
   const later = fn => requestAnimationFrame(() => setTimeout(fn, 0));
   const fill = (e, ...kids) => e.replaceChildren(...kids.flat(9).filter(q => q !== null && q !== undefined && q !== false));
-  const drop = side => { ui.live = ui.live.filter(q => !side.contains(q.k)); };
+  const drop = side => ui.quit(side);
 
   /* The way into the hero hall; the red number says how many skill points the chosen hero has left */
   const crown = app => { const n = S.hero(S.d.hero).free; return ui.token('crown', 'Heroes' + (n > 0 ? ', ' + plural(n, 'skill point') + ' to spend' : ''), () => P.heroes(app), { badge: n > 0 && n }); };
@@ -58,8 +58,10 @@
   /* ---- The hero hall: who fights, and what they have learned ---- */
   const pace = v => v < 28 ? 'Slow' : v < 48 ? 'Steady' : v < 70 ? 'Fast' : 'Very fast', stride = v => v < 70 ? 'Slow' : v < 85 ? 'Steady' : v < 110 ? 'Fast' : 'Very fast';
   const LOOKS = [1, 4, 8], pips = (n, of = 3) => h('span.pips', { role: 'img', 'aria-label': `rank ${n} of ${of}` }, Array.from({ length: of }, (_, i) => h('i' + (i < n ? '.on' : ''))));
+  /* About how many more battles until this hero can join */
+  const reach = id => { const k = LS.heroKey[id]; return k ? k.stars ? Math.ceil((k.stars - S.total()) / 3) + .5 : 99 : LS.levels.findIndex(l => l.hero === id) - S.next() + 1; };
   P.heroes = (app, done) => {
-    let cur = S.d.hero, worn = null; const grid = h('div.heads', { role: 'listbox', 'aria-label': 'Heroes' }), side = h('div.who-is'), stage = h('div.left-side'), facts = h('div.facts'), note = h('div.note', h('p', 'Every hero learns from every battle, won or lost. Whoever fights learns the most.'), h('p', 'Each new level brings one point to spend, and better gear waits at levels 4 and 8.')); side.append(stage, facts);
+    let cur = S.d.hero, worn = null; const grid = h('div.heads', { role: 'listbox', 'aria-label': 'Heroes' }), side = h('div.who-is'), stage = h('div.left-side'), facts = h('div.facts'), wait = LS.heroOrder.filter(id => !S.hasHero(id)).sort((a, b) => reach(a) - reach(b))[0], note = h('div.note', wait && h('p', h('b', LS.heroes[wait].name), ' joins next: ' + S.heroHow(wait).replace(/^./, c => c.toLowerCase()) + '.'), h('p', 'Every hero learns from every battle, won or lost. Whoever fights learns the most.'), h('p', 'Each new level brings one point to spend, and better gear waits at levels 4 and 8.')); side.append(stage, facts);
     const stand = (id, lv) => { // the hero in one of its three outfits
       const look = LS.heroLook(id, lv), H = LS.heroes[id], q = S.hero(id), now = LS.heroLook(id, q.lv), own = S.hasHero(id); worn = lv; drop(stage);
       stage.replaceChildren(h('div.stand', ui.puppet(LS.heroArt[look], 14, { key: look, h: 17.4, special: true, fly: H.fly, sound: H.range ? 'arrow' : 'steel' })),

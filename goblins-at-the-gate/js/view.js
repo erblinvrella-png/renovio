@@ -11,7 +11,7 @@
 
   class View {
     constructor(cv) {
-      this.cv = cv; this.c = cv.getContext('2d'); this.cache = new Map(); this.glows = new Map(); this.fx = []; this.decals = []; this.air = []; this.pets = []; this.warm = []; this.prints = []; this.cam = { x: 640, y: 360, z: 1 }; this.shake = this.jolt = this.t = this.ft = this.wordT = 0; this.w = 1280; this.h = 720; this.dpr = 1;
+      this.cv = cv; this.c = cv.getContext('2d'); this.cache = new A.Shelf(LS.ui && LS.ui.touch ? 130e6 : 320e6); this.glows = new Map(); this.fx = []; this.decals = []; this.air = []; this.pets = []; this.warm = []; this.prints = []; this.cam = { x: 640, y: 360, z: 1 }; this.shake = this.jolt = this.t = this.ft = this.wordT = 0; this.w = 1280; this.h = 720; this.dpr = 1;
       this.calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
       // the tools a tower is drawn with
       this.kit = { g: this.c, still: (key, box, unit, draw, rim) => this.still(key, box, unit, draw, rim), frame: (id, anim, i) => this.sprite('crew', id, anim, i), put: (s, x, y, o) => this.put(s, x, y, this.veil ? { ...o, tint: this.veil } : o), glow: (x, y, r, col, a) => this.shine(x, y, r, col, a), smoke: (p, x, y) => this.chimney(p, x, y) };
@@ -48,19 +48,19 @@
     /* Everything one hero can do, in the clothes it wears now */
     dress(u) { for (const k of [...this.cache.keys()]) if (k.startsWith('hero.') && !k.startsWith('hero.' + u.look + '.')) this.cache.delete(k); this.queue('hero', u.look, ['idle', 'walk', 'attack', 'special', 'hurt', ...(u.up[2] ? ['own'] : []), 'fidget']); if (u.id0 === 'alder' && u.up[2]) this.queue('troop', 'sapling', ['idle', 'attack', 'walk']); }
     /* Paint the board as sharp as this screen needs; again later if the window has grown */
-    paint(again) { const need = this.base * this.dpr, res = clamp(Math.ceil(need * 2) / 2, 1, 2); if (again && (!this.b || res <= this.boardRes)) return; this.boardRes = res; this.res = clamp(Math.ceil(need * 2.2) / 2, 1, 2.5); this.cache.clear(); this.board = LS.board.paint(this.b.map, res); this.board.print = this.soil(this.board.biome); }
+    paint(again) { const need = this.base * this.dpr, res = clamp(Math.ceil(need * 2) / 2, 1.5, 2); if (again && (!this.b || res <= this.boardRes)) return; this.boardRes = res; this.res = clamp(Math.ceil(need * 2.2) / 2, 1, 2.5); this.cache.clear(); if (this.board) this.board.free(); this.board = LS.board.paint(this.b.map, res); this.board.print = this.soil(this.board.biome); }
 
     /* ---- Sprites, drawn once and kept ---- */
     /* 'idle!' is 'idle' with an open mouth */
     frames(a, anim) { if (anim.endsWith('!')) anim = anim.slice(0, -1); return (a.frames && a.frames[anim]) || FRAMES[anim]; }
     sprite(set, id, anim, i) {
       const key = set + '.' + id + '.' + anim + '.' + i; let s = this.cache.get(key); if (s) return s; const a = LS[SETS[set]][id], k = i / this.frames(a, anim), loud = anim.endsWith('!'), name = loud ? anim.slice(0, -1) : anim, p = a.pose ? a.pose(name, k) : LS.rig.pose(name, k, a); if (loud) p.open = .85;
-      s = cutout(a.box, set === 'crew' ? CREW : a.unit || .5, this.res, g => a.draw(g, p, i), { rim: 1, over: a.over && (g => a.over(g, p, i)) }); this.cache.set(key, s); return s;
+      s = cutout((a.fit && a.fit[name]) || a.box, set === 'crew' ? CREW : a.unit || .5, this.res, g => a.draw(g, p, i), { rim: 1, over: a.over && (g => a.over(g, p, i)) }); this.cache.set(key, s); return s;
     }
     still(key, box, unit, draw, rim = 1) { let s = this.cache.get(key); if (!s) { LS.stone.settle(this.board && this.board.biome.land); s = cutout(box, unit, this.res, draw, { rim }); LS.stone.settle(null); this.cache.set(key, s); } return s; }
     art(set, id, i) { const D = LS[set][id]; return this.still(set + '.' + id + '.' + i, D.box, D.unit || .5, g => D.draw(g, i / (D.frames || 1)), .6); }
     icon(id, u) { return this.still('i.' + id + u, { x: -36, y: -36, w: 72, h: 72 }, u, g => LS.icons[id](g), .8); }
-    tinted(s, col) { if (!s.tint) s.tint = {}; return s.tint[col] || (s.tint[col] = A.tint(s.img, col)); }
+    tinted(s, col) { if (!s.tint) s.tint = {}; if (!s.tint[col]) { s.tint[col] = A.tint(s.img, col); this.cache.grow(s, s.tint[col]); } return s.tint[col]; }
     glow(col) { let g = this.glows.get(col); if (!g) { g = canvas(96, 96); const c = g.getContext('2d'), q = c.createRadialGradient(48, 48, 0, 48, 48, 48); q.addColorStop(0, alpha(col, .95)); q.addColorStop(.35, alpha(col, .42)); q.addColorStop(1, alpha(col, 0)); c.fillStyle = q; c.fillRect(0, 0, 96, 96); this.glows.set(col, g); } return g; }
     shine(x, y, r, col, a = 1) { if (a <= 0 || r <= 0) return; const c = this.c; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= Math.min(1, a); c.drawImage(this.glow(col), x - r, y - r, r * 2, r * 2); c.restore(); }
     /* How tall a figure is really painted, from the ground to the tip of the hat. Measured once. */
@@ -74,7 +74,7 @@
     turn(q, dt) { const to = q.toward || q.face; if (q.vf === undefined) q.vf = to; const d = to - q.vf, s = dt * 11; q.vf = Math.abs(d) <= s ? to : q.vf + Math.sign(d) * s; const w = Math.sin(q.vf * Math.PI / 2); return Math.abs(w) < .4 ? (to < 0 ? -.4 : .4) : w; }
     /* o: flip, r (turn), sx, sy, a (opacity), flash 0..1, tint colour, ta (tint strength), sk (sway) */
     put(s, x, y, o) {
-      const c = this.c; if (!o) { c.drawImage(s.img, x - s.ox, y - s.oy, s.w, s.h); return; } c.save(); c.translate(x, y); if (o.sk) c.transform(1, 0, o.sk, 1, 0, 0); if (o.flip) c.scale(-1, 1); if (o.r) c.rotate(o.r); const sx = o.sx ?? 1, sy = o.sy ?? sx; if (sx !== 1 || sy !== 1) c.scale(sx, sy); if (o.a !== undefined) c.globalAlpha *= clamp(o.a, 0, 1); c.drawImage(s.img, -s.ox, -s.oy, s.w, s.h);
+      const c = this.c; if (!s.img.width) return; if (!o) { c.drawImage(s.img, x - s.ox, y - s.oy, s.w, s.h); return; } c.save(); c.translate(x, y); if (o.sk) c.transform(1, 0, o.sk, 1, 0, 0); if (o.flip) c.scale(-1, 1); if (o.r) c.rotate(o.r); const sx = o.sx ?? 1, sy = o.sy ?? sx; if (sx !== 1 || sy !== 1) c.scale(sx, sy); if (o.a !== undefined) c.globalAlpha *= clamp(o.a, 0, 1); c.drawImage(s.img, -s.ox, -s.oy, s.w, s.h);
       if (o.flash > 0) { const a = c.globalAlpha; c.globalAlpha = a * Math.min(.8, o.flash); c.drawImage(this.tinted(s, '#ffffff'), -s.ox, -s.oy, s.w, s.h); c.globalAlpha = a; } if (o.tint) { c.globalAlpha *= o.ta ?? .5; c.drawImage(this.tinted(s, o.tint), -s.ox, -s.oy, s.w, s.h); } c.restore();
     }
     shade(x, y, rx, a = .3) { const c = this.c; c.fillStyle = `rgba(28,24,4,${a})`; c.beginPath(); c.ellipse(x, y, rx, rx * .4, 0, 0, TAU); c.fill(); }
@@ -87,7 +87,7 @@
     chimney(p, x, y) { if (R() < this.dt / (p.smoke.every || .5)) this.add({ k: 'smoke', x: x + rr(-2, 2), y, vz: rr(16, 28), vx: rr(2, 9), T: rr(1.6, 2.6), s: rr(4, 7), col: p.smoke.col, seed: R() * 9 }); }
 
     /* ---- One frame ---- */
-    draw(dt, ui = {}) { if (!this.b || !this.board) return; this.settle(dt); try { this.scene(dt, ui); } finally { this.unsettle(); } }
+    draw(dt, ui = {}) { if (!this.b || !this.board) return; if (this.t - this.cache.now > 1) this.cache.tidy(this.t); this.settle(dt); try { this.scene(dt, ui); } finally { this.unsettle(); } }
     scene(dt, ui) {
       const c = this.c, b = this.b; this.dt = dt; this.t += dt; if (!(b.clock > 0)) this.ft += dt; const t0 = performance.now(); while (this.warm.length && performance.now() - t0 < (this.rush ? 34 : 3)) { const q = this.warm.shift(); typeof q === 'function' ? q() : this.sprite(...q); }
       this.shake = Math.max(0, this.shake - dt * 22); this.jolt = Math.max(0, this.jolt - dt * 2.4); const S = this.S * this.dpr, qx = this.shake ? (R() - .5) * this.shake : 0, qy = this.shake ? (R() - .5) * this.shake : 0;
@@ -242,7 +242,7 @@
     }
     /* Out of a chasm: first two eyes in the dark, then the rest of it */
     climb(f, q) {
-      const p = clamp((q.t + this.over) / q.T, 0, 1), k = ease.out(p), x = lerp(q.x, f.x, k), y = lerp(q.y, f.y, k), z = lerp(q.z, f.fly ? SKY : 0, k) + q.up * 4 * k * (1 - k), s = this.foeSprite(f), a = clamp(p * 2.2, 0, 1); f.ghost = null; f.alt = f.fly ? 1 : 0; this.put(s, x, y - z, { flip: f.face < 0, sx: f.scale * lerp(.72, 1, k), a, tint: '#1a0f2c', ta: .75 * (1 - k), r: f.fly ? 0 : -f.face * .5 * Math.sin(k * Math.PI) }); if (p > .6 && R() < .3 && !f.fly) this.puffs(f.x, f.y + 2, 1, this.board.biome.sun, .7);
+      const p = clamp((q.t + this.over) / q.T, 0, 1), k = ease.out(p), x = lerp(q.x, f.x, k), y = lerp(q.y, f.y, k), z = lerp(q.z, f.fly ? SKY : 0, k) + q.up * 4 * k * (1 - k), s = this.foeSprite(f), a = clamp(p * 6, 0, 1); f.ghost = null; f.alt = f.fly ? 1 : 0; this.put(s, x, y - z, { flip: f.face < 0, sx: f.scale * lerp(.72, 1, k), a, tint: '#1a0f2c', ta: .94 * (1 - k) ** .7, r: f.fly ? 0 : -f.face * .5 * Math.sin(k * Math.PI) }); if (p > .6 && R() < .3 && !f.fly) this.puffs(f.x, f.y + 2, 1, this.board.biome.sun, .7);
     }
     unit(u, dt) {
       const set = u.hero ? 'hero' : 'troop', id = u.hero ? u.look : u.art, a = LS[SETS[set]][id], once = (n, k) => this.sprite(set, id, n, clamp(Math.floor(k * this.frames(a, n)), 0, this.frames(a, n) - 1)), loop = (n, k) => { const N = this.frames(a, n); return this.sprite(set, id, n, ((Math.floor(k * N) % N) + N) % N); };
