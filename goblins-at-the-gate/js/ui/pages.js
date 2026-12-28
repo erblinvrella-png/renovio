@@ -22,7 +22,8 @@
     const root = h('div.page.title', h('div.masthead', name, h('div.sign', ui.btn(S.total() ? 'Continue' : 'Play', () => app.story(null, () => app.go('map')), { cls: 'go.huge', icon: 'play', iconSize: 2.5 }))),
       h('nav.shelf', crown(app), library(app), ui.token('gear', 'Settings', () => P.settings(app)),
         h('claude-share', { hidden: true }, ui.token('share', 'Share', () => {})))); // only on claude.ai, which shows this tag and does the sharing
-    root.seat = () => { const w = app.view.w / ui.rem, hh = app.view.h / ui.rem, size = Math.round(Math.min(38, w * .5, hh * .95) * 10) / 10; if (root.size === size + '|' + ui.rem) return; root.size = size + '|' + ui.rem; name.replaceChildren(ui.logo(size)); };
+    root.seat = () => { const w = app.view.w / ui.rem, hh = app.view.h / ui.rem, size = Math.round(Math.min(38, w * .5, hh * (w < 74 ? .85 : .95)) * 10) / 10; // on a phone the button is big, so the name makes room and the heroes stay in sight
+      if (root.size === size + '|' + ui.rem) return; root.size = size + '|' + ui.rem; name.replaceChildren(ui.logo(size)); };
     return root;
   };
 

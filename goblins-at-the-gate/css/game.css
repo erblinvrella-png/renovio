@@ -62,6 +62,7 @@ kbd { position: absolute; right: -.5rem; top: -.55rem; z-index: 2; min-width: 1.
 .masthead { position: absolute; left: 50%; top: calc(.6rem + var(--st)); display: grid; justify-items: center; transform: translateX(-50%); }
 .masthead h1 { animation: drop .7s cubic-bezier(.3, 1.35, .5, 1) both; }
 .sign { position: relative; margin-top: 1.4rem; padding: 0; transform-origin: 50% -3rem; animation: swing 4.4s ease-in-out infinite; }
+.narrow .sign { margin-top: .55rem; }
 .sign::before { content: ''; position: absolute; left: 1.6rem; right: 1.6rem; top: -3.2rem; height: 3.1rem; background: radial-gradient(ellipse .2rem .36rem at center, transparent 45%, #8b939e 50%, #4d545e 96%, transparent 100%) 0 0 / .55rem .72rem repeat-y, radial-gradient(ellipse .2rem .36rem at center, transparent 45%, #8b939e 50%, #4d545e 96%, transparent 100%) 100% 0 / .55rem .72rem repeat-y; }
 @keyframes swing { 0%, 100% { transform: rotate(-1.3deg); } 50% { transform: rotate(1.3deg); } }
 @keyframes drop { from { opacity: 0; transform: translateY(-9rem); } }

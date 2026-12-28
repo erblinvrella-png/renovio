@@ -1,14 +1,15 @@
 # Goblins at the Gate
 
-A tower defence game for the browser. Ten levels, five kinds of towers, twelve
-heroes, thirty kinds of enemies (six of them fly), and a mini boss at the end of
-every level.
+A tower defence game for the browser. Fifteen levels, an endless dungeon, five
+kinds of towers, fifteen heroes who grow stronger from battle to battle, 38 kinds
+of enemies (nine of them fly), and a boss at the end of every level.
 
 Goblins, orcs, wolves and giants march on the castle. You build towers beside
 the road, send swordsmen to hold it, and lead a hero from Southfold Road to the
-Ashen Beacon, where the Hollow King is waiting.
+Ashen Beacon. That is only half of the story: the goblins were running away from
+something, and the road goes on below the ground.
 
-The names, characters, maps, pictures and music are original.
+The names, characters, maps, pictures, story and music are original.
 
 ## Play
 
@@ -25,8 +26,8 @@ works without a server or an internet connection.
 | Look closer | mouse wheel, drag to move | two fingers |
 | Speed / pause | `F` / `P` or space | buttons at the top right |
 
-Progress is saved in the browser. To look at everything at once, switch on
-"Open every level and hero" in the settings.
+Progress is saved in the browser; saves of older versions are taken over. To look
+at everything at once, switch on "Open every level and hero" in the settings.
 
 ## The towers
 
@@ -40,15 +41,30 @@ Progress is saved in the browser. To look at everything at once, switch on
 
 Each top level has two abilities of its own, bought in three steps.
 
+## The heroes
+
+Three are there from the start, ten join after a won level, one comes for twelve
+stars, and one waits in the dungeon. They keep what they learn: a hero can reach
+level 10, gets better gear at levels 4 and 8, and every level brings a point to
+train one of four skills in the hall of heroes. Heroes who stay at home learn too,
+only more slowly.
+
+## The Endless Stair
+
+The dungeon without an end, open as soon as level 1 is won. Every floor is another
+cave with other enemies, some floors change the rules, and every fifth has a boss.
+After each floor you take one of three treasures along. Lives do not come back by
+themselves. The run is kept when you close the game.
+
 ## Where things are
 
 | Folder | What is in it |
 |---|---|
-| `js/data/` | the numbers and texts: towers, heroes, enemies, maps, waves. Change the game here |
+| `js/data/` | the numbers and texts: towers, heroes, enemies, maps, waves, dungeon, story. Change the game here |
 | `js/sim/` | the rules. Runs without a browser, 60 steps a second |
 | `js/art/` | all pictures, drawn in code |
 | `js/audio.js` | all music and sounds, made in code |
-| `js/ui/`, `js/view.js`, `js/effects.js`, `js/main.js`, `css/` | screens, drawing the battle, the main loop |
+| `js/ui/`, `js/view.js`, `js/motion.js`, `js/effects.js`, `js/main.js`, `css/` | screens, drawing the battle, how figures move, the main loop |
 | `js/save.js` | the saved progress |
 | `fonts/` | Skranji and Alegreya Sans, with their licences (SIL Open Font License) |
 | `tests/` | see below. Not needed to play |
@@ -60,16 +76,32 @@ Common changes:
 - **Waves** are short texts in the same file. `goblin 5 2 @7 r1` means five
   goblins, two seconds apart, starting after seven seconds, on the second road.
 - **Prices and strength of towers:** `js/data/towers.js`. **Heroes:** `js/data/heroes.js`.
+- **The dungeon:** rooms, treasures and omens in `js/data/dungeon.js`.
+- **What people say:** `js/data/story.js`.
+- After redrawing a figure, run `node tests/edges.js write`. It measures the
+  figures again, so that no sword or hat is cut off.
 
 ## Tests
 
-These need Node. All but the first two also need Playwright.
+These need Node. The second group also needs Playwright.
 
 ```
+node tests/tidy.js                   slips that still parse, files the page forgot
 node tests/rules.js                  towers, abilities, heroes and enemies do what their texts promise
+node tests/stair.js                  the same for the endless dungeon
+node tests/saves.js 6000             thousands of damaged saves (also in the browser: pages <seed> <seconds>)
 node tests/balance.js lives          computer players on every level and difficulty (also: heroes)
+node tests/depth.js runs             how deep computer players get in the dungeon
+
 node tests/hands.js mouse            plays with real clicks and keys (also: touch, upright)
+node tests/monkey.js 1 60 mouse all  presses whatever it finds for a minute, in no order
 node tests/parade.js levels 1 2 3    plays whole levels in the browser and looks for errors
-node tests/parade.js cast 0 4        heroes 1 to 4, every tower and every enemy in one battle
+node tests/parade.js cast 0 5        heroes 1 to 5, every tower and every enemy (also: stair, talks)
+node tests/smooth.js                 do figures move evenly, does the picture stay fast
+node tests/edges.js                  is anything cut off at the edge of its picture
+node tests/cover.js                  does scenery hide a road or a building spot
 node tests/listen.js tunes           records the music and measures it (also: fx)
 ```
+
+`hands.js`, `monkey.js` and `saves.js pages` also play in Firefox and in WebKit, the
+engine inside Safari: see the top of `tests/browser.js`.

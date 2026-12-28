@@ -74,6 +74,7 @@
       if ((this.turn -= dt) <= 0) { this.turn = 2.6; const up = b.units.filter(u => u.hero && !u.dead && u.ab <= 0 && u.foe !== undefined || (u.hero && u.range && !u.dead && u.ab <= 0)); if (up.length) { b.hero = pick(up); b.ability(); } }
       const v = this.v; v.pause = v.linger = 0; for (const u of b.units) if (u.dead && u.wait > 2.5) u.wait = 2.5; b.lives = 20; b.update(dt);
       for (const e of b.events) if (e.t === 'leak') { const f = e.foe; v.add({ k: 'enter', x: f.x, y: f.y, z: f.fly ? LS.SKY : 0, T: .45, spr: v.foeSprite(f), face: f.face, sc: f.scale, gx: 62, gy: 98 }); } else if (!['level', 'new', 'boss', 'wave'].includes(e.t)) v.on(e); b.events.length = 0;
+      for (let i = v.fx.length; i--;) if (v.fx[i].k === 'text' || v.fx[i].k === 'coin') v.fx.splice(i, 1); // names and coins would pile up behind the button; a WHAM! now and then is enough here
     }
     draw(dt) {
       this.build(); const v = this.v, c = v.c, d = v.dpr, s = this.s, ww = v.w / s, top = 720 - v.h / s, t = this.t += dt, dawn = this.dawn, sway = v.calm ? 0 : Math.sin(t * .13); v.t += dt; v.ft = v.t; v.dt = dt; v.b = this.b; v.decals.length = 0; v.shake = v.jolt = 0; v.res = this.fine; v.prepare(); v.res = this.res;
@@ -93,7 +94,9 @@
       const e = c.createRadialGradient(ww / 2, 340, 380, ww / 2, 360, 900); e.addColorStop(0, 'rgba(10,30,70,0)'); e.addColorStop(1, this.dawn ? 'rgba(120,40,40,.3)' : 'rgba(6,24,66,.5)'); c.fillStyle = e; c.fillRect(0, top, ww, 720 - top); return k;
     }
     battle(dt) {
-      this.fight(dt); const v = this.v, b = this.b, list = []; v.settle(dt); for (const z of b.zones) v.puddle(z); for (const f of b.foes) if (!f.dead) { const fly = v.aloft(f); v.shade(f.x, f.y + 1, (f.big ? 30 : 13) * f.scale, .28); if (!fly) list.push([f.y, () => v.foe(f, dt)]); } const air = []; for (const u of b.units) if (!u.dead && !(u.dark > 0)) { v.shade(u.x, u.y + 1, 15); (u.fly ? air : list).push([u.y, () => v.unit(u, dt)]); }
+      this.fight(dt); const v = this.v, b = this.b, list = []; v.settle(dt);
+      for (const z of b.zones) if (z.kind === 'ale' || z.kind === 'slime') { v.c.save(); v.c.translate(0, z.y * .55); v.c.scale(1, .45); v.puddle(z); v.c.restore(); } else v.puddle(z); // the road is seen from the side here, so puddles are flat
+      for (const f of b.foes) if (!f.dead) { const fly = v.aloft(f); v.shade(f.x, f.y + 1, (f.big ? 30 : 13) * f.scale, .28); if (!fly) list.push([f.y, () => v.foe(f, dt)]); } const air = []; for (const u of b.units) if (!u.dead && !(u.dark > 0)) { v.shade(u.x, u.y + 1, 15); (u.fly ? air : list).push([u.y, () => v.unit(u, dt)]); }
       for (const q of v.fx) if (q.k === 'corpse') list.push([q.y, () => v.corpse(q)]); else if (q.low) list.push([q.y - 2, () => v.puff(q)]); list.sort((p, q) => p[0] - q[0]); for (const q of list) q[1](); for (const q of air) q[1](); for (const f of b.foes) if (!f.dead && v.aloft(f)) v.foe(f, dt); for (const q of b.shots) v.shot(q, dt); v.particles(dt); v.unsettle();
     }
     /* The Hollow King, as tall as the hills */
