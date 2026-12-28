@@ -266,5 +266,5 @@
     }, glow: (c, p) => { halo(c, 2, -58, 56, '#9ff0ff', .3); }
   });
 
-  LS.foeKit = { tooth, belt, cleaver, axe, gobFace, gobBody, orcFace, orcBody, spikes, pauldron, plateBody, batWing, STEEL, IRON, WOOD, HIDE, BONE, GOLD, RED, GOB, ORC };
+  LS.foeKit = { tooth, belt, cleaver, axe, gobFace, gobBody, orcFace, orcBody, spikes, pauldron, plateBody, wing, batWing, limb2, STEEL, IRON, WOOD, HIDE, BONE, GOLD, RED, GOB, ORC };
 })();
