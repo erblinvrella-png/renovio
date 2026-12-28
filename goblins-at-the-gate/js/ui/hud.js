@@ -32,7 +32,7 @@
       b.plots.forEach(p => { const s = h('button.spot', { type: 'button', onclick: e => { if (e.detail === 0 && !this.b.tear(p.i)) this.open(p, true); } }); s.p = p; this.spots.append(s); });
       const F = b.floor, O = F && F.omen && LS.dungeon.OMENS[F.omen]; this.greet = F ? 1.7 : 0;
       this.corner = { tl: h('div.tl', h('div.plaque', this.lives, this.coins, this.wave), O && ui.token(O.icon, O.name + ': ' + O.text, () => this.say(O.name + '. ' + O.text, 4.5), { cls: 'sign', size: 1.8 })), tr: h('div.tr', this.fit, this.speed, ui.token('pause', 'Pause', () => app.pause(true), { size: 2 })), bl: h('div.bl', this.heroB), br: h('div.br', this.ability, this.meteors, this.militia) };
-      this.root = h('div.page.hud', this.spots, this.marks, this.corner.tl, this.corner.tr, this.bossBar, h('div.tc', this.banner, this.hint), this.corner.bl, this.corner.br, this.bar, this.card, this.tip);
+      this.root = h('div.page.hud', this.spots, this.marks, this.corner.tl, this.corner.tr, this.bossBar, h('div.tc', this.hint, this.banner), this.corner.bl, this.corner.br, this.bar, this.card, this.tip);
       this.signals(); this.bind(); this.nameSpots(); this.lesson = b.n === 0 && !b.run && !S.won(0) ? 0 : -1; this.lessonT = 0; this.tick(0);
     }
 
@@ -136,9 +136,9 @@
     /* ---- Hero, spells, aiming ---- */
     pickHero() { LS.audio.start(); if (this.b.hero.dead) { sfx('no'); return; } const on = !this.heroSel; this.cancel(); this.close(); this.peek(null); this.heroSel = on; sfx('tap'); if (on) { this.sel = { unit: this.b.hero }; if (this.lesson < 0) this.say('Pick a spot on the road.', 5); } }
     cast() { const b = this.b, u = b.hero; LS.audio.start(); if (b.ability()) { this.used = true; return; } sfx('no'); if (!u.dead && u.ab <= 0 && !u.cast) this.say('Nobody is close enough for that.', 2.4); }
-    aimMode(k, i) { LS.audio.start(); const b = this.b; if (this.mode && this.mode.k === k) { this.cancel(); return; } if (k !== 'rally' && b.powers[k].cd > 0) { sfx('no'); return; } this.cancel(); this.close(); this.peek(null); this.heroSel = false; sfx('tap'); this.mode = { k, i }; this.root.classList.add('aiming'); this.app.canvas.style.cursor = 'crosshair'; if (k !== 'rally') this[k].classList.add('on'); this.say({ militia: 'Pick a spot on the road for the militia.', meteors: 'Pick a spot for the fire rain.', rally: 'Pick a spot on the road inside the ring.' }[k], 0, true); }
+    aimMode(k, i) { LS.audio.start(); const b = this.b; if (this.mode && this.mode.k === k) { this.cancel(); return; } if (k !== 'rally' && b.powers[k].cd > 0) { sfx('no'); return; } this.cancel(); this.close(); this.peek(null); this.heroSel = false; sfx('tap'); this.mode = { k, i }; this.root.classList.add('aiming'); this.app.canvas.style.cursor = 'crosshair'; if (k !== 'rally') this[k].classList.add('on'); this.say({ militia: 'Pick a spot on the road for the militia.', meteors: 'Pick a spot for the fire rain.', rally: 'Pick a spot on the road inside the ring.' }[k], 0); }
     cancel() { if (!this.mode) return; const { k } = this.mode; if (k !== 'rally') this[k].classList.remove('on'); this.mode = null; this.root.classList.remove('aiming'); this.app.canvas.style.cursor = ''; this.say(null); }
-    fire(x, y) { const m = this.mode, b = this.b, ok = m.k === 'militia' ? b.callMilitia(x, y) : m.k === 'meteors' ? b.fireRain(x, y) : b.rally(m.i, x, y); if (ok) { this.used = true; this.cancel(); if (m.k === 'rally') sfx('tap'); } else { sfx('no'); m.at = null; this.say(m.k === 'rally' ? 'Too far. Stay inside the ring, on a road.' : 'Closer to the road, please.', 0, true); } }
+    fire(x, y) { const m = this.mode, b = this.b, ok = m.k === 'militia' ? b.callMilitia(x, y) : m.k === 'meteors' ? b.fireRain(x, y) : b.rally(m.i, x, y); if (ok) { this.used = true; this.cancel(); if (m.k === 'rally') sfx('tap'); } else { sfx('no'); m.at = null; this.say(m.k === 'rally' ? 'Too far. Stay inside the ring, on a road.' : 'Closer to the road, please.', 0); } }
 
     /* ---- Words ---- */
     /* Nothing chosen, nothing open */
@@ -152,13 +152,14 @@
       q.sec -= dt; if (q.sec <= 0 || gone) { q.el.classList.add('out'); const e = q.el; setTimeout(() => e.remove(), 200); this.talks.shift(); return; }
       const v = this.v, R = ui.rem, top = w.id0 || w.kind ? v.head(w) : w.y - (w.h || 80) * (w.scale || 1) - (w.fly && !w.low ? 56 : 0), [wx, wy] = v.spot(w), [x, y] = v.toScreen(wx, top - 12 + wy - w.y), L = clamp(x - q.w / 2, .8 * R, v.w - q.w - .8 * R), T = clamp(y - q.h - .7 * R, 6.2 * R, v.h - q.h - R); q.el.style.transform = `translate(${L}px,${T}px)`; q.el.style.setProperty('--t', clamp(x - L, 1.6 * R, q.w - 1.6 * R) + 'px');
     }
-    say(text, sec = 4, cancel) { this.hint.hidden = !text; this.sayT = sec; if (!text) return; this.hint.replaceChildren(h('span', text), cancel ? h('button', { type: 'button', onclick: () => { sfx('tap'); this.cancel(); } }, 'Cancel') : ''); }
+    /* While somebody picks a spot, the way out is always there and always in the same place: that is why the hint stands above the banner. */
+    say(text, sec = 4) { this.hint.hidden = !text; this.sayT = sec; if (!text) return; this.hint.replaceChildren(h('span', text), this.mode ? h('button', { type: 'button', onclick: () => { sfx('tap'); this.cancel(); } }, 'Cancel') : ''); }
     shout(text, sub, cls = '') { this.root.classList.toggle('loud', cls === 'big'); this.banner.className = 'banner ' + cls + (text.length > 20 ? ' long' : ''); this.banner.replaceChildren(h('b', h('span', text)), sub ? h('p', sub) : ''); void this.banner.offsetWidth; this.banner.classList.add('show'); this.bannerT = cls === 'big' ? 2.8 : 1.5; }
     showFoe(type) { const D = LS.foes[type]; this.cardT = 8; S.d.seen[type] = true; S.write(); this.card.replaceChildren(h('button', { type: 'button', 'aria-label': 'Close', onclick: () => { sfx('page'); this.card.classList.remove('show'); this.cardT = 0; } }, h('span.shot', ui.foePic(type, 4.4)), h('span', h('small', 'New enemy!'), h('b', D.name), h('em', D.note)))); this.card.classList.add('show'); sfx('page'); }
 
     /* First level: say one thing at a time, and only when it matters */
     teach(dt) {
-      if (this.lesson < 0) return; const b = this.b, built = b.stats.built, step = (n, text) => { this.lesson = n; this.lessonT = 0; if (text) this.say(text, 0); }; this.lessonT += dt; const L = this.lesson, tap = ui.touch ? 'Tap' : 'Click';
+      if (this.lesson < 0 || this.mode) return; const b = this.b, built = b.stats.built, step = (n, text) => { this.lesson = n; this.lessonT = 0; if (text) this.say(text, 0); }; this.lessonT += dt; const L = this.lesson, tap = ui.touch ? 'Tap' : 'Click';
       if (L === 0) { if (this.sel && !this.hint.hidden) this.say(null); if (this.hint.hidden && !this.sel) this.say(tap + ' a glowing stone ring beside the road to build a tower.', 0); if (built) step(1, 'Swordsmen hold the road, archers shoot what they hold. Build one of each.'); }
       else if (L === 1) { if (b.wave) { this.say(null); step(3); } else if (built > 1 || b.coins < 70) step(2, 'Ready? ' + tap + ' the skull at the start of the road to call the first wave.'); }
       else if (L === 2) { if (b.wave) { this.say(null); step(3); } }
