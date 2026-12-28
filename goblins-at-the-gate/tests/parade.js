@@ -41,7 +41,7 @@ const { chromium } = require('playwright'), path = require('path'), [what = 'lev
       b.plots.forEach((q, i) => { b.coins = 1e6; const j = (i + n) % 10, t = T[j % 5]; b.build(i, t); b.upgrade(i); b.upgrade(i); b.upgrade(i, 1 + (j / 5 | 0)); for (let a = 0; a < 6; a++) b.upgrade(i, a % 2); });
       const mid = b.roads[0].at(b.roads[0].len * .5), H = b.hero; H.x = mid.x; H.y = mid.y; H.home = [mid.x, mid.y]; H.max = H.hp = 6000;
       for (let i = 0; i < all.length; i++) { const f = b.spawn(all[(i * 7 + n * 3) % all.length], i % b.roads.length, 60 + i / all.length * b.roads[i % b.roads.length].len * .8); f.max = f.hp = f.D.boss ? f.hp * .5 : f.hp * 1.6; }
-      for (const d of [-30, 24]) { const f = b.spawn('orc', 0, b.roads[0].len * .5 + d); f.max = f.hp = 60000; } // two sturdy ones, so that everybody has somebody to show the own move to
+      for (const d of [-30, 24]) { const f = b.spawn('orc', 0, b.roads[0].len * .5 + d); f.max = f.hp = 60000; f.D = { ...f.D, speed: 0 }; } // two sturdy ones who stay, so that everybody has somebody to show the own move to, also those who fly and hold nobody up
       // the giants, the mini bosses and both shapes of the king together
       const tick = () => {
         for (let j = 0; j < 7; j++) { b.step(1 / 60); k++; for (const e of b.events) if (e.t === 'own') own++; for (const q of b.plots) if (q.tower && q.tower.stop <= 0 && q.tower.type !== 'sword' && b.near(q.x, q.y, q.tower.r * .95, f => !f.fly || q.tower.s.air).length) q.had = (q.had || 0) + 1; if (k % 200 === 30) { H.ab = 0; if (b.ability()) cast++; }

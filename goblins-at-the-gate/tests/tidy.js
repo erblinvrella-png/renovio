@@ -27,7 +27,8 @@ for (const m of html.matchAll(/(?:href|src)="((?:css|fonts)\/[^"]+)"/g)) is(m[1]
 /* Every sound that is asked for has been made */
 const all = Object.values(src).join('\n'), sim = Object.entries(src).filter(([k]) => k.startsWith('js/sim')).map(([, s]) => s).join('\n'), audio = src['js/audio.js'], made = new Set([...audio.slice(audio.indexOf('const SFX = {'), audio.indexOf('const GAP')).matchAll(/(?:^|[\s,{}])(\w+)\((?:p = 1)?\) \{/g)].map(m => m[1]));
 const asked = new Set([...all.matchAll(/(?:sfx|audio\.sfx)\('(\w+)'/g)].map(m => m[1])); for (const m of sim.matchAll(/emit\('sfx', \{ k: ([^,}]+)/g)) for (const q of m[1].replace(/=== '\w+'/g, '').matchAll(/'(\w+)'/g)) asked.add(q[1]); for (const t of ['SOUND', 'HIT', 'BLAST', 'ENDS', 'HUSH']) { const m = new RegExp('\\b' + t + ' = \\{([^}]*)\\}').exec(src['js/main.js']); if (m) for (const q of m[1].matchAll(/: '(\w+)'/g)) asked.add(q[1]); } for (const m of all.matchAll(/sound: '(\w+)'/g)) asked.add(m[1]);
-is('sounds were found', made.size > 60, made.size); for (const k of asked) is('there is a sound called ' + k, made.has(k));
+for (const k of ['js/art/props.js', 'js/art/under.js']) for (const m of src[k].matchAll(/(\w+): \{ box: \{[^}]*\}, frames: \d+,(?: \w+: \d,)* say: '/g)) asked.add(m[1]);
+is('sounds were found', made.size > 60, made.size); is('animals were found', ['frog', 'sheep', 'snail', 'crab'].every(k => asked.has(k))); for (const k of asked) is('there is a sound called ' + k, made.has(k));
 
 /* Every event of the battle is drawn, heard or read by somebody */
 const told = new Set([...sim.matchAll(/emit\('(\w+)'/g)].map(m => m[1])), QUIET = new Set(['sfx']); for (const k of told) if (!QUIET.has(k)) is('somebody listens to ' + k, new RegExp(`case '${k}'|\\.t === '${k}'|\\b${k}: '`).test(src['js/effects.js'] + src['js/main.js'] + src['js/ui/hud.js'])); for (const m of src['js/effects.js'].matchAll(/case '(\w+)':/g)) void m;

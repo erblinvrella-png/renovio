@@ -85,6 +85,10 @@ kbd { position: absolute; right: -.5rem; top: -.55rem; z-index: 2; min-width: 1.
 .stop .stars { position: absolute; z-index: 1; top: .15rem; transform: translateX(-50%); }
 .stop .name { position: absolute; top: 1.35rem; transform: translateX(-50%); padding: 0 .55rem .1rem; white-space: nowrap; border-radius: .45rem; background: rgba(43, 22, 7, .78); color: var(--cream); font-weight: 800; font-size: 1.02rem; }
 .stop.locked .name { color: #cbb898; background: rgba(43, 22, 7, .5); } .stop.locked:not(:hover):not(:focus-visible) .name { opacity: .0; }
+.stop.door .hit { position: absolute; left: -3.4rem; top: -5.4rem; width: 6.8rem; height: 6rem; border-radius: 1.2rem; }
+.stop.door .name { top: .7rem; background: rgba(66, 24, 96, .86); color: #f3e4ff; } .stop.door.new .name { background: var(--wine); color: var(--cream); animation: hop 1.5s ease-in-out infinite; }
+.stop.door.up .hit { left: -9.4rem; top: -2.9rem; width: 11.4rem; height: 3.6rem; } .stop.door.up .name { top: -2rem; left: auto; right: 1.5rem; transform: none; }
+.stop.door:hover .hit, .stop.door:focus-visible .hit { box-shadow: 0 0 1.6rem .3rem rgba(255, 226, 150, .55) inset; }
 .stars { display: inline-flex; gap: .02rem; }
 @keyframes hop { 0%, 60%, 100% { transform: translateY(0) scale(1); } 28% { transform: translateY(-.65rem) scale(1.03, .99); } 48% { transform: scale(1.05, .94); } }
 

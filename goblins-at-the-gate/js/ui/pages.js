@@ -22,16 +22,20 @@
 
   /* ---- The kingdom ---- */
   P.map = app => {
-    const next = S.next(), v = app.view, free = S.points();
+    const next = S.next(), v = app.view, free = S.points(), low = app.at >= LS.upper, seats = [], place = (e, p) => { seats.push([e, p]); return e; }, go = n => () => { LS.audio.start(); sfx('tap'); app.at = n; app.go('map'); };
     const stops = LS.stops.map((p, i) => {
+      if (i >= LS.upper !== low) return null;
       const open = S.open(i), n = S.stars(i), name = LS.maps[i].name;
-      return h('button.stop' + (open ? '' : '.locked') + (n ? '.won' : '') + (i === next && open ? '.next' : ''), { type: 'button', 'aria-label': `Level ${i + 1}, ${name}` + (open ? n ? `, ${n} of 3 stars` : '' : ', locked'), onclick: () => { LS.audio.start(); if (!open) { sfx('no'); note(`Win level ${i} first.`); return; } sfx('tap'); app.at = i; P.level(app, i); } },
-        h('span.shield', ui.icon(open ? n ? 'bannerBlue' : 'bannerRed' : 'bannerGrey', 4.8), open ? h('b', i + 1) : ui.icon('lock', 1.8)), n ? ui.stars(n, 3, 1.2) : null, h('span.name', name));
+      return place(h('button.stop' + (open ? '' : '.locked') + (n ? '.won' : '') + (i === next && open ? '.next' : ''), { type: 'button', 'aria-label': `Level ${i + 1}, ${name}` + (open ? n ? `, ${n} of 3 stars` : '' : ', locked'), onclick: () => { LS.audio.start(); if (!open) { sfx('no'); note(`Win level ${i} first.`); return; } sfx('tap'); app.at = i; P.level(app, i); } },
+        h('span.shield', ui.icon(open ? n ? 'bannerBlue' : 'bannerRed' : 'bannerGrey', 4.8), open ? h('b', i + 1) : ui.icon('lock', 1.8)), n ? ui.stars(n, 3, 1.2) : null, h('span.name', name)), p);
     });
+    /* The ways down: a gap behind the beacon, and a stair under the castle that nobody has ever seen the end of */
+    const door = (at, cls, name, what, fn) => place(h('button.stop.door' + cls, { type: 'button', 'aria-label': name + '. ' + what, title: what, onclick: fn }, h('i.hit'), h('span.name', name)), LS.doors[at]);
+    const doors = [low ? door('up', '.up', 'Back to the light', 'The map of the kingdom', go(LS.upper - 1)) : S.open(LS.upper) && door('down', '.down' + (S.won(LS.upper) ? '' : '.new'), 'The Way Down', 'Below the mountain', go(Math.max(LS.upper, Math.min(next, LS.levels.length - 1))))];
     const say = h('div.hint', { role: 'status', hidden: true }); let timer; const note = t => { say.hidden = false; say.replaceChildren(h('span', t)); clearTimeout(timer); timer = setTimeout(() => { say.hidden = true; }, 2200); };
-    const root = h('div.page.map', stops, h('div.tl', ui.token('back', 'Back to the title', () => app.go('title'), { size: 2.1 }), h('h2.place', 'The Kingdom of Aldermark')),
+    const root = h('div.page.map' + (low ? '.low' : ''), stops, doors, h('div.tl', low ? ui.token('back', 'Back up to the kingdom', go(LS.upper - 1), { size: 2.1 }) : ui.token('back', 'Back to the title', () => app.go('title'), { size: 2.1 }), h('h2.place', low ? 'Below the Mountain' : 'The Kingdom of Aldermark')),
       h('div.tr', h('button.purse', { type: 'button', title: 'Upgrades: spend your stars', 'aria-label': `Upgrades. ${S.total()} of ${S.max} stars` + (free > 0 ? `, ${free} to spend` : ''), onclick: () => { LS.audio.start(); sfx('tap'); P.perks(app); } }, ui.icon('star', 2.1), h('b', S.total() + ' / ' + S.max), free > 0 && h('em', plural(free, 'star') + ' to spend')), crown(app), ui.token('book', 'Book of enemies and towers', () => P.book(app)), ui.token('gear', 'Settings', () => P.settings(app))), h('div.tc', say));
-    root.seat = () => stops.forEach((s, i) => { const [x, y] = v.toScreen(...LS.stops[i]); s.style.transform = `translate(${x}px,${y}px)`; }); return root;
+    root.seat = () => { for (const [e, p] of seats) { const [x, y] = v.toScreen(...p); e.style.transform = `translate(${x}px,${y}px)`; } }; return root;
   };
 
   /* ---- One level ---- */

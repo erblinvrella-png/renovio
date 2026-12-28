@@ -4,15 +4,15 @@
   const { clamp } = LS.util, ui = LS.ui, h = ui.h, S = LS.save, audio = LS.audio, P = LS.pages, $ = id => document.getElementById(id);
   const wait = ms => new Promise(r => setTimeout(r, ms)), frame = () => new Promise(r => { let done = false; const go = () => { if (!done) { done = true; r(); } }; requestAnimationFrame(go); setTimeout(go, 120); });
   /* What a piece of news sounds like. The rest is decided in hear(). */
-  const SOUND = { zap: 'zap', strike: 'thunder', leak: 'leak', build: 'build', upgrade: 'up', sell: 'sell', wave: 'wave', level: 'level', heroback: 'back', rewind: 'back', roar: 'roar', tune: 'tune', clock: 'clock', horn: 'horn', freeze: 'ice', steam: 'steam', stomp: 'stomp', dig: 'dig', bash: 'thump', nova: 'boom', phase: 'roar', cone: 'slug', sweep: 'swish', spin: 'swish', own: 'own', pounce: 'thump', blaze: 'blaze', crack: 'rumble', sprout: 'grow', roots: 'grow', slash: 'slash', cut: 'slash', drum: 'drum', screech: 'screech', shriek: 'shriek', rumble: 'rumble', chop: 'chop', heal: 'heal', mend: 'heal', flag: 'flag', break: 'crack', snap: 'snap', pile: 'bones', feast: 'munch', grave: 'dark', spores: 'spores', stone: 'stone', unstone: 'crack', tide: 'tide', gust: 'gust', soar: 'roar', steal: 'sell', tear: 'tear' };
+  const SOUND = { zap: 'zap', strike: 'thunder', leak: 'leak', build: 'build', upgrade: 'up', sell: 'sell', wave: 'wave', level: 'level', heroback: 'back', rewind: 'back', roar: 'roar', tune: 'tune', clock: 'clock', horn: 'horn', freeze: 'ice', steam: 'steam', stomp: 'stomp', dig: 'dig', bash: 'thump', nova: 'boom', phase: 'roar', cone: 'slug', sweep: 'swish', spin: 'swish', own: 'own', pounce: 'thump', blaze: 'blaze', crack: 'rumble', sprout: 'grow', roots: 'grow', slash: 'slash', cut: 'slash', drum: 'drum', screech: 'screech', shriek: 'shriek', rumble: 'rumble', chop: 'chop', heal: 'heal', mend: 'heal', flag: 'flag', break: 'crack', snap: 'snap', pile: 'bones', feast: 'munch', grave: 'dark', spores: 'spores', stone: 'stone', unstone: 'crack', tide: 'tide', gust: 'gust', soar: 'roar', steal: 'sell', tear: 'tear', edict: 'edict' };
   const SHOT = { big: 'rocket', keg: 'lob' }, HIT = { steel: 'steel', axe: 'steel', bone: 'claw', knife: 'steel', shield: 'clang', claw: 'claw', rat: 'claw', acid: 'fizz', frost: 'ice' }, BLAST = { ghost: 'pop', ember: 'pop', rocket: 'pop', egg: 'pop', shard: 'pop', slug: 'pop', barrel: 'crack', debris: 'crack' };
   /* How deep a voice an enemy has */
-  const VOICE = { goblin: 1.35, nipper: 1.8, bat: 2, imp: 2.2, wolf: 1.2, barrel: 1, kobold: 1.5, orc: .75, ironorc: .65, thrower: .8, shaman: 1.1, cultist: .95, wraith: 1.6, berserk: .7, boar: .8, magma: .6, wyvern: 1.4, balloon: 1.2, doorgob: 1.3, kite: 1.6, mimic: .8, ghoul: .9, necro: .7, spider: 1.5, spiderling: 2.2, sporeling: 1.7, moth: 2, gargoyle: .6, drake: .8 }, NIGHT = ['moor', 'swamp', 'snow', 'ashen'];
+  const VOICE = { goblin: 1.35, nipper: 1.8, bat: 2, imp: 2.2, wolf: 1.2, barrel: 1, kobold: 1.5, orc: .75, ironorc: .65, thrower: .8, shaman: 1.1, cultist: .95, wraith: 1.6, berserk: .7, boar: .8, magma: .6, wyvern: 1.4, balloon: 1.2, doorgob: 1.3, kite: 1.6, mimic: .8, ghoul: .9, necro: .7, spider: 1.5, spiderling: 2.2, sporeling: 1.7, moth: 2, gargoyle: .6, drake: .8 }, NIGHT = ['moor', 'swamp', 'snow', 'ashen', 'cavern', 'glowcap', 'sunken', 'bones', 'deep'];
   /* Some do not cry out at the end. They clatter or splash. */
   const ENDS = { skeleton: 'bones', bonearcher: 'bones', slime: 'splat', slimelet: 'fizz', gargoyle: 'stone' }, HUSH = { ice: 'ice', web: 'web', fire: 'pop', wind: 'swoosh', quake: 'rumble' };
 
   class App {
-    constructor() { this.stage = $('stage'); this.canvas = $('board'); ui.root = $('ui'); this.gate = $('gate'); this.view = new LS.View(this.canvas); this.name = null; this.node = null; this.speed = clamp(S.d.speed, 1, 3); this.quality = 1; this.paces = {}; this.at = S.next(); this.full = false; this.titleScene = new LS.scenes.Title(this.view); this.kingdom = new LS.scenes.Kingdom(this.view); this.last = performance.now(); }
+    constructor() { this.stage = $('stage'); this.canvas = $('board'); ui.root = $('ui'); this.gate = $('gate'); this.view = new LS.View(this.canvas); this.name = null; this.node = null; this.speed = clamp(S.d.speed, 1, 3); this.quality = 1; this.paces = {}; this.at = S.next(); this.full = false; this.titleScene = new LS.scenes.Title(this.view); this.kingdom = new LS.scenes.Kingdom(this.view); this.below = new LS.scenes.Below(this.view); this.last = performance.now(); }
 
     async start() {
       const skin = ui.skins(), css = document.documentElement.style; css.setProperty('--wood', skin.wood); css.setProperty('--parch', skin.paper); css.setProperty('--hand', skin.hand); css.setProperty('--point', skin.point);
@@ -44,7 +44,7 @@
       this.settle(); if (this.hud) { this.hud.destroy(); this.hud = null; } if (this.node) this.node.remove(); this.node = null; ui.live = []; this.view.fx.length = 0; this.canvas.style.cursor = ''; this.name = name; this.paused = this.still = false; this.stage.dataset.page = name; if (name !== 'title' && name !== 'ending' || this.titleScene.dawn !== (name === 'ending')) this.titleScene.free(); this.titleScene.dawn = name === 'ending'; if (name !== 'battle') this.battle = null;
       const p = this.pace = this.paces[name] || (this.paces[name] = { q: 1, sum: 0, n: 0, first: 0, done: false }); if (!p.done) p.q = Math.min(1, p.q + .15); if (this.quality !== p.q) { this.quality = p.q; this.resize(); }
       if (name === 'battle') { const id = S.hasHero(S.d.hero) ? S.d.hero : 'maren', H = S.hero(id), b = this.battle = new LS.Battle({ level: arg, diff: S.d.diff, hero: id, xp: H.xp, up: H.up, perks: S.d.perks, seed: (Date.now() & 0xffff) + 1 }); b.from = H; this.leaks = {}; this.at = arg; this.view.load(b); this.hud = new LS.Hud(this); this.node = this.hud.root; }
-      else { this.view.cam = { x: 640, y: 360, z: 1 }; this.view.cache.clear(); this.view.warm = []; this.view.fit(); this.node = P[name](this); if (name === 'map') this.kingdom.d = undefined; }
+      else { this.view.cam = { x: 640, y: 360, z: 1 }; this.view.cache.clear(); this.view.warm = []; this.view.fit(); this.node = P[name](this); if (name === 'map') this.kingdom.d = this.below.d = undefined; }
       ui.root.prepend(this.node); if (this.node.seat) this.node.seat(); this.tune();
     }
     /* A sheet changed something the page behind it shows */
@@ -102,7 +102,7 @@
       if (this.name === 'battle') {
         if (this.paused) { if (!this.still) { this.view.draw(0, this.hud.view()); this.still = true; } return; }
         const b = this.battle, v = this.view; let d = dt * this.speed; if (v.pause > 0) { v.pause -= dt; d *= .05; } else if (v.linger > 0) { v.linger -= dt; d *= .38; } b.update(d); for (let i = 0; i < b.events.length; i++) this.hear(b.events[i]); b.events.length = 0; this.hud.tick(dt); this.view.draw(d, this.hud.view());
-      } else if (this.name === 'map') this.kingdom.draw(dt, this.at); else this.titleScene.draw(dt);
+      } else if (this.name === 'map') (this.at < LS.upper ? this.kingdom : this.below).draw(dt, this.at); else this.titleScene.draw(dt);
     }
   }
   const app = LS.app = new App(); app.start();

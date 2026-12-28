@@ -59,6 +59,7 @@
   /* What there is to learn in a level: every enemy counts as many points as it pays coins */
   LS.worth = l => LS.levels[l].waves.reduce((n, w) => n + w.reduce((m, g) => m + g.n * LS.foes[g.type].gold, 0), 0);
 
+  LS.upper = 10;                                                 // so many battles lie above the ground; the rest is below
   LS.starAt = [6, 18];                                           // lives left for the second and the third star
 
   LS.difficulty = [
