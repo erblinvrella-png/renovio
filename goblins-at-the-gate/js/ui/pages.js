@@ -155,14 +155,14 @@
   };
   P.kit.grown = grown;
   P.result = (app, won, info) => {
-    const b = app.battle, i = b.n, last = i === LS.levels.length - 1;
+    const b = app.battle, i = b.n, last = i === LS.levels.length - 1, hard = LS.difficulty.indexOf(b.diff), other = k => ui.btn('On ' + LS.difficulty[k].name, () => { S.d.diff = k; S.write(); app.go('battle', i); }, { cls: 'plain' }); // one step up after three stars, one step down after a defeat
     if (won) {
       const n = b.stars(), row = h('div.bigstars', { role: 'img', 'aria-label': n + ' of 3 stars' }, [0, 1, 2].map(k => h('span', { style: { '--i': k } }, ui.icon('starout', k === 1 ? 6 : 4.8), k < n && ui.icon('star', k === 1 ? 6 : 4.8)))), come = info.joined;
       for (let k = 0; k < n; k++) setTimeout(() => { if (app.battle === b) sfx('star'); }, 500 + k * 380); if (info.learned && info.learned.to.lv > info.learned.from.lv) setTimeout(() => { if (app.battle === b) sfx('level'); }, 700 + n * 380);
       ui.sheet('result.won' + (come.length ? '.two' : ''), 'Victory!', [h('div.col', row, h('p.lead', `${plural(b.lives, 'life', 'lives')} left, ${plural(b.stats.kills, 'enemy', 'enemies')} beaten.` + (n < 3 ? ` Keep ${n === 1 ? LS.starAt[0] : LS.starAt[1]} or more lives for ${n === 1 ? 'two' : 'three'} stars.` : ' Not bad at all.')), info.gain > 0 && h('p.gain', ui.icon('star', 1.5), h('b', '+' + info.gain), ' to spend on upgrades'), grown(app, info.learned)),
         h('div.col', come.map(id => h('div.newhero', h('span.shot', ui.heroPic(id, 4.8)), h('div', h('small', 'New hero'), h('b', LS.heroes[id].name), h('span', LS.heroes[id].bio)))),
-          last ? ui.btn(info.first ? 'See what happened' : 'To the map', () => app.story(i, () => app.go(info.first ? 'ending' : 'map')), { cls: 'go.wide' }) : ui.btn('Next level', () => app.story(i, () => { app.at = i + 1; app.go('map', null, () => P.level(app, i + 1)); }), { cls: 'go.wide', icon: 'sword', iconSize: 2 }), h('div.row', ui.btn('Map', () => app.story(i, () => app.go('map')), { cls: 'plain' }), ui.btn('Play again', () => app.go('battle', i), { cls: 'plain' })))], { stay: true });
-    } else ui.sheet('result.lost', 'Defeat', [h('div.col', h('div.foerow', h('span.shot', ui.foePic(info.worst || 'goblin', 5.4))), h('p.lead', `You held out ${plural(Math.max(0, b.wave - 1), 'wave')} of ${b.level.waves.length}.`), grown(app, info.learned)), h('div.col', h('p.tip-text', info.tip), ui.btn('Try again', () => app.go('battle', i), { cls: 'go.wide', icon: 'sword', iconSize: 2 }), h('div.row', S.points() > 0 && ui.btn('Upgrades', () => P.perks(app), { cls: 'plain', icon: 'star', iconSize: 1.5 }), ui.btn('Heroes', () => P.heroes(app), { cls: 'plain' }), ui.btn('Map', () => app.go('map'), { cls: 'plain' })))], { stay: true });
+          last ? ui.btn(info.first ? 'See what happened' : 'To the map', () => app.story(i, () => app.go(info.first ? 'ending' : 'map')), { cls: 'go.wide' }) : ui.btn('Next level', () => app.story(i, () => { app.at = i + 1; app.go('map', null, () => P.level(app, i + 1)); }), { cls: 'go.wide', icon: 'sword', iconSize: 2 }), h('div.row', ui.btn('Map', () => app.story(i, () => app.go('map')), { cls: 'plain' }), n === 3 && LS.difficulty[hard + 1] ? other(hard + 1) : ui.btn('Play again', () => app.go('battle', i), { cls: 'plain' })))], { stay: true });
+    } else ui.sheet('result.lost', 'Defeat', [h('div.col', h('div.foerow', h('span.shot', ui.foePic(info.worst || 'goblin', 5.4))), h('p.lead', `You held out ${plural(Math.max(0, b.wave - 1), 'wave')} of ${b.level.waves.length}.`), grown(app, info.learned)), h('div.col', h('p.tip-text', info.tip), h('div.again', ui.btn('Try again', () => app.go('battle', i), { cls: 'go', icon: 'sword', iconSize: 2 }), hard > 0 && other(hard - 1)), h('div.row', S.points() > 0 && ui.btn('Upgrades', () => P.perks(app), { cls: 'plain', icon: 'star', iconSize: 1.5 }), ui.btn('Heroes', () => P.heroes(app), { cls: 'plain' }), ui.btn('Map', () => app.go('map'), { cls: 'plain' })))], { stay: true });
   };
   /* One useful sentence about what went wrong */
   const TIPS = {
@@ -173,8 +173,10 @@
   };
   Object.assign(TIPS, { nipper: TIPS.goblin, slimelet: TIPS.slime, bonearcher: TIPS.skeleton, spiderling: TIPS.brood });
   P.advice = (app, leaks) => {
-    const [t] = Object.entries(leaks).sort((a, b) => b[1] - a[1])[0] || [], D = t && LS.foes[t], free = S.points(), more = free > 0 ? ` You also have ${plural(free, 'star')} to spend on upgrades.` : ''; let s = 'Two strong towers usually hold better than four small ones.';
-    if (D) {
+    const b = app.battle, [t] = Object.entries(leaks).sort((a, b) => b[1] - a[1])[0] || [], D = t && LS.foes[t], free = S.points(), more = free > 0 ? ` You also have ${plural(free, 'star')} to spend on upgrades.` : ''; let s = 'Two strong towers usually hold better than four small ones.';
+    if (b.time > 45 && b.stats.cast < b.time / 60) s = 'Fire Rain, the Militia and your hero\u2019s own button are free. Press them every time they glow.'; // what helps most comes first
+    else if (b.coins >= 250) s = `You still had ${b.coins} coins. A tower pays off in every wave that comes after it, so build early.`;
+    else if (D) {
       if (D.boss) s = D.note.length > 20 ? `${D.name}. ${D.note}` : s; else if (TIPS[t]) s = TIPS[t]; else if (D.fly) s = 'Most of what got through was flying. Arrows, magic, acid and rockets reach the sky. Soldiers and cannons do not.'; else if (D.armour >= .4) s = `${D.name}s wear heavy armour. Magic ignores it, and acid eats it away.`; else if (D.ward >= .4) s = `${D.name}s shrug off magic. Arrows, acid and blasts work better.`; else s = `${D.name}: ${D.note}`;
     } return { tip: s + more, worst: t };
   };

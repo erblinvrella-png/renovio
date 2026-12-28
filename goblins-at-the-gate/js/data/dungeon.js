@@ -94,7 +94,7 @@
 
   /* ---- The numbers of a floor ---- */
   const isBoss = n => n % 5 === 0;
-  const purse = n => Math.round(Math.min(1800, 430 + 72 * (n - 1)) / 5) * 5, budget = n => Math.min(780, 92 + 34 * (n - 1)), tough = n => 1.35 * Math.pow(1.075, n - 1), might = n => 1 + n * .8;
+  const purse = n => Math.round(Math.min(1800, 430 + 72 * (n - 1)) / 5) * 5, budget = n => Math.min(780, 92 + 34 * (n - 1)), GENTLE = [.78, .87, .95], tough = n => 1.35 * Math.pow(1.075, n - 1) * (GENTLE[n - 1] || 1), might = n => 1 + n * .8; // the first floors let everybody in
 
   const flip = q => {
     const x = p => [1280 - p[0], ...p.slice(1)], m = { ...q, goal: x(q.goal), roads: q.roads.map(r => r.map(x)), plots: q.plots.map(x) };

@@ -53,7 +53,7 @@ function tools() {
       battle: {
         pause: [() => P.pause(A), { Resume: '.btn.go', Quit: '.row .btn:last-child' }],
         won: [() => P.result(A, true, { joined: ['cinder', 'pip'], learned, gain: 2, first: true }), { 'Next level': '.btn.go', 'the last button': '.row .btn:last-child' }],
-        lost: [() => P.result(A, false, { ...T.advice(), learned: { ...learned, to: { xp: 1400, lv: 3, free: 1 } } }), { 'Try again': '.btn.go', 'the last button': '.row .btn:last-child' }],
+        lost: [() => P.result(A, false, { ...T.advice(), learned: { ...learned, to: { xp: 1400, lv: 3, free: 1 } } }), { 'Try again': '.btn.go', 'On Easy': '.again .plain', 'the last button': '.row .btn:last-child' }],
         'the run ends': [() => { const run = deep(12, 'fight'); run.relics = Object.fromEntries(Object.keys(D.RELICS).slice(0, 9).map(k => [k, 1])); P.fallen(A, { ...T.advice(), run, cleared: 11, record: true, learned }); }, { 'Start a new run': '.btn.go', 'the last button': '.row .btn:last-child' }]
       }
     };

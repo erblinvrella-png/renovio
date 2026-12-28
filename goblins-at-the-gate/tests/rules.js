@@ -65,6 +65,7 @@ for (const type of LS.towerOrder) {
   const dead = field(), d = tower(dead, 'sword', 1); run(dead, 4); dead.wound(d.units[0], 1e6, null); is('a soldier can fall', d.units[0].dead); run(dead, LS.towerStats('sword', 1, 0).back + .5); is('and comes back', !d.units[0].dead);
   const m = field(); is('militia only near a road', !m.callMilitia(640, 120) && m.powers.militia.cd === 0); is('two villagers come', m.callMilitia(640, 360) && m.units.length === 2); is('then the call has to rest', !m.callMilitia(640, 360) && m.powers.militia.cd > 0); run(m, 21); is('they go home after 20 s', m.units.length === 0, m.units.length);
   const r = field(), v = foe(r, 'orc', 680, 1e6, still), w = foe(r, 'bat', 680, 1e6, still); r.powers.meteors.cd = 0; is('fire rain falls', r.fireRain(640, 360) && r.powers.meteors.cd > 0); run(r, 5); is('on walkers and flyers', v.hp < v.max && w.hp < w.max, [v.max - v.hp, w.max - w.hp]);
+  const q = field({ hero: 'maren' }); foe(q, 'orc', 690, 1e6, still); q.hero.ab = 0; q.powers.meteors.cd = q.powers.militia.cd = 0; q.fireRain(640, 360); q.fireRain(640, 360); q.callMilitia(640, 360); q.callMilitia(640, 120); const shout = q.ability(); is('what costs nothing is counted, once each', shout && q.stats.cast === 3, [shout, q.stats.cast]);
 }
 
 /* ---- Everybody on our side can be hurt. (Once, a slip of the pen made them all immortal, and no test noticed.) ---- */

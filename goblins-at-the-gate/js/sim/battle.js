@@ -13,7 +13,7 @@
       this.roads = this.map.roads.map(p => LS.path.build(p, this.map.r)); this.skies = this.roads.map(r => r.flyway()); this.net = LS.path.network(this.roads);
       this.coins = this.level.coins + G.coins; this.lives = o.lives || 20; this.time = 0; this.wave = 0; this.timer = null; this.state = 'play'; this.endT = 0; this.acc = 0;
       this.foes = []; this.units = []; this.shots = []; this.zones = []; this.queue = []; this.events = []; this.clock = 0;
-      this.stats = { kills: 0, leaked: 0, built: 0, spent: 0, earned: 0 };
+      this.stats = { kills: 0, leaked: 0, built: 0, spent: 0, earned: 0, cast: 0 };
       this.plots = this.map.plots.map((p, i) => ({ i, x: p[0], y: p[1], tower: null }));
       const soon = (this.perk('power') >= 3 ? .8 : 1) * G.soon; this.powers = { militia: { cd: 0, max: 15 * soon }, meteors: { cd: 12, max: 62 * soon * G.fire } };
       this.seen = new Set(); this.king = this.map.throne ? { x: this.map.throne[0], y: this.map.throne[1], clk: 30, up: false } : null; // somebody who watches from his throne until his own wave comes
@@ -228,15 +228,15 @@
       if (u.D.glide) u.route = [[x, y]]; else { const q = this.closest(x, y); if (q.dist > 42) { x = q.x; y = q.y; } u.route = this.net.route(u.x, u.y, x, y); } u.home = [x, y]; this.emit('order', { x, y }); return true;
     }
     closest(x, y) { let b = null; this.roads.forEach((r, i) => { const q = r.near(x, y); if (!b || q.dist < b.dist) { b = q; b.road = i; } }); return b; }
-    ability() { const u = this.hero; if (!u || u.dead || u.ab > 0 || u.dark > 0 || u.leap || this.state !== 'play') return false; const go = LS.heroMind.cast(this, u); if (!go) return false; u.go = go; u.goT = .35; u.ab = u.abMax; u.cast = .75; u.own = 0; u.atk = -1; u.cd = Math.max(u.cd, .5); this.emit('cast', { unit: u }); return true; }
+    ability() { const u = this.hero; if (!u || u.dead || u.ab > 0 || u.dark > 0 || u.leap || this.state !== 'play') return false; const go = LS.heroMind.cast(this, u); if (!go) return false; u.go = go; u.goT = .35; u.ab = u.abMax; u.cast = .75; u.own = 0; u.atk = -1; u.cd = Math.max(u.cd, .5); this.stats.cast++; this.emit('cast', { unit: u }); return true; }
     callMilitia(x, y) {
       const p = this.powers.militia; if (p.cd > 0 || this.state !== 'play') return false; const q = this.closest(x, y); if (q.dist > 70) return false; if (q.dist > 34) { x = q.x; y = q.y; } p.cd = p.max;
       const n = (this.perk('power') >= 1 ? 3 : 2) + this.boon.militia, k = 1 + this.might * .22; for (let i = 0; i < n; i++) { const ox = [-18, 18, 0, -34, 34, 0][i], oy = [-4, 5, 17, 12, -11, -20][i]; this.units.push({ id: uid++, kind: 'militia', art: 'militia', x: x + ox, y: y + oy, home: [x + ox, y + oy], face: -1, hp: 60 * k, max: 60 * k, dmg: [3 * k, 6 * k], rate: 1, armour: .1, speed: 84, guard: 78, life: 20, atk: -1, cd: 0, calm: 0, pace: i * 3, stun: 0 }); this.emit('poof', { x: x + ox, y: y + oy }); }
-      this.emit('call', { x, y }); return true;
+      this.stats.cast++; this.emit('call', { x, y }); return true;
     }
     /* A young tree that Alder planted: it holds the road for a while */
     sapling(x, y, k) { this.units.push({ id: uid++, kind: 'militia', art: 'sapling', x, y, home: [x, y], face: -1, hp: 75 * k, max: 75 * k, dmg: [5 * k, 8 * k], rate: 1.2, armour: .1, speed: 60, guard: 76, life: 14, atk: -1, cd: .3, calm: 0, pace: this.rand() * 9, stun: 0 }); this.emit('sprout', { x, y, r: 20, one: 1 }); }
-    fireRain(x, y) { const p = this.powers.meteors; if (p.cd > 0 || this.state !== 'play') return false; p.cd = p.max; const hot = (this.perk('power') >= 2 ? 1.3 : 1) * this.boon.heat; this.zone({ kind: 'meteors', x, y, r: 92, T: 3.2, n: 0, count: 7, dmg: (54 + this.might * 11.5) * hot, burn: (6 + this.might * 1.5) * hot }); this.emit('call', { x, y, fire: 1 }); return true; }
+    fireRain(x, y) { const p = this.powers.meteors; if (p.cd > 0 || this.state !== 'play') return false; p.cd = p.max; const hot = (this.perk('power') >= 2 ? 1.3 : 1) * this.boon.heat; this.zone({ kind: 'meteors', x, y, r: 92, T: 3.2, n: 0, count: 7, dmg: (54 + this.might * 11.5) * hot, burn: (6 + this.might * 1.5) * hot }); this.stats.cast++; this.emit('call', { x, y, fire: 1 }); return true; }
 
     /* ---- Zones: puddles, fires, the cloud ---- */
     zone(o) { o.t = 0; this.zones.push(o); return o; }

@@ -90,7 +90,7 @@ node tests/tidy.js                   slips that still parse, files the page forg
 node tests/rules.js                  towers, abilities, heroes and enemies do what their texts promise
 node tests/stair.js                  the same for the endless dungeon
 node tests/saves.js 6000             thousands of damaged saves (also in the browser: pages <seed> <seconds>)
-node tests/balance.js lives          computer players on every level and difficulty (also: heroes)
+node tests/balance.js lives          computer players on every level and difficulty (also: heroes, people)
 node tests/depth.js runs             how deep computer players get in the dungeon
 
 node tests/hands.js mouse            plays with real clicks and keys (also: touch, upright)

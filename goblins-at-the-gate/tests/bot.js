@@ -42,4 +42,24 @@ function play(o) {
   const mix = {}; b.plots.forEach(p => { if (p.tower) { const k = p.tower.type; mix[k] = (mix[k] || 0) + Math.round(p.tower.dealt); } });
   return { leaks, state: b.state, lives: Math.max(0, b.lives), wave: b.wave, of: T, time: Math.round(b.time), lv: b.hero ? b.hero.lv : 0, coins: b.coins, waveLives, mix, hero: b.hero ? Math.round(b.hero.dealt) : 0, won: b.hero ? Math.round(b.hero.won) : 0, built: b.plots.filter(p => p.tower).length, battle: b };
 }
-module.exports = { play, plan, LS };
+
+/* Ordinary people. The players above are good: they always see the best spot. These take their time, build what comes to mind on a spot that looks right, forget the spells, leave the hero where he stands and call a wave because the skull is blinking.
+   magic: how often they think of a spell, slow: seconds between two ideas, eager: how many waves they call early, up: how often they improve instead of building, eyes: how often they look at what is coming */
+const FOLK = { average: { magic: .5, slow: 1.6, eager: .3, up: .45, eyes: .7 }, beginner: { magic: .2, slow: 3, eager: .4, up: .35, eyes: .3 }, plain: { magic: 0, slow: 3, eager: .4, up: .35, eyes: .3 } };
+function folk(o) {
+  const b = new LS.Battle({ level: o.level, def: o.def, might: o.might, lives: o.lives, boon: o.boon, diff: o.diff ?? 1, hero: o.hero || 'maren', xp: o.xp || 0, up: plan(1 + Math.floor((LS.heroLevel(o.xp || 0) - 1) * .7)), perks: o.perks, seed: o.seed || 1 }), k = { ...FOLK[o.style], ...o.like }, rnd = LS.util.rng((o.seed || 1) * 131 + 7), T = b.level.waves.length;
+  const cov = b.plots.map(p => b.roads.reduce((n, r) => n + r.p.reduce((n, q) => n + (gdist(p.x, p.y, q[0], q[1]) < 160 ? 1 : 0), 0), 0)); let think = 2, press = 0, w = 1;
+  const kinds = () => { if (rnd() >= k.eyes) return LS.towerOrder; let sky = false; for (let i = Math.max(0, b.wave - 1); i < Math.min(T, b.wave + 2); i++) for (const g of b.waveInfo(i) || []) if (LS.foes[g.type].fly) sky = true; const mine = b.plots.filter(p => p.tower), up = mine.filter(p => LS.towers[p.tower.type].air).length; return sky && up < mine.length * .6 ? LS.towerOrder.filter(t => LS.towers[t].air) : LS.towerOrder; };
+  const act = () => {
+    const mine = b.plots.filter(p => p.tower), free = b.plots.filter(p => !p.tower); if (rnd() < k.up && mine.length) { const t = mine[Math.floor(rnd() * mine.length)].tower; if (!t.m && t.lv < 3 && b.coins >= b.price(t.type, 'up', t.lv)) return b.upgrade(t.i); }
+    if (!free.length) return; const l = kinds(), type = l[Math.floor(rnd() * l.length)]; if (b.coins >= b.price(type)) b.build(free.map(p => [p.i, cov[p.i] ** .8 * (.3 + rnd())]).sort((x, y) => y[1] - x[1])[0][0], type);
+  };
+  for (let i = 0; i < 3; i++) act(); b.startWave(false);
+  while (b.state === 'play' && b.time < 1500) {
+    b.step(1 / 60); b.events.length = 0; if (b.wave !== w) { w = b.wave; press = rnd() < k.eager ? b.time + 2 + rnd() * 9 : 0; } if (press && b.time > press && b.timer && b.wave < T) { press = 0; b.startWave(true); }
+    if ((think -= 1 / 60) > 0) continue; think = k.slow * (.5 + rnd()); act();
+    if (rnd() < k.magic) { const g = b.crowd(640, 360, 2000, 95); if (g) b.fireRain(g.x, g.y); } if (rnd() < k.magic) { const f = b.foes.filter(f => !f.D.fly).sort((p, q) => p.left - q.left)[0]; if (f && f.d > 60) { const q = f.path.at(Math.min(f.path.len - 40, f.d + 46)); b.callMilitia(q.x, q.y); } } if (rnd() < k.magic && b.near(b.hero.x, b.hero.y, 150).length) b.ability();
+  }
+  return { state: b.state, lives: Math.max(0, b.lives), wave: b.wave, of: T, coins: b.coins, time: Math.round(b.time) };
+}
+module.exports = { play, plan, folk, FOLK, LS };
