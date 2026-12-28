@@ -63,7 +63,8 @@
           else if (k === 'arrow') { if (e.crit) this.burst('crit', x, Y, .7, .22, z); else this.add({ k: 'spark', x, y: Y, z, vx: rr(-60, 60), vz: rr(20, 90), T: .16, col: '#fff6d0' }); } else if (k === 'axe' || k === 'bone') this.burst('hit', x, Y, .5, .2, z); else if (k === 'shard') { this.burst('hit', x, Y, .5, .18, z); this.puffs(x, Y, 2, '#8b8490', .7, z); } break;
         }
         case 'die': this.death(e); break;
-        case 'boss': if (e.foe.D.next) this.family(e.foe.D.next); break;
+        case 'boss': if (e.foe.D.next) this.family(e.foe.D.next); if (b.king && e.foe.type === 'malgrath') { this.quake(9); this.embers(e.foe.x, e.foe.y, 24, 40, 60); this.ring(e.foe.x, e.foe.y, 150, '#ff9a3c', .7, 9); } break;
+        case 'edict': b.king.pose = 1.3; this.quake(2); break;
         case 'land': { const f = e.foe; f.landT = .2; this.puffs(f.x, f.y + 2, 3, '#e6d2a6', .8); if (f.stun > 0) this.bang(f.x, f.y - 50, 'bash', .5); break; }
         case 'break': this.burst('poof', x, y, .9, .35, 14); this.bits(x, y, 22, ['#b9743c', '#8a5228', '#6d7683'], 16, 170); this.sparks(x, y, 22, 5, '#fff0c2', 180); this.word(x, y - 56, 'CRACK!', '#ffd84a', 19, .8); this.halt(.03); break;
         case 'snap': this.burst('crit', x, y, 1.2, .3, 26); this.spill(x, y, 30, 4); this.word(x, y - 62, 'SURPRISE!', '#ffd84a', 20, 1); this.quake(1.6); break;

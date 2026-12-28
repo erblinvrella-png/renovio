@@ -14,7 +14,7 @@
       this.stats = { kills: 0, leaked: 0, built: 0, spent: 0, earned: 0 };
       this.plots = this.map.plots.map((p, i) => ({ i, x: p[0], y: p[1], tower: null }));
       this.powers = { militia: { cd: 0, max: 15 * (this.perk('power') >= 3 ? .8 : 1) }, meteors: { cd: 12, max: 62 * (this.perk('power') >= 3 ? .8 : 1) } };
-      this.seen = new Set();
+      this.seen = new Set(); this.king = this.map.throne ? { x: this.map.throne[0], y: this.map.throne[1], clk: 30, up: false } : null; // somebody who watches from his throne until his own wave comes
       if (o.hero) this.addHero(o.hero, o);
     }
     perk(k) { return this.perks[k] || 0; }
@@ -36,6 +36,7 @@
       for (let i = 0; i < this.foes.length; i++) this.foeStep(this.foes[i], dt);
       for (let i = 0; i < this.units.length; i++) this.unitStep(this.units[i], dt);
       for (const p of this.plots) if (p.tower) this.towerStep(p.tower, dt);
+      if (this.king && !this.king.up) LS.throne(this, this.king, dt);
       for (let i = 0; i < this.shots.length; i++) this.shotStep(this.shots[i], dt);
       for (const z of this.zones) this.zoneStep(z, dt);
       this.foes = this.foes.filter(f => !f.dead); this.shots = this.shots.filter(s => !s.done); this.zones = this.zones.filter(z => z.t < z.T); this.units = this.units.filter(u => !u.gone);
@@ -58,8 +59,14 @@
     /* ---- The horde ---- */
     spawn(type, road = 0, d = 0, off) {
       const D = LS.foes[type], path = (D.fly ? this.skies : this.roads)[road], hp = D.hp * this.level.hp * this.diff.hp * (D.boss ? .9 + .1 * this.diff.hp : 1);
-      const f = { id: uid++, type, D, look: D.look || null, road, path, d, off: off ?? (D.big ? 0 : (this.rand() - .5) * 30), hp, max: hp, armour: D.armour || 0, ward: D.ward || 0, fly: !!D.fly, big: !!D.big, boss: !!D.boss, h: D.h, wide: D.wide || (D.big ? 50 : 32), x: 0, y: 0, face: 1, pace: this.rand() * 9, atk: -1, cd: .3, blockers: [], moving: true, acid: new Map(), soft: 0, softT: 0, slows: {}, stun: 0, sleep: 0, back: 0, hen: 0, burn: null, bleed: null, poison: null, mark: 0, markT: 0, haste: 0, hasteT: 0, hit: 0, t: 0, clk: this.rand() * 2, run: 0, scale: 1, gait: 1, scorch: 0, blows: 0 };
-      this.place(f); if (f.dx < -.1) f.face = -1; this.foes.push(f); if (!this.seen.has(type)) { this.seen.add(type); this.emit('new', { type }); } if (f.boss) this.emit('boss', { foe: f }); return f;
+      const f = { id: uid++, type, D, look: D.look || null, road, path, d, off: off ?? (D.big ? 0 : (this.rand() - .5) * 30), hp, max: hp, armour: D.armour || 0, ward: D.ward || 0, fly: !!D.fly, big: !!D.big, boss: !!D.boss, h: D.h, wide: D.wide || (D.big ? 50 : 32), x: 0, y: 0, face: 1, pace: this.rand() * 9, atk: -1, cd: .3, blockers: [], moving: true, acid: new Map(), soft: 0, softT: 0, slows: {}, stun: 0, sleep: 0, back: 0, hen: 0, burn: null, bleed: null, poison: null, mark: 0, markT: 0, haste: 0, hasteT: 0, hit: 0, t: 0, clk: this.rand() * 2, run: 0, held: 0, scale: 1, gait: 1, scorch: 0, blows: 0 };
+      this.place(f); if (f.dx < -.1) f.face = -1; this.foes.push(f); if (d === 0) this.enter(f, (this.map.from || {})[road]); if (!this.seen.has(type)) { this.seen.add(type); this.emit('new', { type }); } if (f.boss) this.emit('boss', { foe: f }); return f;
+    }
+    /* A road that begins inside the board: up over the edge of a chasm, or out of the ground in front of the throne */
+    enter(f, from) {
+      if (from === 'throne' && f.boss) { if (this.king) this.king.up = true; return; } if (!from) return;
+      if (from === 'chasm') { f.hidden = true; f.leap = { x: f.x - f.dx * 40, y: f.y - f.dy * 40 + 6, z: f.fly ? -30 : -62, t: 0, T: .8, up: f.fly ? 8 : 30, deep: true }; }
+      else { f.rising = f.riseT = 1; f.grave = true; this.emit('dig', { x: f.x, y: f.y }); }
     }
     place(f) { const q = f.path.at(f.d, f.off, f.q || (f.q = {})); f.x = q.x; f.y = q.y; if (f.slip) { f.x += f.slip.x * f.slip.k; f.y += f.slip.y * f.slip.k; } f.dx = q.dx; f.dy = q.dy; f.left = f.path.len - f.d; }
     slowOf(f) { let m = 0; for (const k in f.slows) { const s = f.slows[k]; if (s.t > 0 && s.k > m) m = s.k; } return f.boss ? m * .6 : m; }
@@ -106,12 +113,12 @@
       if (f.cd > 0) f.cd -= dt * haste;
       const b = f.blockers[0];
       if (b && !f.free && !f.hidden && Math.hypot(b.x - f.x, b.y - f.y) < f.wide * f.scale + 22) { // somebody is in the way
-        f.moving = false; f.face = b.x >= f.x ? 1 : -1; f.run = 0; if (f.hen > 0) return;
+        f.moving = false; f.face = b.x >= f.x ? 1 : -1; f.run = 0; f.held = Math.min(40, f.held + dt); if (f.hen > 0) return;
         if (f.atk >= 0) this.foeSwing(f, dt * haste, b); else if (f.cd <= 0) { f.atk = 0; f.struck = false; } return;
       }
       if (f.march > 0) f.march -= dt; else if (f.D.reach && f.hen <= 0) { const u = this.pickUnit(f.x, f.y, f.D.reach); if (u) { f.moving = false; f.face = u.x >= f.x ? 1 : -1; if (f.atk >= 0) this.foeSwing(f, dt * haste, u); else if (f.cd <= 0) { f.atk = 0; f.struck = false; } return; } }
       if (f.atk >= 0) { f.atk = -1; f.cd = Math.max(f.cd, .3); }
-      const v = (f.hen > 0 ? Math.min(26, f.D.speed) : f.D.speed * haste * (f.dash || 1) * f.gait) * (1 - this.slowOf(f)); f.v = v; f.d += v * dt; f.pace += v * dt; f.moving = v > 1; f.run += dt; this.place(f);
+      const v = (f.hen > 0 ? Math.min(26, f.D.speed) : f.D.speed * haste * (f.dash || 1) * f.gait) * (1 - this.slowOf(f)); f.v = v; f.d += v * dt; f.pace += v * dt; f.moving = v > 1; f.run += dt; f.held = Math.max(0, f.held - dt * .5); this.place(f);
       if (Math.abs(f.dx) > .22) f.face = Math.sign(f.dx);
       if (f.d >= f.path.len - 2) { f.dead = true; this.free(f); const n = Math.min(this.lives, f.D.lives || 1); this.lives -= n; this.stats.leaked += n; this.emit('leak', { n, foe: f }); const c = f.D.steal && f.hen <= 0 ? Math.min(this.coins, f.D.steal) : 0; if (c) { this.coins -= c; this.emit('steal', { n: c, foe: f }); } }
     }
@@ -142,7 +149,7 @@
     fall(u) {
       if (u.hero && u.id0 === 'tock' && (u.wound || 0) <= this.time) { const v = u.sk.habit; u.hp = u.max * v.heal; u.wound = this.time + v.wait; u.venom = null; this.emit('rewind', { unit: u }); return; }
       if (u.go) { const go = u.go; u.go = null; go(); } u.dead = true; u.leap = u.ownGo = u.cuts = u.venom = u.push = null; u.z = u.own = u.dark = u.doze = 0; u.hp = 0; u.atk = -1; u.cast = 0; u.route = null; if (u.foe) { const i = u.foe.blockers.indexOf(u); if (i >= 0) u.foe.blockers.splice(i, 1); u.foe = null; }
-      for (const f of this.foes) if (f.D.eats && !f.dead && !f.hidden && f.hen <= 0 && gdist(f.x, f.y, u.x, u.y) < 120) { f.hp = Math.min(f.max, f.hp + f.max * f.D.eats); f.haste = .5; f.hasteT = 4; this.emit('feast', { foe: f, x: u.x, y: u.y }); }
+      for (const f of this.foes) if (f.D.eats && !f.dead && !f.hidden && f.hen <= 0 && gdist(f.x, f.y, u.x, u.y) < 120) { LS.mend(f, f.max * f.D.eats); f.haste = .5; f.hasteT = 4; this.emit('feast', { foe: f, x: u.x, y: u.y }); }
       this.emit('fall', { unit: u }); if (u.life !== undefined) u.gone = true; else u.wait = u.hero ? (17 + u.lv * .8) * (this.perk('hero') >= 3 ? .65 : 1) : u.back;
     }
     heal(u, n) { if (!u.dead) u.hp = Math.min(u.max, u.hp + n); }

@@ -118,7 +118,7 @@
   const BI = '#454657', BT = '#b8862f', DS = '#8c2b2a', HO = '#d8c49a', EM = '#ff7a24';
   const bigHorn = (c, m, col = HO, s = 1) => { c.save(); c.scale(m * s, s); piece(c, 'M10 -20 C28 -20 44 -32 46 -56 C47 -66 43 -76 37 -84 C38 -66 34 -54 22 -47 C12 -42 4 -38 2 -30 Z', m > 0 ? dark(col, .08) : col, { dx: m > 0 ? 3 : -3, dy: 4, in: g => line(g, 'M18 -46 L26 -26 M30 -53 L40 -36 M36 -66 L47 -56', dark(col, .4), 2.2) }); c.restore(); };
   const flameTop = (c, x, y, s, q, r = 0) => H.fire(c, x, y, s, q, '#ff6a1f', '#ffe05a', { r });
-  F.malgrath = person({
+  const KING = {
     unit: .82, box: { x: -152, y: -236, w: 306, h: 268 }, kind: 'slam', special: 'slam', step: 58, stride: 16, lift: 8, bounce: 4, swag: .9, hip: 30, sh: 84, sw: 33, al: [23, 21], aw: 18, lw: 18, gap: 14, hx: 7, hh: 111, hand: 10.4, hw: 11, sweep: 52, rest: { an: [.42, 1.95, 3.92], af: [.25, .75, 1.4], lean: .06 }, armN: .1, armF: .3, skin: BI, sleeve: '#33333f', fore: BI, glove: '#33333f', pants: '#33333f', boot: BI, shin: BI, knee: BT,
     foot: (g, b, far) => { const q = far ? dark(BI, .2) : BI; piece(g, 'M-10 -14 L9 -14 C10 -7 20 -7 24 4 L22 6 L-11 6 Z', q, { dx: 4, dy: 3 }); line(g, 'M8 -8 L14 4 M14 -5 L19 4', dark(q, .5), 2); slab(g, -12, -17, 23, 6, far ? dark(BT, .2) : BT, 2.4, { ow: 3.2, dx: 1.4, dy: 1.6 }); },
     back: (c, p) => cape(c, p, '#8a1f2b', { x: -8, y: -92, len: 90, w0: 24, w1: 42, back: 20, fly: 17, hem: 'rag', amp: 6, lining: '#4a0f1a' }),
@@ -133,7 +133,20 @@
     },
     item: c => { rod(c, 0, 24, 0, -40, '#5a2f22', 7.4); for (const y of [10, 2, -6]) line(c, `M-3 ${y} L3 ${y - 3}`, '#2b1610', 2); disc(c, 0, 26, 5.6, 5.6, BT, { ow: 3.4 }); piece(c, 'M-34 -36 L-29 -44 L-29 -72 L-34 -80 L-18 -84 L18 -84 L34 -80 L29 -72 L29 -44 L34 -36 L18 -32 L-18 -32 Z', BI, { dx: 8, dy: 6 }); for (const s of [-1, 1]) { slab(c, s > 0 ? 22 : -30, -82, 8, 48, BT, 2, { ow: 3.4, dx: 2, dy: 2 }); piece(c, `M${s * 34} -66 L${s * 49} -58 L${s * 34} -50 Z`, HO, { ow: 3.2, dx: 0, dy: 3 }); } lava(c, 'M-16 -78 L-8 -66 L-14 -56 L-3 -48 L-7 -36 M12 -80 L6 -68 L14 -60 L10 -44', 3); piece(c, 'M-8 -58 L0 -70 L8 -58 L0 -46 Z', EM, { ow: 3.2, dx: 2.4, dy: 2.4, l: .8 }); },
     glow: (c, p, n) => { if (p.ko) return; halo(c, 2, -66, 30, EM, .4 + p.fx * .4); halo(c, 3, -108, 20, '#ffb02e', .36); halo(c, 22, -108, 18, '#ffb02e', .32); halo(c, n[4] + sin(n[6]) * 58, n[5] + cos(n[6]) * 58, 40 + p.fx * 40, EM, .36 + p.fx * .5); }
-  });
+  };
+  F.malgrath = person(KING);
+  /* Before he gets up: on his throne, the hammer on the arm of the chair. He watches, and now and then he points at something. */
+  const SEAT = person({ ...KING, seated: true, sweep: 0 }), shinS = (c, x, m) => { piece(c, `M${x - 11} -34 C${x - 12} -22 ${x - 10} -8 ${x - 10} 4 L${x + 10} 4 C${x + 10} -8 ${x + 12} -22 ${x + 11} -34 Z`, m > 0 ? dark(BI, .1) : BI, { dx: 5, dy: 2, in: g => { line(g, `M${x} -30 L${x} 2`, dark(BI, .4), 2.2); } }); piece(c, `M${x - 13} 14 C${x - 16} 2 ${x + 16} 2 ${x + 13} 14 Q${x} 20 ${x - 13} 14 Z`, BI, { dx: 4, dy: 3 }); slab(c, x - 12, -2, 24, 6, BT, 2.4, { ow: 3.2, dx: 1.4, dy: 1.6 }); disc(c, x, -38, 14, 12.4, BI, { ow: 3.8, dx: 4, dy: 4 }); disc(c, x, -38, 6.4, 6, BT, { ow: 3, dx: 1.8, dy: 1.8 }); piece(c, `M${x - 4} -48 L${x} -60 L${x + 4} -48 Z`, HO, { ow: 3, dx: 1.6, dy: 0 }); };
+  LS.sitter = {
+    unit: .82, box: { x: -152, y: -246, w: 306, h: 274 }, frames: { idle: 12, order: 16 },
+    pose(anim, k) {
+      const q = R.pose('idle', anim === 'idle' ? k : 0, SEAT); q.lean = -.03; q.an = [-.72, .5, Math.PI + .06]; q.af = [.5, .9, 1.4]; q.tilt = anim === 'idle' ? Math.sin(k * TAU) * .03 : 0;
+      if (anim === 'order') { const up = H.wave ? Math.sin(Math.min(1, k * 1.6) * Math.PI / 2) * (k > .82 ? (1 - k) / .18 : 1) : 0; q.lean = -.03 + up * .1; q.an = [-.72 + up * 2.5, .5 - up * .1, Math.PI + .06 - up * 1.1]; q.open = up; q.fx = up * (k > .4 ? 1 : k * 2.5); q.tilt = up * .08; }
+      return q;
+    },
+    draw(c, p) { SEAT.draw(c, p); for (const m of [1, -1]) shinS(c, 2 + m * 21, m); },
+    over(c, p) { if (SEAT.over) SEAT.over(c, p); }
+  };
 
   /* What was inside the armour */
   const demonHead = (c, p, fire, helm) => {

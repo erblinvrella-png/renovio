@@ -101,7 +101,7 @@
         const { n, f } = joints(p);
         body(c, p, () => {
           upper(c, p, g => { if (S.back) S.back(g, p); if (!S.offFront) { if (S.off && !S.offOver) hold(g, f[4], f[5], f[6], q => S.off(q, p)); armD(g, f, true); if (S.off && S.offOver) hold(g, f[4], f[5], f[6], q => S.off(q, p)); fist(g, f, true); } if (S.capF) { g.save(); g.translate(sw, -sh); S.capF(g, p); g.restore(); } });
-          leg(c, p, p.ff, gap, true); leg(c, p, p.fn, -gap, false);
+          if (!S.seated) { leg(c, p, p.ff, gap, true); leg(c, p, p.fn, -gap, false); }
           upper(c, p, g => {
             S.torso(g, p); if (S.offFront) { armD(g, f, true); hold(g, f[4], f[5], f[6], q => S.off(q, p)); fist(g, f, true); }
             g.save(); g.translate(hx, -hh); g.rotate(p.tilt); S.face(g, p); g.restore(); if (S.front) S.front(g, p);

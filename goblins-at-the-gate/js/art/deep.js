@@ -180,7 +180,7 @@
     back: c => { for (const [x, y, a, h, col] of [[-30, -84, -.5, 34, '#4fb8e8'], [-18, -92, -.16, 42, RUNE], [-40, -72, -.9, 24, '#4fb8e8']]) at(c, x, y, a, g => piece(g, `M-7 6 L-7 ${-h * .6} L0 ${-h} L7 ${-h * .6} L7 6 Z`, col, { ow: 3.6, dx: 4, dy: 0, in: q => line(q, `M-1 4 L-1 ${-h * .62} L0 ${-h}`, 'rgba(255,255,255,.7)', 2) })); },
     torso: (c, p) => {
       rock(c, 'M-20 -40 L22 -40 L26 -20 L12 -12 L-14 -12 L-24 -22 Z', dark(GO, .1)); rock(c, 'M-36 -82 L-10 -92 L24 -90 L38 -76 L40 -54 L26 -36 L-20 -36 L-38 -52 Z', GO, { dx: 9, dy: 8, in: g => { line(g, 'M-38 -62 L-20 -58 L-12 -68 M40 -62 L28 -58 L24 -46 M-6 -92 L-2 -84 L-8 -78', dark(GO, .46), 2.4); fill(g, 'M-40 -84 L-8 -94 L0 -88 L-8 -84 L-14 -76 L-22 -78 L-28 -70 L-40 -70 Z', '#7da23c'); fill(g, 'M20 -92 L40 -80 L36 -74 L28 -78 L22 -84 Z', '#8db347'); } });
-      const q = oval(4, -61, 13.6, 13.6); fill(c, q, '#3a3630'); line(c, q, INK, 3.4); line(c, 'M4 -71 L4 -51 M4 -66 L11 -61 L4 -56 M-4 -66 L4 -61 M-4 -56 L4 -61', RUNE, 3.4); line(c, 'M4 -71 L4 -51 M4 -66 L11 -61 L4 -56', '#eafcff', 1.2);
+      const q = oval(4, -61, 13.6, 13.6); fill(c, q, '#3a3630'); line(c, q, INK, 3.4); const rune = 'M4 -70.6 L10.4 -61 L4 -51.4 L-2.4 -61 Z M-6.4 -66 L-6.4 -56 M14.4 -66 L14.4 -56'; line(c, rune, RUNE, 3.4); line(c, rune, '#eafcff', 1.2); disc(c, 4, -61, 2.1, 2.1, '#eafcff', { ow: 0, s: 0, l: 0 });
     },
     face: (c, p) => {
       const m = p.open; rock(c, `M-15 -12 L-6 -21 L14 -20 L23 -11 L24 4 L16 ${14 + m * 2} L-7 ${14 + m * 2} L-17 5 Z`, light(GO, .08), { dx: 5, dy: 5, in: g => { line(g, 'M-10 -19 L-7 -12 L-12 -7', dark(GO, .4), 2); fill(g, 'M-16 -13 L-6 -23 L6 -22 L0 -17 L-8 -14 Z', '#7da23c'); } }); piece(c, 'M-9 -8 L22 -8 L21 0 L-8 0 Z', '#26221e', { ow: 2.8, s: 0, l: 0 });

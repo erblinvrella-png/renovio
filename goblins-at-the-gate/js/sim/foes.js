@@ -37,6 +37,9 @@
     if (f.charging && u && Math.hypot(u.x - f.x, u.y - f.y) < f.wide + 14) { units(b, f.x + f.face * f.wide * .5, f.y, o.r, q => knock(b, q, o.dmg, o.stun)); b.emit('bash', { x: u.x, y: u.y, big: f.big }); f.run = 0; f.dash = 1; f.charging = false; }
   };
 
+  /* Closing a wound. After a long melee (held: seconds) nobody has the breath for it any more, so no fight can go on for ever. */
+  LS.mend = (f, n) => { f.hp = Math.min(f.max, f.hp + n * clamp(2 - f.held / 14, 0, 1)); };
+
   LS.foeMind = {
     barrel: {
       think(b, f) { const u = f.blockers[0]; if (u && Math.hypot(u.x - f.x, u.y - f.y) < f.wide + 8) { units(b, f.x, f.y, 52, q => b.wound(q, b.roll(f.D.dmg), null)); b.kill(f, { kind: 'burst' }); return true; } },
@@ -55,7 +58,7 @@
     shaman: {
       think(b, f, dt) {
         const hurt = k => b.near(f.x, f.y, 120, q => q !== f && q.hp < q.max * k && !q.boss);
-        if (f.sp) return act(f, dt, .8, () => { for (const g of hurt(.97).slice(0, 5)) { g.hp = Math.min(g.max, g.hp + 34 + g.max * .1); b.emit('heal', { x: g.x, y: g.y - g.h * .6 - (g.fly ? SKY : 0), from: [f.x + f.face * 12, f.y - 38] }); } });
+        if (f.sp) return act(f, dt, .8, () => { for (const g of hurt(.97).slice(0, 5)) { LS.mend(g, 34 + g.max * .1); b.emit('heal', { x: g.x, y: g.y - g.h * .6 - (g.fly ? SKY : 0), from: [f.x + f.face * 12, f.y - 38] }); } });
         f.clk -= dt; const u = f.blockers[0]; if (u && Math.hypot(u.x - f.x, u.y - f.y) < f.wide + 24) return; if (f.clk <= 0 && hurt(.8).length) return begin(f, 'heal', 4.4);
       }
     },
@@ -68,7 +71,7 @@
     kite: { onDeath(b, f) { drop(b, 'goblin', f.road, ground(b, f), f, { z: SKY + 6, up: 10, T: .55, daze: .8 }); } },
     slime: { onDeath(b, f) { if (f.burn || f.scorch > 0) return; for (const k of [-1, 1]) drop(b, 'slimelet', f.road, f.d + k * 15, f, { off: k * 11, z: 8, up: 26, T: .4 }); } },
     mimic: { think(b, f, dt) { if (f.sp) return act(f, dt, .7, () => b.emit('snap', { foe: f, x: f.x, y: f.y })); if (f.look && (f.hp < f.max * .8 || busy(f))) { f.look = null; f.armour = 0; f.gait = 1.6; return begin(f, 'open', 0); } } },
-    troll: { think(b, f, dt) { if (f.burn || f.scorch > 0 || f.acid.size || f.poison) { f.clk = 1.2; return; } f.clk -= dt; if (f.clk > 0 || f.hp >= f.max) return; f.hp = Math.min(f.max, f.hp + f.max * f.D.regen * dt); if ((f.grow = (f.grow || 0) - dt) <= 0) { f.grow = .8; b.emit('regrow', { foe: f }); } } },
+    troll: { think(b, f, dt) { if (f.burn || f.scorch > 0 || f.acid.size || f.poison) { f.clk = 1.2; return; } f.clk -= dt; if (f.clk > 0 || f.hp >= f.max || f.held >= 28) return; LS.mend(f, f.max * f.D.regen * dt); if ((f.grow = (f.grow || 0) - dt) <= 0) { f.grow = .8; b.emit('regrow', { foe: f }); } } },
     /* Falls apart, and puts itself together again */
     skeleton: { onDeath(b, f, o, kind) { if (f.risen || f.froze > 0 || kind === 'magic' || kind === 'blast') return; f.risen = true; b.free(f); wipe(f); f.hp = f.max * f.D.rises; f.rising = f.riseT = 1.9; b.emit('pile', { foe: f }); return 'lives'; } },
     necro: { think(b, f, dt) { if (f.sp) return act(f, dt, 1, () => { for (const k of [-1, 1]) raise(b, 'skeleton', f.road, f.d + k * 27, k * 9); b.emit('grave', { x: f.x, y: f.y }); }); f.clk -= dt; if (f.clk <= 0 && f.d > 60 && f.left > 90 && !busy(f)) return begin(f, 'raise', 9); } },
@@ -169,4 +172,10 @@
     }
   };
   LS.foeMind.bonearcher = LS.foeMind.skeleton;
+
+  /* From his throne the King Below points at a tower, and it burns. Not in the first waves, and one at a time. */
+  LS.throne = (b, k, dt) => {
+    if (b.wave < 3 || b.state !== 'play') return; if (k.shot > 0) { if ((k.shot -= dt) <= 0) { const t = k.aim; if (t && b.plots[t.i].tower === t) spit(b, { x: k.x + 30, y: k.y, h: 130, fly: false }, t.x, t.y, { kind: 'fireball', onto: t, stop: 5, by: 'fire', tz: 40, arc: 30, z: 116, out: 20 }); k.aim = null; } return; }
+    if ((k.clk -= dt) > 0) return; const list = b.plots.map(p => p.tower).filter(t => t && t.stop <= 0); if (!list.length) { k.clk = 6; return; } k.clk = 26; k.aim = list[(b.rand() * list.length) | 0]; k.shot = .62; b.emit('edict', { x: k.x, y: k.y });
+  };
 })();

@@ -89,7 +89,7 @@
       c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = this.board.biome.base; c.fillRect(0, 0, this.cv.width, this.cv.height); c.setTransform(S, 0, 0, S, this.cv.width / 2 - (this.cam.x + qx) * S, this.cv.height / 2 - (this.cam.y + qy) * S);
       c.drawImage(this.board.img, W.x0, W.y0, W.w, W.h); this.ground(dt, ui);
       // everything that stands up, back to front
-      const list = []; for (const q of this.board.live) list.push([q.y, () => this.prop(q)]);
+      const list = []; for (const q of this.board.live) list.push([q.y, () => this.prop(q)]); if (b.map.throne) list.push([b.map.throne[1], () => this.throne(dt)]);
       for (const p of b.plots) list.push(p.tower ? [p.tower.y, () => this.tower(p.tower, dt)] : [p.y - 8, () => this.plot(p, ui)]);
       for (const f of b.foes) if (!f.dead) { const fly = this.aloft(f); if (!f.leap) this.shade(f.x, f.y + 1, (f.big ? 30 : 13) * f.scale * (fly ? .9 : 1) * (1 - (f.sink || 0)), fly ? .26 : .3); if (!fly) list.push([f.y, () => this.foe(f, dt)]); }
       const air = []; for (const f of b.foes) if (!f.dead && this.aloft(f)) air.push([f.y, () => this.foe(f, dt)]);
@@ -132,8 +132,14 @@
     /* ---- Scenery ---- */
     prop(q) { const gust = q.sway ? (Math.sin(this.t * 1.5 + q.ph) * .016 + Math.sin(this.t * .55 - q.x * .006) * .022) * q.sway * (this.calm ? .3 : 1) : 0; this.put(q.spr, q.x, q.y, { flip: q.m < 0, sk: gust }); if (q.parts) for (const z of q.parts) this.part(z, q.x, q.y, .5 * q.s, q.m, 'p.' + q.id + Math.round(q.s * 20), { t: this.t + q.ph }); }
     gate() {
-      const b = this.b, [x, y] = b.map.goal, last = b.map.finale, D = LS.gate[last ? 'beacon' : 'house'], hurt = b.lives >= 14 ? 0 : b.lives >= 6 ? 1 : 2, j = this.jolt, c = this.c; if (this.gateWas !== hurt || this.gateD !== D) { this.gateWas = hurt; this.gateD = D; this.gateParts = D.parts(hurt); }
-      c.fillStyle = 'rgba(28,24,4,.28)'; c.beginPath(); c.ellipse(x, y + 4, D.box.w * GATE * .5, 17, 0, 0, TAU); c.fill(); c.save(); c.translate(Math.sin(this.t * 60) * j * 3, 0); this.put(this.still('gate.' + hurt, D.box, GATE, g => D.draw(g, hurt)), x, y, { flash: j * .35 }); for (const z of this.gateParts) this.part(z, x, y, GATE, 1, 'gate', { t: this.t }); c.restore();
+      const b = this.b, [x, y] = b.map.goal, D = LS.gate[b.map.gate || (b.map.finale ? 'beacon' : 'house')], hurt = b.lives >= 14 ? 0 : b.lives >= 6 ? 1 : 2, j = this.jolt, c = this.c; if (this.gateWas !== hurt || this.gateD !== D) { this.gateWas = hurt; this.gateD = D; this.gateParts = D.parts(hurt); }
+      c.fillStyle = 'rgba(28,24,4,.28)'; c.beginPath(); c.ellipse(x, y + 4, D.box.w * GATE * .5, 17, 0, 0, TAU); c.fill(); c.save(); c.translate(Math.sin(this.t * 60) * j * 3, 0); this.put(this.still('gate.' + hurt, D.box, GATE, g => D.draw(g, hurt)), x, y, { flash: j * .35 }); for (const z of this.gateParts) this.part(z, x, y, GATE, 1, 'gate', { t: this.t }); c.restore(); if (b.map.gate) this.shine(x, y - 70, 230 + Math.sin(this.t * 3) * 6, '#ffb84a', .2);
+    }
+    /* The King Below on his seat. When his own wave comes the seat is empty. */
+    throne(dt) {
+      const [x, y, s = 1] = this.b.map.throne, K = this.b.king, D = LS.props.throne, a = LS.sitter; this.put(this.still('throne', D.box, .5 * s, g => D.draw(g, LS.util.rng(5), 0)), x, y); for (const z of D.parts) this.part(z, x, y, .5 * s, 1, 'throne', { t: this.t }); if (!K || K.up) return;
+      if (K.pose > 0) K.pose -= dt; const anim = K.pose > 0 ? 'order' : 'idle', n = a.frames[anim], i = anim === 'idle' ? Math.floor(this.t * .5 * n) % n : clamp(Math.floor((1 - K.pose / 1.3) * n), 0, n - 1), p = a.pose(anim, i / n);
+      const q = this.cache.get('sit.' + anim + i) || (() => { const k = cutout(a.box, a.unit, this.res, g => a.draw(g, p), { rim: 1, over: g => a.over(g, p) }); this.cache.set('sit.' + anim + i, k); return k; })(); this.put(q, x, y - 8 * s); if (K.pose > .3) this.shine(x + 60, y - 100, 60, '#ff8a2c', .7);
     }
     /* The nearest spot beside the road, for whoever must not stand on it */
     verge(x, y) { const q = this.b.closest(x, y), r = 52, dx = x - q.x, dy = y - q.y, d = Math.hypot(dx, dy) || 1; return d >= r ? [x, y] : [q.x + dx / d * r, q.y + dy / d * r]; }
@@ -145,8 +151,8 @@
     drawPet(q) { const D = LS.critters[q.id]; if (!D) return; const mv = !!q.go || q.away > 0, k = mv ? (q.away > 0 ? this.t * 3 : q.pace / 20) % 1 : 0, i = Math.floor(k * 8) % 8, s = this.still(`pet.${q.id}.${mv ? i : 'x'}`, D.box, .5, g => D.draw(g, i / 8, mv)), z = (D.hop && q.go ? Math.sin(k * Math.PI) * 9 : 0) + Math.sin(q.up * Math.PI) * 16 + q.away * 120; this.shade(q.x, q.y + 1, 11, .26); this.put(s, q.x + q.away * 90 * q.face, q.y - z, { flip: q.face < 0 }); }
     poke(x, y) { const q = this.pets.find(p => !p.away && Math.abs(p.x - x) < 20 && y < p.y + 8 && y > p.y - 30); if (!q || q.up > 0) return null; const D = LS.critters[q.id]; q.up = 1; if (D.flee) { q.away = .01; q.go = null; } this.word(q.x, q.y - 34, D.say, '#fff', 17, 1); return q.id; }
     birds(dt) {
-      const f = this.flock; if (this.calm || this.board.biome.lava) return; if (!f.list.length) { if ((f.wait -= dt) <= 0) { const m = R() < .5 ? 1 : -1, y = rr(60, 560), n = 2 + (R() * 4 | 0); f.list = Array.from({ length: n }, (_, i) => ({ x: (m > 0 ? W.x0 : W.x0 + W.w) - m * Math.ceil(i / 2) * 34, y: y + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 17, m, p: R() })); f.wait = rr(12, 24); } return; }
-      for (const q of f.list) { q.x += q.m * 88 * dt; q.p += dt * 2.3; const s = this.art('shotArt', 'bird', Math.floor(q.p * 8) % 8), y = q.y + Math.sin(this.t * 1.4 + q.p) * 4; this.shade(q.x + 26, q.y + 120, 7, .1); this.put(s, q.x, y, { flip: q.m < 0, sx: 1.1 }); } f.list = f.list.filter(q => q.m > 0 ? q.x < W.x0 + W.w + 60 : q.x > W.x0 - 60);
+      const f = this.flock, B = this.board.biome, bat = B.cave; if (this.calm || B.lava || B.marble) return; if (!f.list.length) { if ((f.wait -= dt) <= 0) { const m = R() < .5 ? 1 : -1, y = rr(60, 560), n = 2 + (R() * 4 | 0); f.list = Array.from({ length: n }, (_, i) => ({ x: (m > 0 ? W.x0 : W.x0 + W.w) - m * Math.ceil(i / 2) * 34, y: y + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 17, m, p: R() })); f.wait = rr(12, 24); } return; }
+      for (const q of f.list) { q.x += q.m * 88 * dt; q.p += dt * 2.3; const s = this.art('shotArt', bat ? 'flutter' : 'bird', Math.floor(q.p * 8) % 8), y = q.y + Math.sin(this.t * 1.4 + q.p) * 4; this.shade(q.x + 26, q.y + 120, 7, .1); this.put(s, q.x, y, { flip: q.m < 0, sx: 1.1 }); } f.list = f.list.filter(q => q.m > 0 ? q.x < W.x0 + W.w + 60 : q.x > W.x0 - 60);
     }
 
     /* ---- Towers ---- */
@@ -218,9 +224,13 @@
     }
     /* Somebody in the air on the way to its place on the road: turning over once, or coming down on a thread */
     thrown(f) {
-      const q = f.leap; if (q.t < 0) return; const p = clamp(q.t / q.T, 0, 1), x = lerp(q.x, f.x, p), y = lerp(q.y, f.y, p), z = lerp(q.z, f.fly ? SKY : 0, q.thread ? ease.out(p) : p) + q.up * 4 * p * (1 - p), id = f.look || f.type, c = this.c; f.alt = f.fly ? 1 : 0; f.ghost = null; this.shade(f.x, f.y + 1, 11 * p * f.scale, .3 * p);
+      const q = f.leap; if (q.t < 0) return; if (q.deep) { this.climb(f, q); return; } const p = clamp(q.t / q.T, 0, 1), x = lerp(q.x, f.x, p), y = lerp(q.y, f.y, p), z = lerp(q.z, f.fly ? SKY : 0, q.thread ? ease.out(p) : p) + q.up * 4 * p * (1 - p), id = f.look || f.type, c = this.c; f.alt = f.fly ? 1 : 0; f.ghost = null; this.shade(f.x, f.y + 1, 11 * p * f.scale, .3 * p);
       if (q.thread) { c.save(); c.strokeStyle = INK; c.globalAlpha = .5 * Math.min(1, (1 - p) * 4); c.lineWidth = 3; c.beginPath(); c.moveTo(x, y - z - 8); c.lineTo(x, y - 330); c.stroke(); c.strokeStyle = '#ffffff'; c.globalAlpha *= 1.8; c.lineWidth = 1.4; c.stroke(); c.restore(); }
       const s = f.fly || q.thread ? this.foeSprite(f) : this.sprite('foe', id, 'hurt', 0), mid = f.h * .45; c.save(); c.translate(x, y - z - mid); if (!f.fly && !q.thread) c.rotate(f.face * (1 - p) * -5.4); this.put(s, 0, mid, { flip: f.face < 0, sx: f.scale }); c.restore();
+    }
+    /* Out of a chasm: first two eyes in the dark, then the rest of it */
+    climb(f, q) {
+      const p = clamp(q.t / q.T, 0, 1), k = ease.out(p), x = lerp(q.x, f.x, k), y = lerp(q.y, f.y, k), z = lerp(q.z, f.fly ? SKY : 0, k) + q.up * 4 * k * (1 - k), s = this.foeSprite(f), a = clamp(p * 2.2, 0, 1); f.ghost = null; f.alt = f.fly ? 1 : 0; this.put(s, x, y - z, { flip: f.face < 0, sx: f.scale * lerp(.72, 1, k), a, tint: '#1a0f2c', ta: .75 * (1 - k), r: f.fly ? 0 : -f.face * .5 * Math.sin(k * Math.PI) }); if (p > .6 && R() < .3 && !f.fly) this.puffs(f.x, f.y + 2, 1, this.board.biome.sun, .7);
     }
     unit(u, dt) {
       const set = u.hero ? 'hero' : 'troop', id = u.hero ? u.look : u.art, a = LS[SETS[set]][id], once = (n, k) => this.sprite(set, id, n, clamp(Math.floor(k * this.frames(a, n)), 0, this.frames(a, n) - 1)), loop = (n, k) => { const N = this.frames(a, n); return this.sprite(set, id, n, ((Math.floor(k * N) % N) + N) % N); };
@@ -242,8 +252,11 @@
     /* ---- Weather ---- */
     climate(dt) {
       const c = this.c, k = this.board.biome.air; c.save(); for (const q of this.air) {
-        const t = this.t * q.v + q.p; if (k === 'snow') { q.y += dt * 36 * q.v; q.x += dt * (Math.sin(t) * 14 - 14); } else if (k === 'ember' || k === 'spark') { q.y -= dt * 22 * q.v; q.x += dt * Math.sin(t) * 18; } else if (k === 'fly') { q.x += Math.cos(t * .7) * dt * 22; q.y += Math.sin(t * .9) * dt * 16; } else { q.x += dt * 26 * q.v; q.y += dt * (Math.sin(t) * 12 + (k === 'leaf' ? 16 : 3)); }
+        const t = this.t * q.v + q.p; if (k === 'snow') { q.y += dt * 36 * q.v; q.x += dt * (Math.sin(t) * 14 - 14); } else if (k === 'ember' || k === 'spark') { q.y -= dt * 22 * q.v; q.x += dt * Math.sin(t) * 18; } else if (k === 'fly') { q.x += Math.cos(t * .7) * dt * 22; q.y += Math.sin(t * .9) * dt * 16; } else if (k === 'drip') { if (q.z === undefined) q.z = R() * 300; q.z -= dt * (q.z > 250 ? 6 : 420); if (q.z < -26) { q.z = 250 + R() * 60 * q.v; q.x = rr(W.x0, W.x0 + W.w); q.y = rr(40, W.y0 + W.h); } } else if (k === 'spore' || k === 'bubble') { q.y -= dt * (k === 'bubble' ? 30 : 11) * q.v; q.x += dt * Math.sin(t * .8) * 16; } else if (k === 'wisp') { q.x += Math.cos(t * .5) * dt * 30; q.y += (Math.sin(t * .7) * 14 - 5) * dt; } else { q.x += dt * 26 * q.v; q.y += dt * (Math.sin(t) * 12 + (k === 'leaf' ? 16 : 3)); }
         if (q.x > W.x0 + W.w) q.x = W.x0; if (q.x < W.x0) q.x = W.x0 + W.w; if (q.y > W.y0 + W.h) q.y = W.y0; if (q.y < W.y0) q.y = W.y0 + W.h;
+        if (k === 'drip') { if (q.p > 3) continue; if (q.z > 0) { c.strokeStyle = 'rgba(190,226,255,.8)'; c.lineWidth = 1.8; c.lineCap = 'round'; c.beginPath(); c.moveTo(q.x, q.y - q.z); c.lineTo(q.x, q.y - q.z - (q.z > 250 ? 3 : 11)); c.stroke(); } else { const e = -q.z / 26; c.strokeStyle = `rgba(210,236,255,${.8 * (1 - e)})`; c.lineWidth = 1.6; c.beginPath(); c.ellipse(q.x, q.y, 3 + e * 12, 1.4 + e * 5, 0, 0, TAU); c.stroke(); } continue; }
+        if (k === 'spore' || k === 'wisp') { const a = .35 + Math.sin(t * 1.7) * .3, col = k === 'wisp' ? '#7dffc4' : ['#7df5e0', '#c9a2ff', '#ffe27a'][(q.p * 9 | 0) % 3]; if (k === 'wisp' && q.p > 4) continue; if (a > .05) { this.shine(q.x, q.y, k === 'wisp' ? 24 : 12, col, a * .8); c.fillStyle = alpha('#ffffff', a); c.beginPath(); c.arc(q.x, q.y, k === 'wisp' ? 2.6 : 1.5, 0, TAU); c.fill(); } continue; }
+        if (k === 'bubble') { if (q.p > 5) continue; const s = 2 + q.v * 2.4; c.strokeStyle = 'rgba(224,250,255,.66)'; c.lineWidth = 1.3; c.beginPath(); c.arc(q.x, q.y, s, 0, TAU); c.stroke(); c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.arc(q.x - s * .35, q.y - s * .35, s * .24, 0, TAU); c.fill(); continue; }
         if (k === 'fly') { const a = Math.max(0, Math.sin(t * 1.9)); if (a > .05) { this.shine(q.x, q.y, 13, '#d9f27a', a * .8); c.fillStyle = `rgba(246,255,190,${a})`; c.beginPath(); c.arc(q.x, q.y, 1.6, 0, TAU); c.fill(); } } else if (k === 'ember' || k === 'spark') { if (k === 'spark' && q.p > 4) continue; c.fillStyle = `rgba(255,${150 + (q.p * 10 | 0)},60,${.5 + Math.sin(t * 3) * .3})`; c.beginPath(); c.arc(q.x, q.y, 1.9, 0, TAU); c.fill(); } else if (k === 'snow') { c.fillStyle = 'rgba(255,255,255,.95)'; c.beginPath(); c.arc(q.x, q.y, 1.6 + q.v * 1.4, 0, TAU); c.fill(); } else if (k === 'mist' || k === 'dust') { c.fillStyle = k === 'mist' ? 'rgba(236,230,250,.07)' : 'rgba(255,240,206,.10)'; c.beginPath(); c.ellipse(q.x, q.y, 90 * q.v, 16 * q.v, 0, 0, TAU); c.fill(); }
         else if (k === 'leaf') { if (q.p > 6) continue; c.save(); c.translate(q.x, q.y); c.rotate(t * 1.6); c.scale(1, .3 + Math.abs(Math.cos(t * 1.3)) * .7); c.fillStyle = ['#c9e05a', '#8fc03c', '#f0c24a'][(q.p * 9 | 0) % 3]; c.beginPath(); c.ellipse(0, 0, 4.4, 2.2, 0, 0, TAU); c.fill(); c.restore(); } else { c.fillStyle = `rgba(255,255,240,${.35 + Math.sin(t * 2) * .25})`; c.beginPath(); c.arc(q.x, q.y, 1.5, 0, TAU); c.fill(); }
       } c.restore();

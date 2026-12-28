@@ -45,7 +45,7 @@
 
     grub: { name: 'Goblin King Grubnash', boss: true, hp: 1000, speed: 20, dmg: [18, 28], rate: 1.6, gold: 120, lives: 8, h: 102, wide: 54, big: true, note: 'Stamps his feet and stuns every soldier near him.' },
     drummer: { name: 'Skarg Wardrum', boss: true, hp: 1300, speed: 25, dmg: [18, 26], rate: 1.3, armour: .5, gold: 140, lives: 8, h: 100, wide: 58, big: true, note: 'Armoured. His drum makes everyone around him hurry.' },
-    boulder: { name: 'Boulderback', boss: true, hp: 1500, speed: 17, dmg: [24, 34], rate: 1.6, armour: .35, gold: 160, lives: 8, h: 82, wide: 62, big: true, note: 'Rolls straight through soldiers, then has to rest.' },
+    boulder: { name: 'Boulderback', boss: true, hp: 1250, speed: 17, dmg: [24, 34], rate: 1.6, armour: .35, gold: 160, lives: 8, h: 82, wide: 62, big: true, note: 'Rolls straight through soldiers, then has to rest.' },
     packmaster: { name: 'Krall the Packmaster', boss: true, hp: 2100, speed: 21, dmg: [26, 38], rate: 1.4, armour: .35, gold: 180, lives: 8, h: 104, wide: 58, big: true, reflect: .25, note: 'Blows his horn for wolves. His spikes hurt whoever hits him up close.' },
     batqueen: { name: 'The Bat Queen', boss: true, hp: 1300, speed: 20, fly: true, gold: 190, lives: 8, h: 100, big: true, note: 'Flies, and calls more bats. Build towers that reach the sky.' },
     bogbelly: { name: 'Old Bogbelly', boss: true, hp: 2800, speed: 16, dmg: [26, 38], rate: 1.5, ward: .4, aura: 16, gold: 200, lives: 8, h: 92, wide: 56, big: true, note: 'His fumes hurt everyone near him. He gets faster as he shrinks.' },
