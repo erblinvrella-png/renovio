@@ -119,6 +119,37 @@
     stack.push(me); ui.root.append(veil); LS.audio.sfx('page'); sheet.focus({ preventScroll: true }); return me;
   };
   ui.closeAll = () => { while (stack.length) stack[stack.length - 1].close(); };
+  /* Phones hide their scroll bars, so a small arrow at the lower edge says when a page goes on. Looked at a few times a second, because pages change while they are open. */
+  const arrows = new Map(); let look = 0;
+  ui.below = dt => {
+    if ((look -= dt) > 0) return; look = .12; for (const [box, a] of arrows) if (!box.isConnected) { a.remove(); arrows.delete(box); }
+    const top = stack[stack.length - 1]; if (top) for (const box of top.sheet.querySelectorAll('.body, .heads, .facts, .scroll')) {
+      let a = arrows.get(box); const more = box.scrollHeight - box.clientHeight - box.scrollTop > 8 && getComputedStyle(box).overflowY === 'auto'; box.classList.toggle('fades', more); if (!more) { if (a) a.classList.remove('on'); continue; }
+      if (!a) { arrows.set(box, a = h('i.below', { 'aria-hidden': 'true' })); top.sheet.append(a); } let x = box.clientWidth / 2, y = box.clientHeight; for (let q = box; q && q !== top.sheet; q = q.offsetParent) { x += q.offsetLeft; y += q.offsetTop; }
+      a.style.left = x + 'px'; a.style.top = y + 'px'; a.classList.add('on');
+    }
+  };
+  /* A slider: the row around it listens, so that it follows a finger the same way in every browser, also in the turned picture. Arrow keys and screen readers still talk to the input itself. */
+  ui.slider = (row, i, turned) => {
+    let id = null; const ends = () => { const r = i.getBoundingClientRect(); return turned() ? [r.top, r.bottom] : [r.left, r.right]; }, at = e => turned() ? e.clientY : e.clientX;
+    const set = e => { const [a, b] = ends(), t = ui.rem, v = Math.round(100 * Math.max(0, Math.min(1, (at(e) - a - t) / (b - a - t * 2)))); if (+i.value !== v) { i.value = v; i.dispatchEvent(new Event('input')); } };
+    row.addEventListener('pointerdown', e => { if (e.button || id !== null && !e.isPrimary || at(e) < ends()[0] - ui.rem * .5) return; id = e.pointerId; try { row.setPointerCapture(id); } catch (x) { /* already gone again */ } i.focus({ preventScroll: true }); set(e); });
+    row.addEventListener('pointermove', e => { if (e.pointerId === id) set(e); }); for (const t of ['pointerup', 'pointercancel']) row.addEventListener(t, e => { if (e.pointerId === id) { id = null; i.dispatchEvent(new Event('change')); } }); return row;
+  };
+  /* Pages that are longer than their box, in the turned picture. Browsers do not agree which way a finger scrolls there, so the page follows it by hand, and runs on a little when it lets go. */
+  ui.pull = (turned, pos) => {
+    let box = null, id = null, from = 0, y0 = 0, y = 0, t = 0, v = 0, on = false, run = 0;
+    const longer = q => { for (; q && q !== ui.root; q = q.parentElement) if (q.scrollHeight > q.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(q).overflowY)) return q; return null; };
+    const glide = (q, v) => { let was = performance.now(), at = q.scrollTop; const go = now => { const dt = Math.max(0, Math.min(50, now - was)); was = now; q.scrollTop = at += v * dt; v *= Math.exp(-dt / 325); run = Math.abs(v) > .02 && at > 0 && at < q.scrollHeight - q.clientHeight && q.isConnected ? requestAnimationFrame(go) : 0; }; run = requestAnimationFrame(go); };
+    const listen = (type, f) => ui.root.addEventListener(type, f, true);
+    listen('pointerdown', e => { if (!turned() || e.pointerType === 'mouse' || (id !== null && !e.isPrimary)) return; const caught = run !== 0; cancelAnimationFrame(run); run = 0; box = e.target.closest('.slide') ? null : longer(e.target); id = box ? e.pointerId : null; if (box) { from = box.scrollTop; y0 = y = pos(e)[1]; t = e.timeStamp; v = 0; on = caught; } }); // a touch that only stops the page presses nothing
+    listen('pointermove', e => {
+      if (e.pointerId !== id) return; const now = pos(e)[1], dt = e.timeStamp - t; if (!on) { if (Math.abs(now - y0) < 8) return; on = true; y0 = now; }
+      box.scrollTop = from + y0 - now; if (dt > 0) { v = v * .5 + (y - now) / dt * .5; y = now; t = e.timeStamp; }
+    });
+    const up = e => { if (e.pointerId !== id) return; id = null; if (!on) return; if (e.type === 'pointerup' && e.timeStamp - t < 90 && Math.abs(v) > .05) glide(box, Math.max(-3, Math.min(3, v))); const eat = q => { q.stopPropagation(); q.preventDefault(); }; ui.root.addEventListener('click', eat, { capture: true, once: true }); setTimeout(() => ui.root.removeEventListener('click', eat, true), 60); };
+    listen('pointerup', up); listen('pointercancel', up);
+  };
   ui.stars = (n, of = 3, rem = 1.1) => h('span.stars', { role: 'img', 'aria-label': n + ' of ' + of + ' stars' }, Array.from({ length: of }, (_, i) => ui.icon(i < n ? 'star' : 'starout', rem, { rim: .6 })));
 
   /* Wood, parchment and the gauntlet pointer: painted once and handed to the stylesheet */

@@ -136,7 +136,7 @@
   };
 
   /* ---- Settings, also shown while paused ---- */
-  const slider = (label, key, icon) => { const i = h('input', { type: 'range', min: 0, max: 100, value: Math.round(S.d[key] * 100), 'aria-label': label, oninput: () => { S.d[key] = i.value / 100; i.style.setProperty('--v', i.value + '%'); LS.audio.start(); LS.audio.volume(); }, onchange: () => { S.write(); sfx('coin'); } }); i.style.setProperty('--v', i.value + '%'); return h('label.slide', ui.icon(icon, 1.9), h('span', label), i); };
+  const slider = (label, key, icon) => { const i = h('input', { type: 'range', min: 0, max: 100, value: Math.round(S.d[key] * 100), 'aria-label': label, oninput: () => { S.d[key] = i.value / 100; i.style.setProperty('--v', i.value + '%'); LS.audio.start(); LS.audio.volume(); }, onchange: () => { S.write(); sfx('coin'); } }); i.style.setProperty('--v', i.value + '%'); return ui.slider(h('div.slide', ui.icon(icon, 1.9), h('span', label), i), i, () => LS.app.rot); };
   const toggle = (label, note, get, set) => { const b = h('button.toggle', { type: 'button', role: 'switch', 'aria-checked': String(!!get()), onclick: () => { LS.audio.start(); sfx('tap'); set(!get()); later(() => b.setAttribute('aria-checked', String(!!get()))); } }, h('i'), h('span', h('b', label), note && h('small', note))); return b; };
   P.settings = app => {
     const wipe = h('div.wipe'), ask = () => wipe.replaceChildren(ui.btn('Start over', () => { wipe.replaceChildren(h('p', 'This erases every star, hero and upgrade in this browser.'), h('div.row', ui.btn('Yes, erase it all', () => { S.reset(); sheet.close(); app.at = 0; app.go('title'); }, { cls: 'red' }), ui.btn('Keep it', ask, { cls: 'plain' }))); }, { cls: 'plain' })); ask();

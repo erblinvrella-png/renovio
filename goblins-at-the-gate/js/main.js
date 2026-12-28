@@ -20,6 +20,7 @@
       // the Tab key must not pull the page after something that is still outside, and whatever is fading away no longer listens
       addEventListener('scroll', () => { for (const e of [document.documentElement, document.body, this.stage, ui.root]) if (e.scrollTop || e.scrollLeft) e.scrollTop = e.scrollLeft = 0; }, true);
       ui.root.addEventListener('click', e => { if (e.target.closest('.out')) { e.stopPropagation(); e.preventDefault(); } }, true);
+      ui.pull(() => this.rot, e => this.pos(e));
       document.addEventListener('visibilitychange', () => { if (document.hidden) { if (this.name === 'battle' && !this.paused && this.battle.state === 'play' && !this.busy) this.pause(true); audio.pause(true); } else { audio.pause(false); this.last = performance.now(); } });
       // the name of the game is painted with this lettering, so it has to be here first
       if (document.fonts && document.fonts.load) await Promise.race([Promise.all(['700 20px Skranji', '500 16px "Alegreya Sans"', '800 16px "Alegreya Sans"'].map(f => document.fonts.load(f))), wait(2500)]).catch(() => {});
@@ -30,7 +31,9 @@
     resize() {
       const W = innerWidth, H = innerHeight, rot = this.rot = ui.touch && H > W * 1.05, w = rot ? H : W, hh = rot ? W : H; this.stage.classList.toggle('rot', rot); this.stage.style.width = w + 'px'; this.stage.style.height = hh + 'px'; if (rot && !this.turned) { this.turned = true; $('turn').classList.add('show'); }
       // words and buttons keep a size that thumbs can hit and eyes can read, unless the screen is so small that they would not fit
-      const rem = ui.rem = Math.min(16 * clamp(Math.min(w / 1280, hh / 720), .8, 2), w / 50, hh / 24), tight = w / rem < 60, flat = hh / rem < 28; document.documentElement.style.fontSize = rem + 'px'; for (const [k, on] of [['narrow', w / rem < 74], ['tight', tight], ['flat', flat], ['snug', flat || (tight && hh / rem < 31)]]) this.stage.classList.toggle(k, on);
+      const rem = ui.rem = Math.min(16 * clamp(Math.min(w / 1280, hh / 720), .8, 2), w / 50, hh / 24), wide = w / rem, high = hh / rem; document.documentElement.style.fontSize = rem + 'px';
+      // four steps of a smaller layout. narrow: little room to the sides, or below; tight: even less to the sides; snug and flat: hardly any height
+      for (const [k, on] of [['narrow', wide < 74 || high < 43], ['tight', wide < 60], ['snug', high < 33], ['flat', high < 28]]) this.stage.classList.toggle(k, on);
       this.view.resize(w, hh, Math.min(window.devicePixelRatio || 1, 2) * this.quality); this.still = false; if (this.node && this.node.seat) this.node.seat(); clearTimeout(this.later); this.later = setTimeout(() => { if (this.name === 'battle') { this.view.paint(true); this.still = false; } }, 400);
     }
     pos(e) { return this.rot ? [e.clientY, innerWidth - e.clientX] : [e.clientX, e.clientY]; }
@@ -131,7 +134,7 @@
 
     /* ---- Every frame ---- */
     frame(now) {
-      requestAnimationFrame(t => this.frame(t)); const real = (now - this.last) / 1000, dt = clamp(real, 0, .05); this.last = now; if (document.hidden) return; for (const q of ui.live) q.tick(dt);
+      requestAnimationFrame(t => this.frame(t)); const real = (now - this.last) / 1000, dt = clamp(real, 0, .05); this.last = now; if (document.hidden) return; for (const q of ui.live) q.tick(dt); ui.below(real);
       this.keepPace(real); this.view.wake(now); // before the drawing: a new size wipes the canvas
       if (this.name === 'battle') {
         if (this.paused) { if (!this.still) { this.view.draw(0, this.hud.view()); this.still = true; } return; }

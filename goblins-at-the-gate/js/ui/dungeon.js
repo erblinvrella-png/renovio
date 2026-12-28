@@ -46,7 +46,8 @@
       const R = D.RELICS[id], n = run.relics[id] || 0; return h('button.card' + (R.rare ? '.rare' : ''), { type: 'button', role: 'radio', 'aria-checked': 'false', 'data-id': id, style: { '--i': i }, onclick: e => { sfx('tap'); pick = id; for (const q of cards.children) q.setAttribute('aria-checked', String(q === e.currentTarget)); down.disabled = rest.disabled = false; down.querySelector('b').textContent = 'Down to floor ' + (run.floor + 1); } }, h('span.gemdisc', ui.icon('r.' + id, 4.6)), h('b', R.name), h('span', R.text), (R.rare || n > 0) && h('small', R.rare ? n > 0 ? `Rare. You carry ${n}.` : 'Rare' : `You carry ${n}.`));
     }));
     if (info.learned && info.learned.to.lv > info.learned.from.lv) setTimeout(() => { if (app.battle === b) sfx('level'); }, 800);
-    const sheet = ui.sheet('loot', `Floor ${run.floor} is clear`, [h('div.top' + (come.length ? '.two' : ''), count(run.lives, G.best, info.record), grown(app, info.learned), come.map(id => h('div.newhero', h('span.shot', ui.heroPic(id, 4.2)), h('div', h('small', 'New hero'), h('b', LS.heroes[id].name), h('span', LS.heroes[id].bio))))), h('h3', 'Choose one treasure'), cards, h('div.row.foot', down, rest)], { stay: true });
+    // the buttons stand below the part that may have to scroll
+    const sheet = ui.sheet('loot', `Floor ${run.floor} is clear`, [h('div.scroll', h('div.top' + (come.length ? '.two' : ''), count(run.lives, G.best, info.record), grown(app, info.learned), come.map(id => h('div.newhero', h('span.shot', ui.heroPic(id, 4.2)), h('div', h('small', 'New hero'), h('b', LS.heroes[id].name), h('span', LS.heroes[id].bio))))), h('h3', 'Choose one treasure'), cards), h('div.row.foot', down, rest)], { stay: true });
     return sheet;
   };
 

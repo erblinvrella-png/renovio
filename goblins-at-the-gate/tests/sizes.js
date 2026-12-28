@@ -1,15 +1,16 @@
 /* Does everything fit, whatever the window looks like? Opens every kind of page in each size and looks for what cannot be seen or pressed without scrolling.
-     node tests/sizes.js                          all the usual sizes
+     node tests/sizes.js                          all the usual sizes, everything
      node tests/sizes.js 1280,720 390,664,t …     only these; t means a touch screen, and one that is higher than wide is a phone held upright
+     node tests/sizes.js sweep [1/3]              hundreds of sizes, only the sheets, the maps and the fields: finds the gaps between the steps of the layout; 1/3 is the first of three parts
    (needs Playwright; other browsers: see browser.js) */
 const { launch } = require('./browser.js');
 const USUAL = [
   '1280,720', '1366,650', '1920,950', '1024,768', '2560,1080',  // computers
-  '1200,609', '860,760', '720,900',                             // the playable page, and a window beside something else
+  '1200,609', '860,760', '720,900', '1366,480',                 // the playable page, a window beside something else, a very low one
   '1180,820,t', '820,1180,t',                                   // a tablet
-  '844,390,t', '844,340,t', '932,430,t', '740,360,t', '667,331,t', '568,320,t', '844,300,t', // phones on their side, with and without the bars of the browser
-  '390,664,t', '390,844,t', '375,548,t', '360,560,t'            // phones held upright
-];
+  '844,390,t', '844,340,t', '932,430,t', '956,440,t', '956,390,t', '812,375,t', '740,360,t', '667,331,t', '568,320,t', '844,300,t', // phones on their side, with and without the bars of the browser
+  '390,664,t', '390,844,t', '375,548,t', '360,560,t', '440,830,t' // phones held upright
+], WIDE = [480, 520, 568, 600, 640, 667, 700, 740, 780, 812, 844, 874, 896, 932, 956, 990, 1024, 1100, 1200, 1366, 1600, 1920, 2560], HIGH = [300, 320, 331, 340, 360, 375, 384, 390, 402, 412, 430, 440, 460, 480, 500, 520, 540, 552, 560, 580, 620, 680, 760];
 
 /* Everything below runs inside the page */
 function tools() {
@@ -28,6 +29,39 @@ function tools() {
   T.advice = () => Object.keys(LS.foes).map(id => LS.pages.advice(LS.app, { [id]: 5 })).sort((a, b) => b.tip.length - a.tip.length)[0];
   T.seen = () => { const S = LS.save.d; S.all = true; for (const t of LS.story.TALES) S.tales[t.id] = 1; for (const k of 'sbf') for (let i = 0; i < LS.levels.length; i++) S.tales[k + i] = 1; for (const f in LS.foes) S.seen[f] = 1; LS.app.keepPace = () => {}; };
   const hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2;
+
+  /* Every sheet in its fullest form, and what has to be in reach on it */
+  const SHEETS = () => {
+    const A = LS.app, P = LS.pages, D = LS.dungeon, S = LS.save.d, learned = { id: 'barley', from: { xp: 900, lv: 3 }, to: { xp: 2400, lv: 4, free: 1 } };
+    const deep = (floor, stage) => { let r; for (let seed = 1; seed < 900; seed++) { r = D.start(seed); r.floor = floor; const F = D.floor(r); if (F.omen && F.boss) break; } r.relics = { heart: 1, lens: 2, moon: 1, star: 1 }; r.stage = stage; return S.deep.run = r; };
+    return {
+      map: {
+        level: [() => P.level(A, LS.levels.length - 1), { 'To battle!': '.btn.go', 'the hero': '.herochip', 'how hard': '.seg' }],
+        hall: [() => { P.heroes(A); document.querySelector('.head[data-id=bruna]').click(); }, { Choose: '.left-side .btn', 'the last look': '.look:last-child .shot' }],
+        'stair, the first time': [() => { S.deep.run = null; P.deep(A); }, { Down: '.btn.go' }],
+        'stair, a boss and an omen': [() => { deep(10, 'fight'); P.deep(A); }, { Down: '.btn.go', 'the hero': '.herochip' }],
+        treasure: [() => { deep(10, 'loot'); P.loot(A, { joined: ['sable'], record: true, learned }); document.querySelector('.card').click(); }, { Down: '.btn.go', 'Rest first': '.btn.plain', 'treasure 1': '.card:nth-child(1)', 'treasure 2': '.card:nth-child(2)', 'treasure 3': '.card:nth-child(3)' }],
+        settings: [() => P.settings(A), { 'the last button': '.wipe .btn', 'the first slider': '.slide' }],
+        upgrades: [() => P.perks(A), { Learn: '.learn .btn', 'the first row': '.track .tier:nth-child(2)', 'the last row': '.track .tier:last-child' }],
+        'book, enemies': [() => P.book(A, 'foes'), { 'the first one': '.head:first-child', 'its picture': '.stand' }],
+        'book, story': [() => P.book(A, 'story'), { Watch: '.btn.go' }]
+      },
+      battle: {
+        pause: [() => P.pause(A), { Resume: '.btn.go', Quit: '.row .btn:last-child' }],
+        won: [() => P.result(A, true, { joined: ['cinder', 'pip'], learned, gain: 2, first: true }), { 'Next level': '.btn.go', 'the last button': '.row .btn:last-child' }],
+        lost: [() => P.result(A, false, { ...T.advice(), learned: { ...learned, to: { xp: 1400, lv: 3, free: 1 } } }), { 'Try again': '.btn.go', 'the last button': '.row .btn:last-child' }],
+        'the run ends': [() => { const run = deep(12, 'fight'); run.relics = Object.fromEntries(Object.keys(D.RELICS).slice(0, 9).map(k => [k, 1])); P.fallen(A, { ...T.advice(), run, cleared: 11, record: true, learned }); }, { 'Start a new run': '.btn.go', 'the last button': '.row .btn:last-child' }]
+      }
+    };
+  };
+  T.sheets = async (page, quick) => {
+    const out = [], clear = () => { LS.ui.stack.length = 0; for (const e of document.querySelectorAll('.veil')) { LS.ui.quit(e); e.remove(); } };
+    for (const [name, [open, look]] of Object.entries(SHEETS()[page])) {
+      open(); await wait(30); for (const a of document.getAnimations()) try { a.finish(); } catch (e) { /* it never ends */ } await wait(10);
+      for (const [what, sel] of Object.entries(look)) out.push(...T.see(`${name}: ${what}`, '.veil:last-child .sheet ' + sel)); if (name === 'hall' && !quick) out.push(...T.skills()); clear();
+    }
+    return out;
+  };
 
   /* The two maps: every flag and door, and nothing on the name of the place */
   T.map = at => {
@@ -122,8 +156,20 @@ function tools() {
   };
 }
 
+/* One window, pulled into hundreds of sizes */
+async function sweep(b, part, of) {
+  const all = HIGH.flatMap(h => WIDE.filter(w => w > h * 1.12).map(w => [w, h])), mine = all.filter((_, i) => i % of === part - 1), faults = new Map(), cx = await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 }), p = await cx.newPage(); p.setDefaultTimeout(60000);
+  const note = (what, size) => { if (!faults.has(what)) faults.set(what, []); faults.get(what).push(size); }; p.on('pageerror', e => note('error: ' + (e.stack || e.message).slice(0, 300), ''));
+  await p.goto(p.home); await p.waitForFunction(() => window.LS && LS.app && LS.app.node && !LS.app.busy); await p.evaluate(tools); await p.evaluate(() => TOOLS.seen());
+  for (const page of ['kingdom', 'below', 'battle']) {
+    await p.evaluate(async page => { if (page === 'battle') LS.app.go('battle', 4); else { LS.app.at = page === 'below' ? 11 : 0; LS.app.go('map'); } await TOOLS.free(); if (page === 'battle') { LS.app.hud.lesson = -1; LS.app.hud.say(null); LS.app.paused = true; } }, page);
+    for (const [w, h] of mine) { await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(60); const [out, look] = await p.evaluate(async page => { const out = page === 'battle' ? [...TOOLS.field(), ...TOOLS.bar(), ...await TOOLS.sheets('battle', true)] : [...TOOLS.map(page === 'below' ? 11 : 0), ...page === 'below' ? [] : await TOOLS.sheets('map', true)]; if (page === 'battle') LS.app.paused = true; return [out, document.getElementById('stage').className]; }, page); for (const q of out) note(q.replace(/\d+% cut off, \d+% cannot/, 'cut off or cannot'), `${w}x${h}${look ? ' (' + look + ')' : ''}`); }
+  }
+  console.log(`${mine.length} sizes: ${faults.size ? faults.size + ' faults' : 'all fine'}`); for (const [what, l] of faults) console.log(`    ${what}: in ${l.length} sizes, ${l.slice(0, 4).join(', ')}`); await cx.close(); await b.close(); process.exit(faults.size ? 1 : 0);
+}
+
 (async () => {
-  const b = await launch(); let bad = 0;
+  const b = await launch(); let bad = 0; if (process.argv[2] === 'sweep') return sweep(b, ...(process.argv[3] || '1/1').split('/').map(Number));
   for (const size of process.argv.length > 2 ? process.argv.slice(2) : USUAL) {
     const [w, h, t] = size.split(','), cx = await b.newContext({ viewport: { width: +w, height: +h }, hasTouch: !!t, isMobile: !!t, deviceScaleFactor: 1 }), p = await cx.newPage(), out = []; p.setDefaultTimeout(60000); p.on('pageerror', e => out.push('error: ' + (e.stack || e.message).slice(0, 300)));
     const ev = (f, a) => p.evaluate(f, a), add = async f => { out.push(...await f); };
@@ -133,20 +179,9 @@ function tools() {
     await add(ev(() => TOOLS.tales()));
     for (const at of [0, 11]) { await ev(async at => { LS.app.at = at; LS.app.go('map'); await TOOLS.free(); }, at); await add(ev(at => TOOLS.map(at), at)); }
 
-    await add(ev(async () => { LS.pages.level(LS.app, LS.levels.length - 1); await TOOLS.wait(320); const r = [...TOOLS.see('level: To battle!', '.sheet.level .btn.go'), ...TOOLS.see('level: the hero', '.sheet.level .herochip'), ...TOOLS.see('level: how hard', '.sheet.level .seg')]; await TOOLS.shut(); return r; }));
-    await add(ev(async () => { LS.pages.heroes(LS.app); await TOOLS.wait(320); document.querySelector('.head[data-id=bruna]').click(); await TOOLS.wait(120); const r = [...TOOLS.see('hall: Choose', '.sheet.heroes .left-side .btn'), ...TOOLS.see('hall: the last look', '.sheet.heroes .look:last-child .shot'), ...TOOLS.skills()]; await TOOLS.shut(); return r; }));
-    await add(ev(async () => { LS.save.d.deep.run = null; LS.pages.deep(LS.app); await TOOLS.wait(320); const r = TOOLS.see('stair, the first time: Down', '.sheet.deep .btn.go'); await TOOLS.shut(); return r; }));
-    await add(ev(async () => { const D = LS.dungeon; let r; for (let seed = 1; seed < 900; seed++) { r = D.start(seed); r.floor = 10; const F = D.floor(r); if (F.omen && F.boss) break; } r.relics = { heart: 1, lens: 2, moon: 1, star: 1 }; LS.save.d.deep.run = r; LS.pages.deep(LS.app); await TOOLS.wait(320); const q = TOOLS.see('stair, a boss and an omen: Down', '.sheet.deep .btn.go'); await TOOLS.shut(); return q; }));
-    await add(ev(async () => { const r = []; LS.save.d.deep.run.stage = 'loot'; LS.pages.loot(LS.app, { joined: ['sable'], record: true, learned: { id: 'barley', from: { xp: 900, lv: 3 }, to: { xp: 2400, lv: 4, free: 1 } } }); await TOOLS.wait(900); for (let i = 1; i < 4; i++) r.push(...TOOLS.see('treasure ' + i, `.sheet.loot .card:nth-child(${i})`)); document.querySelector('.card').click(); r.push(...TOOLS.see('treasure: Down', '.sheet.loot .btn.go')); LS.save.d.deep.run.stage = 'fight'; await TOOLS.shut(); return r; }));
-    await add(ev(async () => { LS.pages.settings(LS.app); await TOOLS.wait(320); const r = TOOLS.see('settings: the last button', '.sheet.settings .btn'); await TOOLS.shut(); return r; }));
-    await add(ev(async () => { LS.pages.perks(LS.app); await TOOLS.wait(320); const r = [...TOOLS.see('upgrades: Learn', '.sheet.perks .learn .btn'), ...TOOLS.see('upgrades: the first row', '.sheet.perks .track .tier:nth-child(2)'), ...TOOLS.see('upgrades: the last row', '.sheet.perks .track .tier:last-child')]; await TOOLS.shut(); return r; }));
-    await add(ev(async () => { LS.pages.book(LS.app, 'story'); await TOOLS.wait(420); const r = TOOLS.see('book: Watch', '.sheet.book .btn.go'); await TOOLS.shut(); return r; }));
-
+    await add(ev(() => TOOLS.sheets('map')));
     await ev(async () => { LS.app.go('battle', 4); await TOOLS.free(); LS.app.hud.lesson = -1; LS.app.hud.say(null); }); await add(ev(() => TOOLS.talk())); await add(ev(() => TOOLS.field())); await add(ev(() => TOOLS.rings())); await add(ev(() => TOOLS.bar())); await add(ev(() => TOOLS.boss()));
-    await add(ev(async () => { LS.app.pause(true); await TOOLS.wait(320); const r = [...TOOLS.see('pause: Resume', '.sheet.pause .btn.go'), ...TOOLS.see('pause: Quit', '.sheet.pause .row .btn:last-child')]; LS.app.pause(false); await TOOLS.shut(); return r; }));
-    await add(ev(async () => { LS.app.paused = true; LS.pages.result(LS.app, true, { joined: ['cinder', 'pip'], learned: { id: 'barley', from: { xp: 900, lv: 3 }, to: { xp: 2400, lv: 4, free: 1 } }, gain: 2, first: true }); await TOOLS.wait(320); const r = [...TOOLS.see('won: Next level', '.sheet.won .btn.go'), ...TOOLS.see('won: the last button', '.sheet.won .row .btn')]; await TOOLS.shut(); return r; }));
-    await add(ev(async () => { LS.pages.result(LS.app, false, { ...TOOLS.advice(), learned: { id: 'barley', from: { xp: 900, lv: 3 }, to: { xp: 1400, lv: 3, free: 1 } } }); await TOOLS.wait(320); const r = [...TOOLS.see('lost: Try again', '.sheet.lost .btn.go'), ...TOOLS.see('lost: the last button', '.sheet.lost .row .btn:last-child')]; await TOOLS.shut(); return r; }));
-    await add(ev(async () => { const run = LS.save.d.deep.run; run.floor = 12; run.relics = Object.fromEntries(Object.keys(LS.dungeon.RELICS).slice(0, 9).map(k => [k, 1])); LS.pages.fallen(LS.app, { ...TOOLS.advice(), run, cleared: 11, record: true, learned: { id: 'barley', from: { xp: 900, lv: 3 }, to: { xp: 2400, lv: 4, free: 1 } } }); await TOOLS.wait(320); const r = [...TOOLS.see('the run ends: Start a new run', '.sheet.lost .btn.go'), ...TOOLS.see('the run ends: the last button', '.sheet.lost .row .btn:last-child')]; await TOOLS.shut(); return r; }));
+    await add(ev(async () => { LS.app.pause(true); const r = await TOOLS.sheets('battle'); LS.app.pause(false); return r; }));
     const look = await ev(() => [LS.ui.rem, document.getElementById('stage').className, LS.app.view.w / LS.ui.rem, LS.app.view.h / LS.ui.rem]); console.log(`${w}x${h}${t ? ' touch' : ''}, ${look[2].toFixed(0)} x ${look[3].toFixed(0)} letters of ${look[0].toFixed(1)} px${look[1] ? ', ' + look[1] : ''}: ${out.length ? out.length + ' faults' : 'all fine'}`); for (const q of out) console.log('    ' + q); if (out.length) bad++; await cx.close();
   }
   await b.close(); process.exit(bad ? 1 : 0);
