@@ -36,4 +36,11 @@ const told = new Set([...sim.matchAll(/emit\('(\w+)'/g)].map(m => m[1])), QUIET 
 /* Every kind of shot and every burst has a picture */
 const shots = src['js/art/shots.js'], bursts = new Set([...all.matchAll(/burst\('(\w+)'/g)].map(m => m[1])); for (const k of bursts) is('there is a burst called ' + k, new RegExp(`\\bB\\.${k} =`).test(shots) || new RegExp(`\\b${k}:`).test(shots)); for (const m of all.matchAll(/art\('shotArt', '(\w+)'/g)) is('there is a picture called ' + m[1], new RegExp(`\\bS\\.${m[1]} =|\\b${m[1]}: \\{`).test(shots));
 
+/* Two animations with the same name: the later one silently replaces the first */
+const css = fs.readFileSync(path.join(root, 'css', 'game.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''), moves = [...css.matchAll(/@keyframes\s+([\w-]+)/g)].map(m => m[1]), used = new Set([...css.matchAll(/animation(?:-name)?\s*:\s*([^;}]+)/g)].flatMap(m => m[1].match(/[\w-]+/g) || [])); is('animations were found', moves.length > 10, moves.length);
+for (const k of new Set(moves)) { is('one animation called ' + k, moves.filter(m => m === k).length === 1); is('the animation ' + k + ' is used', used.has(k)); }
+
+/* The comics and the talks keep to themselves: their names are ordinary words, and other pages use them too */
+const raw = fs.readFileSync(path.join(root, 'css', 'game.css'), 'utf8'); for (const [title, own] of [['Picture stories', /^\.(tale|unseen)\b/], ['Talks on the field', /^\.(speech|talking|balloon)\b/]]) { const from = raw.indexOf('/* ---- ' + title), to = raw.indexOf('/* ---- ', from + 9), part = raw.slice(from, to < 0 ? raw.length : to).replace(/\/\*[\s\S]*?\*\//g, '').replace(/@keyframes[^{]*\{(?:[^{}]*\{[^}]*\})*\s*\}/g, ''); is('the styles of ' + title + ' were found', from > 0 && part.length > 900); for (const m of part.matchAll(/([^{}]+)\{[^}]*\}/g)) for (const sel of m[1].split(',')) is(`${title}: ${sel.trim()} stays at home`, own.test(sel.trim())); }
+
 console.log(`${n - bad.length} of ${n} checks pass`); for (const x of bad) console.log('  ' + x); process.exitCode = bad.length ? 1 : 0;

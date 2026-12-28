@@ -20,7 +20,7 @@
 
   class Hud {
     constructor(app) {
-      this.app = app; this.b = app.battle; this.v = app.view; this.sel = null; this.mode = null; this.heroSel = false; this.hover = null; this.was = {}; this.queue = []; this.pointers = new Map(); this.mouse = null; this.ring = null; this.boss = null; this.calls = []; this.armed = null; this.off = [];
+      this.app = app; this.b = app.battle; this.v = app.view; this.sel = null; this.mode = null; this.heroSel = false; this.hover = null; this.was = {}; this.queue = []; this.pointers = new Map(); this.mouse = null; this.ring = null; this.boss = null; this.calls = []; this.armed = null; this.off = []; this.talks = [];
       const b = this.b, D = b.hero.D, tag = (icon, label, cls) => { const n = h('b', '0'), e = h('div.' + cls, { role: 'status', 'aria-label': label }, ui.icon(icon, 1.9), n); e.n = n; return e; };
       this.lives = tag('heart', 'Lives', 'lives'); this.coins = tag('coin', 'Coins', 'coins'); this.wave = tag('skull', 'Wave', 'wave');
       this.speed = h('button.token.speed', { type: 'button', 'aria-label': 'Speed', title: 'Speed (F)', onclick: () => { sfx('tap'); app.setSpeed(app.speed % 3 + 1); } }, h('b', app.speed + '\u00d7'));
@@ -49,7 +49,7 @@
       if (b.timer !== null && b.wave < b.level.waves.length) { this.set('timer', Math.ceil(clamp(b.timer / Math.min(b.waveSpan, b.level.rest), 0, 1) * 90) / 90, x => this.marks.style.setProperty('--cd', x)); if (this.early) this.set('bonus', b.bonus(), x => { this.early.textContent = '+' + x + ' coins if you call them now'; }); }
       if (this.boss) { const f = this.boss; this.set('bosshp', Math.ceil(Math.max(0, f.hp / f.max) * 200) / 200, x => this.bossBar.style.setProperty('--hp', x)); this.set('bossname', b.title(f), x => { this.bossBar.querySelector('b').textContent = x; }); if (f.dead) { this.boss = null; this.bossBar.classList.remove('show'); this.app.tune(); } }
       const q = this.sel; if (q && ((q.foe && (q.foe.dead || q.foe.hidden)) || (q.unit && (q.unit.dead || q.unit.gone)))) this.sel = null; this.inform();
-      if (this.ring) this.place(); this.seat(); this.teach(dt);
+      if (this.ring) this.place(); this.seat(); this.teach(dt); this.chat(dt);
       if (this.greet > 0 && (this.greet -= dt) <= 0 && !b.wave) { const F = b.floor, O = F.omen && LS.dungeon.OMENS[F.omen]; this.shout('Floor ' + F.n, O ? O.name + '. ' + O.text : F.boss ? 'It is very quiet down here. Too quiet.' : F.name, 'big'); }
       if (this.cardT > 0 && (this.cardT -= dt) <= 0) this.card.classList.remove('show'); if (!(this.cardT > -.4) && this.queue.length) this.showFoe(this.queue.shift()); else if (this.cardT <= 0 && this.cardT > -.4) this.cardT -= dt;
       if (this.bannerT > 0 && (this.bannerT -= dt) <= 0) { this.banner.classList.remove('show'); this.root.classList.remove('loud'); } if (this.sayT > 0 && !this.mode && (this.sayT -= dt) <= 0) this.say(null);
@@ -141,6 +141,17 @@
     fire(x, y) { const m = this.mode, b = this.b, ok = m.k === 'militia' ? b.callMilitia(x, y) : m.k === 'meteors' ? b.fireRain(x, y) : b.rally(m.i, x, y); if (ok) { this.used = true; this.cancel(); if (m.k === 'rally') sfx('tap'); } else { sfx('no'); m.at = null; this.say(m.k === 'rally' ? 'Too far. Stay inside the ring, on a road.' : 'Closer to the road, please.', 0, true); } }
 
     /* ---- Words ---- */
+    /* Nothing chosen, nothing open */
+    quiet() { this.cancel(); this.close(); this.peek(null); this.heroSel = false; this.sel = null; }
+    /* A balloon over somebody's head. They wait for each other. */
+    speak(who, text, delay = 0) { if (text) this.talks.push({ who, text, delay, sec: 1.5 + text.length * .05 }); }
+    /* Nib always has something to say: one line after the other */
+    nib() { const g = this.v.guest, N = LS.story.NIB, L = this.b.state === 'won' ? N.won : g.fear > .5 ? N.fear : N[g.id]; if (this.talks.some(q => q.who === g)) return; this.said = (this.said ?? Math.floor(Math.random() * 9)) + 1; g.hop = .45; this.speak(g, L[this.said % L.length]); }
+    chat(dt) {
+      const q = this.talks[0]; if (!q) return; const w = q.who, gone = w.dead || w.hidden || w.gone; if (q.delay > 0) { q.delay -= dt; return; } if (!q.el) { if (gone) { this.talks.shift(); return; } q.el = h('div.balloon', { 'aria-live': 'polite' }, h('p', q.text)); this.root.append(q.el); q.w = q.el.offsetWidth; q.h = q.el.offsetHeight; for (let i = 0; i < Math.min(4, q.text.length / 7); i++) LS.audio.sfx('talk', i * .09, LS.voices[w.id0 || w.type] || (w === this.v.guest ? LS.voices.nib : 1)); if (w === this.v.guest) w.word = q.sec; }
+      q.sec -= dt; if (q.sec <= 0 || gone) { q.el.classList.add('out'); const e = q.el; setTimeout(() => e.remove(), 200); this.talks.shift(); return; }
+      const v = this.v, R = ui.rem, top = w.id0 || w.kind ? v.head(w) : w.y - (w.h || 80) * (w.scale || 1) - (w.fly && !w.low ? 56 : 0), [x, y] = v.toScreen(w.x, top - 12), L = clamp(x - q.w / 2, .8 * R, v.w - q.w - .8 * R), T = clamp(y - q.h - .7 * R, 6.2 * R, v.h - q.h - R); q.el.style.transform = `translate(${L}px,${T}px)`; q.el.style.setProperty('--t', clamp(x - L, 1.6 * R, q.w - 1.6 * R) + 'px');
+    }
     say(text, sec = 4, cancel) { this.hint.hidden = !text; this.sayT = sec; if (!text) return; this.hint.replaceChildren(h('span', text), cancel ? h('button', { type: 'button', onclick: () => { sfx('tap'); this.cancel(); } }, 'Cancel') : ''); }
     shout(text, sub, cls = '') { this.root.classList.toggle('loud', cls === 'big'); this.banner.className = 'banner ' + cls + (text.length > 20 ? ' long' : ''); this.banner.replaceChildren(h('b', h('span', text)), sub ? h('p', sub) : ''); void this.banner.offsetWidth; this.banner.classList.add('show'); this.bannerT = cls === 'big' ? 2.8 : 1.5; }
     showFoe(type) { const D = LS.foes[type]; this.cardT = 8; S.d.seen[type] = true; S.write(); this.card.replaceChildren(h('button', { type: 'button', 'aria-label': 'Close', onclick: () => { sfx('page'); this.card.classList.remove('show'); this.cardT = 0; } }, h('span.shot', ui.foePic(type, 4.4)), h('span', h('small', 'New enemy!'), h('b', D.name), h('em', D.note)))); this.card.classList.add('show'); sfx('page'); }
@@ -209,7 +220,7 @@
       if (this.heroSel) { if (q && q.unit && q.unit.hero) { this.heroSel = false; this.sel = null; this.say(null); return; } if (q && q.plot) { this.say(null); if (!b.tear(q.plot.i)) this.open(q.plot); return; } if (b.moveHero(x, y)) sfx('tap'); this.heroSel = false; this.sel = null; this.say(null); return; }
       if (q && q.plot) { if (b.tear(q.plot.i)) return; if (this.sel && this.sel.plot === q.plot) this.close(); else this.open(q.plot); return; } if (q && q.unit && q.unit.hero) { this.pickHero(); return; }
       if (q) { const same = this.sel && (this.sel.foe || this.sel.unit) === (q.foe || q.unit); this.close(); if (!same) { this.sel = q; sfx('tap'); } return; }
-      if (this.ring || this.sel) { this.close(); sfx('page'); return; } const pet = this.v.poke(x, y); if (pet) sfx(pet);
+      if (this.ring || this.sel) { this.close(); sfx('page'); return; } const pet = this.v.poke(x, y); if (pet === 'nib') this.nib(); else if (pet) sfx(pet);
     }
     key(e) {
       const k = e.key.toLowerCase(), b = this.b; if (k === 'escape') { if (this.mode) this.cancel(); else if (this.ring || (this.sel && !this.heroSel)) this.close(); else if (this.heroSel) { this.heroSel = false; this.sel = null; this.say(null); } else this.app.pause(true); return true; }

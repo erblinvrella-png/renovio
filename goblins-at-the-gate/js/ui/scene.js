@@ -23,6 +23,9 @@
   const walker = (map, dt, want, up = 0) => {
     const v = map.v, t = map.t; if (map.d === undefined) map.d = want; const go = clamp(want - map.d, -dt * 150, dt * 150); map.d += go; const q = map.way.at(map.d), who = LS.save.hasHero(LS.save.d.hero) ? LS.save.d.hero : 'maren', id = LS.heroLook(who, LS.save.hero(who).lv), high = LS.heroes[who].fly ? (up ? 22 : 34) + Math.sin(t * 2.6) * 4 : 0, a = LS.heroArt[id], mv = Math.abs(go) > .05;
     if (mv && Math.abs(q.dx) > .15) map.face = Math.sign(q.dx) * Math.sign(go); const n = mv ? 'walk' : 'idle', N = v.frames(a, n), i = Math.floor((mv ? map.d / (a.step || 27) * 1.25 : t * .85) * N) % N; v.shade(q.x, q.y + 1, 13); v.put(v.sprite('hero', id, n, (i + N) % N), q.x, q.y - high, { flip: map.face < 0, sx: .92 });
+    // Nib comes along with the lamp, a few steps behind, until he has a gate of his own
+    const S = LS.save; if (S.won(14) || !S.won(3) && !S.d.all) return; const back = Math.max(4, map.d - 40); if (map.n === undefined) map.n = back; const step = clamp(back - map.n, -dt * 160, dt * 160), p = map.way.at(map.n += step), nib = S.won(9) ? 'nibember' : 'nib', b = LS.folk[nib], on = Math.abs(step) > .05; if (on && Math.abs(p.dx) > .15) map.look = Math.sign(p.dx) * Math.sign(step); else if (!on) map.look = map.face;
+    const m = on ? 'walk' : 'idle', M = v.frames(b, m), j = Math.floor((on ? map.n / (b.step || 24) * 1.25 : t * .85 + .4) * M) % M; v.shade(p.x, p.y + 1, 10); v.put(v.sprite('folk', nib, m, (j + M) % M), p.x, p.y, { flip: map.look < 0, sx: .84 }); v.shine(p.x + 11 * (map.look < 0 ? -1 : 1), p.y - 12, 34, '#ffd27a', .4);
   };
   LS.sceneKit = { peak, cloudDraw, CLOUD, propPic, alive, walker };
 
@@ -89,10 +92,13 @@
     /* The Hollow King, as tall as the hills */
     loom(ww, t, sway) { const v = this.v, k = this.king, x = ww - 262 + sway * 6, y = 690 + Math.sin(t * .7) * 7, gl = .7 + Math.sin(t * 2.3) * .3; v.c.save(); v.c.translate(x, y); v.c.rotate(Math.sin(t * .5) * .012); v.put(k, 0, 0, { flip: true }); v.c.restore(); const E = LS.foeArt.king.eyes; if (E) for (const [ex, ey] of E) v.shine(x - ex * 2.7, y + ey * 2.7, 34, '#ff5a3a', gl); }
     feast(dt, ww) {
-      const v = this.v, k = ww / 1280; for (const q of this.folk) { if (q.act >= 0) { if ((q.act += dt / .9) >= 1) { q.act = -1; q.wait = rr(2, 6); } } else if ((q.wait -= dt) <= 0) q.act = 0; const a = LS.heroArt[q.id], n = q.act >= 0 ? 'special' : 'idle', N = v.frames(a, n), i = q.act >= 0 ? Math.min(N - 1, q.act * N | 0) : Math.floor((v.t * .85 + q.ph) * N) % N, x = q.x / Z * k, y = (q.y - GY) / Z + 100, hop = q.fly ? 46 + Math.sin(v.t * 2.6) * 5 : Math.abs(Math.sin(v.t * 4.4 + q.ph * 9)) * 9; v.shade(x, y + 1, q.fly ? 12 : 14 - hop * .4); v.put(v.sprite('hero', q.id, n, i), x, y - hop, { flip: q.x > 700, sy: q.fly ? 1 : 1 + hop * .004 }); }
+      const v = this.v, k = ww / 1280; for (const [id, x, y, sp, ph] of KIN) { const a = LS.folk[id], X = (x < 0 ? ww + x : x) / Z, Y = y / Z + 100, up = Math.abs(Math.sin(v.t * sp + ph)) * 7, N = v.frames(a, 'idle'); v.shade(X, Y + 1, 12 - up * .4); v.put(v.sprite('folk', id, 'idle', Math.floor((v.t * .85 + ph) * N) % N), X, Y - up, { flip: x < 0, sy: 1 + up * .004 }); } for (const q of this.folk) { if (q.act >= 0) { if ((q.act += dt / .9) >= 1) { q.act = -1; q.wait = rr(2, 6); } } else if ((q.wait -= dt) <= 0) q.act = 0; const a = LS.heroArt[q.id], n = q.act >= 0 ? 'special' : 'idle', N = v.frames(a, n), i = q.act >= 0 ? Math.min(N - 1, q.act * N | 0) : Math.floor((v.t * .85 + q.ph) * N) % N, x = q.x / Z * k, y = (q.y - GY) / Z + 100, hop = q.fly ? 46 + Math.sin(v.t * 2.6) * 5 : Math.abs(Math.sin(v.t * 4.4 + q.ph * 9)) * 9; v.shade(x, y + 1, q.fly ? 12 : 14 - hop * .4); v.put(v.sprite('hero', q.id, n, i), x, y - hop, { flip: q.x > 700, sy: q.fly ? 1 : 1 + hop * .004 }); }
       if (R() < dt * 26) v.add({ k: 'bit', x: rr(0, ww / Z), y: 130, z: 380, vx: rr(-14, 14), vz: rr(-60, -30), g: 12, T: 7, r: R() * 6, vr: rr(-5, 5), s: rr(2, 3.6), col: pick(['#d8402a', '#ffd84a', '#3f78c9', '#7ed321', '#ff8fb0', '#ffffff']) }); v.particles(dt);
     }
   }
+
+  /* Who came to the party besides the heroes: the new gatekeeper, his mother, and whoever heard that there was pie. x from the left or from the right end, y from the middle of the road */
+  const KIN = [['ma', 128, -16, 2.6, .3], ['nibguard', 62, 6, 3.4, 0], ['kid', 196, 34, 5.2, 1.1], ['wave', -26, -18, 3.8, 2], ['pie', -52, 30, 3, .8]];
 
   /* ---- The kingdom of Aldermark ---- */
   const STOPS = LS.stops = [[150, 585], [330, 500], [520, 590], [700, 520], [905, 600], [1110, 540], [1130, 350], [905, 330], [660, 250], [380, 190]];
@@ -131,6 +137,8 @@
       const open = LS.save.d.all ? TOP - 1 : Math.min(TOP - 1, LS.save.next()), far = this.at_[open], dots = (d0, d1, lit) => { for (let d = d0; d < d1; d += 13) { if (this.at_.some(q => Math.abs(q - d) < 17)) continue; const q = this.way.at(d); c.fillStyle = INK; c.globalAlpha = lit ? 1 : .45; c.beginPath(); c.ellipse(q.x, q.y + .8, 4.7, 3.9, 0, 0, TAU); c.fill(); if (lit) { c.fillStyle = '#fff3c4'; c.beginPath(); c.ellipse(q.x, q.y, 3.1, 2.4, 0, 0, TAU); c.fill(); } } c.globalAlpha = 1; }; dots(0, far, true); dots(far + 13, this.way.len, false);
       for (const [x, y] of STOPS.slice(0, TOP)) { c.fillStyle = 'rgba(43,22,7,.4)'; c.beginPath(); c.ellipse(x, y + 2, 21, 9, 0, 0, TAU); c.fill(); } for (const q of this.live) for (const z of q.parts) v.part(z, q.x, q.y, .5 * q.s, 1, 'k.' + q.id + Math.round(q.s * 20), { t: v.t + q.ph });
       const [fx, fy] = FIREHILL; v.shine(fx, fy - 118, 70 + Math.sin(t * 3) * 8, '#ff7a2c', .75); if (R() < dt * 3) v.add({ k: 'smoke', x: fx + rr(-8, 8), y: fy - 120, vz: rr(18, 30), vx: rr(4, 14), T: rr(2.4, 3.6), s: rr(9, 15), col: '#6b5f63', seed: R() * 9 }); if (R() < dt * 5) v.add({ k: 'spark', x: fx + rr(-12, 12), y: fy - 118, vz: rr(60, 130), vx: rr(-40, 40), g: 160, T: .8, col: '#ffb24a' });
+      // the keeper of the gate, once he has got the job
+      if (LS.save.won(14)) { const N = v.frames(LS.folk.nibguard, 'idle'); v.shade(512, 392, 9); v.put(v.sprite('folk', 'nibguard', 'idle', Math.floor(t * .85 * N) % N), 512, 391, { sx: .84 }); }
       // the chosen hero walks to the battle you look at
       walker(this, dt, this.at_[Math.min(at, TOP - 1)] - 46); v.particles(dt);
       const sx = ((t * 13 + 500) % 1900) - 300, sy = 706 + Math.sin(t * .4) * 4; v.put(v.still('ship', { x: -44, y: -66, w: 90, h: 84 }, .8, ship), sx, sy + Math.sin(t * 1.7) * 1.6, { r: Math.sin(t * 1.3) * .04 }); for (let j = 0; j < 2; j++) if (R() < dt * 4) v.add({ k: 'puff', x: sx - 26, y: sy + 8, vx: -12, T: 1, s: 4, col: '#ffffff' });

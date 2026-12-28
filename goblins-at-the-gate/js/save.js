@@ -16,7 +16,7 @@
     for (const k of LS.perkOrder) { const n = count(d.perks[k], 3); if (n) perks[k] = n; }
     d.stars = stars; d.perks = perks; if (!LS.difficulty[d.diff]) d.diff = f.diff; if (!LS.heroOrder.includes(d.hero)) d.hero = f.hero; if (![1, 2, 3].includes(d.speed)) d.speed = 1; d.music = unit(d.music, f.music); d.sound = unit(d.sound, f.sound);
     for (const id of LS.heroOrder) { const q = d.heroes[id]; if (q && typeof q === 'object') heroes[id] = { xp: amount(q.xp), up: NONE.map((_, k) => count(Array.isArray(q.up) ? q.up[k] : 0, 3)) }; }
-    d.heroes = heroes; d.learned = amount(d.learned); d.deep = { best: count(d.deep.best, 9999), run: LS.dungeon.mend(d.deep.run) };
+    d.ended = !!stars[N - 1]; d.heroes = heroes; d.learned = amount(d.learned); d.deep = { best: count(d.deep.best, 9999), run: LS.dungeon.mend(d.deep.run) };
     // saved before heroes kept what they learned: the battles that were won count now
     if (s && s.learned === undefined) { let n = 0; for (const l in stars) n += LS.worth(+l) * .85; if (n) { d.learned = n; d.heroes[d.hero] = { xp: n, up: [...NONE] }; } }
   } catch (e) { d = fresh(); /* no storage, or nothing readable in it: carry on */ }

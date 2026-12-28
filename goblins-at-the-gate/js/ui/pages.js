@@ -10,14 +10,17 @@
   /* The way into the hero hall; the red number says how many skill points the chosen hero has left */
   const crown = app => { const n = S.hero(S.d.hero).free; return ui.token('crown', 'Heroes' + (n > 0 ? ', ' + plural(n, 'skill point') + ' to spend' : ''), () => P.heroes(app), { badge: n > 0 && n }); };
 
+  /* The way into the book; the red number says how many stories have been earned but not heard */
+  const library = app => { const n = LS.story.TALES.filter(T => T.after !== null && S.won(T.after) && !S.d.tales[T.id]).length; return ui.token('book', 'Book of enemies, towers and stories' + (n ? ', ' + plural(n, 'new story', 'new stories') : ''), () => P.book(app, n ? 'story' : undefined), { badge: n > 0 && n }); };
+
   /* Who fights: a wide button with a face on it */
   P.kit = { plural, later, fill, chip: el => { const H = LS.heroes[S.d.hero], q = S.hero(S.d.hero); fill(el, h('span.shot', ui.heroPic(S.d.hero, 3.4)), h('span', h('b', H.name), h('small', `Level ${q.lv} \u00b7 ${H.role}`)), q.free > 0 && h('span.badge', plural(q.free, 'point')), h('em', 'Change')); } };
 
   /* ---- Title ---- */
   P.title = app => {
     const name = h('h1', { 'aria-label': 'Goblins at the Gate' });
-    const root = h('div.page.title', h('div.masthead', name, h('div.sign', ui.btn(S.total() ? 'Continue' : 'Play', () => app.go('map'), { cls: 'go.huge', icon: 'play', iconSize: 2.5 }))),
-      h('nav.shelf', crown(app), ui.token('book', 'Book of enemies and towers', () => P.book(app)), ui.token('gear', 'Settings', () => P.settings(app)),
+    const root = h('div.page.title', h('div.masthead', name, h('div.sign', ui.btn(S.total() ? 'Continue' : 'Play', () => app.story(null, () => app.go('map')), { cls: 'go.huge', icon: 'play', iconSize: 2.5 }))),
+      h('nav.shelf', crown(app), library(app), ui.token('gear', 'Settings', () => P.settings(app)),
         h('claude-share', { hidden: true }, ui.token('share', 'Share', () => {})))); // only on claude.ai, which shows this tag and does the sharing
     root.seat = () => { const w = app.view.w / ui.rem, hh = app.view.h / ui.rem, size = Math.round(Math.min(38, w * .5, hh * .95) * 10) / 10; if (root.size === size + '|' + ui.rem) return; root.size = size + '|' + ui.rem; name.replaceChildren(ui.logo(size)); };
     return root;
@@ -34,11 +37,11 @@
     });
     /* The ways down: a gap behind the beacon, and a stair under the castle that nobody has ever seen the end of */
     const door = (at, cls, name, what, fn) => place(h('button.stop.door' + cls, { type: 'button', 'aria-label': name + '. ' + what, title: what, onclick: fn }, h('i.hit'), h('span.name', name)), LS.doors[at]);
-    const doors = [low ? door('up', '.up', 'Back to the light', 'The map of the kingdom', go(LS.upper - 1)) : S.open(LS.upper) && door('down', '.down' + (S.won(LS.upper) ? '' : '.new'), 'The Way Down', 'Below the mountain', go(Math.max(LS.upper, Math.min(next, LS.levels.length - 1)))), door(low ? 'stair2' : 'stair', '.deep' + (S.won(0) && !S.d.tales.stair ? '.new' : ''), 'The Endless Stair' + (S.d.deep.run ? ' \u00b7 floor ' + S.d.deep.run.floor : ''), S.d.deep.best ? 'Deepest so far: floor ' + S.d.deep.best : 'Nobody has ever found the end of it', () => { LS.audio.start(); if (!S.won(0) && !S.d.all) { sfx('no'); note('Win level 1 first. The stair can wait.'); return; } sfx('tap'); P.deep(app); })];
+    const doors = [low ? door('up', '.up', 'Back to the light', 'The map of the kingdom', go(LS.upper - 1)) : S.open(LS.upper) && door('down', '.down' + (S.won(LS.upper) ? '' : '.new'), 'The Way Down', 'Below the mountain', () => app.story(LS.upper - 1, go(Math.max(LS.upper, Math.min(next, LS.levels.length - 1))))), door(low ? 'stair2' : 'stair', '.deep' + (S.won(0) && !S.d.tales.stair ? '.new' : ''), 'The Endless Stair' + (S.d.deep.run ? ' \u00b7 floor ' + S.d.deep.run.floor : ''), S.d.deep.best ? 'Deepest so far: floor ' + S.d.deep.best : 'Nobody has ever found the end of it', () => { LS.audio.start(); if (!S.won(0) && !S.d.all) { sfx('no'); note('Win level 1 first. The stair can wait.'); return; } sfx('tap'); P.deep(app); })];
     const say = h('div.hint', { role: 'status', hidden: true }); let timer; const note = t => { say.hidden = false; say.replaceChildren(h('span', t)); clearTimeout(timer); timer = setTimeout(() => { say.hidden = true; }, 2200); };
     const root = h('div.page.map' + (low ? '.low' : ''), stops, doors, h('div.tl', low ? ui.token('back', 'Back up to the kingdom', go(LS.upper - 1), { size: 2.1 }) : ui.token('back', 'Back to the title', () => app.go('title'), { size: 2.1 }), h('h2.place', low ? 'Below the Mountain' : 'The Kingdom of Aldermark')),
-      h('div.tr', h('button.purse', { type: 'button', title: 'Upgrades: spend your stars', 'aria-label': `Upgrades. ${S.total()} of ${S.max} stars` + (free > 0 ? `, ${free} to spend` : ''), onclick: () => { LS.audio.start(); sfx('tap'); P.perks(app); } }, ui.icon('star', 2.1), h('b', S.total() + ' / ' + S.max), free > 0 && h('em', plural(free, 'star') + ' to spend')), crown(app), ui.token('book', 'Book of enemies and towers', () => P.book(app)), ui.token('gear', 'Settings', () => P.settings(app))), h('div.tc', say));
-    root.seat = () => { for (const [e, p] of seats) { const [x, y] = v.toScreen(...p); e.style.transform = `translate(${x}px,${y}px)`; } }; return root;
+      h('div.tr', h('button.purse', { type: 'button', title: 'Upgrades: spend your stars', 'aria-label': `Upgrades. ${S.total()} of ${S.max} stars` + (free > 0 ? `, ${free} to spend` : ''), onclick: () => { LS.audio.start(); sfx('tap'); P.perks(app); } }, ui.icon('star', 2.1), h('b', S.total() + ' / ' + S.max), free > 0 && h('em', plural(free, 'star') + ' to spend')), crown(app), library(app), ui.token('gear', 'Settings', () => P.settings(app))), h('div.tc', say));
+    root.seat = () => { for (const [e, p] of seats) { const [x, y] = v.toScreen(...p), q = e.querySelector('.name'), w = q.offsetWidth / 2 + 5; e.style.transform = `translate(${x}px,${y}px)`; if (!e.matches('.up')) q.style.marginLeft = LS.util.clamp(0, w - x, v.w - w - x) + 'px'; } }; return root; // no name sticks out of the picture
   };
 
   /* ---- One level ---- */
@@ -102,8 +105,8 @@
   };
 
   /* ---- The book: everyone who comes, and everything you can build ---- */
-  P.book = () => {
-    const known = t => S.d.all || S.d.seen[t], tabs = h('div.seg.tabs', { role: 'tablist' }), grid = h('div.heads'), side = h('div.who-is'); let tab = 'foes';
+  P.book = (app, open = 'foes', at) => {
+    const known = t => S.d.all || S.d.seen[t], tabs = h('div.seg.tabs', { role: 'tablist' }), grid = h('div.heads'), side = h('div.who-is'), from = app.name, T_ = LS.story.TALES, told = T => S.d.all || T.after === null || S.won(T.after); let tab = open;
     const facts = list => h('dl', list.filter(Boolean).map(([icon, k, v]) => [h('dt', ui.icon(icon, 1.25), k), h('dd', v)])), mark = id => { for (const c of grid.children) c.setAttribute('aria-selected', String(c.dataset.id === id)); drop(side); };
     const foe = t => {
       mark(t); const D = LS.foes[t]; if (!known(t)) { side.replaceChildren(h('div.stand', ui.foePic(t, 11, { flat: '#3a4a5a' })), h('div.facts', h('h3', 'Not met yet'), h('p.bio', 'You will find out further up the road.'))); return; }
@@ -113,9 +116,15 @@
       mark(id); const [type, lv, m] = id.split('|'), T = LS.towers[type], M = +m ? T.mastery[m - 1] : null, s = LS.towerStats(type, +lv, +m, [0, 0], S.d.perks);
       side.replaceChildren(h('div.stand', ui.towerPic(type, +lv, +m, 13)), h('div.facts', h('h3', M ? M.name : T.name), h('p.sub', M ? T.name + ', mastery' : 'Level ' + lv), h('p.bio', M ? M.desc : T.role), facts([...ui.rows(type, s).map(([k, v, icon]) => [icon, k, v]), ['coin', 'Costs', plural(M ? M.cost : T.lv[lv - 1].cost, 'coin')]]), M && M.skills.map(K => h('div.trait', ui.icon(K.icon, 2.9), h('div', h('b', K.name), h('small', 'three ranks'), h('p', K.desc(0)))))));
     };
+    const tale = T => {
+      mark(T.id); const on = told(T), when = T.after === null ? 'Before the first battle' : 'After level ' + (T.after + 1);
+      side.replaceChildren(h('div.stand' + (on ? '' : '.shut'), on ? P.tale.cover(T, 32, 20) : ui.icon('lock', 5)), h('div.facts', h('h3', on ? T.title : 'Not told yet'), h('p.sub', when), h('p.bio', on ? T.about : `Win level ${T.after + 1}, ${LS.maps[T.after].name}, and you will hear it.`), on && ui.btn('Watch', () => app.go('tale', { id: T.id, then: () => app.go(from, null, () => P.book(app, 'story', T.id)) }), { cls: 'go', icon: 'play', iconSize: 1.8 })));
+    };
+    const tabsOf = [['foes', 'Enemies'], ['towers', 'Towers'], ['story', 'Story']];
     const draw = () => {
-      tabs.replaceChildren(...[['foes', 'Enemies'], ['towers', 'Towers']].map(([k, label]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === k), onclick: () => { if (tab === k) return; sfx('page'); tab = k; draw(); tabs.children[k === 'foes' ? 0 : 1].focus({ preventScroll: true }); } }, h('b', label)))); grid.className = 'heads ' + (tab === 'foes' ? 'small' : 'towers'); grid.scrollTop = 0;
+      side.className = 'who-is' + (tab === 'story' ? ' telling' : ''); tabs.replaceChildren(...tabsOf.map(([k, label]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === k), onclick: () => { if (tab === k) return; sfx('page'); tab = k; draw(); tabs.children[tabsOf.findIndex(q => q[0] === k)].focus({ preventScroll: true }); } }, h('b', label)))); grid.className = 'heads ' + { foes: 'small', towers: 'towers', story: 'tales' }[tab]; grid.scrollTop = 0;
       if (tab === 'foes') { grid.replaceChildren(...LS.foeOrder.map(t => h('button.head' + (known(t) ? '' : '.locked'), { type: 'button', 'data-id': t, 'aria-label': known(t) ? LS.foes[t].name : 'Not met yet', onclick: () => { sfx('tap'); foe(t); } }, h('span.shot', ui.foePic(t, 3.7, known(t) ? {} : { flat: '#4c4238' }))))); foe(LS.foeOrder.find(known) || LS.foeOrder[0]); }
+      else if (tab === 'story') { grid.replaceChildren(...T_.map(T => { const on = told(T); return h('button.head' + (on ? '' : '.locked'), { type: 'button', 'data-id': T.id, 'aria-label': on ? T.title : 'Not told yet', onclick: () => { sfx('tap'); tale(T); } }, h('span.shot', on ? P.tale.cover(T, 10.4, 5.9) : ui.icon('lock', 2)), on && !S.d.tales[T.id] && h('em', 'New'), h('span', on ? T.title : '?')); })); tale(T_.find(T => T.id === at) || T_.find(T => told(T) && !S.d.tales[T.id]) || T_[0]); }
       else { grid.replaceChildren(...[[1, 0], [2, 0], [3, 0], [3, 1], [3, 2]].flatMap(([lv, m]) => LS.towerOrder.map(type => h('button.head', { type: 'button', 'data-id': [type, lv, m].join('|'), 'aria-label': m ? LS.towers[type].mastery[m - 1].name : LS.towers[type].name + ', level ' + lv, onclick: () => { sfx('tap'); tower([type, lv, m].join('|')); } }, h('span.shot', ui.towerPic(type, lv, m, 4.6)))))); tower('archer|1|0'); }
     }; ui.sheet('book', 'The Book', [tabs, grid, side]); draw();
   };
@@ -146,7 +155,7 @@
       for (let k = 0; k < n; k++) setTimeout(() => { if (app.battle === b) sfx('star'); }, 500 + k * 380); if (info.learned && info.learned.to.lv > info.learned.from.lv) setTimeout(() => { if (app.battle === b) sfx('level'); }, 700 + n * 380);
       ui.sheet('result.won' + (come.length ? '.two' : ''), 'Victory!', [h('div.col', row, h('p.lead', `${plural(b.lives, 'life', 'lives')} left, ${plural(b.stats.kills, 'enemy', 'enemies')} beaten.` + (n < 3 ? ` Keep ${n === 1 ? LS.starAt[0] : LS.starAt[1]} or more lives for ${n === 1 ? 'two' : 'three'} stars.` : ' Not bad at all.')), info.gain > 0 && h('p.gain', ui.icon('star', 1.5), h('b', '+' + info.gain), ' to spend on upgrades'), grown(app, info.learned)),
         h('div.col', come.map(id => h('div.newhero', h('span.shot', ui.heroPic(id, 4.8)), h('div', h('small', 'New hero'), h('b', LS.heroes[id].name), h('span', LS.heroes[id].bio)))),
-          last ? ui.btn(info.first ? 'See the morning' : 'To the map', () => app.go(info.first ? 'ending' : 'map'), { cls: 'go.wide' }) : ui.btn('Next level', () => { app.at = i + 1; app.go('map', null, () => P.level(app, i + 1)); }, { cls: 'go.wide', icon: 'sword', iconSize: 2 }), h('div.row', ui.btn('Map', () => app.go('map'), { cls: 'plain' }), ui.btn('Play again', () => app.go('battle', i), { cls: 'plain' })))], { stay: true });
+          last ? ui.btn(info.first ? 'See what happened' : 'To the map', () => app.story(i, () => app.go(info.first ? 'ending' : 'map')), { cls: 'go.wide' }) : ui.btn('Next level', () => app.story(i, () => { app.at = i + 1; app.go('map', null, () => P.level(app, i + 1)); }), { cls: 'go.wide', icon: 'sword', iconSize: 2 }), h('div.row', ui.btn('Map', () => app.story(i, () => app.go('map')), { cls: 'plain' }), ui.btn('Play again', () => app.go('battle', i), { cls: 'plain' })))], { stay: true });
     } else ui.sheet('result.lost', 'Defeat', [h('div.col', h('div.foerow', h('span.shot', ui.foePic(info.worst || 'goblin', 5.4))), h('p.lead', `You held out ${plural(Math.max(0, b.wave - 1), 'wave')} of ${b.level.waves.length}.`), grown(app, info.learned)), h('div.col', h('p.tip-text', info.tip), ui.btn('Try again', () => app.go('battle', i), { cls: 'go.wide', icon: 'sword', iconSize: 2 }), h('div.row', S.points() > 0 && ui.btn('Upgrades', () => P.perks(app), { cls: 'plain', icon: 'star', iconSize: 1.5 }), ui.btn('Heroes', () => P.heroes(app), { cls: 'plain' }), ui.btn('Map', () => app.go('map'), { cls: 'plain' })))], { stay: true });
   };
   /* One useful sentence about what went wrong */
@@ -165,5 +174,5 @@
   };
 
   /* ---- Morning ---- */
-  P.ending = app => h('div.page.ending', h('div.verse', h('h1', 'The gate still stands'), h('p', 'The Hollow King is gone, and the beacon burns so high they can see it from the coast.'), h('p', 'The goblins went home. A few stayed, asked very politely about the job of gatekeeper, and got it.')), ui.btn('Back to the kingdom', () => app.go('map'), { cls: 'go', icon: 'flag', iconSize: 2 }));
+  P.ending = app => { const map = then => () => { app.at = 0; app.go('map', null, then); }; return h('div.page.ending', h('div.verse', h('h1', 'The gate still stands'), h('p', 'The mountain is quiet, every hearth in the north is burning, and the gate has a keeper who asks for your name even if you are his mother.'), h('p', 'Only under the castle, very late at night, somebody is still digging.')), h('div.row', ui.btn('Back to the kingdom', map(), { cls: 'go', icon: 'flag', iconSize: 2 }), ui.btn('Go and look', map(() => P.deep(app)), { cls: 'plain', icon: 'stair', iconSize: 2 }))); };
 })();

@@ -207,4 +207,15 @@ LS.levels.forEach((l, i) => { // the last castle stands in the middle and has a 
   is(`level ${i + 1}: flyers`, i < 2 || kinds.some(g => LS.foes[g.type].fly));
 });
 
+/* ---- The story: whoever speaks exists, every hero has an answer for every boss, nobody says too much, and Nib stands beside the gate and in nobody's way ---- */
+{
+  const T = LS.story, real = w => w === null || w === 'nib' || !!(LS.heroes[w] || LS.foes[w]), words = s => typeof s === 'string' && s.trim().length > 1 && s.length <= 100 && !/undefined|NaN|\[object/.test(s);
+  LS.levels.forEach((l, i) => {
+    for (const when of ['start', 'boss', 'fall']) for (const h of LS.heroOrder) { const t = T.talk(i, when, h); is(`level ${i + 1}, ${when}: everybody who speaks to ${h} exists and says something`, t.length <= 5 && t.every(([w, s]) => real(w) && words(s)), t); if (when === 'boss') is(`level ${i + 1}: ${h} and the boss speak`, t.some(q => q[0] === l.boss) && t.some(q => q[2] && q[0] === h), t); if (when === 'fall') is(`level ${i + 1}: the boss has last words`, t.some(q => q[0] === l.boss)); }
+    const m = LS.maps[i], b = new LS.Battle({ level: i, seed: 1 }); if (i < 4) { is(`level ${i + 1}: Nib has not come yet`, !m.nib); return; } const [x, y, face] = m.nib, q = b.closest(x, y); is(`level ${i + 1}: Nib is beside the gate, off the road and away from the building spots`, q.dist > 38 && Math.hypot(x - b.map.goal[0], y - b.map.goal[1]) < 90 && x > 30 && x < 1250 && y > 90 && y < 690 && Math.abs(face) === 1 && b.plots.every(o => Math.hypot((o.x - x) / 112, (o.y - y) / 80) > .84), m.nib);
+  });
+  is('seven stories, each in its own place', T.TALES.length === 7 && new Set(T.TALES.map(t => t.id)).size === 7 && new Set(T.TALES.map(t => t.after)).size === 7 && T.after(null).id === 'harvest'); for (const t of T.TALES) is('the story ' + t.id + ' is complete', words(t.title) && words(t.about) && (t.after === null || !!LS.levels[t.after]) && t.pages[t.cover[0]][t.cover[1]] && t.pages.every(P => P.length > 1 && P.every(q => q.length >= 5 && q[1] >= 0 && q[1] + q[3] <= 100 && q[2] >= 0 && q[2] + q[4] <= 51.5 && (q[5] || []).every(w => w.text.length > 1 && w.text.length < 120))));
+  is('every hero has something to say on coming back', LS.heroOrder.every(h => words(T.BACK[h])) && LS.heroOrder.every(h => T.MANNER[h])); is('Nib always has something to say', ['nib', 'nibember', 'nibguard', 'fear', 'won'].every(k => T.NIB[k].length > 2 && T.NIB[k].every(words))); is('shouts belong to bosses', Object.entries(T.SHOUT).every(([k, v]) => LS.foes[k] && words(v)) && T.ECHO.every(words));
+}
+
 console.log(`${n - bad.length} of ${n} rules hold`); for (const t of bad) console.log('  ' + t); process.exit(bad.length ? 1 : 0);

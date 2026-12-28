@@ -46,6 +46,7 @@
     t = x1 < 0 ? box : { x: box.x + x0 / u - 1, y: box.y + y0 / u - 1, w: (x1 - x0) / u + 4, h: (y1 - y0) / u + 4 };
     tight.set(key, t); return t;
   }
+  ui.measure = measure;
   const pose = ui.pose = (a, anim = 'idle', k = 0) => a.pose ? a.pose(anim, k) : R.pose(anim, k, a), count = ui.count = (a, anim) => (a.frames && a.frames[anim]) || R.FRAMES[anim];
   /* A whole figure, fitted into the square */
   function fitted(c, w, hh, key, box, draw, o = {}) {
