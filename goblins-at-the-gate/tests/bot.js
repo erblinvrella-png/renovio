@@ -15,7 +15,7 @@ const worth = (type, lv, m) => { // rough strength of a tower
 const plan = lv => { const up = [0, 0, 0, 0]; for (const k of [2, 0, 1, 3, 2, 1, 0, 3, 2, 3, 1, 0].slice(0, lv - 1)) up[k]++; return up; };
 
 function play(o) {
-  const b = new LS.Battle({ level: o.level, diff: o.diff ?? 1, hero: o.hero || 'maren', xp: o.xp || 0, up: o.up || plan(LS.heroLevel(o.xp || 0)), perks: o.perks, seed: o.seed || 1 }), style = o.style || 'mix', types = style.startsWith('only:') ? [style.slice(5)] : LS.towerOrder, rnd = LS.util.rng((o.seed || 1) * 97);
+  const b = new LS.Battle({ level: o.level, def: o.def, might: o.might, lives: o.lives, boon: o.boon, diff: o.diff ?? 1, hero: o.hero || 'maren', xp: o.xp || 0, up: o.up || plan(LS.heroLevel(o.xp || 0)), perks: o.perks, seed: o.seed || 1 }), style = o.style || 'mix', types = style.startsWith('only:') ? [style.slice(5)] : LS.towerOrder, rnd = LS.util.rng((o.seed || 1) * 97);
   const skill = style === 'casual' ? .55 : 1;
   const leaks = {}; let think = 0, heroAt = 0, waveLives = [], w = 0; const T = b.level.waves.length;
   const cov = b.plots.map(p => b.roads.map(r => r.p.reduce((n, q) => n + (gdist(p.x, p.y, q[0], q[1]) < 160 ? 1 : 0), 0) / 100));

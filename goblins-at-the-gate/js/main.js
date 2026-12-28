@@ -32,18 +32,18 @@
 
     /* ---- Pages. The gate falls shut, the page changes behind it, the gate opens. ---- */
     async go(name, arg, then) {
-      if (this.busy) return; this.busy = true; const battle = name === 'battle'; $('act').replaceChildren(...battle ? [h('small', arg === LS.levels.length - 1 ? 'The last battle' : 'Level ' + (arg + 1)), h('b', LS.maps[arg].name)] : []);
+      if (this.busy) return; this.busy = true; const battle = name === 'battle'; const F = battle && arg === 'deep' && LS.dungeon.floor(S.d.deep.run); $('act').replaceChildren(...battle ? [h('small', F ? 'Floor ' + F.n : arg === LS.levels.length - 1 ? 'The last battle' : 'Level ' + (arg + 1)), h('b', F ? F.name : LS.maps[arg].name)] : []);
       audio.sfx('gate'); this.gate.classList.add('shut'); await wait(this.view.calm ? 200 : 560);
       try { ui.closeAll(); this.enter(name, arg); if (then) then(); this.view.rush = battle; await frame(); await frame(); if (battle) await wait(this.view.calm ? 300 : 700); } finally { this.view.rush = false; audio.sfx('gate'); this.gate.classList.remove('shut'); this.last = performance.now(); this.busy = false; }
     }
-    /* What the hero has learned so far is kept, however the battle ends: won, lost, left or closed */
+    /* What the hero has learned so far is kept, however the battle ends: won, lost, left or closed. Lives lost on a floor of the dungeon stay lost. */
     settle() {
-      const b = this.battle, u = b && b.hero; if (!u) return null; const n = u.won - (b.kept || 0), from = b.from || (b.from = S.hero(u.id0)); if (n > 0) { b.kept = u.won; S.learn(u.id0, n); } return { id: u.id0, won: Math.round(u.won), from, to: S.hero(u.id0) };
+      const b = this.battle, u = b && b.hero; if (!u) return null; if (b.run && b.state === 'play' && b.lives !== b.run.lives) { b.run.lives = Math.max(1, b.lives); S.write(); } const n = u.won - (b.kept || 0), from = b.from || (b.from = S.hero(u.id0)); if (n > 0) { b.kept = u.won; S.learn(u.id0, n); } return { id: u.id0, won: Math.round(u.won), from, to: S.hero(u.id0) };
     }
     enter(name, arg) {
       this.settle(); if (this.hud) { this.hud.destroy(); this.hud = null; } if (this.node) this.node.remove(); this.node = null; ui.live = []; this.view.fx.length = 0; this.canvas.style.cursor = ''; this.name = name; this.paused = this.still = false; this.stage.dataset.page = name; if (name !== 'title' && name !== 'ending' || this.titleScene.dawn !== (name === 'ending')) this.titleScene.free(); this.titleScene.dawn = name === 'ending'; if (name !== 'battle') this.battle = null;
       const p = this.pace = this.paces[name] || (this.paces[name] = { q: 1, sum: 0, n: 0, first: 0, done: false }); if (!p.done) p.q = Math.min(1, p.q + .15); if (this.quality !== p.q) { this.quality = p.q; this.resize(); }
-      if (name === 'battle') { const id = S.hasHero(S.d.hero) ? S.d.hero : 'maren', H = S.hero(id), b = this.battle = new LS.Battle({ level: arg, diff: S.d.diff, hero: id, xp: H.xp, up: H.up, perks: S.d.perks, seed: (Date.now() & 0xffff) + 1 }); b.from = H; this.leaks = {}; this.at = arg; this.view.load(b); this.hud = new LS.Hud(this); this.node = this.hud.root; }
+      if (name === 'battle') { const id = S.hasHero(S.d.hero) ? S.d.hero : 'maren', H = S.hero(id), run = arg === 'deep' ? S.d.deep.run : null, D = LS.dungeon, F = run && D.floor(run), b = this.battle = new LS.Battle({ ...(run ? { def: F, diff: 1, lives: run.lives, boon: D.boons(run.relics), might: D.might(run.floor) } : { level: arg, diff: S.d.diff }), hero: id, xp: H.xp, up: H.up, perks: S.d.perks, seed: (Date.now() & 0xffff) + 1 }); b.from = H; b.run = run; b.floor = F; this.leaks = {}; if (!run) this.at = arg; this.view.load(b); this.hud = new LS.Hud(this); this.node = this.hud.root; }
       else { this.view.cam = { x: 640, y: 360, z: 1 }; this.view.cache.clear(); this.view.warm = []; this.view.fit(); this.node = P[name](this); if (name === 'map') this.kingdom.d = this.below.d = undefined; }
       ui.root.prepend(this.node); if (this.node.seat) this.node.seat(); this.tune();
     }
@@ -70,15 +70,19 @@
         case 'call': audio.sfx(e.fire ? 'swoosh' : 'muster'); break;
         case 'boss': audio.sfx('boss'); audio.play('boss'); break;
         case 'win': case 'lose': this.finish(e.t === 'win'); break;
+        case 'phoenix': audio.sfx('blaze'); audio.sfx('back', .2); if (b.run) { delete b.run.relics.phoenix; S.write(); } break;
         default: if (SOUND[e.t]) audio.sfx(SOUND[e.t]);
       }
       if (e.t === 'leak') this.leaks[e.foe.type] = (this.leaks[e.foe.type] || 0) + e.n;
     }
+    /* The same battle once more */
+    again() { this.go('battle', this.battle.run ? 'deep' : this.battle.n); }
     finish(won) {
-      const b = this.battle, i = b.n; this.hud.close(); this.hud.cancel(); this.hud.root.classList.add('over'); audio.jingle(won ? 'win' : 'lose'); const had = S.heroes(), last = i === LS.levels.length - 1; let info;
-      if (won) { const before = S.total(); S.record(i, S.d.diff, b.stars()); info = { gain: S.total() - before, first: last && !S.d.ended }; if (last) { S.d.ended = true; S.write(); } } else info = P.advice(this, this.leaks);
+      const b = this.battle, i = b.n, run = b.run; this.hud.close(); this.hud.cancel(); this.hud.root.classList.add('over'); audio.jingle(won ? 'win' : 'lose'); const had = S.heroes(), last = i === LS.levels.length - 1; let info;
+      if (run) { const q = S.d.deep, cleared = won ? run.floor : run.floor - 1; info = { ...P.advice(this, this.leaks), run, cleared, record: won && cleared > q.best }; if (won) { LS.dungeon.clear(run, b.lives); q.best = Math.max(q.best, cleared); } else q.run = null; S.write(); }
+      else if (won) { const before = S.total(); S.record(i, S.d.diff, b.stars()); info = { gain: S.total() - before, first: last && !S.d.ended }; if (last) { S.d.ended = true; S.write(); } } else info = P.advice(this, this.leaks);
       info.learned = this.settle(); info.joined = S.heroes().filter(q => !had.includes(q));
-      setTimeout(() => { if (this.battle === b) P.result(this, won, info); }, won ? 1300 : 1100);
+      setTimeout(() => { if (this.battle === b) (run ? won ? P.loot : P.fallen : P.result)(this, run ? info : won, info); }, won ? 1300 : 1100);
     }
 
     key(e) {

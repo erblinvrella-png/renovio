@@ -1,5 +1,6 @@
 /* Plays in a real browser, fast, with drawing, interface and sound switched on, and reports errors, timing and what was missing.
    node tests/parade.js levels 1 4 7      whole levels with a hasty player: builds, sells, upgrades, aims, opens rings, calls waves early
+   node tests/parade.js stair 1 5         floors 1 to 5 of the endless dungeon with the same player, SEED=another dungeon
    node tests/parade.js cast 0 6          heroes 0 to 5: all ten masteries with their abilities, every enemy, every hero with the ability and the move of their own, on many maps
    SHOTS=folder also saves pictures */
 const { chromium } = require('playwright'), path = require('path'), [what = 'levels', ...args] = process.argv.slice(2), nums = args.map(Number), shots = process.env.SHOTS;
@@ -12,10 +13,10 @@ const { chromium } = require('playwright'), path = require('path'), [what = 'lev
     window.news = new Set(); window.mark = ''; window.go = true; const app = LS.app, hear = app.hear; app.hear = function (e) { news.add(e.t); if (e.t === 'sfx') news.add('sound ' + e.k); return hear.call(app, e); };
     window.watch = (b, o) => { const v = app.view, draw = v.draw, cost = []; o.most = 0; v.draw = function (...a) { const t = performance.now(); draw.apply(v, a); cost.push(performance.now() - t); o.most = Math.max(o.most, b.foes.length); if (b.foes.concat(b.units, b.shots).some(f => isNaN(f.x) || isNaN(f.y) || f.hp !== undefined && isNaN(f.hp))) o.nan = true; }; return () => { delete v.draw; cost.sort((x, y) => x - y); o.frames = cost.length; o.mid = cost[cost.length >> 1]; o.slow = cost[cost.length * .98 | 0]; }; };
   });
-  const enter = async (n, hero, xp, up) => { p.evaluate(([n, hero, xp, up]) => { LS.save.d.hero = hero; LS.save.d.diff = 1; LS.save.d.heroes[hero] = { xp, up }; LS.app.go('battle', n); }, [n, hero, xp, up]); await p.waitForTimeout(500); await ready(); };
+  const deep = what === 'stair', seed = +(process.env.SEED || 2024), enter = async (n, hero, xp, up) => { p.evaluate(([n, hero, xp, up, seed]) => { LS.save.d.hero = hero; LS.save.d.diff = 1; LS.save.d.heroes[hero] = { xp, up }; if (seed) { const D = LS.dungeon, r = LS.save.d.deep.run = D.start(seed); while (r.floor <= n) { D.clear(r, 20); D.take(r, D.offer(r)[r.floor % 3]); } } LS.app.go('battle', seed ? 'deep' : n); }, [n, hero, xp, up, deep && seed]); await p.waitForTimeout(500); await ready(); };
   let bad = 0; const start = Date.now();
 
-  if (what === 'levels') for (const n of nums.map(k => k - 1)) {
+  if (what === 'levels' || deep) for (const n of deep ? Array.from({ length: nums[1] - nums[0] + 1 }, (_, i) => nums[0] + i - 1) : nums.map(k => k - 1)) {
     const hero = await p.evaluate(n => LS.heroOrder[(n * 4 + 3) % LS.heroOrder.length], n); await enter(n, hero, n * 900, [0, 0, n ? 1 : 0, 0]); // a hero who has seen the levels before this one
     const run = p.evaluate(n => new Promise(done => {
       const app = LS.app, b = app.battle, hud = app.hud, T = LS.towerOrder, R = LS.util.rng(n + 5), o = {}, stop = watch(b, o); let k = 0, seen = 0; b.coins = 900; b.plots.forEach((q, i) => { if (i % 3) b.build(i, T[(i + n) % 5]); }); hud.callWave();
@@ -32,8 +33,8 @@ const { chromium } = require('playwright'), path = require('path'), [what = 'lev
       }; tick();
     }), n);
     let over = false; run.then(() => { over = true; }); for (const m of ['fight', 'boss']) { while (!over && await p.evaluate(() => window.mark) !== m) await p.waitForTimeout(100); if (over) break; await p.waitForTimeout(260); if (shots) await p.screenshot({ path: `${shots}/level${n + 1}-${m}.png` }); await p.evaluate(() => { window.mark = ''; window.go = true; }); }
-    const r = await run; await p.waitForTimeout(1900); const sheet = await p.evaluate(() => { const q = document.querySelector('.sheet .ribbon'); return q ? q.textContent : 'none'; }), fine = (r.state === 'won' && sheet === 'Victory!' || r.state === 'lost' && sheet === 'Defeat') && !r.nan; if (!fine) bad++;
-    console.log(`${fine ? 'ok ' : 'BAD'} level ${String(n + 1).padStart(2)} ${r.state} with ${r.lives}, ${r.time} s, ${r.hero}, met ${r.met} kinds, drawing ${r.mid.toFixed(1)} ms, slowest 2% ${r.slow.toFixed(1)} ms, up to ${r.most} enemies, sheet "${sheet}"${r.nan ? ' NaN!' : ''}`);
+    const r = await run; await p.waitForTimeout(1900); const sheet = await p.evaluate(() => { const q = document.querySelector('.sheet .ribbon'); return q ? q.textContent : 'none'; }), fine = (deep ? sheet === (r.state === 'won' ? `Floor ${n + 1} is clear` : `Overrun on floor ${n + 1}`) : r.state === 'won' && sheet === 'Victory!' || r.state === 'lost' && sheet === 'Defeat') && !r.nan; if (!fine) bad++;
+    console.log(`${fine ? 'ok ' : 'BAD'} ${deep ? 'floor' : 'level'} ${String(n + 1).padStart(2)} ${deep ? await p.evaluate(() => { const F = LS.app.battle.floor; return `${F.theme} ${F.room}${F.omen ? ' ' + F.omen : ''}${F.boss ? ' ' + F.boss : ''} `; }) : ''}${r.state} with ${r.lives}, ${r.time} s, ${r.hero}, met ${r.met} kinds, drawing ${r.mid.toFixed(1)} ms, slowest 2% ${r.slow.toFixed(1)} ms, up to ${r.most} enemies, sheet "${sheet}"${r.nan ? ' NaN!' : ''}`);
   } else for (let n = nums[0] || 0; n < (nums[1] || 15); n++) {
     const hero = await p.evaluate(n => LS.heroOrder[n], n); const maps = await p.evaluate(() => LS.levels.length); await enter(n % maps, hero, 40000, [3, 3, 3, 0]);
     const r = await p.evaluate(n => new Promise(done => {

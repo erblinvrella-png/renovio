@@ -17,8 +17,9 @@
   const muzzle = (t, i = 0) => { const q = MUZZLE[t.type][t.m ? 2 + t.m : t.lv - 1]; return q[i % q.length]; };
   LS.muzzle = muzzle;
 
-  /* Numbers for a tower as it stands, star upgrades included. s.sk holds the learned abilities, each with its rank r (0-2). */
-  LS.towerStats = function (type, lv, m, kn = [0, 0], perks = {}) {
+  /* Numbers for a tower as it stands, star upgrades included. s.sk holds the learned abilities, each with its rank r (0-2).
+     gifts: treasures from the dungeon. What they add to the damage is only noted here (s.k); hurt() puts it on every blow. */
+  LS.towerStats = function (type, lv, m, kn = [0, 0], perks = {}, gifts) {
     const D = LS.towers[type], b = m ? D.mastery[m - 1] : D.lv[lv - 1], s = { ...b, air: b.air ?? D.air }, p = perks[type] || 0, up = k => { if (s.dmg) s.dmg = s.dmg.map(v => v * k); if (s.dps) s.dps = Array.isArray(s.dps) ? s.dps.map(v => v * k) : s.dps * k; if (s.burn) s.burn *= k; };
     if (type === 'archer') { if (p >= 1) s.range *= 1.08; if (p >= 2) up(1.12); if (p >= 3) s.crit = (s.crit || 0) + .1; }
     if (type === 'sword') { if (p >= 1) s.hp *= 1.18; if (p >= 2) s.back *= .7; if (p >= 3) { up(1.2); s.armour = Math.min(.8, s.armour + .08); } }
@@ -27,20 +28,21 @@
     if (type === 'alch') { if (p >= 1) s.time += 1; if (p >= 2) up(1.15); if (p >= 3) s.twin = 1; }
     s.sk = m ? b.skills.map((q, i) => kn[i] ? { ...q, r: kn[i] - 1 } : null) : [null, null]; const [a, c] = s.sk;
     if (s.id === 'plague') { if (a) { up(1 + a.v[a.r]); s.hop = a.hop[a.r]; } if (c) s.eat = c.v[c.r]; } if (s.id === 'guard' && a) s.reflect = a.v[a.r];
-    return s;
+    if (gifts) { s.range *= gifts.range; s.k = gifts.dmg[type]; if (s.hp) s.hp *= gifts.men; } return s;
   };
 
   B.price = function (type, what = 'build', a, t) {
-    const D = LS.towers[type], off = type === 'powder' && this.perk('powder') >= 3 ? .88 : 1;
+    const D = LS.towers[type], off = (type === 'powder' && this.perk('powder') >= 3 ? .88 : 1) * this.boon.price;
     return Math.round((what === 'build' ? D.lv[0].cost : what === 'up' ? D.lv[a].cost : what === 'mastery' ? D.mastery[a - 1].cost : D.mastery[t.m - 1].skills[a].cost[t.kn[a]]) * off / 5) * 5;
   };
   B.pay = function (n) { if (!(this.coins >= n)) return false; this.coins -= n; this.stats.spent += n; return true; };
   B.build = function (i, type) {
     const p = this.plots[i]; if (!p || p.tower || this.state !== 'play') return false; const c = this.price(type); if (!this.pay(c)) return false;
     const t = p.tower = { i, x: p.x, y: p.y, type, lv: 1, m: 0, kn: [0, 0], cd: .9, spent: c, dealt: 0, stop: 0, stopT: 0, stopBy: null, dust: 0, dustK: 0, hasteT: 0, hasteK: 0, light: 0, n: 0, act: [-1, -1, -1], kick: 0, face: 1, tilt: .5, units: [], ramp: 0, charge: 0, clk: [4, 7], away: 0, beam: null, born: this.time, fresh: true };
-    this.stats.built++; this.refit(t); if (type === 'sword') { const q = this.closest(t.x, t.y); t.flag = [q.x, q.y]; this.muster(t); } this.emit('build', { tower: t }); return true;
+    if (this.masons > 0) { this.masons--; t.lv = 2; } this.stats.built++; this.refit(t); if (type === 'sword') { const q = this.closest(t.x, t.y); t.flag = [q.x, q.y]; this.muster(t); } this.emit('build', { tower: t }); return true;
   };
-  B.refit = function (t) { t.s = LS.towerStats(t.type, t.lv, t.m, t.kn, this.perks); t.r = t.s.range; t.name = t.m ? LS.towers[t.type].mastery[t.m - 1].name : LS.towers[t.type].name; this.starlight(); };
+  B.statsOf = function (type, lv, m, kn) { return LS.towerStats(type, lv, m, kn, this.perks, this.gifts); };
+  B.refit = function (t) { t.s = this.statsOf(t.type, t.lv, t.m, t.kn); t.r = t.s.range; t.name = t.m ? LS.towers[t.type].mastery[t.m - 1].name : LS.towers[t.type].name; this.starlight(); };
   /* Star-Callers make their neighbours work faster; the best one counts */
   B.starlight = function () {
     const all = this.plots.map(p => p.tower).filter(Boolean); for (const t of all) { t.light = 0; for (const q of all) { const k = q.s.id === 'star' && q.s.sk[1]; if (k && q !== t && gdist(q.x, q.y, t.x, t.y) < 175) t.light = Math.max(t.light, k.v[k.r]); } }

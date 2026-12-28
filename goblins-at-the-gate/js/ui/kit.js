@@ -74,8 +74,8 @@
     const t = measure('t' + type + lv + m, { x: -100, y: -214, w: 200, h: 250 }, 1, g => tower(g, LS.TU, 0, 0, type, lv, m)), k = Math.min(w * .96 / t.w, hh * .96 / t.h);
     tower(c, LS.TU * k, w / 2 - (t.x + t.w / 2) * k, hh / 2 - (t.y + t.h / 2) * k, type, lv, m);
   });
-  /* A small picture of a whole battlefield */
-  ui.mapPic = (n, rem) => picture('m' + n, rem, rem * .5625, (c, w, hh) => { const b = LS.board.paint(LS.maps[n], .5), W = b.W, k = b.img.width / W.w; c.drawImage(b.img, -W.x0 * k, -W.y0 * k, 1280 * k, 720 * k, 0, 0, w, hh); for (const q of b.live) { const s = q.spr, z = w / 1280; c.save(); c.translate(q.x * z, q.y * z); c.scale(q.m * z, z); c.drawImage(s.img, -s.ox, -s.oy, s.w, s.h); c.restore(); } const D = LS.gate[LS.maps[n].finale ? 'beacon' : 'house'], [x, y] = LS.maps[n].goal, s = A.cutout(D.box, .8 * w / 1280, 1, g => D.draw(g, 0), { rim: 1 }); c.drawImage(s.img, x * w / 1280 - s.ox, y * w / 1280 - s.oy); });
+  /* A small picture of a whole battlefield: a level by its number, or any map */
+  ui.mapPic = (n, rem) => { const M = typeof n === 'number' ? LS.maps[n] : n; return picture('m' + M.id + M.seed, rem, rem * .5625, (c, w, hh) => { const b = LS.board.paint(M, .5), W = b.W, k = b.img.width / W.w; c.drawImage(b.img, -W.x0 * k, -W.y0 * k, 1280 * k, 720 * k, 0, 0, w, hh); for (const q of b.live) { const s = q.spr, z = w / 1280; c.save(); c.translate(q.x * z, q.y * z); c.scale(q.m * z, z); c.drawImage(s.img, -s.ox, -s.oy, s.w, s.h); c.restore(); } const D = LS.gate[M.gate || (M.finale ? 'beacon' : 'house')], [x, y] = M.goal, s = A.cutout(D.box, .8 * w / 1280, 1, g => D.draw(g, 0), { rim: 1 }); c.drawImage(s.img, x * w / 1280 - s.ox, y * w / 1280 - s.oy); }); };
 
   /* A living figure: breathes, and strikes when you tap it */
   ui.puppet = (a, rem, o = {}) => {

@@ -64,6 +64,7 @@
         }
         case 'die': this.death(e); break;
         case 'boss': if (e.foe.D.next) this.family(e.foe.D.next); if (b.king && e.foe.type === 'malgrath') { this.quake(9); this.embers(e.foe.x, e.foe.y, 24, 40, 60); this.ring(e.foe.x, e.foe.y, 150, '#ff9a3c', .7, 9); } break;
+        case 'phoenix': { const [gx, gy] = b.map.goal; this.quake(10); this.halt(.12); this.ring(gx, gy, 260, '#ffb24a', .9, 14); this.ring(gx, gy, 200, '#fff0b8', .7, 7, -.1); this.flare(gx, gy, 60, 240, '#ff9a3c', .9); this.embers(gx, gy, 40, 40, 90); for (let i = 0; i < 34; i++) { const a = i / 34 * TAU; this.add({ k: 'flame', x: gx + Math.cos(a) * 24, y: gy + Math.sin(a) * 16, z: 6, vx: Math.cos(a) * 260, vy: Math.sin(a) * 180, T: rr(.6, .9), s: rr(9, 17) }); } for (const f of b.foes) if (!f.hidden) this.add({ k: 'later', at: rr(.05, .3), T: .5, fn: () => { this.burst('fire', f.x, f.y, f.big ? 1.3 : .7, .4, 14); } }); break; }
         case 'edict': b.king.pose = 1.3; this.quake(2); break;
         case 'land': { const f = e.foe; f.landT = .2; this.puffs(f.x, f.y + 2, 3, '#e6d2a6', .8); if (f.stun > 0) this.bang(f.x, f.y - 50, 'bash', .5); break; }
         case 'break': this.burst('poof', x, y, .9, .35, 14); this.bits(x, y, 22, ['#b9743c', '#8a5228', '#6d7683'], 16, 170); this.sparks(x, y, 22, 5, '#fff0c2', 180); this.word(x, y - 56, 'CRACK!', '#ffd84a', 19, .8); this.halt(.03); break;

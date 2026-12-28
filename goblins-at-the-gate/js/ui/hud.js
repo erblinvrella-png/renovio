@@ -10,11 +10,11 @@
 
   /* A tower's numbers: [label, value, icon] */
   const rows = ui.rows = (type, s) => {
-    const r = [];
-    if (type === 'sword') { r.push(['Health', num(s.hp) + ' each', 'heart'], ['Damage', pair(s.dmg), 'sword']); if (s.armour) r.push(['Armour', pct(s.armour), 'shield']); r.push(['Back in', num(s.back) + ' s', 'clock']); return r; }
-    if (Array.isArray(s.dps)) r.push(['Damage', pair(s.dps) + ' a second', 'sword']);
-    else if (type === 'alch') { r.push(['Acid', num(s.dps) + ' a second', 'melt'], ['Lasts', num(s.time) + ' s', 'clock'], ['Slows by', pct(s.slow), 'slow']); }
-    else { r.push(['Damage', pair(s.dmg) + (s.salvo ? ' \u00d7 ' + s.salvo : s.fan ? ' \u00d7 ' + s.fan : ''), 'sword'], ['Reload', num(s.rate) + ' s', 'clock']); if (s.splash) r.push(['Blast', num(s.splash / 10) + ' paces', 'blast']); if (s.chain) r.push(['Leaps', s.chain + ' enemies', 'static']); }
+    const r = [], k = s.k || 1, hits = a => pair(a.map(v => v * k));
+    if (type === 'sword') { r.push(['Health', num(s.hp) + ' each', 'heart'], ['Damage', hits(s.dmg), 'sword']); if (s.armour) r.push(['Armour', pct(s.armour), 'shield']); r.push(['Back in', num(s.back) + ' s', 'clock']); return r; }
+    if (Array.isArray(s.dps)) r.push(['Damage', hits(s.dps) + ' a second', 'sword']);
+    else if (type === 'alch') { r.push(['Acid', num(s.dps * k) + ' a second', 'melt'], ['Lasts', num(s.time) + ' s', 'clock'], ['Slows by', pct(s.slow), 'slow']); }
+    else { r.push(['Damage', hits(s.dmg) + (s.salvo ? ' \u00d7 ' + s.salvo : s.fan ? ' \u00d7 ' + s.fan : ''), 'sword'], ['Reload', num(s.rate) + ' s', 'clock']); if (s.splash) r.push(['Blast', num(s.splash / 10) + ' paces', 'blast']); if (s.chain) r.push(['Leaps', s.chain + ' enemies', 'static']); }
     r.push(['Range', num(s.range / 10) + ' paces', 'ring']); return r;
   };
 
@@ -30,9 +30,10 @@
       this.ability = power(b.hero.id0, D.ability.name, 'Q', () => this.cast(), 'ability'); this.meteors = power('meteors', 'Fire Rain: burning rocks on any spot', '1', () => this.aimMode('meteors'), 'fire'); this.militia = power('militia', 'Militia: two helpers on the road for 20 s', '2', () => this.aimMode('militia'), 'men');
       this.bossBar = h('div.boss', { hidden: true }); this.hint = h('div.hint', { role: 'status', hidden: true }); this.banner = h('div.banner', { 'aria-live': 'polite' }); this.card = h('div.newfoe'); this.spots = h('div.spots'); this.marks = h('div.calls'); this.tip = h('div.tip', { hidden: true }); this.bar = h('div.bar', { hidden: true });
       b.plots.forEach(p => { const s = h('button.spot', { type: 'button', onclick: e => { if (e.detail === 0 && !this.b.tear(p.i)) this.open(p, true); } }); s.p = p; this.spots.append(s); });
-      this.corner = { tl: h('div.tl', h('div.plaque', this.lives, this.coins, this.wave)), tr: h('div.tr', this.fit, this.speed, ui.token('pause', 'Pause', () => app.pause(true), { size: 2 })), bl: h('div.bl', this.heroB, h('div.powers', this.ability, this.meteors, this.militia)) };
+      const F = b.floor, O = F && F.omen && LS.dungeon.OMENS[F.omen]; this.greet = F ? 1.7 : 0;
+      this.corner = { tl: h('div.tl', h('div.plaque', this.lives, this.coins, this.wave), O && ui.token(O.icon, O.name + ': ' + O.text, () => this.say(O.name + '. ' + O.text, 4.5), { cls: 'sign', size: 1.8 })), tr: h('div.tr', this.fit, this.speed, ui.token('pause', 'Pause', () => app.pause(true), { size: 2 })), bl: h('div.bl', this.heroB, h('div.powers', this.ability, this.meteors, this.militia)) };
       this.root = h('div.page.hud', this.spots, this.marks, this.corner.tl, this.corner.tr, this.bossBar, h('div.tc', this.banner, this.hint), this.corner.bl, this.bar, this.card, this.tip);
-      this.signals(); this.bind(); this.nameSpots(); this.lesson = b.n === 0 && !S.won(0) ? 0 : -1; this.lessonT = 0; this.tick(0);
+      this.signals(); this.bind(); this.nameSpots(); this.lesson = b.n === 0 && !b.run && !S.won(0) ? 0 : -1; this.lessonT = 0; this.tick(0);
     }
 
     /* ---- Each frame ---- */
@@ -40,17 +41,18 @@
     tick(dt) {
       const b = this.b, u = b.hero, v = this.v;
       this.set('lives', b.lives, n => { this.lives.n.textContent = n; this.lives.classList.toggle('low', n < 6); }); this.set('coins', b.coins, n => { this.coins.n.textContent = n; if (this.ring) for (const o of this.ring.opts) this.afford(o); });
-      this.set('wave', b.wave, n => { this.wave.n.textContent = 'Wave ' + n + ' / ' + b.level.waves.length; });
+      this.set('wave', b.wave, n => { this.wave.n.textContent = (b.floor ? 'Floor ' + b.floor.n + ' \u00b7 ' : 'Wave ') + n + ' / ' + b.level.waves.length; });
       const cd = (el, key, k, sec) => { this.set(key + 'cd', Math.ceil(k * 90) / 90, x => { el.style.setProperty('--cd', x); el.classList.toggle('ready', x <= 0); }); this.set(key + 't', sec > 0 ? Math.ceil(sec) : '', x => { el.sec.textContent = x; }); };
       cd(this.ability, 'ab', u.dead ? 1 : u.ab / u.abMax, u.dead ? 0 : u.ab); cd(this.militia, 'mi', b.powers.militia.cd / b.powers.militia.max, b.powers.militia.cd); cd(this.meteors, 'me', b.powers.meteors.cd / b.powers.meteors.max, b.powers.meteors.cd);
       this.set('hhp', Math.ceil(u.hp / u.max * 60) / 60, x => this.heroB.style.setProperty('--hp', x)); this.set('hlv', u.lv, x => { const text = u.D.ability.name + ': ' + LS.skillText(u.id0, 'ability', u.up[0], u.k); this.heroB.lastChild.textContent = x; this.heroB.firstChild.replaceChildren(ui.heroPic(u.id0, 5, { lv: x })); this.ability.setAttribute('aria-label', text); this.ability.title = text + (ui.touch ? '' : ' (Q)'); }); this.set('hxp', Math.floor(LS.heroPart(u.xp) * 80) / 80, x => this.heroB.style.setProperty('--xp', x)); this.set('hdead', u.dead ? Math.ceil(u.wait) : 0, x => { this.heroB.classList.toggle('dead', x > 0); this.heroB.querySelector('.cd').textContent = x > 0 ? x : ''; }); this.set('hsel', this.heroSel, x => this.heroB.classList.toggle('on', x));
       this.set('zoom', v.cam.z > 1.04, x => this.fit.classList.toggle('show', x)); this.set('open', this.canCall(), x => { this.marks.classList.toggle('show', x); if (x && b.wave) sfx('ready'); if (!x) this.peek(null); });
-      if (b.timer !== null && b.wave < b.level.waves.length) { this.set('timer', Math.ceil(clamp(b.timer / Math.min(b.waveSpan, b.level.rest), 0, 1) * 90) / 90, x => this.marks.style.setProperty('--cd', x)); if (this.early) this.set('bonus', Math.round(b.timer * 1.2), x => { this.early.textContent = '+' + x + ' coins if you call them now'; }); }
-      if (this.boss) { const f = this.boss; this.set('bosshp', Math.ceil(Math.max(0, f.hp / f.max) * 200) / 200, x => this.bossBar.style.setProperty('--hp', x)); this.set('bossname', f.D.name, x => { this.bossBar.querySelector('b').textContent = x; }); if (f.dead) { this.boss = null; this.bossBar.classList.remove('show'); this.app.tune(); } }
+      if (b.timer !== null && b.wave < b.level.waves.length) { this.set('timer', Math.ceil(clamp(b.timer / Math.min(b.waveSpan, b.level.rest), 0, 1) * 90) / 90, x => this.marks.style.setProperty('--cd', x)); if (this.early) this.set('bonus', b.bonus(), x => { this.early.textContent = '+' + x + ' coins if you call them now'; }); }
+      if (this.boss) { const f = this.boss; this.set('bosshp', Math.ceil(Math.max(0, f.hp / f.max) * 200) / 200, x => this.bossBar.style.setProperty('--hp', x)); this.set('bossname', b.title(f), x => { this.bossBar.querySelector('b').textContent = x; }); if (f.dead) { this.boss = null; this.bossBar.classList.remove('show'); this.app.tune(); } }
       const q = this.sel; if (q && ((q.foe && (q.foe.dead || q.foe.hidden)) || (q.unit && (q.unit.dead || q.unit.gone)))) this.sel = null; this.inform();
       if (this.ring) this.place(); this.seat(); this.teach(dt);
+      if (this.greet > 0 && (this.greet -= dt) <= 0 && !b.wave) { const F = b.floor, O = F.omen && LS.dungeon.OMENS[F.omen]; this.shout('Floor ' + F.n, O ? O.name + '. ' + O.text : F.boss ? 'It is very quiet down here. Too quiet.' : F.name, 'big'); }
       if (this.cardT > 0 && (this.cardT -= dt) <= 0) this.card.classList.remove('show'); if (!(this.cardT > -.4) && this.queue.length) this.showFoe(this.queue.shift()); else if (this.cardT <= 0 && this.cardT > -.4) this.cardT -= dt;
-      if (this.bannerT > 0 && (this.bannerT -= dt) <= 0) this.banner.classList.remove('show'); if (this.sayT > 0 && !this.mode && (this.sayT -= dt) <= 0) this.say(null);
+      if (this.bannerT > 0 && (this.bannerT -= dt) <= 0) { this.banner.classList.remove('show'); this.root.classList.remove('loud'); } if (this.sayT > 0 && !this.mode && (this.sayT -= dt) <= 0) this.say(null);
     }
     /* What the painter should show on the ground */
     view() {
@@ -75,7 +77,7 @@
     peek(q) {
       if (this.armed === q) return; if (this.armed) this.armed.el.classList.remove('armed'); this.armed = q; this.tip.hidden = !q; this.early = null; if (!q) return; const b = this.b, m = new Map(); q.el.classList.add('armed');
       for (const g of b.waveInfo()) { const k = g.type; m.set(k, (m.get(k) || 0) + (this.calls.length > 1 && g.road !== q.r ? 0 : g.n)); } const list = [...m].filter(g => g[1]).sort((a, c) => (LS.foes[c[0]].boss ? 1 : 0) - (LS.foes[a[0]].boss ? 1 : 0));
-      this.was.bonus = null; if (b.wave) this.early = h('p.early', '+' + Math.round(b.timer * 1.2) + ' coins if you call them now'); this.tip.replaceChildren(h('h3', 'Wave ' + (b.wave + 1)), h('ul', list.map(([t, n]) => h('li' + (LS.foes[t].boss ? '.big' : ''), ui.foePic(t, 2.3), h('b', LS.foes[t].boss ? 'Boss' : n + ' \u00d7'), h('span', LS.foes[t].name), LS.foes[t].fly && ui.icon('wing', 1.3)))), this.early || h('p.early', (ui.touch ? 'Tap again' : 'Click') + ' to call them'), this.early && ui.touch ? h('p.early', 'Tap again to call') : '');
+      this.was.bonus = null; if (b.wave) this.early = h('p.early', '+' + b.bonus() + ' coins if you call them now'); this.tip.replaceChildren(h('h3', 'Wave ' + (b.wave + 1)), h('ul', list.map(([t, n]) => h('li' + (LS.foes[t].boss ? '.big' : ''), ui.foePic(t, 2.3), h('b', LS.foes[t].boss ? 'Boss' : n + ' \u00d7'), h('span', LS.foes[t].name), LS.foes[t].fly && ui.icon('wing', 1.3)))), this.early || h('p.early', (ui.touch ? 'Tap again' : 'Click') + ' to call them'), this.early && ui.touch ? h('p.early', 'Tap again to call') : '');
       const R = ui.rem, x = q.x, y = q.y, w = this.tip.offsetWidth, hh = this.tip.offsetHeight, right = x + 3.4 * R + w < this.v.w - R; this.tip.style.transform = `translate(${right ? x + 3.2 * R : Math.max(R, x - 3.2 * R - w)}px,${clamp(y - hh / 2, .7 * R, this.v.h - hh - .7 * R)}px)`;
     }
 
@@ -105,14 +107,14 @@
       if (r.info.hidden) return; const iw = r.info.offsetWidth, ih = r.info.offsetHeight, right = x + m + iw + .4 * R < v.w; r.info.style.transform = `translate(${right ? x + m : Math.max(.4 * R, x - m - iw)}px,${clamp(y - ih / 2, .6 * R, v.h - ih - .6 * R)}px)`;
     }
     reach(t) { return [{ x: t.x, y: t.y, r: t.r, col: BLUE }]; }
-    buildOpts(p) { const b = this.b; return LS.towerOrder.map((type, i) => { const T = LS.towers[type], s = LS.towerStats(type, 1, 0, [0, 0], b.perks); return { a: -90 + i * 72, label: T.name, pic: ui.towerPic(type, 1, 0, 3.9), price: b.price(type), again: 'Tap again to build', info: () => ({ title: T.name, text: T.role, rows: rows(type, s) }), show: () => [{ x: p.x, y: p.y, r: s.range, col: BLUE }], act: () => b.build(p.i, type) }; }); }
+    buildOpts(p) { const b = this.b; return LS.towerOrder.map((type, i) => { const T = LS.towers[type], s = b.statsOf(type, 1, 0); return { a: -90 + i * 72, label: T.name, pic: ui.towerPic(type, 1, 0, 3.9), price: b.price(type), again: 'Tap again to build', info: () => ({ title: T.name, text: T.role, rows: rows(type, s) }), show: () => [{ x: p.x, y: p.y, r: s.range, col: BLUE }], act: () => b.build(p.i, type) }; }); }
     towerOpts(p, t) {
       const b = this.b, T = LS.towers[t.type], out = [], now = rows(t.type, t.s), versus = s => rows(t.type, s).map(([k, v, icon]) => { const o = now.find(q => q[0] === k); return o ? [k, o[1], icon, v] : [k, v, icon]; }), two = s => () => [{ x: t.x, y: t.y, r: t.r, col: BLUE }, { x: t.x, y: t.y, r: s.range, col: GREEN }];
       if (t.m) T.mastery[t.m - 1].skills.forEach((K, i) => {
         const n = t.kn[i], full = n >= 3; out.push({ a: i ? -38 : -142, cls: full ? 'done' : '', label: K.name + (full ? ', all ranks learned' : ', rank ' + (n + 1)), pic: [ui.icon(K.icon, 2.9), h('span.pips', [0, 1, 2].map(j => h('i' + (j < n ? '.on' : ''))))], price: full ? 0 : b.price(t.type, 'skill', i, t), tag: full ? 'Full' : null, keep: full, again: 'Tap again to learn', info: () => ({ title: K.name, sub: full ? 'All three ranks learned' : 'Rank ' + ROMAN[n + 1] + ' of III', text: K.desc(Math.min(2, n)) }), act: () => { if (!full) b.upgrade(p.i, i); } });
       });
-      else if (t.lv < 3) { const s = LS.towerStats(t.type, t.lv + 1, 0, [0, 0], b.perks); out.push({ a: -90, label: 'Upgrade to level ' + (t.lv + 1), pic: ui.towerPic(t.type, t.lv + 1, 0, 3.9), badge: 1, price: b.price(t.type, 'up', t.lv), again: 'Tap again to upgrade', info: () => ({ title: 'Level ' + ROMAN[t.lv + 1], rows: versus(s) }), show: two(s), act: () => b.upgrade(p.i) }); }
-      else T.mastery.forEach((M, i) => { const s = LS.towerStats(t.type, 3, i + 1, [0, 0], b.perks); out.push({ a: i ? -38 : -142, label: M.name, pic: ui.towerPic(t.type, 3, i + 1, 3.9), badge: 1, price: b.price(t.type, 'mastery', i + 1), again: 'Tap again to build', info: () => ({ title: M.name, text: M.desc, rows: rows(t.type, s) }), show: two(s), act: () => b.upgrade(p.i, i + 1) }); });
+      else if (t.lv < 3) { const s = b.statsOf(t.type, t.lv + 1, 0); out.push({ a: -90, label: 'Upgrade to level ' + (t.lv + 1), pic: ui.towerPic(t.type, t.lv + 1, 0, 3.9), badge: 1, price: b.price(t.type, 'up', t.lv), again: 'Tap again to upgrade', info: () => ({ title: 'Level ' + ROMAN[t.lv + 1], rows: versus(s) }), show: two(s), act: () => b.upgrade(p.i) }); }
+      else T.mastery.forEach((M, i) => { const s = b.statsOf(t.type, 3, i + 1); out.push({ a: i ? -38 : -142, label: M.name, pic: ui.towerPic(t.type, 3, i + 1, 3.9), badge: 1, price: b.price(t.type, 'mastery', i + 1), again: 'Tap again to build', info: () => ({ title: M.name, text: M.desc, rows: rows(t.type, s) }), show: two(s), act: () => b.upgrade(p.i, i + 1) }); });
       for (const o of out) if (o.badge) o.pic = [o.pic, h('span.plus', ui.icon('up', 1.5))];
       if (t.type === 'sword') out.push({ a: 28, label: 'Move the rally flag', pic: ui.icon('flag', 2.7), tag: 'Rally', info: () => ({ title: 'Rally flag', text: 'Your three soldiers gather around it. Plant it on any road inside the ring.' }), again: 'Tap again, then pick a spot', act: () => this.aimMode('rally', p.i) });
       out.push({ a: t.type === 'sword' ? 152 : 90, cls: 'sell', label: 'Sell for ' + b.refund(t) + ' coins', pic: ui.icon('sell', 2.6), tag: '+' + b.refund(t), twice: true, again: ui.touch ? 'Tap again to sell' : 'Click again to sell', info: () => ({ title: 'Sell for ' + b.refund(t), text: b.wave ? 'You get back seven tenths of what it cost.' : 'Full price back until the first wave.' }), act: () => b.sell(p.i) }); return out;
@@ -124,7 +126,7 @@
       this.set('bar', key, () => {
         this.bar.hidden = !who; this.barHp = null; if (!who) return; const stat = (icon, v, label) => h('span.st', { title: label, 'aria-label': label + ': ' + v }, ui.icon(icon, 1.35), h('b', v)); let pic, name, sub, list, hp = true;
         if (q.tower) { const t = q.tower; pic = ui.towerPic(t.type, t.lv, t.m, 4.2); name = t.name; sub = t.m ? 'Mastery' : 'Level ' + ROMAN[t.lv]; list = rows(t.type, t.s).map(([l, v, icon]) => stat(icon, v.replace(' a second', '/s').replace(' paces', '').replace(' each', '').replace(' enemies', ''), l)); hp = false; }
-        else if (q.foe) { const f = q.foe, D = f.D; pic = ui.foePic(f.type, 4.2); name = D.name; sub = D.fly ? 'Flies' : D.boss ? 'Boss' : D.big ? 'Giant' : 'On foot'; list = [stat('sword', D.dmg ? pair(D.dmg) : D.bomb ? pair(D.bomb) : 'None', 'Damage'), D.armour > 0 && stat('shield', pct(D.armour), 'Armour'), D.ward > 0 && stat('ward', pct(D.ward), 'Magic armour'), stat('boot', pace(D.speed), 'Speed'), stat('heart', '\u2212' + (D.lives || 1), 'Lives it costs')]; }
+        else if (q.foe) { const f = q.foe, D = f.D; pic = ui.foePic(f.type, 4.2); name = b.title(f); sub = D.fly ? 'Flies' : D.boss ? 'Boss' : D.big ? 'Giant' : 'On foot'; list = [stat('sword', D.dmg ? pair(D.dmg) : D.bomb ? pair(D.bomb) : 'None', 'Damage'), D.armour > 0 && stat('shield', pct(D.armour), 'Armour'), D.ward > 0 && stat('ward', pct(D.ward), 'Magic armour'), stat('boot', pace(D.speed), 'Speed'), stat('heart', '\u2212' + (D.lives || 1), 'Lives it costs')]; }
         else { const u = q.unit; pic = u.hero ? ui.heroPic(u.id0, 4.2, { lv: u.lv }) : ui.troopPic(u.art, 4.2); name = u.hero ? u.D.name : SOLDIER[u.art] || 'Soldier'; sub = u.hero ? 'Level ' + u.lv + ' \u00b7 ' + u.D.role : u.kind === 'militia' ? 'Here for a short while' : 'Holds the road'; list = [stat('sword', pair(u.dmg), 'Damage'), u.armour > 0 && stat('shield', pct(u.armour), 'Armour'), u.range > 0 && stat('ring', num(u.range / 10), 'Range'), stat('clock', num(u.rate) + ' s', 'Seconds between hits')]; }
         this.bar.replaceChildren(h('span.shot', pic), h('div', h('p.nm', h('b', name), h('small', sub)), h('p.sts', hp && (this.barHp = h('span.st.life', ui.icon('heart', 1.35), h('i', h('i')), h('b'))), list)));
       });
@@ -140,7 +142,7 @@
 
     /* ---- Words ---- */
     say(text, sec = 4, cancel) { this.hint.hidden = !text; this.sayT = sec; if (!text) return; this.hint.replaceChildren(h('span', text), cancel ? h('button', { type: 'button', onclick: () => { sfx('tap'); this.cancel(); } }, 'Cancel') : ''); }
-    shout(text, sub, cls = '') { this.banner.className = 'banner ' + cls; this.banner.replaceChildren(h('b', h('span', text)), sub ? h('p', sub) : ''); void this.banner.offsetWidth; this.banner.classList.add('show'); this.bannerT = cls === 'big' ? 2.8 : 1.5; }
+    shout(text, sub, cls = '') { this.root.classList.toggle('loud', cls === 'big'); this.banner.className = 'banner ' + cls + (text.length > 20 ? ' long' : ''); this.banner.replaceChildren(h('b', h('span', text)), sub ? h('p', sub) : ''); void this.banner.offsetWidth; this.banner.classList.add('show'); this.bannerT = cls === 'big' ? 2.8 : 1.5; }
     showFoe(type) { const D = LS.foes[type]; this.cardT = 8; S.d.seen[type] = true; S.write(); this.card.replaceChildren(h('button', { type: 'button', 'aria-label': 'Close', onclick: () => { sfx('page'); this.card.classList.remove('show'); this.cardT = 0; } }, h('span.shot', ui.foePic(type, 4.4)), h('span', h('small', 'New enemy!'), h('b', D.name), h('em', D.note)))); this.card.classList.add('show'); sfx('page'); }
 
     /* First level: say one thing at a time, and only when it matters */
@@ -163,7 +165,8 @@
       switch (e.t) {
         case 'wave': this.signals(); this.was.open = null; this.shout(e.last ? 'Final wave!' : 'Wave ' + e.n, e.bonus ? '+' + e.bonus + ' coins for calling early' : '', e.last ? 'big' : ''); break;
         case 'new': if (!S.d.seen[e.type] && !LS.foes[e.type].boss) this.queue.push(e.type); break;
-        case 'boss': case 'phase': { const f = e.foe; this.boss = f; this.was.bosshp = this.was.bossname = null; S.d.seen[f.type] = true; S.write(); this.bossBar.hidden = false; this.bossBar.replaceChildren(h('span.shot', ui.foePic(f.type, 3.6)), h('div', h('b', f.D.name), h('i.hpbar', h('i')))); requestAnimationFrame(() => this.bossBar.classList.add('show')); this.shout(f.D.name, e.t === 'phase' ? (f.D.last ? f.D.note : 'He is not finished yet!') : f.D.note, 'big'); break; }
+        case 'boss': case 'phase': { const f = e.foe; this.boss = f; this.was.bosshp = this.was.bossname = null; S.d.seen[f.type] = true; S.write(); this.bossBar.hidden = false; this.bossBar.replaceChildren(h('span.shot', ui.foePic(f.type, 3.6)), h('div', h('b', b.title(f)), h('i.hpbar', h('i')))); requestAnimationFrame(() => this.bossBar.classList.add('show')); this.shout(b.title(f), e.t === 'phase' ? (f.D.last ? f.D.note : 'He is not finished yet!') : f.D.note, 'big'); break; }
+        case 'phoenix': this.shout('Once more!', 'The phoenix feather burns, and you stand up again with five lives.', 'big'); break;
         case 'leak': this.lives.classList.remove('hurt'); void this.lives.offsetWidth; this.lives.classList.add('hurt'); break;
         case 'build': case 'upgrade': case 'sell': this.nameSpots(); if (this.ring && this.ring.p === (e.tower && b.plots[e.tower.i])) this.close(); break;
       }

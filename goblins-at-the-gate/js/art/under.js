@@ -232,6 +232,26 @@
     },
     parts: hurt => [pennant('fl', -88, 4, 92, BLUE, { w: 30, h: 19, m: -1, edge: GOLD }), pennant('fr', 88, 4, 92, BLUE, { w: 30, h: 19, edge: GOLD }), Object.assign(flame('e1', -16, -78, hurt > 1 ? 1.1 : 1.7, 2), {}), Object.assign(flame('e2', 17, -78, hurt > 1 ? 1 : 1.6, 2), { key: 'fe2' + hurt }), Object.assign(flame('ember', 0, -76, hurt > 1 ? 1.7 : hurt ? 2.3 : 2.9, 3), { glow: ['#ffb84a', hurt > 1 ? 110 : 170, -30] }), smoke(0, -170, '#9a8f98', .5)]
   };
+  /* Every floor of the Endless Stair: the way back up into the daylight, and the post that holds it */
+  LS.gate.stair = {
+    box: { x: -126, y: -218, w: 252, h: 248 },
+    draw(c, hurt) {
+      const Q = '#b9b0c4', broken = hurt > 1;
+      for (const m of [-1, 1]) { front(c, m * 104, 10, 15, 34, dark(Q, .08), { seed: 5 + m, bh: 9, bw: 12, sag: 2, quoin: false }); slab(c, m * 104 - 18, -29, 36, 8, light(Q, .16), 2.4, { ow: 3.6, dx: 4, dy: 2 }); }
+      front(c, 0, 8, 62, 126, Q, { seed: 7, bh: 11, bw: 19, sag: 3 });
+      piece(c, 'M-66 -124 L0 -162 L66 -124 Z', light(Q, .06), { ow: 4.4, dx: 10, dy: 5, in: g => { line(g, 'M-50 -127 L0 -155 L50 -127', dark(Q, .3), 2); } }); slab(c, -70, -127, 140, 11, light(Q, .24), 3, { ow: 4, dx: 9, dy: 3 }); S.jamb(c, 0, 8, 74, 108, Q, 10);
+      piece(c, S.arch(0, 8, 74, 108), '#4a3a58', { ow: 4, s: 0, l: 0, in: g => {
+        const k = g.createLinearGradient(0, -104, 0, 10); k.addColorStop(0, '#fffef4'); k.addColorStop(.36, '#ffeeb4'); k.addColorStop(.72, '#c69a78'); k.addColorStop(1, '#5a4866'); g.fillStyle = k; g.fillRect(-42, -112, 84, 126);
+        for (const m of [-1, 1]) { fill(g, `M${m * 40} 14 L${m * 40} -112 L${m * 15} -84 L${m * 15} -54 L${m * 37} 14 Z`, alpha('#5c4a6c', .62)); for (let i = 1; i < 6; i++) line(g, `M${m * 40} ${8 - i * 20} L${m * lerp(34, 16, i / 6)} ${-2 - i * 14}`, alpha('#2a1e36', .5), 1.8); }
+        for (let i = 9; i >= 0; i--) { const t = i / 9.4, y = 11 - 68 * (1 - Math.pow(1 - t, 1.5)), w = lerp(37, 14, 1 - Math.pow(1 - t, 1.4)), h = lerp(10, 3.4, t), col = blend('#8d82a0', '#fff4cc', Math.pow(t, .8)); fill(g, box(-w, y - h, w * 2, h + 1.4), dark(col, .3)); fill(g, `M${-w} ${y - h + .6} L${w} ${y - h + .6} L${w - 1.6} ${y - h - lerp(4, 1.6, t)} L${-w + 1.6} ${y - h - lerp(4, 1.6, t)} Z`, light(col, .34)); line(g, `M${-w} ${y - h + .6} L${w} ${y - h + .6}`, dark(col, .5), 1.4); }
+      } });
+      for (let i = 0; i < 2; i++) slab(c, -50 - i * 9, 5 + i * 7, 100 + i * 18, 8, light(Q, .26 - i * .1), 2.4, { ow: 3.8, dx: 7, dy: 2.4 });
+      for (const m of [-1, 1]) { const x = m * 74, down = broken && m > 0, h = down ? 62 : 106; round(c, x, 12, 21, 18, h, Q, { seed: 11 + m, n: 6, bh: 10.5, flare: 4 }); if (!down) { ring(c, x, 12 - h, 22, 9, light(Q, .16), {}); S.deck(c, x, 12 - h, 21, light(Q, .1), {}); piece(c, `M${x - 14} ${-h + 1} C${x - 12} ${14 - h} ${x + 12} ${14 - h} ${x + 14} ${-h + 1} Z`, IRON, { ow: 3.8, dx: 5, dy: 3 }); piece(c, oval(x, 1 - h, 14, 4.4), '#ff8a2c', { ow: 3.4, s: 0, l: 0 }); } else { piece(c, `M${x - 19} -46 L${x - 14} -62 L${x - 7} -54 L${x - 1} -66 L${x + 6} -52 L${x + 13} -58 L${x + 19} -46 Q${x} -38 ${x - 19} -46 Z`, dark(Q, .1), { ow: 3.6, dx: 5, dy: 2 }); for (const [a, b, s] of [[102, 16, 10], [88, 20, 7], [58, 20, 8]]) disc(c, a, b, s, s * .7, dark(Q, .1), { ow: 3.4, dx: 3, dy: 2 }); } ring(c, x, -4, 21.6, 6, GOLD, { ow: 3.2 }); }
+      bags(c, [[-112, 16, 1.1], [-92, 19, 1.05], [-102, 6, 1], [98, 19, 1.05], [116, 16, 1]]);
+      if (hurt > 0) { line(c, 'M-52 -108 l9 8 l-7 8 l9 9 M54 -96 l-8 9 l7 8 M-80 -60 l8 8 l-6 8', INK, 2.8); arrowsIn(c, [[-62, -40, .6], [56, -112, -.4], [-104, 0, .4]]); } if (broken) { arrowsIn(c, [[-30, -124, .3], [48, -70, -.6], [90, -20, .5]]); line(c, 'M20 -150 l-8 10 l9 8 M-20 -116 l7 9', INK, 2.8); } cage(c, 0, -160, .66);
+    },
+    parts: hurt => [{ id: 'day', x: 0, y: -40, z: 1, frames: 1, glow: ['#ffefb0', 104, -20], box: { x: -4, y: -4, w: 8, h: 8 }, draw() {}, move: q => ({ a: .7 + sin(q.t * 1.2) * .12 }) }, { id: 'ember', x: 0, y: -162, z: 3, frames: 10, glow: ['#ffb84a', 80, -8], box: { x: -12, y: -26, w: 24, h: 30 }, draw(c, k) { const a = sin(k * TAU) * 2.4; fill(c, `M-6 0 C-9 -6 -4 -9 ${-3 + a} -14 C${a} -11 ${a} -14 ${1 + a} -19 C${4 + a} -13 8 -9 6 0 Z`, '#ff7a1c'); fill(c, `M-3.4 0 C-5 -4 -1 -6 ${a * .6} -11 C${2 + a * .5} -7 5 -5 3.4 0 Z`, '#fff6c0'); }, move: q => ({ k: q.t * 1.7 }), rim: .01 }, { id: 'bars', x: 0, y: -160, z: 4, frames: 1, box: { x: -22, y: -34, w: 44, h: 46 }, draw: c => bars(c, 0, 0, .66), move: () => ({}), rim: .35 }, hanging('bl', -74, -66, 25, 40, BLUE, g => { g.scale(.95, .95); crestOf(g); }), Object.assign(flame('f1', -74, -106, 1.5, 2), {}), ...(hurt < 2 ? [hanging('br', 74, -66, 25, 40, BLUE, g => { g.scale(.95, .95); crestOf(g); }), flame('f2', 74, -106, 1.5, 2)] : [flame('f2', 80, -48, 1.1, 2), smoke(76, -70, '#6f6660', .3)])]
+  };
 
   /* ---- Animals ---- */
   const legs = (c, list, s, col, w = 4) => { for (const [x, q] of list) { line(c, `M${x} -8 L${x + s * 5 * q} 1`, INK, w + 3); line(c, `M${x} -8 L${x + s * 5 * q} 0`, col, w); } };

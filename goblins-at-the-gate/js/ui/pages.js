@@ -10,6 +10,9 @@
   /* The way into the hero hall; the red number says how many skill points the chosen hero has left */
   const crown = app => { const n = S.hero(S.d.hero).free; return ui.token('crown', 'Heroes' + (n > 0 ? ', ' + plural(n, 'skill point') + ' to spend' : ''), () => P.heroes(app), { badge: n > 0 && n }); };
 
+  /* Who fights: a wide button with a face on it */
+  P.kit = { plural, later, fill, chip: el => { const H = LS.heroes[S.d.hero], q = S.hero(S.d.hero); fill(el, h('span.shot', ui.heroPic(S.d.hero, 3.4)), h('span', h('b', H.name), h('small', `Level ${q.lv} \u00b7 ${H.role}`)), q.free > 0 && h('span.badge', plural(q.free, 'point')), h('em', 'Change')); } };
+
   /* ---- Title ---- */
   P.title = app => {
     const name = h('h1', { 'aria-label': 'Goblins at the Gate' });
@@ -31,7 +34,7 @@
     });
     /* The ways down: a gap behind the beacon, and a stair under the castle that nobody has ever seen the end of */
     const door = (at, cls, name, what, fn) => place(h('button.stop.door' + cls, { type: 'button', 'aria-label': name + '. ' + what, title: what, onclick: fn }, h('i.hit'), h('span.name', name)), LS.doors[at]);
-    const doors = [low ? door('up', '.up', 'Back to the light', 'The map of the kingdom', go(LS.upper - 1)) : S.open(LS.upper) && door('down', '.down' + (S.won(LS.upper) ? '' : '.new'), 'The Way Down', 'Below the mountain', go(Math.max(LS.upper, Math.min(next, LS.levels.length - 1))))];
+    const doors = [low ? door('up', '.up', 'Back to the light', 'The map of the kingdom', go(LS.upper - 1)) : S.open(LS.upper) && door('down', '.down' + (S.won(LS.upper) ? '' : '.new'), 'The Way Down', 'Below the mountain', go(Math.max(LS.upper, Math.min(next, LS.levels.length - 1)))), door(low ? 'stair2' : 'stair', '.deep' + (S.won(0) && !S.d.tales.stair ? '.new' : ''), 'The Endless Stair' + (S.d.deep.run ? ' \u00b7 floor ' + S.d.deep.run.floor : ''), S.d.deep.best ? 'Deepest so far: floor ' + S.d.deep.best : 'Nobody has ever found the end of it', () => { LS.audio.start(); if (!S.won(0) && !S.d.all) { sfx('no'); note('Win level 1 first. The stair can wait.'); return; } sfx('tap'); P.deep(app); })];
     const say = h('div.hint', { role: 'status', hidden: true }); let timer; const note = t => { say.hidden = false; say.replaceChildren(h('span', t)); clearTimeout(timer); timer = setTimeout(() => { say.hidden = true; }, 2200); };
     const root = h('div.page.map' + (low ? '.low' : ''), stops, doors, h('div.tl', low ? ui.token('back', 'Back up to the kingdom', go(LS.upper - 1), { size: 2.1 }) : ui.token('back', 'Back to the title', () => app.go('title'), { size: 2.1 }), h('h2.place', low ? 'Below the Mountain' : 'The Kingdom of Aldermark')),
       h('div.tr', h('button.purse', { type: 'button', title: 'Upgrades: spend your stars', 'aria-label': `Upgrades. ${S.total()} of ${S.max} stars` + (free > 0 ? `, ${free} to spend` : ''), onclick: () => { LS.audio.start(); sfx('tap'); P.perks(app); } }, ui.icon('star', 2.1), h('b', S.total() + ' / ' + S.max), free > 0 && h('em', plural(free, 'star') + ' to spend')), crown(app), ui.token('book', 'Book of enemies and towers', () => P.book(app)), ui.token('gear', 'Settings', () => P.settings(app))), h('div.tc', say));
@@ -41,7 +44,7 @@
   /* ---- One level ---- */
   P.level = (app, i) => {
     const L = LS.levels[i], M = LS.maps[i], D = LS.foes[L.boss], types = LS.foeOrder.filter(t => !LS.foes[t].boss && L.waves.some(w => w.some(g => g.type === t))), pic = h('div.view'), hero = h('button.herochip', { type: 'button', onclick: () => { sfx('tap'); P.heroes(app, chip); } }), what = h('p.small'), seg = h('div.seg', { role: 'radiogroup', 'aria-label': 'Difficulty' });
-    const chip = () => { const H = LS.heroes[S.d.hero], q = S.hero(S.d.hero); fill(hero, h('span.shot', ui.heroPic(S.d.hero, 3.4)), h('span', h('b', H.name), h('small', `Level ${q.lv} \u00b7 ${H.role}`)), q.free > 0 && h('span.badge', plural(q.free, 'point')), h('em', 'Change')); };
+    const chip = () => P.kit.chip(hero);
     const pick = to => { seg.replaceChildren(...LS.difficulty.map((q, k) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(k === S.d.diff), onclick: () => { sfx('tap'); S.d.diff = k; S.write(); pick(k); } }, h('b', q.name), S.stars(i, k) ? ui.stars(S.stars(i, k), 3, .78) : null))); what.textContent = LS.difficulty[S.d.diff].desc; if (to !== undefined) seg.children[to].focus({ preventScroll: true }); }; chip(); pick();
     const sheet = ui.sheet('level', `${i + 1}. ${M.name}`, [
       h('div.half', pic, h('p.lead', L.text), h('div.who', h('small', plural(L.waves.length, 'wave') + ' of'), types.map(t => h('span.cell', { title: S.d.seen[t] || S.d.all ? LS.foes[t].name : 'Not met yet' }, ui.foePic(t, 2.5, S.d.seen[t] || S.d.all ? {} : { flat: '#b48f5e' }))))),
@@ -126,7 +129,7 @@
     const sheet = ui.sheet('settings', 'Settings', [slider('Music', 'music', 'music'), slider('Sound', 'sound', 'sound'), full, toggle('Open every level and hero', 'For looking around. Your own progress stays as it is.', () => S.d.all, on => { S.d.all = on; if (!on && !S.hasHero(S.d.hero)) S.d.hero = 'maren'; if (!on && S.points() < 0) S.d.perks = {}; if (!S.open(app.at)) app.at = S.next(); S.write(); }), wipe, h('p.credit', 'Lettering: Skranji by Font Diner and Alegreya Sans by Huerta Tipogr\u00e1fica, both under the SIL Open Font License. Everything else was drawn, written and composed for this game.')], { onclose: () => app.refresh() });
   };
   P.pause = app => {
-    const go = fn => () => { sheet.close(); fn(); }, sheet = ui.sheet('pause', 'Paused', [ui.btn('Resume', () => sheet.close(), { cls: 'go.wide', icon: 'play', iconSize: 1.8 }), slider('Music', 'music', 'music'), slider('Sound', 'sound', 'sound'), h('div.row', ui.btn('Restart', go(() => app.go('battle', app.battle.n)), { cls: 'plain' }), ui.btn('Quit', go(() => app.go('map')), { cls: 'plain' })), !ui.touch && h('p.keys', [['Space', 'pause'], ['N', 'next wave'], ['F', 'speed'], ['H', 'hero'], ['Q', 'ability'], ['1', 'fire rain'], ['2', 'militia'], ['Right click', 'send hero']].map(([k, t]) => h('span', h('kbd', k), ' ' + t)))], { onclose: () => app.pause(false) });
+    const b = app.battle, F = b.floor, go = fn => () => { sheet.close(); fn(); }, sheet = ui.sheet('pause', F ? 'Floor ' + F.n : 'Paused', [ui.btn('Resume', () => sheet.close(), { cls: 'go.wide', icon: 'play', iconSize: 1.8 }), F && P.omen(F), F && P.bag(b.run.relics), slider('Music', 'music', 'music'), slider('Sound', 'sound', 'sound'), h('div.row', ui.btn('Restart', go(() => app.again()), { cls: 'plain' }), ui.btn('Quit', go(() => app.go('map')), { cls: 'plain' })), F && h('p.small', 'The floor starts again then. Lives you have lost stay lost.'), !ui.touch && h('p.keys', [['Space', 'pause'], ['N', 'next wave'], ['F', 'speed'], ['H', 'hero'], ['Q', 'ability'], ['1', 'fire rain'], ['2', 'militia'], ['Right click', 'send hero']].map(([k, t]) => h('span', h('kbd', k), ' ' + t)))], { onclose: () => app.pause(false) });
   };
 
   /* ---- After the last wave ---- */
@@ -135,6 +138,7 @@
     if (!L) return null; const { id, from, to } = L, up = to.lv - from.lv, dressed = LS.heroLook(id, from.lv) !== LS.heroLook(id, to.lv);
     return h('div.grown' + (up ? '.up' : ''), h('span.shot', ui.heroPic(id, 4.4)), h('b.lv', to.lv), h('div', h('b', up ? `${LS.heroes[id].name.replace('Brother ', '').split(' ')[0]} is level ${to.lv} now!` : LS.heroes[id].name), h('i.xpbar', { style: { '--a': up ? 0 : LS.heroPart(from.xp).toFixed(3), '--v': LS.heroPart(to.xp).toFixed(3) } }, h('i')), h('span', `+${Math.max(0, to.xp - from.xp).toLocaleString('en')} experience` + (dressed ? ', and new armour' : ''))), to.free > 0 && ui.btn('Train', () => P.heroes(app), { cls: 'plain' }));
   };
+  P.kit.grown = grown;
   P.result = (app, won, info) => {
     const b = app.battle, i = b.n, last = i === LS.levels.length - 1;
     if (won) {
