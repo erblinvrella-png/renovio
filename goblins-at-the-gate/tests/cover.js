@@ -5,6 +5,8 @@ const { chromium } = require('playwright'), path = require('path');
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1280, height: 720 } }), errors = []; p.on('pageerror', e => errors.push((e.stack || e.message).split('\n').slice(0, 3).join(' | ')));
   await p.goto('file://' + path.join(__dirname, '..', 'index.html')); await p.waitForFunction(() => window.LS && LS.app && LS.app.node, null, { timeout: 60000 });
   const out = await p.evaluate(() => {
+    // the game lets go of pictures it has used (their size becomes 0); this test still wants to look at them
+    for (const k of ['width', 'height']) { const D = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, k); Object.defineProperty(HTMLCanvasElement.prototype, k, { ...D, set(v) { if (v) D.set.call(this, v); } }); }
     window.requestAnimationFrame = () => 0; const P = CanvasRenderingContext2D.prototype, draw = P.drawImage, list = LS.maps.map(m => [m.name, m]).concat(Array.from({ length: 90 }, (_, i) => { const seed = 11 + (i / 15 | 0) * 1237, n = i % 15 + 1, F = LS.dungeon.floor(LS.dungeon.start(seed), n); return [`Stair, run ${seed}, floor ${n} (${F.room}, ${F.theme})`, F.map]; })), res = [];
     const mask = new Map(), alphaOf = img => { let k = mask.get(img); if (!k) { const c = img.getContext('2d'); k = { w: img.width, h: img.height, d: c.getImageData(0, 0, img.width, img.height).data }; mask.set(img, k); } return k; };
     for (const [name, map] of list) {

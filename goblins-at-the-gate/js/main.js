@@ -117,11 +117,14 @@
     }
 
     /* Every page is drawn as sharp as this device can keep up with; the time that went into new pictures does not count. If coarser drawing makes nothing faster, the drawing was not
-       what held it up (a phone saving power shows 30 pictures a second whatever we do), so it goes back to sharp and stays there. */
+       what held it up (a phone saving power shows 30 pictures a second whatever we do), so it goes back to sharp and stays there, unless that turns out slower after all. */
     keepPace(real) {
-      const p = this.pace, made = this.view.made / 1000; this.view.made = 0; if (real > .2 || this.busy || p.done) return; p.sum += Math.max(0, real - made); p.n++; if (p.sum < 1.6) return; const mean = p.sum / p.n; p.sum = p.n = 0;
-      if (mean < .026) { p.first = 0; return; } if (!p.first) { p.first = mean; p.from = p.q; }
-      if (p.q > .56) p.q -= .15; else if (mean > p.first * .88) { p.q = p.from; p.done = true; } else return; this.quality = p.q; this.resize();
+      const p = this.pace, made = this.view.made / 1000; this.view.made = 0; if (real > 1 || this.busy || p.done) return; p.sum += Math.max(0, Math.min(real, .3) - made); p.n++; if (p.sum < 1.6) return; const mean = p.sum / p.n; p.sum = p.n = 0;
+      if (p.coarse) { p.done = true; if (mean < p.coarse * 1.2) return; p.q = p.low; } else {
+        if (mean < .026) { p.first = 0; return; } if (!p.first) { p.first = mean; p.from = p.q; }
+        if (p.q > .56) p.q -= .15; else if (mean > p.first * .88) { p.coarse = mean; p.low = p.q; p.q = p.from; } else return;
+      }
+      this.quality = p.q; this.resize();
     }
 
     /* ---- Every frame ---- */
