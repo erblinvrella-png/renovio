@@ -15,7 +15,7 @@ const TOUCH = `(type,pts)=>{const F=window.__fingers||(window.__fingers=[]),say=
 
 /* ---- Chromium: Playwright as it is, plus fingers ---- */
 async function chromium() {
-  const b = await require('playwright').chromium.launch(), open = b.newContext.bind(b); b.kind = 'chromium';
+  const b = await require('playwright').chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] }), open = b.newContext.bind(b); b.kind = 'chromium'; // a computer shows its scroll bars, and they take up room
   b.newContext = async o => { const cx = await open(o), page = cx.newPage.bind(cx); cx.newPage = async () => { const p = await page(); let c = null; p.fingers = async (type, points) => { c = c || await cx.newCDPSession(p); await c.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], i) => ({ x, y, id: i })) }); }; p.home = 'file://' + path.join(ROOT, 'index.html'); return p; }; return cx; }; return b;
 }
 

@@ -2,6 +2,7 @@
      node tests/sizes.js                          all the usual sizes, everything
      node tests/sizes.js 1280,720 390,664,t …     only these; t means a touch screen, and one that is higher than wide is a phone held upright
      node tests/sizes.js sweep [1/3]              hundreds of sizes, only the sheets, the maps and the fields: finds the gaps between the steps of the layout; 1/3 is the first of three parts
+     node tests/sizes.js turn [390,664-750,340 …] opens everything on a phone, turns it, looks again, and turns it back
    (needs Playwright; other browsers: see browser.js) */
 const { launch } = require('./browser.js');
 const USUAL = [
@@ -23,8 +24,11 @@ function tools() {
     for (const x of [.25, .5, .75]) for (const y of [.25, .5, .75]) { const q = document.elementFromPoint(r.left + r.width * x, r.top + r.height * y); if (q && e.contains(q)) top++; }
     return [Math.round((1 - Math.max(0, c - a) * Math.max(0, d - b) / (r.width * r.height)) * 100), Math.round((1 - top / 9) * 100)];
   };
+  const still = () => { for (const a of document.getAnimations()) try { a.finish(); } catch (e) { /* it never ends */ } }; T.still = still;
   T.see = (name, sel) => { const e = [...document.querySelectorAll(sel)].filter(e => e.offsetHeight).pop(); if (!e) return [name + ': not there']; const [cut, under] = T.hidden(e); return cut > 6 || under ? [`${name}: ${cut}% cut off, ${under}% cannot be pressed`] : []; };
   T.shut = async () => { for (const q of LS.ui.stack.slice()) q.close(); await wait(280); for (const e of document.querySelectorAll('.veil')) e.remove(); LS.ui.stack.length = 0; };
+  T.title = () => [...T.see('title: Play', '.page.title .sign .btn'), ...[1, 2, 3].flatMap(i => T.see('title: button ' + i, `.page.title .shelf > .token:nth-child(${i})`))];
+  T.end = () => { const v = box(document.querySelector('.ending .verse')), k = box(document.querySelector('.ending .row')), t = LS.app.rot ? v.right > innerWidth + 1 || k.right > v.left + 1 : v.top < -1 || k.top < v.bottom - 1; return [...t ? ['the end: the words do not fit'] : [], ...T.see('the end: Back', '.ending .row .btn:first-child'), ...T.see('the end: Go and look', '.ending .row .btn:last-child')]; };
   /* The longest advice there is after a lost battle */
   T.advice = () => Object.keys(LS.foes).map(id => LS.pages.advice(LS.app, { [id]: 5 })).sort((a, b) => b.tip.length - a.tip.length)[0];
   T.seen = () => { const S = LS.save.d; S.all = true; for (const t of LS.story.TALES) S.tales[t.id] = 1; for (const k of 'sbf') for (let i = 0; i < LS.levels.length; i++) S.tales[k + i] = 1; for (const f in LS.foes) S.seen[f] = 1; LS.app.keepPace = () => {}; };
@@ -54,11 +58,13 @@ function tools() {
       }
     };
   };
+  /* Nothing in a sheet is wider than its place: it would be cut off, or move sideways under the finger */
+  T.wide = name => [...document.querySelectorAll('.veil:last-child .sheet .body, .veil:last-child .sheet .heads, .veil:last-child .sheet .facts, .veil:last-child .sheet .scroll')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => `${name}: ${e.className.split(' ')[0]} is ${e.scrollWidth - e.clientWidth} px too wide inside`);
   T.sheets = async (page, quick) => {
     const out = [], clear = () => { LS.ui.stack.length = 0; for (const e of document.querySelectorAll('.veil')) { LS.ui.quit(e); e.remove(); } };
     for (const [name, [open, look]] of Object.entries(SHEETS()[page])) {
-      open(); await wait(30); for (const a of document.getAnimations()) try { a.finish(); } catch (e) { /* it never ends */ } await wait(10);
-      for (const [what, sel] of Object.entries(look)) out.push(...T.see(`${name}: ${what}`, '.veil:last-child .sheet ' + sel)); if (name === 'hall' && !quick) out.push(...T.skills()); clear();
+      open(); await wait(30); still(); await wait(10);
+      for (const [what, sel] of Object.entries(look)) out.push(...T.see(`${name}: ${what}`, '.veil:last-child .sheet ' + sel)); out.push(...T.wide(name)); if (name === 'hall' && !quick) out.push(...T.skills()); clear();
     }
     return out;
   };
@@ -100,7 +106,7 @@ function tools() {
 
   /* The ring of choices on every building spot of every map: each choice can be seen and pressed, also once the card beside it is open */
   T.rings = () => {
-    const A = LS.app, b = A.battle, H = A.hud, P = b.plots[0], home = [P.x, P.y], out = new Set(), still = () => { for (const a of document.getAnimations()) try { a.finish(); } catch (e) { /* it never ends */ } }, spots = [];
+    const A = LS.app, b = A.battle, H = A.hud, P = b.plots[0], home = [P.x, P.y], out = new Set(), spots = [];
     for (const [name, map] of T.maps()) for (const [x, y] of map.plots) spots.push([name, x, y]); b.coins = 1e6; H.root.classList.add('still');
     for (const [i, [name, x, y]] of spots.entries()) {
       P.x = x; P.y = y; P.tower = null; if (i % 3 === 2) { b.build(P.i, LS.towerOrder[i % 5]); if (i % 2) { b.upgrade(P.i); b.upgrade(P.i); } P.tower.x = x; P.tower.y = y; } H.open(P); H.ring.el.classList.add('open', 'ready'); still();
@@ -113,18 +119,14 @@ function tools() {
   };
 
   /* The picture stories: on every page all words are in the window, none lies on others or under a button, and there is a way on and a way out */
-  T.tales = async () => {
-    const A = LS.app, out = [], still = () => { for (const a of document.getAnimations()) try { a.finish(); } catch (e) { /* it never ends */ } }, lap = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)), size = r => r.width * r.height;
-    for (const Q of LS.story.TALES) {
-      A.enter('tale', { id: Q.id, then() {} }); const root = A.node; await T.wait(40);
-      for (let n = 0; n < Q.pages.length; n++) {
-        for (let i = 0; i < 20 && root.querySelector('.panel:not(.on)'); i++) root.click(); root.querySelector('.turn .btn').classList.add('ready'); still(); await T.wait(30); still();
-        const say = [...root.querySelectorAll('.cap,.say')].map(e => [e.textContent.slice(0, 34), box(e)]), press = [...root.querySelectorAll('.foot .btn')].map(e => [e.textContent, box(e)]), at = `story "${Q.title}", page ${n + 1}: `;
-        for (const [i, [t, r]] of say.entries()) { if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) out.push(`${at}"${t}" reaches out of the window`); for (const [u, q] of say.slice(i + 1)) if (lap(r, q) > .06 * Math.min(size(r), size(q))) out.push(`${at}"${t}" and "${u}" lie on each other`); for (const [u, q] of press) if (lap(r, q) > 4) out.push(`${at}"${t}" lies under "${u}"`); }
-        out.push(...T.see(at + 'on', '.tale .turn .btn'), ...T.see(at + 'Skip', '.tale .skip .btn')); if (n + 1 < Q.pages.length) { root.click(); await T.wait(430); }
-      }
-    } return out;
+  const lap = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)), whole = () => { const root = LS.app.node; for (let i = 0; i < 20 && root.querySelector('.panel:not(.on)'); i++) root.click(); root.querySelector('.turn .btn').classList.add('ready'); };
+  T.leaf = at => {
+    const root = LS.app.node, out = [], size = r => r.width * r.height, over = r => r.left < -2 || r.top < -2 || r.right > innerWidth + 2 || r.bottom > innerHeight + 2, say = [...root.querySelectorAll('.cap,.say')].map(e => [e.textContent.slice(0, 34), box(e)]), press = [...root.querySelectorAll('.foot .btn')].map(e => [e.textContent, box(e)]);
+    for (const [i, [t, r]] of say.entries()) { if (over(r)) out.push(`${at}"${t}" reaches out of the window`); for (const [u, q] of say.slice(i + 1)) if (lap(r, q) > .06 * Math.min(size(r), size(q))) out.push(`${at}"${t}" and "${u}" lie on each other`); for (const [u, q] of press) if (lap(r, q) > 4) out.push(`${at}"${t}" lies under "${u}"`); }
+    if ([...root.querySelectorAll('.panel')].some(e => over(box(e)))) out.push(at + 'a picture reaches out of the window'); return [...out, ...T.see(at + 'on', '.tale .turn .btn'), ...T.see(at + 'Skip', '.tale .skip .btn')];
   };
+  T.story = async (id, k) => { LS.app.enter('tale', { id, then() {} }); await wait(40); for (let n = 0; n < k; n++) { whole(); LS.app.node.click(); await wait(430); } whole(); };
+  T.tales = async () => { const out = []; for (const Q of LS.story.TALES) for (let n = 0; n < Q.pages.length; n++) { if (n) { LS.app.node.click(); await wait(430); whole(); } else await T.story(Q.id, 0); still(); await wait(30); still(); out.push(...T.leaf(`story "${Q.title}", page ${n + 1}: `)); } return out; };
 
   /* A talk: the longest sentences anybody says fit into their box, and the way out can be pressed whoever speaks */
   T.talk = async () => {
@@ -148,6 +150,18 @@ function tools() {
     return Object.entries(wrong).map(([what, l]) => `the bar about ${l.slice(0, 3).join(', ')}${l.length > 3 ? ` and ${l.length - 3} more` : ''} ${what}`);
   };
 
+  /* For a phone that is turned while something is open: [name, how to open it, what has to be right, how to put it away] */
+  T.TURNS = {
+    title: () => [['title', () => {}, T.title]], ending: () => [['the end', () => {}, T.end]],
+    tale: () => LS.story.TALES.flatMap(Q => Q.pages.map((_, k) => [`story "${Q.title}", page ${k + 1}`, () => T.story(Q.id, k), () => T.leaf('')])),
+    map: () => [['the map', () => {}, () => T.map(LS.app.at)], ...LS.app.at ? [] : sheeted('map')],
+    battle: () => [['the field', () => {}, () => [...T.field(), ...T.bar()]], ...LS.app.battle.plots.map(p => ['the ring on spot ' + (p.i + 1), () => { const H = LS.app.hud; H.open(p); H.ring.el.classList.add('open', 'ready'); H.look(H.ring.opts[p.i % H.ring.opts.length], true); }, ring, () => { const H = LS.app.hud; if (H.ring) { const { el } = H.ring; H.close(); el.remove(); } }]),
+      ['a talk', () => { const A = LS.app; A.hud.quiet(); (A.speech = new LS.Talk(A, LS.story.talk(4, 'boss', 'maren'), () => { A.speech = null; A.view.release(); })).next(); }, () => { const r = box(document.querySelector('.speech .box')); return [...r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight ? ['the box reaches out of the window'] : [], ...T.see('Skip', '.speech > .btn')]; }, () => { const t = LS.app.speech; if (t && !t.gone) t.end(); return wait(700); }], ...sheeted('battle')]
+  };
+  const clear = () => { LS.ui.stack.length = 0; for (const e of document.querySelectorAll('.veil')) { LS.ui.quit(e); e.remove(); } LS.app.paused = false; };
+  const sheeted = page => Object.entries(SHEETS()[page]).map(([name, [open, look]]) => [name, () => { LS.app.paused = page === 'battle'; open(); }, () => Object.entries(look).flatMap(([what, sel]) => T.see(what, '.veil:last-child .sheet ' + sel)), clear]);
+  const ring = () => { const H = LS.app.hud, out = [], over = r => r.left < -2 || r.top < -2 || r.right > innerWidth + 2 || r.bottom > innerHeight + 2; if (!H.ring) return ['it is gone']; for (const q of H.ring.opts) { const r = box(q.el), e = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); if (over(r)) out.push(`"${q.label}" reaches out of the window`); else if (!e || !q.el.contains(e)) out.push(`"${q.label}" is covered`); } if (over(box(H.ring.info))) out.push('the card reaches out of the window'); return out; };
+
   /* Nobody talks over the name of a boss */
   T.boss = async () => {
     const A = LS.app, b = A.battle, H = A.hud, L = b.level.waves, g = L.flat().find(q => LS.foes[q.type].boss); b.wave = L.length; b.timer = null; b.spawn(g.type, g.road, 0, 0); let over = 0, name = 0, said = 0;
@@ -168,14 +182,31 @@ async function sweep(b, part, of) {
   console.log(`${mine.length} sizes: ${faults.size ? faults.size + ' faults' : 'all fine'}`); for (const [what, l] of faults) console.log(`    ${what}: in ${l.length} sizes, ${l.slice(0, 4).join(', ')}`); await cx.close(); await b.close(); process.exit(faults.size ? 1 : 0);
 }
 
+/* One phone, turned while something is open: from upright to its side, and back */
+async function turn(b, pairs) {
+  let n = 0, bad = 0;
+  for (const pair of pairs.length ? pairs : ['390,664-750,340', '390,844-844,390', '360,560-640,280', '440,830-956,380']) {
+    const [up, side] = pair.split('-').map(q => q.split(',').map(Number)), cx = await b.newContext({ viewport: { width: up[0], height: up[1] }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 }), p = await cx.newPage(), errs = []; p.setDefaultTimeout(60000); p.on('pageerror', e => errs.push('error: ' + (e.stack || e.message).slice(0, 300)));
+    await p.goto(p.home); await p.waitForFunction(() => window.LS && LS.app && LS.app.node && !LS.app.busy); await p.evaluate(tools); await p.evaluate(() => TOOLS.seen()); const size = async ([width, height]) => { await p.setViewportSize({ width, height }); await p.waitForTimeout(120); };
+    for (const [page, arg] of [['title'], ['ending'], ['tale'], ['map', 0], ['map', 11], ['battle', 4]]) {
+      await p.evaluate(async ([page, arg]) => { if (page === 'map') LS.app.at = arg; if (page !== 'tale') { LS.app.go(page, arg); await TOOLS.free(); } if (page === 'battle') { LS.app.hud.lesson = -1; LS.app.hud.say(null); } window.TURN = TOOLS.TURNS[page](); }, [page, arg]);
+      for (const [i, name] of (await p.evaluate(() => TURN.map(q => q[0]))).entries()) for (const [from, to] of [[up, side], [side, up]]) {
+        n++; await size(from); await p.evaluate(async i => { await TURN[i][1](); await TOOLS.wait(60); }, i); await size(to); const out = await p.evaluate(async i => { TOOLS.still(); await TOOLS.wait(30); const out = TURN[i][2](); if (TURN[i][3]) await TURN[i][3](); return out; }, i); out.push(...errs.splice(0)); if (out.length) { bad++; console.log(`${name}, ${from.join('x')} turned to ${to.join('x')}: ${out.slice(0, 4).join('; ')}`); }
+      }
+    }
+    await cx.close();
+  }
+  console.log(`${n} turns of the phone: ${bad ? bad + ' with faults' : 'all fine'}`); await b.close(); process.exit(bad ? 1 : 0);
+}
+
 (async () => {
-  const b = await launch(); let bad = 0; if (process.argv[2] === 'sweep') return sweep(b, ...(process.argv[3] || '1/1').split('/').map(Number));
+  const b = await launch(); let bad = 0; if (process.argv[2] === 'sweep') return sweep(b, ...(process.argv[3] || '1/1').split('/').map(Number)); if (process.argv[2] === 'turn') return turn(b, process.argv.slice(3));
   for (const size of process.argv.length > 2 ? process.argv.slice(2) : USUAL) {
     const [w, h, t] = size.split(','), cx = await b.newContext({ viewport: { width: +w, height: +h }, hasTouch: !!t, isMobile: !!t, deviceScaleFactor: 1 }), p = await cx.newPage(), out = []; p.setDefaultTimeout(60000); p.on('pageerror', e => out.push('error: ' + (e.stack || e.message).slice(0, 300)));
     const ev = (f, a) => p.evaluate(f, a), add = async f => { out.push(...await f); };
     await p.goto(p.home); await p.waitForFunction(() => window.LS && LS.app && LS.app.node && !LS.app.busy); await ev(tools); await ev(() => { TOOLS.seen(); });
-    await add(ev(async () => { LS.app.go('title'); await TOOLS.free(); return [...TOOLS.see('title: Play', '.page.title .sign .btn'), ...[1, 2, 3].flatMap(i => TOOLS.see('title: button ' + i, `.page.title .shelf > .token:nth-child(${i})`))]; }));
-    await add(ev(async () => { LS.app.go('ending'); await TOOLS.free(); const v = document.querySelector('.ending .verse').getBoundingClientRect(), k = document.querySelector('.ending .row').getBoundingClientRect(), t = (LS.app.rot ? v.right > innerWidth + 1 || k.right > v.left + 1 : v.top < -1 || k.top < v.bottom - 1); return [...t ? ['the end: the words do not fit'] : [], ...TOOLS.see('the end: Back', '.ending .row .btn:first-child'), ...TOOLS.see('the end: Go and look', '.ending .row .btn:last-child')]; }));
+    await add(ev(async () => { LS.app.go('title'); await TOOLS.free(); return TOOLS.title(); }));
+    await add(ev(async () => { LS.app.go('ending'); await TOOLS.free(); return TOOLS.end(); }));
     await add(ev(() => TOOLS.tales()));
     for (const at of [0, 11]) { await ev(async at => { LS.app.at = at; LS.app.go('map'); await TOOLS.free(); }, at); await add(ev(at => TOOLS.map(at), at)); }
 
