@@ -4,10 +4,12 @@
   const { clamp } = LS.util, ui = LS.ui, h = ui.h, S = LS.save, audio = LS.audio, P = LS.pages, $ = id => document.getElementById(id);
   const wait = ms => new Promise(r => setTimeout(r, ms)), frame = () => new Promise(r => { let done = false; const go = () => { if (!done) { done = true; r(); } }; requestAnimationFrame(go); setTimeout(go, 120); });
   /* What a piece of news sounds like. The rest is decided in hear(). */
-  const SOUND = { zap: 'zap', strike: 'thunder', leak: 'leak', build: 'build', upgrade: 'up', sell: 'sell', wave: 'wave', level: 'level', heroback: 'back', rewind: 'back', roar: 'roar', tune: 'tune', clock: 'clock', horn: 'horn', freeze: 'ice', steam: 'steam', stomp: 'stomp', dig: 'dig', bash: 'thump', nova: 'boom', phase: 'roar', cone: 'slug', sweep: 'swish', spin: 'swish', own: 'own', pounce: 'thump', blaze: 'blaze', crack: 'rumble', sprout: 'grow', roots: 'grow', slash: 'slash', cut: 'slash', drum: 'drum', screech: 'screech', shriek: 'shriek', rumble: 'rumble', chop: 'chop', heal: 'heal', mend: 'heal', flag: 'flag' };
-  const SHOT = { big: 'rocket', keg: 'lob' }, HIT = { steel: 'steel', axe: 'steel', knife: 'steel', shield: 'clang', claw: 'claw', rat: 'claw', acid: 'fizz', frost: 'ice' }, BLAST = { rocket: 'pop', egg: 'pop', shard: 'pop', slug: 'pop', barrel: 'crack', debris: 'crack' };
+  const SOUND = { zap: 'zap', strike: 'thunder', leak: 'leak', build: 'build', upgrade: 'up', sell: 'sell', wave: 'wave', level: 'level', heroback: 'back', rewind: 'back', roar: 'roar', tune: 'tune', clock: 'clock', horn: 'horn', freeze: 'ice', steam: 'steam', stomp: 'stomp', dig: 'dig', bash: 'thump', nova: 'boom', phase: 'roar', cone: 'slug', sweep: 'swish', spin: 'swish', own: 'own', pounce: 'thump', blaze: 'blaze', crack: 'rumble', sprout: 'grow', roots: 'grow', slash: 'slash', cut: 'slash', drum: 'drum', screech: 'screech', shriek: 'shriek', rumble: 'rumble', chop: 'chop', heal: 'heal', mend: 'heal', flag: 'flag', break: 'crack', snap: 'snap', pile: 'bones', feast: 'munch', grave: 'dark', spores: 'spores', stone: 'stone', unstone: 'crack', tide: 'tide', gust: 'gust', soar: 'roar', steal: 'sell', tear: 'tear' };
+  const SHOT = { big: 'rocket', keg: 'lob' }, HIT = { steel: 'steel', axe: 'steel', bone: 'claw', knife: 'steel', shield: 'clang', claw: 'claw', rat: 'claw', acid: 'fizz', frost: 'ice' }, BLAST = { ghost: 'pop', ember: 'pop', rocket: 'pop', egg: 'pop', shard: 'pop', slug: 'pop', barrel: 'crack', debris: 'crack' };
   /* How deep a voice an enemy has */
-  const VOICE = { goblin: 1.35, nipper: 1.8, bat: 2, imp: 2.2, wolf: 1.2, barrel: 1, kobold: 1.5, orc: .75, ironorc: .65, thrower: .8, shaman: 1.1, cultist: .95, wraith: 1.6, berserk: .7, boar: .8, magma: .6, wyvern: 1.4, balloon: 1.2 }, NIGHT = ['moor', 'swamp', 'snow', 'ashen'];
+  const VOICE = { goblin: 1.35, nipper: 1.8, bat: 2, imp: 2.2, wolf: 1.2, barrel: 1, kobold: 1.5, orc: .75, ironorc: .65, thrower: .8, shaman: 1.1, cultist: .95, wraith: 1.6, berserk: .7, boar: .8, magma: .6, wyvern: 1.4, balloon: 1.2, doorgob: 1.3, kite: 1.6, mimic: .8, ghoul: .9, necro: .7, spider: 1.5, spiderling: 2.2, sporeling: 1.7, moth: 2, gargoyle: .6, drake: .8 }, NIGHT = ['moor', 'swamp', 'snow', 'ashen'];
+  /* Some do not cry out at the end. They clatter or splash. */
+  const ENDS = { skeleton: 'bones', bonearcher: 'bones', slime: 'splat', slimelet: 'fizz', gargoyle: 'stone' }, HUSH = { ice: 'ice', web: 'web', fire: 'pop', wind: 'swoosh', quake: 'rumble' };
 
   class App {
     constructor() { this.stage = $('stage'); this.canvas = $('board'); ui.root = $('ui'); this.gate = $('gate'); this.view = new LS.View(this.canvas); this.name = null; this.node = null; this.speed = clamp(S.d.speed, 1, 3); this.quality = 1; this.paces = {}; this.at = S.next(); this.full = false; this.titleScene = new LS.scenes.Title(this.view); this.kingdom = new LS.scenes.Kingdom(this.view); this.last = performance.now(); }
@@ -57,13 +59,13 @@
       switch (e.t) {
         case 'sfx': audio.sfx(SHOT[e.k] || e.k, (e.d || 0) / this.speed); break;
         case 'hit': if (HIT[e.kind]) audio.sfx(HIT[e.kind]); break;
-        case 'die': if (e.foe.big) audio.sfx('big'); else audio.sfx('die', 0, VOICE[e.foe.type]); if (e.gold) audio.sfx('coin', .06); break;
+        case 'die': if (e.foe.big) audio.sfx('big'); else if (ENDS[e.foe.type] && !(e.foe.hen > 0)) audio.sfx(ENDS[e.foe.type]); else audio.sfx('die', 0, VOICE[e.foe.type]); if (e.gold) audio.sfx('coin', .06); break;
         case 'boom': audio.sfx(BLAST[e.kind] || 'boom'); break;
         case 'fall': audio.sfx(e.unit.hero ? 'down' : 'fall'); break;
         case 'poof': audio.sfx(e.hen ? 'hen' : e.dark ? 'dark' : 'poof'); break;
         case 'aura': audio.sfx(e.kind); break;
         case 'splat': audio.sfx(e.kind === 'ale' ? 'pour' : 'splat'); break;
-        case 'hush': audio.sfx(e.by === 'ice' ? 'ice' : 'screech'); break;
+        case 'hush': audio.sfx(HUSH[e.by] || 'screech'); break;
         case 'cast': if (e.unit.id0 === 'vesna') audio.sfx('falcon'); break;
         case 'call': audio.sfx(e.fire ? 'swoosh' : 'muster'); break;
         case 'boss': audio.sfx('boss'); audio.play('boss'); break;

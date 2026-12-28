@@ -29,7 +29,7 @@
       const power = (icon, label, key, fn, cls) => { const t = h('button.power.' + cls, { type: 'button', 'aria-label': label, title: label + (ui.touch ? '' : ' (' + key + ')'), onclick: fn }, ui.icon(icon, 3.6), h('i.cd'), h('em'), !ui.touch && h('kbd', key)); t.sec = t.querySelector('em'); return t; };
       this.ability = power(b.hero.id0, D.ability.name, 'Q', () => this.cast(), 'ability'); this.meteors = power('meteors', 'Fire Rain: burning rocks on any spot', '1', () => this.aimMode('meteors'), 'fire'); this.militia = power('militia', 'Militia: two helpers on the road for 20 s', '2', () => this.aimMode('militia'), 'men');
       this.bossBar = h('div.boss', { hidden: true }); this.hint = h('div.hint', { role: 'status', hidden: true }); this.banner = h('div.banner', { 'aria-live': 'polite' }); this.card = h('div.newfoe'); this.spots = h('div.spots'); this.marks = h('div.calls'); this.tip = h('div.tip', { hidden: true }); this.bar = h('div.bar', { hidden: true });
-      b.plots.forEach(p => { const s = h('button.spot', { type: 'button', onclick: e => { if (e.detail === 0) this.open(p, true); } }); s.p = p; this.spots.append(s); });
+      b.plots.forEach(p => { const s = h('button.spot', { type: 'button', onclick: e => { if (e.detail === 0 && !this.b.tear(p.i)) this.open(p, true); } }); s.p = p; this.spots.append(s); });
       this.corner = { tl: h('div.tl', h('div.plaque', this.lives, this.coins, this.wave)), tr: h('div.tr', this.fit, this.speed, ui.token('pause', 'Pause', () => app.pause(true), { size: 2 })), bl: h('div.bl', this.heroB, h('div.powers', this.ability, this.meteors, this.militia)) };
       this.root = h('div.page.hud', this.spots, this.marks, this.corner.tl, this.corner.tr, this.bossBar, h('div.tc', this.banner, this.hint), this.corner.bl, this.bar, this.card, this.tip);
       this.signals(); this.bind(); this.nameSpots(); this.lesson = b.n === 0 && !S.won(0) ? 0 : -1; this.lessonT = 0; this.tick(0);
@@ -163,7 +163,7 @@
       switch (e.t) {
         case 'wave': this.signals(); this.was.open = null; this.shout(e.last ? 'Final wave!' : 'Wave ' + e.n, e.bonus ? '+' + e.bonus + ' coins for calling early' : '', e.last ? 'big' : ''); break;
         case 'new': if (!S.d.seen[e.type] && !LS.foes[e.type].boss) this.queue.push(e.type); break;
-        case 'boss': case 'phase': { const f = e.foe; this.boss = f; this.was.bosshp = this.was.bossname = null; S.d.seen[f.type] = true; S.write(); this.bossBar.hidden = false; this.bossBar.replaceChildren(h('span.shot', ui.foePic(f.type, 3.6)), h('div', h('b', f.D.name), h('i.hpbar', h('i')))); requestAnimationFrame(() => this.bossBar.classList.add('show')); this.shout(f.D.name, e.t === 'phase' ? 'He is not finished yet!' : f.D.note, 'big'); break; }
+        case 'boss': case 'phase': { const f = e.foe; this.boss = f; this.was.bosshp = this.was.bossname = null; S.d.seen[f.type] = true; S.write(); this.bossBar.hidden = false; this.bossBar.replaceChildren(h('span.shot', ui.foePic(f.type, 3.6)), h('div', h('b', f.D.name), h('i.hpbar', h('i')))); requestAnimationFrame(() => this.bossBar.classList.add('show')); this.shout(f.D.name, e.t === 'phase' ? (f.D.last ? f.D.note : 'He is not finished yet!') : f.D.note, 'big'); break; }
         case 'leak': this.lives.classList.remove('hurt'); void this.lives.offsetWidth; this.lives.classList.add('hurt'); break;
         case 'build': case 'upgrade': case 'sell': this.nameSpots(); if (this.ring && this.ring.p === (e.tower && b.plots[e.tower.i])) this.close(); break;
       }
@@ -202,8 +202,8 @@
     }
     tap(x, y, touch) {
       const q = this.pick(x, y, touch), b = this.b; this.peek(null);
-      if (this.heroSel) { if (q && q.unit && q.unit.hero) { this.heroSel = false; this.sel = null; this.say(null); return; } if (q && q.plot) { this.say(null); this.open(q.plot); return; } if (b.moveHero(x, y)) sfx('tap'); this.heroSel = false; this.sel = null; this.say(null); return; }
-      if (q && q.plot) { if (this.sel && this.sel.plot === q.plot) this.close(); else this.open(q.plot); return; } if (q && q.unit && q.unit.hero) { this.pickHero(); return; }
+      if (this.heroSel) { if (q && q.unit && q.unit.hero) { this.heroSel = false; this.sel = null; this.say(null); return; } if (q && q.plot) { this.say(null); if (!b.tear(q.plot.i)) this.open(q.plot); return; } if (b.moveHero(x, y)) sfx('tap'); this.heroSel = false; this.sel = null; this.say(null); return; }
+      if (q && q.plot) { if (b.tear(q.plot.i)) return; if (this.sel && this.sel.plot === q.plot) this.close(); else this.open(q.plot); return; } // a tower that is shut wants help first if (q && q.unit && q.unit.hero) { this.pickHero(); return; }
       if (q) { const same = this.sel && (this.sel.foe || this.sel.unit) === (q.foe || q.unit); this.close(); if (!same) { this.sel = q; sfx('tap'); } return; }
       if (this.ring || this.sel) { this.close(); sfx('page'); return; } const pet = this.v.poke(x, y); if (pet) sfx(pet);
     }

@@ -37,7 +37,7 @@
   B.pay = function (n) { if (!(this.coins >= n)) return false; this.coins -= n; this.stats.spent += n; return true; };
   B.build = function (i, type) {
     const p = this.plots[i]; if (!p || p.tower || this.state !== 'play') return false; const c = this.price(type); if (!this.pay(c)) return false;
-    const t = p.tower = { i, x: p.x, y: p.y, type, lv: 1, m: 0, kn: [0, 0], cd: .9, spent: c, dealt: 0, stop: 0, hasteT: 0, hasteK: 0, light: 0, n: 0, act: [-1, -1, -1], kick: 0, face: 1, tilt: .5, units: [], ramp: 0, charge: 0, clk: [4, 7], away: 0, beam: null, born: this.time, fresh: true };
+    const t = p.tower = { i, x: p.x, y: p.y, type, lv: 1, m: 0, kn: [0, 0], cd: .9, spent: c, dealt: 0, stop: 0, stopT: 0, stopBy: null, dust: 0, dustK: 0, hasteT: 0, hasteK: 0, light: 0, n: 0, act: [-1, -1, -1], kick: 0, face: 1, tilt: .5, units: [], ramp: 0, charge: 0, clk: [4, 7], away: 0, beam: null, born: this.time, fresh: true };
     this.stats.built++; this.refit(t); if (type === 'sword') { const q = this.closest(t.x, t.y); t.flag = [q.x, q.y]; this.muster(t); } this.emit('build', { tower: t }); return true;
   };
   B.refit = function (t) { t.s = LS.towerStats(t.type, t.lv, t.m, t.kn, this.perks); t.r = t.s.range; t.name = t.m ? LS.towers[t.type].mastery[t.m - 1].name : LS.towers[t.type].name; this.starlight(); };
@@ -53,6 +53,9 @@
     else { if (k !== 1 && k !== 2) return false; c = this.price(t.type, 'mastery', k); if (!this.pay(c)) return false; t.m = k; t.beam = null; how = 'mastery'; }
     t.spent += c; if (how !== 'skill') { t.born = this.time; t.fresh = false; t.act.fill(-1); t.cd = Math.max(t.cd, .5); } this.refit(t); if (t.type === 'sword') this.muster(t); this.emit('upgrade', { tower: t, how }); return true;
   };
+  /* A tower that has been shut opens sooner if somebody helps: a web tears, ice cracks, fire is beaten out */
+  B.tear = function (i) { const t = this.plots[i] && this.plots[i].tower; if (!t || !(t.stop > 0) || this.state !== 'play') return false; t.stop = Math.max(0, t.stop - .9); this.emit('tear', { tower: t, by: t.stopBy, free: t.stop <= 0 }); return true; };
+  B.shut = function (t, sec, by) { if (this.plots[t.i].tower !== t || t.stop > sec) return; t.stop = t.stopT = sec; t.stopBy = by; this.emit('hush', { tower: t, by }); };
   B.refund = function (t) { return Math.round(t.spent * (this.wave === 0 ? 1 : .7)); };
   B.sell = function (i) { const p = this.plots[i], t = p && p.tower; if (!t || this.state !== 'play') return false; const n = this.refund(t); this.coins += n; for (const u of t.units) { this.release(u); if (!u.dead) this.emit('poof', { x: u.x, y: u.y }); u.dead = u.gone = true; } p.tower = null; this.starlight(); this.emit('sell', { x: t.x, y: t.y, n }); return true; };
 
@@ -78,9 +81,9 @@
 
   B.towerStep = function (t, dt) {
     for (let i = 0; i < 3; i++) if (t.act[i] >= 0) { t.act[i] += dt / ACT; if (t.act[i] >= 1) t.act[i] = -1; }
-    if (t.kick > 0) t.kick = Math.max(0, t.kick - dt * 3); if (t.away > 0) t.away -= dt; if (t.stop > 0) { t.stop -= dt; t.beam = null; return; } if (t.hasteT > 0) t.hasteT -= dt;
+    if (t.kick > 0) t.kick = Math.max(0, t.kick - dt * 3); if (t.away > 0) t.away -= dt; if (t.dust > 0) t.dust -= dt; if (t.stop > 0) { t.stop -= dt; t.beam = null; return; } if (t.hasteT > 0) t.hasteT -= dt;
     if (t.type === 'sword') return; const h = this.hero, far = h && h.id0 === 'vesna' && !h.dead && gdist(h.x, h.y, t.x, t.y) < 180; t.r = t.s.range * (far ? 1 + h.sk.habit.far : 1);
-    const sp = (t.hasteT > 0 ? 1 + t.hasteK : 1) * (1 + t.light); if (t.cd > 0) t.cd -= dt * sp; if (this.time - t.born < .55 || (this.clock > 0 && !this.foes.length)) return; FIRE[t.s.id || t.type](this, t, dt, sp);
+    const sp = (t.hasteT > 0 ? 1 + t.hasteK : 1) * (1 + t.light) * (t.dust > 0 ? 1 - t.dustK : 1); if (t.cd > 0) t.cd -= dt * sp; if (this.time - t.born < .55 || (this.clock > 0 && !this.foes.length)) return; FIRE[t.s.id || t.type](this, t, dt, sp);
   };
   const swing = (t, i, f) => { t.act[i] = 0; t.face = f.x >= t.x ? 1 : -1; t.tilt = clamp(.16 + Math.hypot(f.x - t.x, f.y - t.y) / 330, .24, .78); };
   const crit = (b, s) => s.crit && b.rand() < s.crit;
@@ -154,8 +157,11 @@
   };
   B.land = function (s) {
     const by = { tower: s.tower, hero: s.hero, kind: s.kind };
-    if (s.kind === 'axe') { if (s.unit) this.wound(s.unit, s.dmg, null); this.emit('hit', { x: s.tx, y: s.ty - 16, kind: 'axe' }); return; }
-    if (s.kind === 'egg') { for (const u of this.units) if (!u.dead && !u.fly && gdist(u.x, u.y, s.tx, s.ty) < s.r) this.wound(u, s.dmg, null); this.emit('boom', { x: s.tx, y: s.ty, z: 0, r: s.r, kind: 'egg' }); return; }
+    if (s.evil) { // thrown by the enemy: at a tower, at a place, or at somebody
+      if (s.onto) { this.shut(s.onto, s.stop, s.by); return; }
+      if (!s.r) { if (s.unit) this.wound(s.unit, s.dmg, null); this.emit('hit', { x: s.tx, y: s.ty - 16, kind: s.kind }); return; }
+      for (const u of this.units) if (!u.dead && !u.fly && gdist(u.x, u.y, s.tx, s.ty) < s.r) this.wound(u, s.dmg, null); if (s.fire) this.zone({ kind: s.fire.kind || 'blaze', evil: 1, x: s.tx, y: s.ty, r: s.r * .9, T: s.fire.T, dps: s.fire.dps }); this.emit('boom', { x: s.tx, y: s.ty, z: 0, r: s.r, kind: s.kind }); return;
+    }
     if (s.puddle) { this.zone({ kind: 'slime', x: s.tx, y: s.ty, ...s.puddle, tower: s.tower }); this.emit('splat', { x: s.tx, y: s.ty, kind: 'slime' }); return; }
     if (s.acid) { const c = this.near(s.tx, s.ty, s.splash), f = s.foe; if (f && !f.dead && !c.includes(f)) c.push(f); for (const g of c) this.corrode(g, s.acid); this.emit('hit', { x: s.tx, y: s.ty - s.tz, kind: 'acid', r: s.splash }); return; }
     if (s.splash) {

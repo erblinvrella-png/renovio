@@ -38,6 +38,7 @@
       at(c, 17, -99, .1, g => { fill(g, 'M-8 -2 C-8 -10 8 -10 8 -2 C9 3 6 4 5 7 L-5 7 C-6 4 -9 3 -8 -2 Z', INK); dot(g, -3.4, -1, 2.2, top); dot(g, 3.4, -1, 2.2, top); line(g, 'M-1.8 4 L-1.8 7 M1.8 4 L1.8 7', top, 1.2); });
       for (const d of [`M4 -134 L4 -72`, `M-66 ${-74 + f} L-34 -108 L4 -132 L38 -106 L70 ${-74 + f}`]) { line(c, d, INK, 5.6); line(c, d, '#c08a4a', 2.6); }
       c.restore();
+      if (p.anim === 'hurt') { c.restore(); return; } // he has let go, and only the kite comes down
       // the pilot
       const g0 = GOB, lg = (x, q, col) => { rod(c, x, -14, x - 4 + q, -3, col, 6.4, { ow: 3.6 }); piece(c, `M${x - 8 + q} -5 C${x - 4 + q} -7 ${x + 3 + q} -5 ${x + 4 + q} -1 C${x + 4 + q} 3 ${x - 7 + q} 3 ${x - 8 + q} -5 Z`, col, { ow: 3, dx: 1.4, dy: 1 }); };
       line(c, 'M4 -98 L-14 -74 M4 -98 L26 -74', INK, 3.6); line(c, 'M4 -98 L-14 -74 M4 -98 L26 -74', '#e9d3a2', 1.6); rod(c, -19, -74, 31, -74, WOOD, 4);
