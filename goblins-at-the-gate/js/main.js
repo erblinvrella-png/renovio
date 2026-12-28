@@ -17,10 +17,13 @@
     async start() {
       const skin = ui.skins(), css = document.documentElement.style; css.setProperty('--wood', skin.wood); css.setProperty('--parch', skin.paper); css.setProperty('--hand', skin.hand); css.setProperty('--point', skin.point);
       this.resize(); addEventListener('resize', () => this.resize()); addEventListener('keydown', e => this.key(e)); addEventListener('pagehide', () => this.settle()); document.addEventListener('fullscreenchange', () => { this.full = !!document.fullscreenElement; });
+      // the Tab key must not pull the page after something that is still outside, and whatever is fading away no longer listens
+      addEventListener('scroll', () => { for (const e of [document.documentElement, document.body, this.stage, ui.root]) if (e.scrollTop || e.scrollLeft) e.scrollTop = e.scrollLeft = 0; }, true);
+      ui.root.addEventListener('click', e => { if (e.target.closest('.out')) { e.stopPropagation(); e.preventDefault(); } }, true);
       document.addEventListener('visibilitychange', () => { if (document.hidden) { if (this.name === 'battle' && !this.paused && this.battle.state === 'play' && !this.busy) this.pause(true); audio.pause(true); } else { audio.pause(false); this.last = performance.now(); } });
       // the name of the game is painted with this lettering, so it has to be here first
       if (document.fonts && document.fonts.load) await Promise.race([Promise.all(['700 20px Skranji', '500 16px "Alegreya Sans"', '800 16px "Alegreya Sans"'].map(f => document.fonts.load(f))), wait(2500)]).catch(() => {});
-      this.enter('title'); requestAnimationFrame(t => this.frame(t)); await frame(); await frame(); this.gate.classList.remove('shut'); setTimeout(() => $('turn').classList.remove('show'), 3400);
+      this.view.rush = true; this.enter('title'); requestAnimationFrame(t => this.frame(t)); await frame(); await frame(); await this.drawn(900); this.view.rush = false; this.gate.classList.remove('shut'); setTimeout(() => $('turn').classList.remove('show'), 3400);
     }
 
     /* A phone held upright gets the whole stage turned on its side */
@@ -32,10 +35,15 @@
 
     /* ---- Pages. The gate falls shut, the page changes behind it, the gate opens. ---- */
     async go(name, arg, then) {
-      if (this.busy) return; this.busy = true; const battle = name === 'battle'; const F = battle && arg === 'deep' && LS.dungeon.floor(S.d.deep.run); const T = name === 'tale' && LS.story.tale(arg.id); $('act').replaceChildren(...T ? [h('small', T.after === null ? 'Once upon a time' : 'Meanwhile'), h('b', T.title)] : battle ? [h('small', F ? 'Floor ' + F.n : arg === LS.levels.length - 1 ? 'The last battle' : 'Level ' + (arg + 1)), h('b', F ? F.name : LS.maps[arg].name)] : []);
-      audio.sfx('gate'); this.gate.classList.add('shut'); await wait(this.view.calm ? 200 : 560);
-      try { ui.closeAll(); this.enter(name, arg); if (then) then(); this.view.rush = battle; await frame(); await frame(); if (battle) await wait(this.view.calm ? 300 : 700); } finally { this.view.rush = false; audio.sfx('gate'); this.gate.classList.remove('shut'); this.last = performance.now(); this.busy = false; }
+      if (this.busy) return; if (arg === 'deep' && !S.d.deep.run) { name = 'map'; arg = then = null; } this.busy = true; const battle = name === 'battle';
+      try {
+        const F = battle && arg === 'deep' && LS.dungeon.floor(S.d.deep.run), T = name === 'tale' && LS.story.tale(arg.id); $('act').replaceChildren(...T ? [h('small', T.after === null ? 'Once upon a time' : 'Meanwhile'), h('b', T.title)] : battle ? [h('small', F ? 'Floor ' + F.n : arg === LS.levels.length - 1 ? 'The last battle' : 'Level ' + (arg + 1)), h('b', F ? F.name : LS.maps[arg].name)] : []);
+        audio.sfx('gate'); this.gate.classList.add('shut'); await wait(this.view.calm ? 200 : 560); ui.closeAll();
+        try { this.enter(name, arg); if (then) then(); } catch (e) { console.error(e); ui.closeAll(); this.enter('title'); } // better the title page than a gate that never opens again
+        this.view.rush = true; await frame(); await frame(); if (battle) await wait(this.view.calm ? 300 : 700); else await this.drawn(700); } finally { this.view.rush = false; audio.sfx('gate'); this.gate.classList.remove('shut'); this.last = performance.now(); this.busy = false; }
     }
+    /* Until everybody on the page has a picture for every step, or the time is up */
+    async drawn(ms) { const end = performance.now() + ms; while (this.view.warm.length > this.view.later && performance.now() < end) await frame(); }
     /* The picture story that belongs after a level (null: before the first one), if it has not been told yet; then whatever comes next */
     story(l, then) { const T = LS.story.after(l); if (T && !S.d.tales[T.id]) this.go('tale', { id: T.id, then }); else then(); }
     /* What the hero has learned so far is kept, however the battle ends: won, lost, left or closed. Lives lost on a floor of the dungeon stay lost. */
@@ -47,11 +55,13 @@
       const p = this.pace = this.paces[name] || (this.paces[name] = { q: 1, sum: 0, n: 0, first: 0, done: false }); if (!p.done) p.q = Math.min(1, p.q + .15); if (this.quality !== p.q) { this.quality = p.q; this.resize(); }
       if (ui.touch && name === 'battle') { this.kingdom.free(); this.below.free(); } // phones are short of memory, and painting the maps again takes a blink behind the closed gate
       if (name === 'battle') { const id = S.hasHero(S.d.hero) ? S.d.hero : 'maren', H = S.hero(id), run = arg === 'deep' ? S.d.deep.run : null, D = LS.dungeon, F = run && D.floor(run), b = this.battle = new LS.Battle({ ...(run ? { def: F, diff: 1, lives: run.lives, boon: D.boons(run.relics), might: D.might(run.floor) } : { level: arg, diff: S.d.diff }), hero: id, xp: H.xp, up: H.up, perks: S.d.perks, seed: (Date.now() & 0xffff) + 1 }); b.from = H; b.run = run; b.floor = F; this.leaks = {}; if (!run) this.at = arg; this.view.load(b); this.hud = new LS.Hud(this); this.node = this.hud.root; }
-      else { if (name === 'tale') this.telling = arg.id; this.view.cam = { x: 640, y: 360, z: 1 }; this.view.cache.clear(); this.view.warm = []; this.view.fit(); this.node = P[name](this, arg); if (name === 'map') this.kingdom.d = this.below.d = undefined; }
+      else { if (name === 'tale') this.telling = arg.id; this.view.cam = { x: 640, y: 360, z: 1 }; this.view.cache.clear(); this.view.warm = []; this.view.later = 0; this.view.fit(); this.node = P[name](this, arg); if (name === 'map') this.kingdom.d = this.below.d = undefined; }
       ui.root.prepend(this.node); if (this.node.seat) this.node.seat(); this.tune(); if (name === 'battle') this.plan('start', .5);
     }
     /* A sheet changed something the page behind it shows */
     refresh() { if (this.name !== 'map' && this.name !== 'title') return; const n = P[this.name](this); this.node.replaceWith(n); this.node = n; if (n.seat) n.seat(); }
+    /* The same game in another tab has won something */
+    news() { if (this.name === 'map' || this.name === 'title') { ui.closeAll(); this.refresh(); } }
     tune() { const b = this.battle; if (this.name === 'tale') { audio.play(LS.story.tale(this.telling).tune); return; } if (!b) { audio.play(this.name === 'ending' ? 'day' : 'title'); return; } if (b.state !== 'play') return; audio.play(b.foes.some(f => f.boss && !f.dead) ? 'boss' : NIGHT.includes(b.map.biome) ? 'dusk' : 'day'); }
     setSpeed(n) { this.speed = S.d.speed = n; S.write(); if (this.hud) this.hud.speed.firstChild.textContent = n + '\u00d7'; }
     pause(on) { if (this.name !== 'battle' || this.busy || this.speech) return; if (on) { if (this.paused || this.battle.state !== 'play' || ui.stack.length) return; this.hud.cancel(); this.paused = true; this.still = false; P.pause(this); } else { this.paused = false; this.last = performance.now(); } }
@@ -106,10 +116,10 @@
       if ((e.key === ' ' || e.key === 'Enter') && t && t.closest && t.closest('button')) return; if (this.name === 'battle' && this.battle.state === 'play') { if (this.hud.key(e)) e.preventDefault(); } else if (e.key === 'Escape' && this.name === 'map') this.go('title');
     }
 
-    /* Every page is drawn as sharp as this device can keep up with. If coarser drawing makes nothing faster, the drawing was not
+    /* Every page is drawn as sharp as this device can keep up with; the time that went into new pictures does not count. If coarser drawing makes nothing faster, the drawing was not
        what held it up (a phone saving power shows 30 pictures a second whatever we do), so it goes back to sharp and stays there. */
     keepPace(real) {
-      const p = this.pace; if (real > .2 || this.busy || p.done) return; p.sum += real; p.n++; if (p.sum < 1.6) return; const mean = p.sum / p.n; p.sum = p.n = 0;
+      const p = this.pace, made = this.view.made / 1000; this.view.made = 0; if (real > .2 || this.busy || p.done) return; p.sum += Math.max(0, real - made); p.n++; if (p.sum < 1.6) return; const mean = p.sum / p.n; p.sum = p.n = 0;
       if (mean < .026) { p.first = 0; return; } if (!p.first) { p.first = mean; p.from = p.q; }
       if (p.q > .56) p.q -= .15; else if (mean > p.first * .88) { p.q = p.from; p.done = true; } else return; this.quality = p.q; this.resize();
     }
@@ -117,10 +127,10 @@
     /* ---- Every frame ---- */
     frame(now) {
       requestAnimationFrame(t => this.frame(t)); const real = (now - this.last) / 1000, dt = clamp(real, 0, .05); this.last = now; if (document.hidden) return; for (const q of ui.live) q.tick(dt);
-      this.keepPace(real); // before the drawing: a new size wipes the canvas
+      this.keepPace(real); this.view.wake(now); // before the drawing: a new size wipes the canvas
       if (this.name === 'battle') {
         if (this.paused) { if (!this.still) { this.view.draw(0, this.hud.view()); this.still = true; } return; }
-        const b = this.battle, v = this.view; if (this.speech) { v.direct(dt); this.speech.tick(dt); v.draw(dt, this.speech ? {} : this.hud.view()); return; } if (this.due && !this.busy && !ui.stack.length) this.cue(dt); let d = dt * this.speed; if (v.pause > 0) { v.pause -= dt; d *= .05; } else if (v.linger > 0) { v.linger -= dt; d *= .38; } b.update(d); for (let i = 0; i < b.events.length; i++) this.hear(b.events[i]); b.events.length = 0; v.drift(dt); this.hud.tick(dt); v.draw(d, this.hud.view());
+        const b = this.battle, v = this.view; if (this.speech) { v.direct(dt); this.speech.tick(dt); v.draw(dt, this.speech ? {} : this.hud.view()); return; } if (this.due && !this.busy && !ui.stack.length) this.cue(dt); let d = dt * this.speed; if (v.pause > 0) { v.pause -= dt; d *= .05; } else if (v.linger > 0) { v.linger -= dt; d *= .38; } b.update(d); if (b.events.length) { const l = b.events; b.events = []; for (const e of l) this.hear(e); } v.drift(dt); this.hud.tick(dt); v.draw(d, this.hud.view());
       } else if (this.name === 'tale') { /* its pictures draw themselves */ } else if (this.name === 'map') (this.at < LS.upper ? this.kingdom : this.below).draw(dt, this.at); else this.titleScene.draw(dt);
     }
   }

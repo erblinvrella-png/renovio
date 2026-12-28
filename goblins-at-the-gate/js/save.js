@@ -4,21 +4,25 @@
   const KEY = 'goblins-at-the-gate-v1', OLD = 'last-sheaf-save-v1', N = LS.levels.length, NONE = [0, 0, 0, 0];
   const fresh = () => ({ stars: {}, perks: {}, hero: 'maren', heroes: {}, learned: 0, diff: 1, music: .6, sound: .8, all: false, seen: {}, tales: {}, speed: 1, ended: false, deep: { best: 0, run: null } });
   const count = (v, max) => Number.isInteger(v) && v > 0 ? Math.min(v, max) : 0, unit = (v, or) => typeof v === 'number' && v >= 0 && v <= 1 ? v : or, amount = v => typeof v === 'number' && v > 0 && v < 1e9 ? v : 0, sum = a => a.reduce((n, q) => n + q, 0);
-  let d = fresh();
-  try {
-    let s = JSON.parse(localStorage.getItem(KEY));
-    // the first version of this game had another name; its stars and upgrades still count
-    if (!s) { s = JSON.parse(localStorage.getItem(OLD)); if (s && typeof s === 'object') { s.seen = {}; if (s.perks && s.perks.bee) { s.perks.alch = s.perks.bee; delete s.perks.bee; } } }
-    if (s && typeof s === 'object') for (const k in d) if (s[k] !== null && typeof s[k] === typeof d[k] && Array.isArray(s[k]) === false) d[k] = s[k];
-    // whatever a damaged or hand-edited file holds, only sensible values get through
+  /* Whatever a damaged or hand-edited file holds, only sensible values get through */
+  function read(s) {
+    const d = fresh(); if (s && typeof s === 'object') for (const k in d) if (s[k] !== null && typeof s[k] === typeof d[k] && Array.isArray(s[k]) === false) d[k] = s[k];
     const f = fresh(), stars = {}, perks = {}, heroes = {};
     for (let l = 0; l < N; l++) { const q = d.stars[l]; if (q && typeof q === 'object') for (let k = 0; k < 3; k++) { const n = count(q[k], 3); if (n) (stars[l] = stars[l] || {})[k] = n; } }
     for (const k of LS.perkOrder) { const n = count(d.perks[k], 3); if (n) perks[k] = n; }
     d.stars = stars; d.perks = perks; if (!LS.difficulty[d.diff]) d.diff = f.diff; if (!LS.heroOrder.includes(d.hero)) d.hero = f.hero; if (![1, 2, 3].includes(d.speed)) d.speed = 1; d.music = unit(d.music, f.music); d.sound = unit(d.sound, f.sound);
     for (const id of LS.heroOrder) { const q = d.heroes[id]; if (q && typeof q === 'object') heroes[id] = { xp: amount(q.xp), up: NONE.map((_, k) => count(Array.isArray(q.up) ? q.up[k] : 0, 3)) }; }
-    d.ended = !!stars[N - 1]; d.heroes = heroes; d.learned = amount(d.learned); d.deep = { best: count(d.deep.best, 9999), run: LS.dungeon.mend(d.deep.run) };
+    d.ended = !!stars[N - 1]; d.heroes = heroes; d.learned = amount(d.learned); d.deep = { best: count(d.deep.best, 999), run: LS.dungeon.mend(d.deep.run) };
     // saved before heroes kept what they learned: the battles that were won count now
     if (s && s.learned === undefined) { let n = 0; for (const l in stars) n += LS.worth(+l) * .85; if (n) { d.learned = n; d.heroes[d.hero] = { xp: n, up: [...NONE] }; } }
+    return d;
+  }
+  let d = fresh();
+  try {
+    let s = JSON.parse(localStorage.getItem(KEY));
+    // the first version of this game had another name; its stars and upgrades still count
+    if (!s) { s = JSON.parse(localStorage.getItem(OLD)); if (s && typeof s === 'object') { s.seen = {}; if (s.perks && s.perks.bee) { s.perks.alch = s.perks.bee; delete s.perks.bee; } } }
+    d = read(s);
   } catch (e) { d = fresh(); /* no storage, or nothing readable in it: carry on */ }
   const S = LS.save = {
     d, write() { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* ignore */ } },
@@ -47,7 +51,14 @@
     learn(id, n) { n = Math.round(amount(n)); if (!n) return; d.learned += n; (d.heroes[id] = d.heroes[id] || { xp: 0, up: [...NONE] }).xp += n; S.write(); },
     /* One skill point into skill k (0 ability, 1 habit, 2 own move, 3 training) */
     train(id, k) { const h = S.hero(id); if (h.free < 1 || !(h.up[k] < 3)) return false; const q = d.heroes[id] = d.heroes[id] || { xp: 0, up: [...NONE] }; q.up[k]++; S.write(); return true; },
-    forget(id) { if (d.heroes[id]) { d.heroes[id].up = [...NONE]; S.write(); } }
-  };
-  if (S.points() < 0) d.perks = {}; if (!S.hasHero(d.hero)) d.hero = 'maren';
+    forget(id) { if (d.heroes[id]) { d.heroes[id].up = [...NONE]; S.write(); } },
+
+    /* The game is open twice, and the other page has saved: what was won there counts here too, instead of being overwritten the next time this one saves.
+       How loud and how fast stays as it is here, and so does the floor of the dungeon that is being fought for. */
+    hear(text) {
+      let q; try { q = read(JSON.parse(text)); } catch (e) { return; } const { music, sound, speed, deep } = d, b = LS.app && LS.app.battle; if (b && b.run && b.state !== 'lost') q.deep.run = b.run;
+      for (const k in d) delete d[k]; Object.assign(d, q, { music, sound, speed, deep: Object.assign(deep, q.deep) }); sane(); if (LS.app) LS.app.news();
+    }
+  }, sane = () => { if (S.points() < 0) d.perks = {}; if (!S.hasHero(d.hero)) d.hero = 'maren'; };
+  sane(); if (typeof addEventListener === 'function') addEventListener('storage', e => { if (e.key === KEY && e.newValue) S.hear(e.newValue); });
 })();

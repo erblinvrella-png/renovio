@@ -27,7 +27,7 @@
     constructor(v) { this.v = v; this.img = null; this.t = 0; }
     free() { if (this.img) { this.img.width = this.img.height = 0; this.img = null; } }
     build() {
-      const v = this.v, res = clamp(Math.ceil(v.base * v.dpr * 2) / 2, 1, 2); if (this.img && this.res === res) return; this.free(); this.res = res; const r = rng(41), k = canvas(W.w * res, W.h * res), c = k.getContext('2d'); c.scale(res, res); c.translate(-W.x0, -W.y0); c.lineJoin = c.lineCap = 'round'; const x0 = W.x0 - 20, x1 = W.x0 + W.w + 20, y1 = W.y0 + W.h + 20;
+      const v = this.v, res = clamp(Math.ceil(v.base * v.dpr * 2) / 2, 1, 2); if (this.img && res <= this.res) return; this.free(); this.res = res; const r = rng(41), k = canvas(W.w * res, W.h * res), c = k.getContext('2d'); c.scale(res, res); c.translate(-W.x0, -W.y0); c.lineJoin = c.lineCap = 'round'; const x0 = W.x0 - 20, x1 = W.x0 + W.w + 20, y1 = W.y0 + W.h + 20;
       // evening over the ashen land
       const sky = c.createLinearGradient(0, W.y0, 0, 80); for (const [p, col] of [[0, '#2a2350'], [.5, '#7a4470'], [.85, '#e08a52'], [1, '#ffc878']]) sky.addColorStop(p, col); c.fillStyle = sky; c.fillRect(W.x0, W.y0, W.w, 260); for (const [x, y, w, h] of [[-120, 70, 260, 120], [90, 74, 230, 96], [330, 70, 260, 116], [900, 72, 280, 122], [1130, 74, 250, 100], [1370, 72, 280, 130]]) peak(c, r, x, y, w, h, '#5a4666', null, '#33253f', 4);
       // the mountain, layer upon layer

@@ -7,8 +7,10 @@
   /* "d4" = D4, "bb4" = B flat, "f#5" */
   const midi = s => { const m = /^([a-g])([#b]?)(\d)$/.exec(s); return m ? NOTE[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + 12 * (+m[3] + 1) : null; };
 
+  /* A phone call or another app takes the sound away ('interrupted' on iPhones); asking too early is refused. Both are fine. */
+  const nudge = on => { try { const q = on ? ac.resume() : ac.suspend(); if (q && q.catch) q.catch(() => {}); } catch (e) { /* next time */ } };
   function start() {
-    if (ac) { if (ac.state === 'suspended') ac.resume(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+    if (ac) { if (ac.state !== 'running') nudge(true); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
     try { ac = new C(); } catch (e) { return; }
     out = ac.createDynamicsCompressor(); out.threshold.value = -14; out.ratio.value = 5; out.connect(ac.destination); mus = ac.createGain(); fxg = ac.createGain(); mus.connect(out); fxg.connect(out);
     noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const n = noise.getChannelData(0); for (let i = 0; i < n.length; i++) n[i] = Math.random() * 2 - 1;
@@ -111,5 +113,5 @@
   /* Small sounds need a push to be heard over the band; measured with tests/listen.js */
   const PUSH = { tap: 1.6, no: 2.2, open: 1.8, coin: 2.2, arrow: 3.5, bolt: 2, orb: 1.4, rocket: 3.5, flame: 4.5, note: 1.4, flask: 5.6, slug: 1.3, sling: 5, wisp: 1.6, steel: 3.2, claw: 5.6, zap: 2.2, die: 2, leak: 1.3, build: 1.8, up: 1.4, sell: 3.2, back: 1.3, poof: 2.5, pour: 1.5, clock: 2, hen: 2.2, crow: 1.8, dig: 3.2, page: 2.8, volley: 3.5, swish: 2.8, screech: 4, shriek: 2.5, swoosh: 2.2, heal: 1.6, drop: 1.6, fall: 1.4, chop: 2, sheep: 2.2, goat: 2.2, lizard: 2, pig: 1.4, frog: 1.4, shield: 1.4, knife: 3.2, rat: 2.6, spit: 3.8, own: 1.6, fireball: .8, gust: 2.6, silk: 2.6, tear: 2.4, ember: 2.4, talk: 1.6, newt: 1.4, web: 1.5, crab: 1.7 };
   function sfx(k, delay = 0, p) { if (!ac || ac.state !== 'running' || !SFX[k] || LS.save.d.sound <= 0) return; const t = ac.currentTime + delay; if (last[k] && Math.abs(t - last[k]) < (GAP[k] || .04)) return; last[k] = t; off = delay; amp = PUSH[k] || 1; try { SFX[k](p); } catch (e) { /* a missed note is fine */ } off = 0; amp = 1; }
-  LS.audio = { start, volume, play, stop: () => { want = null; if (ac) stopTune(); }, jingle, sfx, names: Object.keys(SFX), get ready() { return !!ac && ac.state === 'running'; }, pause(p) { if (!ac) return; p ? ac.suspend() : ac.resume(); }, tunes: TUNES, midi };
+  LS.audio = { start, volume, play, stop: () => { want = null; if (ac) stopTune(); }, jingle, sfx, names: Object.keys(SFX), get ready() { return !!ac && ac.state === 'running'; }, pause(p) { if (ac) nudge(!p); }, tunes: TUNES, midi };
 })();

@@ -149,14 +149,15 @@
   function offer(run) {
     const r = rng((run.seed >>> 0) * 71 + run.floor * 5381), can = relicIds.filter(id => (run.relics[id] || 0) < (RELICS[id].most || 8)), out = [], boss = isBoss(run.floor);
     const draw = list => { const all = list.filter(id => !out.includes(id)); if (!all.length) return; const w = all.map(id => id === 'heart' ? run.lives < 8 ? 4 : run.lives < 16 ? 1.6 : .5 : 1), sum = w.reduce((a, c) => a + c, 0); let k = r() * sum; for (let i = 0; i < all.length; i++) if ((k -= w[i]) <= 0) { out.push(all[i]); return; } out.push(all[all.length - 1]); };
-    for (let i = 0; i < 3; i++) draw(can.filter(id => !!RELICS[id].rare === (boss ? i === 0 || r.chance(.35) : r.chance(.09)))); while (out.length < 3) { const n = out.length; draw(can); if (out.length === n) break; } return out;
+    for (let i = 0; i < 3; i++) draw(can.filter(id => !!RELICS[id].rare === (boss ? i === 0 || r.chance(.35) : r.chance(.09)))); while (out.length < 3) { const n = out.length; draw(can); if (out.length === n) break; } if (!out.length) out.push('heart'); return out; // whoever has found everything still gets a heart, never an empty table
+  
   }
   /* The floor is clear: what is left of the lives comes along, and the treasure waits */
   function clear(run, lives) { run.lives = clamp(lives + boons(run.relics).spring, 1, Math.max(MOST, lives)); run.stage = 'loot'; return run; }
   function take(run, id) { if (run.stage !== 'loot' || !offer(run).includes(id)) return false; run.relics[id] = (run.relics[id] || 0) + 1; if (id === 'heart') run.lives = Math.min(MOST, run.lives + 4); run.floor++; run.stage = 'fight'; return true; }
   /* Only a sensible run gets through, whatever was saved */
   function mend(q) {
-    if (!q || typeof q !== 'object') return null; const whole = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi; if (!whole(q.seed, 0, 1e6) || !whole(q.floor, 1, 9999) || !whole(q.lives, 1, 40)) return null;
+    if (!q || typeof q !== 'object') return null; const whole = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi; if (!whole(q.seed, 0, 1e6) || !whole(q.floor, 1, 999) || !whole(q.lives, 1, 40)) return null;
     const relics = {}; let sum = 0; if (q.relics && typeof q.relics === 'object') for (const id of relicIds) { const n = q.relics[id]; if (whole(n, 1, RELICS[id].most || 8)) { relics[id] = n; sum += n; } } if (sum > q.floor) return null; return { seed: q.seed, floor: q.floor, lives: q.lives, relics, stage: q.stage === 'loot' ? 'loot' : 'fight' };
   }
 

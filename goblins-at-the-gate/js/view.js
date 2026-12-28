@@ -11,7 +11,7 @@
 
   class View {
     constructor(cv) {
-      this.cv = cv; this.c = cv.getContext('2d'); this.cache = new A.Shelf(LS.ui && LS.ui.touch ? 130e6 : 320e6); this.glows = new Map(); this.fx = []; this.decals = []; this.air = []; this.pets = []; this.warm = []; this.prints = []; this.cam = { x: 640, y: 360, z: 1 }; this.shake = this.jolt = this.t = this.ft = this.wordT = 0; this.w = 1280; this.h = 720; this.dpr = 1;
+      this.cv = cv; this.c = cv.getContext('2d'); this.cache = new A.Shelf(LS.ui && LS.ui.touch ? 130e6 : 320e6); this.glows = new Map(); this.fx = []; this.decals = []; this.air = []; this.pets = []; this.warm = []; this.later = 0; this.last = new Map(); this.purse = 0; this.clock = 0; this.made = 0; this.tight = false; this.prints = []; this.cam = { x: 640, y: 360, z: 1 }; this.shake = this.jolt = this.t = this.ft = this.wordT = 0; this.w = 1280; this.h = 720; this.dpr = 1;
       this.calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
       // the tools a tower is drawn with
       this.kit = { g: this.c, still: (key, box, unit, draw, rim) => this.still(key, box, unit, draw, rim), frame: (id, anim, i) => this.sprite('crew', id, anim, i), put: (s, x, y, o) => this.put(s, x, y, this.veil ? { ...o, tint: this.veil } : o), glow: (x, y, r, col, a) => this.shine(x, y, r, col, a), smoke: (p, x, y) => this.chimney(p, x, y) };
@@ -54,10 +54,17 @@
     /* 'idle!' is 'idle' with an open mouth */
     frames(a, anim) { if (anim.endsWith('!')) anim = anim.slice(0, -1); return (a.frames && a.frames[anim]) || FRAMES[anim]; }
     sprite(set, id, anim, i) {
-      const key = set + '.' + id + '.' + anim + '.' + i; let s = this.cache.get(key); if (s) return s; const a = LS[SETS[set]][id], k = i / this.frames(a, anim), loud = anim.endsWith('!'), name = loud ? anim.slice(0, -1) : anim, p = a.pose ? a.pose(name, k) : LS.rig.pose(name, k, a); if (loud) p.open = .85;
-      s = cutout((a.fit && a.fit[name]) || a.box, set === 'crew' ? CREW : a.unit || .5, this.res, g => a.draw(g, p, i), { rim: 1, over: a.over && (g => a.over(g, p, i)) }); this.cache.set(key, s); return s;
+      const key = set + '.' + id + '.' + anim + '.' + i, who = set + '.' + id; let s = this.cache.get(key); if (s) { this.last.set(who, s); return s; } if (this.tight && this.purse <= 0 && (s = this.near(who, set, id, anim, i))) return s; const t0 = performance.now(), a = LS[SETS[set]][id], k = i / this.frames(a, anim), loud = anim.endsWith('!'), name = loud ? anim.slice(0, -1) : anim, p = a.pose ? a.pose(name, k) : LS.rig.pose(name, k, a); if (loud) p.open = .85;
+      s = cutout((a.fit && a.fit[name]) || a.box, set === 'crew' ? CREW : a.unit || .5, this.res, g => a.draw(g, p, i), { rim: 1, over: a.over && (g => a.over(g, p, i)) }); this.cache.set(key, s); this.last.set(who, s); this.spend(performance.now() - t0); return s;
     }
-    still(key, box, unit, draw, rim = 1) { let s = this.cache.get(key); if (!s) { LS.stone.settle(this.board && this.board.biome.land); s = cutout(box, unit, this.res, draw, { rim }); LS.stone.settle(null); this.cache.set(key, s); } return s; }
+    /* Making a picture takes time, and on a slow phone a lot of it. So while the game runs, no more than a good third of the time goes into new ones;
+       until its turn has come, the nearest picture of that figure stands in. Behind the closed gate (rush) nobody is waiting. */
+    wake(now) { this.purse = Math.min(9, this.purse + clamp(now - this.clock, 0, 100) * .4); this.clock = now; this.tight = !this.rush; }
+    near(who, set, id, anim, i) { const N = this.frames(LS[SETS[set]][id], anim); for (let d = 1; d <= N >> 1; d++) for (const j of [i - d, i + d]) { const s = this.cache.get(who + '.' + anim + '.' + ((j % N) + N) % N); if (s) return s; } const s = this.last.get(who); return s && s.img.width ? s : null; }
+    /* A few pictures ahead of time, while there is time */
+    prepare() { const t0 = performance.now(); while (this.warm.length && (this.rush ? performance.now() - t0 < 34 : this.purse > 0 && performance.now() - t0 < 4)) { const q = this.warm.shift(); typeof q === 'function' ? q() : this.sprite(...q); } }
+    spend(ms) { this.purse -= ms; this.made += ms; }
+    still(key, box, unit, draw, rim = 1) { let s = this.cache.get(key); if (!s) { const t0 = performance.now(); LS.stone.settle(this.board && this.board.biome.land); s = cutout(box, unit, this.res, draw, { rim }); LS.stone.settle(null); this.cache.set(key, s); this.spend(performance.now() - t0); } return s; }
     art(set, id, i) { const D = LS[set][id]; return this.still(set + '.' + id + '.' + i, D.box, D.unit || .5, g => D.draw(g, i / (D.frames || 1)), .6); }
     icon(id, u) { return this.still('i.' + id + u, { x: -36, y: -36, w: 72, h: 72 }, u, g => LS.icons[id](g), .8); }
     tinted(s, col) { if (!s.tint) s.tint = {}; if (!s.tint[col]) { s.tint[col] = A.tint(s.img, col); this.cache.grow(s, s.tint[col]); } return s.tint[col]; }
@@ -89,7 +96,7 @@
     /* ---- One frame ---- */
     draw(dt, ui = {}) { if (!this.b || !this.board) return; if (this.t - this.cache.now > 1) this.cache.tidy(this.t); this.settle(dt); try { this.scene(dt, ui); } finally { this.unsettle(); } }
     scene(dt, ui) {
-      const c = this.c, b = this.b; this.dt = dt; this.t += dt; if (!(b.clock > 0)) this.ft += dt; const t0 = performance.now(); while (this.warm.length && performance.now() - t0 < (this.rush ? 34 : 3)) { const q = this.warm.shift(); typeof q === 'function' ? q() : this.sprite(...q); }
+      const c = this.c, b = this.b; this.dt = dt; this.t += dt; if (!(b.clock > 0)) this.ft += dt; this.prepare();
       this.shake = Math.max(0, this.shake - dt * 22); this.jolt = Math.max(0, this.jolt - dt * 2.4); const S = this.S * this.dpr, qx = this.shake ? (R() - .5) * this.shake : 0, qy = this.shake ? (R() - .5) * this.shake : 0;
       c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = this.board.biome.base; c.fillRect(0, 0, this.cv.width, this.cv.height); c.setTransform(S, 0, 0, S, this.cv.width / 2 - (this.cam.x + qx) * S, this.cv.height / 2 - (this.cam.y + qy) * S);
       c.drawImage(this.board.img, W.x0, W.y0, W.w, W.h); this.ground(dt, ui);

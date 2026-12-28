@@ -113,7 +113,7 @@
   /* ---- Wooden sheets laid over the scene ---- */
   const stack = ui.stack = [];
   ui.sheet = (cls, title, body, o = {}) => {
-    const back = document.activeElement, id = 'sheet' + stack.length, close = () => { const i = stack.indexOf(me); if (i < 0) return; stack.splice(i, 1); veil.classList.add('out'); ui.quit(veil); setTimeout(() => veil.remove(), 180); if (o.onclose) o.onclose(); if (back && back.isConnected && back.focus) back.focus({ preventScroll: true }); };
+    const back = document.activeElement, id = 'sheet' + stack.length, close = () => { const i = stack.indexOf(me); if (i < 0) return; stack.splice(i, 1); veil.classList.add('out'); veil.inert = true; ui.quit(veil); setTimeout(() => veil.remove(), 180); if (o.onclose) o.onclose(); if (back && back.isConnected && back.focus) back.focus({ preventScroll: true }); };
     const sheet = h('section.sheet.' + cls, { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': title ? id : null, 'aria-label': title ? null : o.label, tabindex: '-1' }, title && h('h2.ribbon', { id }, h('span', title)), !o.stay && ui.token('close', 'Close', () => { LS.audio.sfx('page'); close(); }, { cls: 'x', size: 1.9, sound: null }), h('div.body', body));
     const veil = h('div.veil' + (o.side ? '.' + o.side : ''), { onpointerdown: e => { if (e.target === veil && !o.stay) { LS.audio.sfx('page'); close(); } } }, sheet), me = { veil, sheet, close, stay: o.stay };
     stack.push(me); ui.root.append(veil); LS.audio.sfx('page'); sheet.focus({ preventScroll: true }); return me;
