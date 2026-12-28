@@ -11,12 +11,13 @@
   const artOf = (who, app) => who === 'nib' ? LS.folk[app.battle && app.battle.n >= LS.upper ? 'nibember' : 'nib'] : LS.foeArt[who] || LS.heroArt[LS.heroLook(who, app.battle && app.battle.hero.id0 === who ? app.battle.hero.lv : S.hero(who).lv)];
   const nameOf = who => who === 'nib' ? 'Nib' : (LS.heroes[who] || LS.foes[who]).name;
 
-  /* Head and shoulders, alive: breathes, and moves the mouth while it speaks */
+  /* Head and shoulders, alive: breathes, and moves the mouth while it speaks. w, hh: the room it takes, in rem; around that there is some more for lanterns and other light to fade out in. */
+  const GLOW = 6;
   class Mug {
-    constructor(w, hh) { this.w = w; this.h = hh; this.k = A.canvas(1, 1); this.k.className = 'pic mug'; this.k.setAttribute('aria-hidden', 'true'); this.k.style.width = w + 'rem'; this.k.style.height = hh + 'rem'; }
+    constructor(w, hh) { this.w = w; this.h = hh; this.k = A.canvas(1, 1); this.k.className = 'pic mug'; this.k.setAttribute('aria-hidden', 'true'); this.k.style.width = w + 2 * GLOW + 'rem'; this.k.style.height = hh + GLOW + 'rem'; this.k.style.margin = `0 -${GLOW}rem`; }
     show(who, app, flip) {
       const d = Math.min(2, window.devicePixelRatio || 1), W = Math.round(this.w * ui.rem * d), H = Math.round(this.h * ui.rem * d), a = this.art = artOf(who, app), base = this.base = flies(who) ? 'walk' : 'idle', look = who in LS.heroes ? LS.heroLook(who, S.hero(who).lv) : who, [cut = 34, room = 1] = CUT[look] || CUT[who] || [], t = ui.measure('mug' + look + (a === LS.folk.nibember ? 'e' : ''), a.box, .5, g => a.draw(g, ui.pose(a, base), 0));
-      this.k.width = W; this.k.height = H; this.flip = flip; this.who = who; this.was = ''; const top = t.y - 5, bottom = Math.min(-cut, t.y + t.h), u = this.u = Math.min(H / (bottom - top), W * .98 / (t.w + 8)) * room; this.box = { x: t.x - 12, y: top, w: t.w + 24, h: bottom - top }; this.x = -(t.x - 5) * u; this.draw(0, 0); // its back is in line with the edge of the box
+      const m = Math.round(GLOW * ui.rem * d); this.k.width = W + 2 * m; this.k.height = H + m; this.flip = flip; this.who = who; this.was = ''; const top = t.y - 5, bottom = Math.min(-cut, t.y + t.h), u = this.u = Math.min(H / (bottom - top), W * .98 / (t.w + 8)) * room; const e = a.over ? m / u : 0; this.box = { x: t.x - 12 - e, y: top - e, w: t.w + 24 + 2 * e, h: bottom - top + e }; this.x = m - (t.x - 5) * u; this.draw(0, 0); // its back is in line with the edge of the box
     }
     draw(t, open) {
       const a = this.art; if (!a) return; const n = ui.count(a, this.base), i = Math.floor(t * (this.base === 'walk' ? 1.4 : .8) * n) % n, key = i + '|' + open; if (key === this.was) return; this.was = key;
@@ -30,7 +31,7 @@
     /* lines: [who, words, the chosen hero?]; who is null for the storyteller */
     constructor(app, lines, done) {
       this.app = app; this.lines = lines; this.done = done; this.i = -1; this.t = this.wait = 0; this.gone = false; const v = app.view, b = app.battle, lord = this.lord = lines.map(l => l[0]).find(w => w && LS.foes[w]) || null;
-      this.said = h('span'); this.rest = h('span.rest'); this.words = h('p', { 'aria-hidden': 'true' }, this.said, this.rest); this.name = h('h3'); this.live = h('p.unseen', { 'aria-live': 'polite' }); this.mug = new Mug(27, 17); this.box = h('div.box', this.name, this.words, h('i.more'));
+      this.said = h('span'); this.rest = h('span.rest'); this.words = h('p', { 'aria-hidden': 'true' }, this.said, this.rest); this.name = h('h3'); this.live = h('p.unseen', { 'aria-live': 'polite' }); const flat = this.flat = app.stage.classList.contains('flat'); this.mug = new Mug(flat ? 21 : 27, flat ? 13.2 : 17); this.box = h('div.box', this.name, this.words, h('i.more'));
       this.root = h('div.speech', { onclick: e => { if (!e.target.closest('button')) this.next(); } }, h('i.dusk'), h('div.desk', this.mug.k, this.box), ui.btn('Skip', () => this.end(), { cls: 'plain', sound: 'page' }), this.live); app.hud.root.append(this.root); app.hud.root.classList.add('talking');
       // whoever is on the field turns to the other one
       v.hold(); this.home = { ...v.cam }; this.cast = new Map(); this.on = who => who === lord && lord ? b.foes.find(f => f.type === who && !f.dead) || v.fx.find(q => q.hold) : who === b.hero.id0 ? (b.hero.dead ? null : b.hero) : who === 'nib' ? v.guest : null; const f = this.on(lord), u = b.hero; if (f && !f.hold && !u.dead) { const s = Math.sign(u.x - f.x) || 1; f.toward = s; u.toward = -s; } v.act = this; this.open = false; requestAnimationFrame(() => this.root.classList.add('on')); this.turn(0);
@@ -43,9 +44,11 @@
     }
     /* The camera goes to whoever speaks, if they are here */
     look(who, side) {
-      const v = this.app.view, q = who && this.on(who); if (v.calm) return; if (!q) { if (!this.moved) { const u = this.app.battle.hero, g = v.guest || u; this.moved = 1; v.glide({ x: g.x, y: g.y - 30, z: 1.3 }, 1.1); } return; }
-      this.moved = 1; const tall = (q.h || (q.hold ? 50 : 90)) * (q.scale || 1), up = q.fly ? 56 : 0, z = clamp(200 / (tall + 40), 1.25, 1.6), S = v.base * z; v.glide({ x: q.x + (side === 'right' ? 1 : -1) * v.w * .06 / S, y: q.y - up - tall * .5 + v.h * .13 / S, z }, this.i ? .75 : .95);
+      const v = this.app.view, q = who && this.on(who); if (v.calm) return; if (!q) { if (!this.moved) { const u = this.app.battle.hero, g = v.guest || u; this.moved = 1; v.glide({ x: g.x, y: g.y - 30, z: 1.3 }, 1.1); this.bars(1.3); } return; }
+      this.moved = 1; const tall = (q.h || (q.hold ? 50 : 90)) * (q.scale || 1), up = q.fly ? 56 : 0, z = clamp(200 / (tall + 40), 1.25, 1.6), S = v.base * z; v.glide({ x: q.x + (side === 'right' ? 1 : -1) * v.w * .06 / S, y: q.y - up - tall * .5 + v.h * .13 / S, z }, this.i ? .75 : .95); this.bars(z);
     }
+    /* Where no more than the lower edge of the castle's wall would still show from under the black bars, they reach over it */
+    bars(z) { const v = this.app.view, bar = (this.flat ? 1.6 : 3.2) * ui.rem, y = LS.wall.reach({ w: v.w, h: v.h, base: v.base, S: v.base * z })[1]; this.root.style.setProperty('--bar', (y > bar - 3 && y < bar + 46 * v.base ? y + 3 : bar).toFixed(1) + 'px'); }
     tick(dt) {
       this.t += dt; if (this.gone) { if ((this.wait -= dt) <= 0) this.close(); return; } let open = 0; const N = this.text.length;
       if (this.n < N) {

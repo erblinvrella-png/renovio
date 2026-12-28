@@ -82,7 +82,7 @@
       const far = this.at_[now - 10], dots = (d0, d1, lit) => { for (let d = d0; d < d1; d += 14) { if (this.at_.some(q => Math.abs(q - d) < 19)) continue; const q = this.way.at(d), y = q.y - 8; c.fillStyle = INK; c.globalAlpha = lit ? 1 : .5; c.beginPath(); c.ellipse(q.x, y + .8, 4.4, 3.8, 0, 0, TAU); c.fill(); if (lit) { c.fillStyle = '#ffe9a0'; c.beginPath(); c.ellipse(q.x, y, 2.9, 2.4, 0, 0, TAU); c.fill(); } } c.globalAlpha = 1; }; dots(40, far, true); dots(far + 14, this.way.len, false);
       STOPS.forEach(([x, y]) => { c.fillStyle = 'rgba(12,4,24,.5)'; c.beginPath(); c.ellipse(x, y + 2, 21, 8, 0, 0, TAU); c.fill(); }); walker(this, dt, this.at_[clamp(at - 10, 0, 4)] - 46, 9);
       if (R() < dt * 6 && free(1)) v.add({ k: 'star', x: rr(660, 1180), y: rr(200, 270), z: 0, vz: 9, T: 2.2, s: rr(1.6, 2.8), col: ['#7df5e0', '#c9a2ff', '#ffe27a'][(R() * 3) | 0] }); if (R() < dt * 9 && free(4)) v.add({ k: 'spark', x: rr(240, 1040), y: 690, z: 0, vz: rr(40, 100), vx: rr(-12, 12), g: 20, T: 1.5, col: '#ffb24a' });
-      for (let j = 0; j < 5; j++) { const p = t * .8 + j * 1.3, x = 640 + Math.cos(p * .5) * (170 + j * 34), y = 330 + Math.sin(p) * 16 + j * 5 - 14; v.put(v.art('shotArt', 'flutter', Math.floor((t * 2.6 + j * .4) * 8) % 8), x, y, { flip: Math.sin(p * .5) > 0, sx: .8 }); } v.particles(dt); c.setTransform(1, 0, 0, 1, 0, 0);
+      for (let j = 0; j < 5; j++) { const p = t * .8 + j * 1.3, x = 640 + Math.cos(p * .5) * (170 + j * 34), y = 330 + Math.sin(p) * 16 + j * 5 - 14; v.put(v.art('shotArt', 'flutter', Math.floor((t * 2.6 + j * .4) * 8) % 8), x, y, { flip: Math.sin(p * .5) > 0, sx: .8 }); } v.particles(dt); LS.wall.draw(v); c.setTransform(1, 0, 0, 1, 0, 0);
     }
   }
   LS.scenes.Below = Below;

@@ -155,7 +155,7 @@
       const sx = ((t * 13 + 500) % 1900) - 300, sy = 706 + Math.sin(t * .4) * 4; v.put(v.still('ship', { x: -44, y: -66, w: 90, h: 84 }, .8, ship), sx, sy + Math.sin(t * 1.7) * 1.6, { r: Math.sin(t * 1.3) * .04 }); for (let j = 0; j < 2; j++) if (R() < dt * 4) v.add({ k: 'puff', x: sx - 26, y: sy + 8, vx: -12, T: 1, s: 4, col: '#ffffff' });
       const fly = (kind, x, y, face, sc, high, sp) => { const s = v.sprite('foe', kind, 'walk', Math.floor(t * sp) % v.frames(LS.foeArt[kind], 'walk')); v.shade(x, y + high, 12 * sc, .2); v.put(s, x, y, { flip: face < 0, sx: sc }); }; const w = t * .22; fly('wyvern', 1040 + Math.cos(w) * 190, 210 + Math.sin(w) * 66, Math.sin(w) > 0 ? -1 : 1, .8, 84, 15); for (let j = 0; j < 3; j++) { const p = t * .6 + j * 2.1; fly('bat', 330 + Math.cos(p) * (110 + j * 16), 96 + Math.sin(p) * 34, Math.sin(p) > 0 ? -1 : 1, .66, 60, 24); }
       for (let j = 0; j < 5; j++) { const p = t * .34 + j * .3, x = 240 + Math.cos(p) * 170 + (j % 2) * 16, y = 650 + Math.sin(p) * 26 + j * 5; v.put(v.art('shotArt', 'bird', Math.floor((t * 2.2 + j * .4) * 8) % 8), x, y, { flip: Math.sin(p) > 0 }); }
-      for (let j = 0; j < 7; j++) { const x = ((t * (7 + j % 3 * 3) + j * 330) % 2150) - 440, y = [-6, 806, 22, 812, 800, 4, 808][j], s = v.still('mcloud' + j % 3, CLOUD, 1, G => cloudDraw(G, j % 3 + 5), 0); v.put(s, x, y, { sx: 1.25 + (j % 3) * .25, a: .94 }); } c.setTransform(1, 0, 0, 1, 0, 0);
+      for (let j = 0; j < 7; j++) { const x = ((t * (7 + j % 3 * 3) + j * 330) % 2150) - 440, y = [-6, 806, 22, 812, 800, 4, 808][j], s = v.still('mcloud' + j % 3, CLOUD, 1, G => cloudDraw(G, j % 3 + 5), 0); v.put(s, x, y, { sx: 1.25 + (j % 3) * .25, a: .94 }); } LS.wall.draw(v); c.setTransform(1, 0, 0, 1, 0, 0);
     }
   }
   function ship(c) {

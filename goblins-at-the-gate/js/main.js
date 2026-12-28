@@ -29,7 +29,9 @@
     /* A phone held upright gets the whole stage turned on its side */
     resize() {
       const W = innerWidth, H = innerHeight, rot = this.rot = ui.touch && H > W * 1.05, w = rot ? H : W, hh = rot ? W : H; this.stage.classList.toggle('rot', rot); this.stage.style.width = w + 'px'; this.stage.style.height = hh + 'px'; if (rot && !this.turned) { this.turned = true; $('turn').classList.add('show'); }
-      ui.rem = 16 * clamp(Math.min(w / 1280, hh / 720), .8, 2); document.documentElement.style.fontSize = ui.rem + 'px'; this.stage.classList.toggle('narrow', w / ui.rem < 74); this.stage.classList.toggle('tight', w / ui.rem < 60); this.view.resize(w, hh, Math.min(window.devicePixelRatio || 1, 2) * this.quality); this.still = false; if (this.node && this.node.seat) this.node.seat(); clearTimeout(this.later); this.later = setTimeout(() => { if (this.name === 'battle') { this.view.paint(true); this.still = false; } }, 400);
+      // words and buttons keep a size that thumbs can hit and eyes can read, unless the screen is so small that they would not fit
+      const rem = ui.rem = Math.min(16 * clamp(Math.min(w / 1280, hh / 720), .8, 2), w / 50, hh / 24), tight = w / rem < 60, flat = hh / rem < 28; document.documentElement.style.fontSize = rem + 'px'; for (const [k, on] of [['narrow', w / rem < 74], ['tight', tight], ['flat', flat], ['snug', flat || (tight && hh / rem < 31)]]) this.stage.classList.toggle(k, on);
+      this.view.resize(w, hh, Math.min(window.devicePixelRatio || 1, 2) * this.quality); this.still = false; if (this.node && this.node.seat) this.node.seat(); clearTimeout(this.later); this.later = setTimeout(() => { if (this.name === 'battle') { this.view.paint(true); this.still = false; } }, 400);
     }
     pos(e) { return this.rot ? [e.clientY, innerWidth - e.clientX] : [e.clientX, e.clientY]; }
 

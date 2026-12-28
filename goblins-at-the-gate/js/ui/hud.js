@@ -31,8 +31,8 @@
       this.bossBar = h('div.boss', { hidden: true }); this.hint = h('div.hint', { role: 'status', hidden: true }); this.banner = h('div.banner', { 'aria-live': 'polite' }); this.card = h('div.newfoe'); this.spots = h('div.spots'); this.marks = h('div.calls'); this.tip = h('div.tip', { hidden: true }); this.bar = h('div.bar', { hidden: true });
       b.plots.forEach(p => { const s = h('button.spot', { type: 'button', onclick: e => { if (e.detail === 0 && !this.b.tear(p.i)) this.open(p, true); } }); s.p = p; this.spots.append(s); });
       const F = b.floor, O = F && F.omen && LS.dungeon.OMENS[F.omen]; this.greet = F ? 1.7 : 0;
-      this.corner = { tl: h('div.tl', h('div.plaque', this.lives, this.coins, this.wave), O && ui.token(O.icon, O.name + ': ' + O.text, () => this.say(O.name + '. ' + O.text, 4.5), { cls: 'sign', size: 1.8 })), tr: h('div.tr', this.fit, this.speed, ui.token('pause', 'Pause', () => app.pause(true), { size: 2 })), bl: h('div.bl', this.heroB, h('div.powers', this.ability, this.meteors, this.militia)) };
-      this.root = h('div.page.hud', this.spots, this.marks, this.corner.tl, this.corner.tr, this.bossBar, h('div.tc', this.banner, this.hint), this.corner.bl, this.bar, this.card, this.tip);
+      this.corner = { tl: h('div.tl', h('div.plaque', this.lives, this.coins, this.wave), O && ui.token(O.icon, O.name + ': ' + O.text, () => this.say(O.name + '. ' + O.text, 4.5), { cls: 'sign', size: 1.8 })), tr: h('div.tr', this.fit, this.speed, ui.token('pause', 'Pause', () => app.pause(true), { size: 2 })), bl: h('div.bl', this.heroB), br: h('div.br', this.ability, this.meteors, this.militia) };
+      this.root = h('div.page.hud', this.spots, this.marks, this.corner.tl, this.corner.tr, this.bossBar, h('div.tc', this.banner, this.hint), this.corner.bl, this.corner.br, this.bar, this.card, this.tip);
       this.signals(); this.bind(); this.nameSpots(); this.lesson = b.n === 0 && !b.run && !S.won(0) ? 0 : -1; this.lessonT = 0; this.tick(0);
     }
 
@@ -148,7 +148,7 @@
     /* Nib always has something to say: one line after the other */
     nib() { const g = this.v.guest, N = LS.story.NIB, L = this.b.state === 'won' ? N.won : g.fear > .5 ? N.fear : N[g.id]; if (this.talks.some(q => q.who === g)) return; this.said = (this.said ?? Math.floor(Math.random() * 9)) + 1; g.hop = .45; this.speak(g, L[this.said % L.length]); }
     chat(dt) {
-      const q = this.talks[0]; if (!q) return; const w = q.who, gone = w.dead || w.hidden || w.gone; if (q.delay > 0) { q.delay -= dt; return; } if (!q.el) { if (gone) { this.talks.shift(); return; } q.el = h('div.balloon', { 'aria-live': 'polite' }, h('p', q.text)); this.root.append(q.el); q.w = q.el.offsetWidth; q.h = q.el.offsetHeight; for (let i = 0; i < Math.min(4, q.text.length / 7); i++) LS.audio.sfx('talk', i * .09, LS.voices[w.id0 || w.type] || (w === this.v.guest ? LS.voices.nib : 1)); if (w === this.v.guest) w.word = q.sec; }
+      const q = this.talks[0]; if (!q) return; const w = q.who, gone = w.dead || w.hidden || w.gone; if (q.delay > 0) { q.delay -= dt; return; } if (!q.el) { if (gone) { this.talks.shift(); return; } if (this.bannerT > 0 && this.banner.classList.contains('big')) return; q.el = h('div.balloon', { 'aria-live': 'polite' }, h('p', q.text)); this.root.append(q.el); q.w = q.el.offsetWidth; q.h = q.el.offsetHeight; for (let i = 0; i < Math.min(4, q.text.length / 7); i++) LS.audio.sfx('talk', i * .09, LS.voices[w.id0 || w.type] || (w === this.v.guest ? LS.voices.nib : 1)); if (w === this.v.guest) w.word = q.sec; }
       q.sec -= dt; if (q.sec <= 0 || gone) { q.el.classList.add('out'); const e = q.el; setTimeout(() => e.remove(), 200); this.talks.shift(); return; }
       const v = this.v, R = ui.rem, top = w.id0 || w.kind ? v.head(w) : w.y - (w.h || 80) * (w.scale || 1) - (w.fly && !w.low ? 56 : 0), [wx, wy] = v.spot(w), [x, y] = v.toScreen(wx, top - 12 + wy - w.y), L = clamp(x - q.w / 2, .8 * R, v.w - q.w - .8 * R), T = clamp(y - q.h - .7 * R, 6.2 * R, v.h - q.h - R); q.el.style.transform = `translate(${L}px,${T}px)`; q.el.style.setProperty('--t', clamp(x - L, 1.6 * R, q.w - 1.6 * R) + 'px');
     }
@@ -164,7 +164,7 @@
       else if (L === 2) { if (b.wave) { this.say(null); step(3); } }
       else if (L === 3 && this.lessonT > 5) { this.pose0 = b.hero.home.join(); step(4, ui.touch ? 'Tap your hero, then a spot on the road to send them there.' : 'Click your hero, then a spot on the road. Or just right-click the spot.'); }
       else if (L === 4 && (b.hero.home.join() !== this.pose0 || this.lessonT > 14)) { this.say(null); step(5); }
-      else if (L === 5 && b.wave >= 2 && this.lessonT > 6) { this.used = false; step(6, 'The three buttons beside your hero are free: use them whenever they glow.'); }
+      else if (L === 5 && b.wave >= 2 && this.lessonT > 6) { this.used = false; step(6, 'The three buttons at the bottom are free: use them whenever they glow.'); }
       else if (L === 6 && (this.used || this.lessonT > 12)) { this.say(null); step(7); }
       else if (L === 7 && this.lessonT > 5 && b.plots.some(p => p.tower && p.tower.lv < 3 && b.price(p.tower.type, 'up', p.tower.lv) <= b.coins)) step(8, 'You can afford an upgrade. ' + tap + ' a tower.');
       else if (L === 8 && (b.plots.some(p => p.tower && p.tower.lv > 1) || this.lessonT > 12)) { this.say(null); this.lesson = -1; }
@@ -187,9 +187,9 @@
     nameSpots() { for (const s of this.spots.children) s.setAttribute('aria-label', s.p.tower ? s.p.tower.name + ', ' + (s.p.tower.m ? 'mastery' : 'level ' + s.p.tower.lv) : 'Empty plot ' + (s.p.i + 1)); }
     seat() {
       const v = this.v, key = v.S.toFixed(4) + v.cam.x.toFixed(1) + v.cam.y.toFixed(1) + v.w + 'x' + v.h; if (this.was.seat === key || !this.corner.bl.offsetWidth) return; this.was.seat = key; for (const s of this.spots.children) { const [x, y] = v.toScreen(s.p.x, s.p.y); s.style.transform = `translate(${x}px,${y}px)`; }
-      const R = ui.rem, pad = 2.5 * R, box = Object.values(this.corner).map(q => [q.offsetLeft - pad, q.offsetTop - pad, q.offsetLeft + q.offsetWidth + pad, q.offsetTop + q.offsetHeight + pad]), taken = [];
-      for (const q of this.calls) { // where the road comes into view; if a panel is in the way, just above or below it, or further along
-        const road = this.b.roads[q.r], start = v.entry(road, 2.7 * R), free = (x, y) => !box.some(z => x > z[0] && x < z[2] && y > z[1] && y < z[3]) && !taken.some(z => Math.hypot(z[0] - x, z[1] - y) < 5 * R); let d = start, at = road.at(d), [x, y] = v.toScreen(at.x, at.y);
+      const R = ui.rem, pad = 2.5 * R, box = Object.values(this.corner).map(q => [q.offsetLeft - pad, q.offsetTop - pad, q.offsetLeft + q.offsetWidth + pad, q.offsetTop + q.offsetHeight + pad]), taken = [], plots = this.b.plots.map(p => v.toScreen(p.x, p.y));
+      for (const q of this.calls) { // where the road comes into view; if a panel or a building spot is in the way, just above or below it, or further along
+        const road = this.b.roads[q.r], start = v.entry(road, 2.7 * R), free = (x, y) => !box.some(z => x > z[0] && x < z[2] && y > z[1] && y < z[3]) && !taken.some(z => Math.hypot(z[0] - x, z[1] - y) < 5 * R) && !plots.some(z => Math.hypot(z[0] - x, z[1] - y) < 2.9 * R); let d = start, at = road.at(d), [x, y] = v.toScreen(at.x, at.y);
         if (!free(x, y)) { const z = box.find(w => x > w[0] && x < w[2] && y > w[1] && y < w[3]), up = z && (z[1] > v.h / 2 ? z[1] - 1 : z[3] + 1); if (z && Math.abs(up - y) < 5.5 * R && free(x, up)) y = up; else { for (d += 10; d < road.len * .6; d += 10) { at = road.at(d); [x, y] = v.toScreen(at.x, at.y); if (free(x, y)) break; } } }
         q.x = x; q.y = y; taken.push([x, y]); q.el.style.transform = `translate(${q.x}px,${q.y}px)`; q.el.style.setProperty('--a', Math.atan2(at.dy, at.dx).toFixed(2) + 'rad');
       }

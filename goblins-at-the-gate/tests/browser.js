@@ -58,6 +58,7 @@ async function other() {
          const one = (id, a) => ({ type: 'pointer', id: 'finger' + id, parameters: { pointerType: 'touch' }, actions: a }); if (type === 'touchStart') { held = pts.map((_, i) => i); await acts(pts.map((q, i) => one(i, [move(...q), down()]))); } else if (type === 'touchMove') await acts(pts.map((q, i) => one(held[i], [move(...q, 16)]))); else { const gone = held.slice(pts.length); held = held.slice(0, pts.length); if (gone.length) await acts(gone.map(id => one(id, [up()]))); } }, version: (capabilities.browserName || '') + ' ' + (capabilities.browserVersion || '')
     }; return p;
   };
-  return { kind: which, version: () => which, newContext: async o => ({ addInitScript: async (f, a) => { head.push(`(${f})(${JSON.stringify(a)})`); }, newPage: () => page(o) }), close: async () => { for (const S of boxes) await ask('DELETE', S).catch(() => {}); kill(); } };
+  // one window at a time is all these drivers can do: close a context before the next one is opened
+  return { kind: which, version: () => which, newContext: async o => { head.length = 0; return { addInitScript: async (f, a) => { head.push(`(${f})(${JSON.stringify(a)})`); }, newPage: () => page(o), close: async () => { for (const S of boxes) await ask('DELETE', S).catch(() => {}); boxes.clear(); } }; }, close: async () => { for (const S of boxes) await ask('DELETE', S).catch(() => {}); kill(); } };
 }
 module.exports = { which, launch: () => which === 'chromium' ? chromium() : other() };

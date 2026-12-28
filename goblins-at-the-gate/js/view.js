@@ -19,7 +19,8 @@
 
     /* ---- Camera ---- */
     resize(w, h, dpr) { this.w = w; this.h = h; this.dpr = dpr; this.cv.width = Math.round(w * dpr); this.cv.height = Math.round(h * dpr); this.fit(); }
-    fit() { const base = Math.max(Math.min(this.w / 1280, this.h / 720), this.w / W.w, this.h / W.h); this.base = base; const S = this.S = base * this.cam.z, hw = this.w / S / 2, hh = this.h / S / 2, c = this.cam; c.x = hw * 2 >= W.w ? 640 : clamp(c.x, W.x0 + hw, W.x0 + W.w - hw); c.y = hh * 2 >= W.h ? 360 : clamp(c.y, W.y0 + hh, W.y0 + W.h - hh); if (c.z <= 1.001) { c.x = 640; c.y = 360; } }
+    /* The whole field is always in the picture; what the land does not fill is wall (js/ui/wall.js) */
+    fit() { const base = Math.min(this.w / 1280, this.h / 720); this.base = base; const S = this.S = base * this.cam.z, hw = this.w / S / 2, hh = this.h / S / 2, c = this.cam; c.x = hw * 2 >= W.w ? 640 : clamp(c.x, W.x0 + hw, W.x0 + W.w - hw); c.y = hh * 2 >= W.h ? 360 : clamp(c.y, W.y0 + hh, W.y0 + W.h - hh); if (c.z <= 1.001) { c.x = 640; c.y = 360; } }
     zoom(k, px, py) { const a = this.toBoard(px, py); this.cam.z = clamp(this.cam.z * k, 1, 2.4); this.fit(); const b = this.toBoard(px, py); this.cam.x += a[0] - b[0]; this.cam.y += a[1] - b[1]; this.fit(); }
     pan(dx, dy) { this.cam.x -= dx / this.S; this.cam.y -= dy / this.S; this.fit(); }
     /* The camera on its own: goes somewhere in so many seconds. direct() moves it, once a frame. */
@@ -114,7 +115,7 @@
       this.particles(dt); for (const l of this.board.lights) this.shine(l.x, l.y, l.r * (1 + Math.sin(this.t * 7 + l.x) * .06 + Math.sin(this.t * 17 + l.y) * .03), l.c, l.a * .7);
       for (const u of b.units) if (!u.dead && !(u.dark > 0) && (u.hero || u.hp < u.max - .5)) this.bar(u.m.x, this.head(u) - (u.hero ? 9 : 7), u.hp / u.max, u.hero ? 36 : 24, u.hero ? 'hero' : 'ally', null, u.m.bar);
       for (const f of b.foes) if (!f.dead && !f.hidden && !(f.rising > 0) && (f.hp < f.max - .5 || f.boss)) this.bar(f.m.x, f.y - (f.hen > 0 ? 34 : f.h * f.scale + 11) - SKY * this.alt(f), f.hp / f.max, f.boss ? 64 : f.big ? 46 : 25, 'foe', f, f.m.bar);
-      this.climate(dt); this.birds(dt); if (b.clock > 0) this.stopped(b.clock); if (ui.target) { const [x, y] = ui.target.at || [-999, 0]; if (x > -900) this.range(x, y, ui.target.r, ui.target.ok ? '#ffe27a' : '#ff6a52'); } c.setTransform(1, 0, 0, 1, 0, 0);
+      this.climate(dt); this.birds(dt); if (b.clock > 0) this.stopped(b.clock); LS.wall.draw(this); if (ui.target) { const [x, y] = ui.target.at || [-999, 0]; if (x > -900) this.range(x, y, ui.target.r, ui.target.ok ? '#ffe27a' : '#ff6a52'); } c.setTransform(1, 0, 0, 1, 0, 0);
     }
     aloft(f) { return f.fly && !(f.hen > 0) && !f.low; }
     /* 0 on the ground, 1 in the sky: whoever takes off or is brought down needs a moment for it */
@@ -138,7 +139,7 @@
     }
     soft() { const g = canvas(128, 64), c = g.getContext('2d'); for (const [x, y, r] of [[44, 34, 30], [74, 28, 34], [94, 38, 24], [58, 42, 26]]) { const q = c.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, 'rgba(10,30,0,.9)'); q.addColorStop(.6, 'rgba(10,30,0,.6)'); q.addColorStop(1, 'rgba(10,30,0,0)'); c.fillStyle = q; c.fillRect(0, 0, 128, 64); } return g; }
     /* Where a road comes into view, far enough in for a button to fit */
-    entry(road, pad = 16) { const [x0, y0] = this.toBoard(0, 0), [x1, y1] = this.toBoard(this.w, this.h), m = pad / this.S; for (let d = 0; d < road.len * .5; d += 8) { const q = road.at(d); if (q.x > x0 + m && q.x < x1 - m && q.y > y0 + m && q.y < y1 - m) return d; } return 0; }
+    entry(road, pad = 16) { const [ex, ey] = LS.wall.reach(this), [x0, y0] = this.toBoard(ex, ey), [x1, y1] = this.toBoard(this.w - ex, this.h - ey), m = pad / this.S; for (let d = 0; d < road.len * .5; d += 8) { const q = road.at(d); if (q.x > x0 + m && q.x < x1 - m && q.y > y0 + m && q.y < y1 - m) return d; } return 0; }
     range(x, y, r, col = '#8fe0ff', a = 1) { const c = this.c; c.save(); c.globalAlpha = a; c.beginPath(); c.ellipse(x, y, r, r / TILT, 0, 0, TAU); c.fillStyle = alpha(col, .16); c.fill(); c.lineWidth = 5; c.strokeStyle = 'rgba(30,24,0,.3)'; c.stroke(); c.lineWidth = 2.6; c.strokeStyle = col; c.stroke(); c.lineWidth = 2.6; c.strokeStyle = '#fff'; c.globalAlpha = a * .75; c.setLineDash([14, 26]); c.lineDashOffset = -this.t * 22; c.stroke(); c.restore(); }
 
     /* ---- Scenery ---- */
