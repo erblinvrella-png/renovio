@@ -112,4 +112,5 @@ node tests/listen.js tunes           records the music and measures it (also: fx
 ```
 
 `hands.js`, `sizes.js`, `monkey.js` and `saves.js pages` also play in Firefox and in
-WebKit, the engine inside Safari: see the top of `tests/browser.js`.
+WebKit, the engine inside Safari: see the top of `tests/browser.js`. With `CALM=1`
+in front they play as somebody who has asked the device for little movement.

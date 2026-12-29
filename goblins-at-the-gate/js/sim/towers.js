@@ -72,7 +72,7 @@
     }
     this.form(t);
   };
-  B.form = function (t) { const [x, y] = t.flag; t.units.forEach((u, k) => { u.home = [x + [-22, 22, 1][k], y + [-9, -4, 15][k]]; }); };
+  B.form = function (t) { const [x, y] = t.flag; t.units.forEach((u, k) => { u.home = [clamp(x, 36, 1244) + [-22, 22, 1][k], clamp(y, 40, 702) + [-9, -4, 15][k]]; }); };
   B.rally = function (i, x, y) { const t = this.plots[i] && this.plots[i].tower; if (!t || t.type !== 'sword') return false; if (gdist(t.x, t.y, x, y) > t.r) return false; const q = this.closest(x, y); if (q.dist > 60) return false; if (q.dist > 20) { x = q.x; y = q.y; } t.flag = [x, y]; for (const u of t.units) this.release(u); this.form(t); this.emit('flag', { x, y }); return true; };
 
   /* The enemy closest to the gate inside the ring */

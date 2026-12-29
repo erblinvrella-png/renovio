@@ -208,6 +208,16 @@ LS.levels.forEach((l, i) => { // the last castle stands in the middle and has a 
   is(`level ${i + 1}: flyers`, i < 2 || kinds.some(g => LS.foes[g.type].fly));
 });
 
+/* ---- Nobody fights where nobody can see it: a hero and soldiers at the entrance wait for the enemy, and nobody throws anything from outside the picture ---- */
+{
+  const inside = q => q.x >= 0 && q.x <= 1280 && q.y >= 24 && q.y <= 720, far = LS.foeOrder.find(k => LS.foes[k].reach && !LS.foes[k].fly && !LS.foes[k].boss), hero = LS.heroOrder.find(k => !LS.heroes[k].range && !LS.heroes[k].fly);
+  LS.levels.forEach((_, i) => { for (let r = 0, all = new LS.Battle({ level: i, seed: 1 }).roads.length; r < all; r++) for (const kind of ['orc', far]) {
+    const b = new LS.Battle({ level: i, seed: 1, hero }), H = b.hero; b.log = []; b.timer = null; b.startWave = () => false; const q = b.roads[r].at(b.roads[r].door - 6); H.home = [H.x = Math.min(1266, Math.max(14, q.x)), H.y = Math.min(706, Math.max(40, q.y))]; b.callMilitia(H.x, H.y); for (const u of b.units) u.hp = u.max = 1e6;
+    const f = b.spawn(kind, r, 0, 0); f.hp = f.max = 1e6; let out = 0, met = 0, shot = 0; run(b, 16, () => { if (b.units.some(u => !u.dead && !inside(u))) out++; if (f.blockers.length) met++; if (b.shots.some(s => s.evil && !inside({ x: s.sx, y: s.sy }))) shot++; });
+    is(`level ${i + 1}, road ${r + 1}: a fight against ${kind} at the entrance takes place in the picture`, !out && !shot && met > 30, { out, shot, met });
+  } });
+}
+
 /* ---- The story: whoever speaks exists, every hero has an answer for every boss, nobody says too much, and Nib stands beside the gate and in nobody's way ---- */
 {
   const T = LS.story, real = w => w === null || w === 'nib' || !!(LS.heroes[w] || LS.foes[w]), words = s => typeof s === 'string' && s.trim().length > 1 && s.length <= 100 && !/undefined|NaN|\[object/.test(s);

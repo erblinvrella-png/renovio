@@ -28,7 +28,8 @@
   }
 
   class Road {
-    constructor(p) { this.p = p; this.len = (p.length - 1) * STEP; }
+    /* door: from here on whoever walks this road can be seen. Before that nobody fights. */
+    constructor(p) { this.p = p; this.len = (p.length - 1) * STEP; const i = p.findIndex(([x, y]) => x >= 20 && x <= 1260 && y >= 46 && y <= 704); this.door = Math.max(12, i * STEP); }
     /* Position at distance d, shifted sideways by off (positive = right-hand side) */
     at(d, off = 0, out = {}) {
       const p = this.p, n = p.length - 1, f = clamp(d / STEP, 0, n), i = Math.min(n - 1, f | 0), t = f - i;

@@ -2,6 +2,7 @@
    Firefox and WebKit (the engine inside Safari) through the drivers their makers ship.
      BROWSER=firefox FIREFOX=<program> GECKODRIVER=<program> node tests/hands.js mouse fight
      BROWSER=webkit  WEBKIT=<MiniBrowser>                    node tests/hands.js mouse fight     (needs an X display: xvfb-run -a …)
+     CALM=1 node tests/parade.js levels 9                                                      as somebody who has asked the device for little movement (Chromium)
    Only what the tests really use is here. Waiting is counted in the game's own time, because a machine without a graphics card draws few pictures a second there. The game is served from this machine, with a listener for errors in front of its first line. */
 const { spawn } = require('child_process'), http = require('http'), fs = require('fs'), path = require('path'), os = require('os'), which = process.env.BROWSER || 'chromium', ROOT = path.join(__dirname, '..'), sleep = ms => new Promise(r => setTimeout(r, ms));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2' }, KEY = { Escape: '\uE00C', Enter: '\uE007', Tab: '\uE004', Shift: '\uE008', ArrowRight: '\uE014', ArrowLeft: '\uE012', ArrowUp: '\uE013', ArrowDown: '\uE015', Home: '\uE011', F1: '\uE031', Space: ' ' };
@@ -16,7 +17,7 @@ const TOUCH = `(type,pts)=>{const F=window.__fingers||(window.__fingers=[]),say=
 /* ---- Chromium: Playwright as it is, plus fingers ---- */
 async function chromium() {
   const b = await require('playwright').chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] }), open = b.newContext.bind(b); b.kind = 'chromium'; // a computer shows its scroll bars, and they take up room
-  b.newContext = async o => { const cx = await open(o), page = cx.newPage.bind(cx); cx.newPage = async () => { const p = await page(); let c = null; p.fingers = async (type, points) => { c = c || await cx.newCDPSession(p); await c.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], i) => ({ x, y, id: i })) }); }; p.home = 'file://' + path.join(ROOT, 'index.html'); return p; }; return cx; }; return b;
+  b.newContext = async o => { const cx = await open(process.env.CALM ? { reducedMotion: 'reduce', ...o } : o), page = cx.newPage.bind(cx); cx.newPage = async () => { const p = await page(); let c = null; p.fingers = async (type, points) => { c = c || await cx.newCDPSession(p); await c.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], i) => ({ x, y, id: i })) }); }; p.home = 'file://' + path.join(ROOT, 'index.html'); return p; }; return cx; }; return b;
 }
 
 /* ---- The other two: the W3C driver protocol, spoken by hand ----

@@ -75,8 +75,8 @@
     plan(when, sec, on) {
       const b = this.battle, mark = when[0] + b.n; if (b.run || S.d.tales[mark]) return false; const lines = LS.story.talk(b.n, when, b.hero.id0); if (!lines.length) return false; this.due = { lines, mark, sec, on, late: sec + 16 }; return true;
     }
-    /* Waits until the boss stands on the road like everybody else */
-    cue(dt) { const q = this.due, f = q.on; if (f && f.dead) { this.due = null; return; } q.late -= dt; if ((q.sec -= dt) > 0 || f && q.late > 0 && (f.leap || f.rising > 0 || f.sink > 0 || f.d < 60 || f.x < 36 || f.x > 1244 || f.y < 70 || f.y > 690)) return; this.due = null; this.hud.quiet(); this.speech = new LS.Talk(this, q.lines, () => { this.speech = null; S.d.tales[q.mark] = 1; S.write(); this.view.release(); const then = this.after; this.after = null; if (then) then(); }); }
+    /* Waits until the boss stands on the road like everybody else, or somebody has stopped him */
+    cue(dt) { const q = this.due, f = q.on; if (f && f.dead) { this.due = null; return; } q.late -= dt; if ((q.sec -= dt) > 0 || f && q.late > 0 && (f.leap || f.rising > 0 || f.sink > 0 || !f.blockers.length && (f.d < 60 || f.x < 36 || f.x > 1244 || f.y < 70 || f.y > 690))) return; this.due = null; this.hud.quiet(); this.speech = new LS.Talk(this, q.lines, () => { this.speech = null; S.d.tales[q.mark] = 1; S.write(); this.view.release(); const then = this.after; this.after = null; if (then) then(); }); }
 
     /* ---- News from the battle ---- */
     hear(e) {

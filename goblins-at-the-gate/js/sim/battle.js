@@ -129,7 +129,7 @@
         f.moving = false; f.face = b.x >= f.x ? 1 : -1; f.run = 0; f.held = Math.min(40, f.held + dt); if (f.hen > 0) return;
         if (f.atk >= 0) this.foeSwing(f, dt * haste, b); else if (f.cd <= 0) { f.atk = 0; f.struck = false; } return;
       }
-      if (f.march > 0) f.march -= dt; else if (f.D.reach && f.hen <= 0) { const u = this.pickUnit(f.x, f.y, f.D.reach); if (u) { f.moving = false; f.face = u.x >= f.x ? 1 : -1; if (f.atk >= 0) this.foeSwing(f, dt * haste, u); else if (f.cd <= 0) { f.atk = 0; f.struck = false; } return; } }
+      if (f.march > 0) f.march -= dt; else if (f.D.reach && f.hen <= 0 && f.d >= f.path.door) { const u = this.pickUnit(f.x, f.y, f.D.reach); if (u) { f.moving = false; f.face = u.x >= f.x ? 1 : -1; if (f.atk >= 0) this.foeSwing(f, dt * haste, u); else if (f.cd <= 0) { f.atk = 0; f.struck = false; } return; } }
       if (f.atk >= 0) { f.atk = -1; f.cd = Math.max(f.cd, .3); }
       const v = (f.hen > 0 ? Math.min(26, f.D.speed) : f.D.speed * haste * (f.dash || 1) * f.gait) * (1 - this.slowOf(f)) * this.drag; f.v = v; f.d += v * dt; f.pace += v * dt; f.moving = v > 1; f.run += dt; f.held = Math.max(0, f.held - dt * .5); this.place(f);
       if (Math.abs(f.dx) > .22) f.face = Math.sign(f.dx);
@@ -188,15 +188,15 @@
       if (f && (f.dead || f.hidden || f.free || f.back > 0 || gdist(u.home[0], u.home[1], f.x, f.y) > reach)) { this.release(u); f = null; }
       if (!f || (u.atk < 0 && f.blockers[0] !== u)) { const g = this.seek(u, f); if (g && g !== f) { this.release(u); u.foe = f = g; g.blockers.push(u); } }
       if (f) {
-        const i = f.blockers.indexOf(u), lead = f.blockers[0], side = i <= 0 ? (u.x >= f.x ? 1 : -1) : (lead.x >= f.x ? 1 : -1), w = f.wide * f.scale + (u.hero ? 12 : 6), s = [[side * w, 1], [side * (w - 5), 15], [side * (w - 5), -13], [-side * w, 3], [-side * (w - 5), 16]][Math.min(4, Math.max(0, i))];
-        const there = this.walk(u, f.x + s[0], f.y + s[1], u.speed * 1.25, dt); if (there || Math.hypot(u.x - f.x, u.y - f.y) < w + 6) { u.moving = false; u.face = f.x >= u.x ? 1 : -1; this.unitSwing(u, f, dt); } return;
+        const i = f.blockers.indexOf(u), lead = f.blockers[0], w = f.wide * f.scale + (u.hero ? 12 : 6), side = f.x - w < 14 ? 1 : f.x + w > 1266 ? -1 : (i <= 0 ? u : lead).x >= f.x ? 1 : -1, s = [[side * w, 1], [side * (w - 5), 15], [side * (w - 5), -13], [-side * w, 3], [-side * (w - 5), 16]][Math.min(4, Math.max(0, i))];
+        const there = this.walk(u, clamp(f.x + s[0], 14, 1266), f.y + s[1], u.speed * 1.25, dt); if (there || Math.hypot(u.x - f.x, u.y - f.y) < w + 6) { u.moving = false; u.face = f.x >= u.x ? 1 : -1; this.unitSwing(u, f, dt); } return;
       }
       if (u.range) { const g = this.aim(u.x, u.y, u.range, true); if (g && !(u.atk < 0 && Math.hypot(u.home[0] - u.x, u.home[1] - u.y) > 14)) { u.moving = false; u.face = g.x >= u.x ? 1 : -1; this.unitSwing(u, g, dt, true); return; } }
       u.atk = -1; if (Math.hypot(u.home[0] - u.x, u.home[1] - u.y) > 2) this.walk(u, u.home[0], u.home[1], u.speed, dt); else { u.moving = false; }
     }
     seek(u, cur) {
       let best = cur || null, bs = cur ? 60 * 4 : 1e9;
-      for (const f of this.foes) { if (f.fly || f.hidden || f.dead || f.free || f.back > 0 || f.rising > 0 || f.d < 12) continue; const d = gdist(u.home[0], u.home[1], f.x, f.y); if (d > u.guard) continue; const n = f === cur ? f.blockers.length - 1 : f.blockers.length; if (cur && n > 0) continue; if (n >= (f.big ? 5 : 3)) continue; const sc = d + n * 90; if (sc < bs) { bs = sc; best = f; } }
+      for (const f of this.foes) { if (f.fly || f.hidden || f.dead || f.free || f.back > 0 || f.rising > 0 || f.d < f.path.door) continue; const d = gdist(u.home[0], u.home[1], f.x, f.y); if (d > u.guard) continue; const n = f === cur ? f.blockers.length - 1 : f.blockers.length; if (cur && n > 0) continue; if (n >= (f.big ? 5 : 3)) continue; const sc = d + n * 90; if (sc < bs) { bs = sc; best = f; } }
       return best;
     }
     walk(u, x, y, v, dt) { const dx = x - u.x, dy = y - u.y, d = Math.hypot(dx, dy), s = v * dt; if (d <= s + .5) { u.x = x; u.y = y; u.moving = false; return true; } u.x += dx / d * s; u.y += dy / d * s; u.moving = true; u.pace = (u.pace || 0) + s; if (Math.abs(dx) > 2) u.face = Math.sign(dx); return false; }
@@ -230,7 +230,7 @@
     closest(x, y) { let b = null; this.roads.forEach((r, i) => { const q = r.near(x, y); if (!b || q.dist < b.dist) { b = q; b.road = i; } }); return b; }
     ability() { const u = this.hero; if (!u || u.dead || u.ab > 0 || u.dark > 0 || u.leap || this.state !== 'play') return false; const go = LS.heroMind.cast(this, u); if (!go) return false; u.go = go; u.goT = .35; u.ab = u.abMax; u.cast = .75; u.own = 0; u.atk = -1; u.cd = Math.max(u.cd, .5); this.stats.cast++; this.emit('cast', { unit: u }); return true; }
     callMilitia(x, y) {
-      const p = this.powers.militia; if (p.cd > 0 || this.state !== 'play') return false; const q = this.closest(x, y); if (q.dist > 70) return false; if (q.dist > 34) { x = q.x; y = q.y; } p.cd = p.max;
+      const p = this.powers.militia; if (p.cd > 0 || this.state !== 'play') return false; const q = this.closest(x, y); if (q.dist > 70) return false; if (q.dist > 34) { x = q.x; y = q.y; } p.cd = p.max; x = clamp(x, 48, 1232); y = clamp(y, 44, 702);
       const n = (this.perk('power') >= 1 ? 3 : 2) + this.boon.militia, k = 1 + this.might * .22; for (let i = 0; i < n; i++) { const ox = [-18, 18, 0, -34, 34, 0][i], oy = [-4, 5, 17, 12, -11, -20][i]; this.units.push({ id: uid++, kind: 'militia', art: 'militia', x: x + ox, y: y + oy, home: [x + ox, y + oy], face: -1, hp: 60 * k, max: 60 * k, dmg: [3 * k, 6 * k], rate: 1, armour: .1, speed: 84, guard: 78, life: 20, atk: -1, cd: 0, calm: 0, pace: i * 3, stun: 0 }); this.emit('poof', { x: x + ox, y: y + oy }); }
       this.stats.cast++; this.emit('call', { x, y }); return true;
     }
