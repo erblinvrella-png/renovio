@@ -169,7 +169,13 @@
     poke(x, y) { const g = this.guest; if (g && Math.abs(g.x - x) < 24 && y < g.y + 9 && y > g.y - 54) return 'nib'; const q = this.pets.find(p => !p.away && Math.abs(p.x - x) < 20 && y < p.y + 8 && y > p.y - 30); if (!q || q.up > 0) return null; const D = LS.critters[q.id]; q.up = 1; if (D.flee) { q.away = .01; q.go = null; } this.word(q.x, q.y - 34, D.say, undefined, 17, 1); return q.id; }
 
     /* ---- Towers ---- */
-    plot(p, ui) { const D = LS.towerArt.plot, on = ui.hover === p || (ui.sel && ui.sel.plot === p), s = this.still('plot', D.box, TU, g => D.base(g, 1, 0)); if (on || ui.nudge) this.shine(p.x, p.y - 6, 74, '#ffbe5a', on ? .6 : .34 + Math.sin(this.t * 4) * .2); const y = p.y - (ui.nudge && !on ? Math.abs(Math.sin(this.t * 3 + p.i)) * 3 : 0); this.put(s, p.x, y, on ? { flash: .2 } : undefined); for (const q of D.parts()) this.part(q, p.x, y, TU, 1, 'plot', { t: this.t + p.x * .013, kick: on ? .6 : 0 }); }
+    plot(p, ui) {
+      const D = LS.towerArt.plot, on = ui.hover === p || (ui.sel && ui.sel.plot === p), s = this.still('plot', D.box, TU, g => D.base(g, 1, 0)), k = on ? .95 : ui.nudge ? .62 + (this.calm ? 0 : Math.sin(this.t * 3.6 + p.i * .8) * .32) : 0, y = p.y - (ui.nudge && !on ? Math.abs(Math.sin(this.t * 3 + p.i)) * 3 : 0);
+      if (k) this.shine(p.x, y, 104, '#ff8a2e', k * .62); this.put(s, p.x, y, on ? { flash: .12 } : undefined);
+      /* The first lesson speaks of a glowing ring: embers between the stones, and sparks that rise from them */
+      if (k) { const c = this.c, ring = (w, col) => { c.lineWidth = w; c.strokeStyle = col; c.beginPath(); c.arc(0, 0, 46, 0, TAU); c.stroke(); }; c.save(); c.translate(p.x, y + 1); c.scale(1, .42); this.shine(0, 0, 66, '#ff6a1c', k); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= k; ring(9, 'rgba(255,96,20,.42)'); ring(3, '#ff9a3c'); ring(1.2, '#ffe2a0'); c.restore(); if (!this.calm && R() < this.dt * (on ? 7 : 1.6)) { const a = R() * TAU; this.sparks(p.x + Math.cos(a) * 46, y + Math.sin(a) * 19, 2, 1, '#ffb04a', 40); } }
+      for (const q of D.parts()) this.part(q, p.x, y, TU, 1, 'plot', { t: this.t + p.x * .013, kick: on ? .6 : 0 });
+    }
     /* Towers are tall. Whoever is behind one still shimmers through, so nobody gets lost there. */
     behind() {
       const b = this.b, list = []; for (const p of b.plots) if (p.tower) list.push(p.tower); if (!list.length) return;

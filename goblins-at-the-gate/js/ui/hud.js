@@ -49,10 +49,10 @@
       if (b.timer !== null && b.wave < b.level.waves.length) { this.set('timer', Math.ceil(clamp(b.timer / Math.min(b.waveSpan, b.level.rest), 0, 1) * 90) / 90, x => this.marks.style.setProperty('--cd', x)); if (this.early) this.set('bonus', b.bonus(), x => { this.early.textContent = '+' + x + ' coins if you call them now'; }); }
       if (this.boss) { const f = this.boss; this.set('bosshp', Math.ceil(Math.max(0, f.hp / f.max) * 200) / 200, x => this.bossBar.style.setProperty('--hp', x)); this.set('bossname', b.title(f), x => { this.bossBar.querySelector('b').textContent = x; }); if (f.dead) { this.boss = null; this.mood.classList.remove('night'); this.bossBar.classList.remove('show'); this.app.tune(); } }
       const q = this.sel; if (q && ((q.foe && (q.foe.dead || q.foe.hidden)) || (q.unit && (q.unit.dead || q.unit.gone)))) this.sel = null; this.inform();
-      if (this.ring) this.place(); this.seat(); this.teach(dt); this.chat(dt);
+      if (this.ring) this.place(); this.set('room', this.v.w + 'x' + this.v.h + ' ' + ui.rem, () => this.aside()); this.seat(); this.teach(dt); this.chat(dt);
       if (this.greet > 0 && (this.greet -= dt) <= 0 && !b.wave) { const F = b.floor, O = F.omen && LS.dungeon.OMENS[F.omen]; this.shout('Floor ' + F.n, O ? O.name + '. ' + O.text : F.boss ? 'It is very quiet down here. Too quiet.' : F.name, 'big'); }
-      if (this.cardT > 0 && (this.cardT -= dt) <= 0) this.card.classList.remove('show'); if (!(this.cardT > -.4) && this.queue.length) this.showFoe(this.queue.shift()); else if (this.cardT <= 0 && this.cardT > -.4) this.cardT -= dt;
-      if (this.bannerT > 0 && (this.bannerT -= dt) <= 0) { this.banner.classList.remove('show'); this.root.classList.remove('loud'); } if (this.sayT > 0 && !this.mode && (this.sayT -= dt) <= 0) this.say(null);
+      if (this.cardT > 0 && !this.card.classList.contains('waits') && (this.cardT -= dt) <= 0) this.card.classList.remove('show'); if (!(this.cardT > -.4) && this.queue.length) this.showFoe(this.queue.shift()); else if (this.cardT <= 0 && this.cardT > -.4) this.cardT -= dt;
+      if (this.bannerT > 0 && (this.bannerT -= dt) <= 0) { this.banner.classList.remove('show'); this.root.classList.remove('loud'); this.aside(); } if (this.sayT > 0 && !this.mode && (this.sayT -= dt) <= 0) this.say(null);
     }
     /* The edges of the picture: a red breath when somebody has got through, darkness for as long as a boss is about */
     dread(what) { const l = this.mood.classList; if (what === 'boss') { l.add('night'); return; } l.remove('hurt'); void this.mood.offsetWidth; l.add('hurt'); }
@@ -96,17 +96,28 @@
       this.root.append(el, info); this.place(true); requestAnimationFrame(() => el.classList.add('open')); setTimeout(() => { if (this.ring && this.ring.el === el) el.classList.add('ready'); }, 170); if (focus && opts[0]) opts[0].el.focus();
     }
     act(o) { if (o.price > this.b.coins) { sfx('no'); o.el.classList.remove('shake'); void o.el.offsetWidth; o.el.classList.add('shake'); this.look(o, true, 'You need ' + (o.price - this.b.coins) + ' more coins.'); return; } if (!o.keep) this.close(); o.act(); this.nameSpots(); }
-    close() { if (this.ring) { for (const k in this.corner) this.corner[k].classList.remove('dim'); const { el, info } = this.ring; el.classList.remove('open', 'ready'); info.remove(); setTimeout(() => el.remove(), 160); this.ring = null; } this.sel = null; }
+    close() { if (this.ring) { const { el, info } = this.ring; el.classList.remove('open', 'ready'); info.remove(); setTimeout(() => el.remove(), 160); this.ring = null; this.aside(); } this.sel = null; }
+    /* Nothing on this page may lie on top of something else.
+       Words at the upper edge keep clear of the coins, and the card of a new enemy hangs below a hint that reaches into its corner. It waits outside for a banner that does.
+       What an open ring and the box beside it would cover steps back: bars, corners and the banner fade, the card waits until the ring is closed, and a hint moves to the lower edge if there is more room. */
+    aside() {
+      const r = this.ring, C = this.corner, H = this.hint, W = H.parentNode, K = this.card, R = ui.rem, words = W.classList, card = K.classList, all = r ? [r.own, r.box].filter(Boolean) : [], cut = (a, b, c, d) => Math.max(0, Math.min(a + b, c + d) - Math.max(a, c));
+      const under = (q, P, L = all) => { const x = q.offsetLeft + (P ? P.offsetLeft : 0), y = q.offsetTop + (P ? P.offsetTop : 0), w = q.offsetWidth, h = q.offsetHeight; return L.reduce((s, b) => s + cut(b[0], b[2], x, w) * cut(b[1], b[3], y, h), 0) / (w * h || 1); }, at = low => { words.toggle('low', low); return under(H, W); };
+      let low = !!r && !H.hidden && words.contains('low'), dx = 0; words.remove('low'); W.style.setProperty('--dx', '0px'); for (const q of C.tl.children) if (W.offsetTop < C.tl.offsetTop + q.offsetTop + q.offsetHeight + .3 * R) dx = Math.max(dx, C.tl.offsetLeft + q.offsetLeft + q.offsetWidth + .8 * R - W.offsetLeft); W.style.setProperty('--dx', 2 * clamp(dx, 0, Math.max(0, W.offsetLeft - .6 * R)) + 'px');
+      if (r && !H.hidden) { const here = at(low); if (here > .02 && at(!low) < here * .8) low = !low; } H.classList.toggle('dim', at(low) > .08 || (!!r && !!r.box && under(H, W, [r.box]) > .03));
+      K.style.setProperty('--by', '0px'); const col = K.offsetLeft - .8 * R; if (!H.hidden && !low && W.offsetLeft + H.offsetLeft + H.offsetWidth > col) this.by = Math.max(this.by || 0, W.offsetTop + H.offsetTop + H.offsetHeight + .9 * R - K.offsetTop); K.style.setProperty('--by', (this.by || 0) + 'px');
+      for (const q of [C.tl, C.tr, C.bl, C.br, this.bar, this.bossBar]) q.classList.toggle('dim', under(q) > 0); this.banner.classList.toggle('dim', under(this.banner, W) > 0);
+      card.toggle('waits', (!!r && (card.contains('waits') || under(K) > 0)) || (this.bannerT > 0 && under(this.banner, W, [[col, K.offsetTop - .5 * R, K.offsetWidth + 2 * R, K.offsetHeight + R]]) > 0));
+    }
     /* Fill the card beside the ring */
     look(o, armed, warn) {
-      const r = this.ring; if (!r) return; r.show = o && o.show ? o.show : r.p.tower ? () => this.reach(r.p.tower) : null; r.info.hidden = !o; if (!o) return; const q = o.info();
+      const r = this.ring; if (!r) return; r.show = o && o.show ? o.show : r.p.tower ? () => this.reach(r.p.tower) : null; r.info.hidden = !o; if (!o) { r.box = null; this.aside(); return; } const q = o.info();
       r.info.replaceChildren(...[h('h3', q.title), q.sub && h('p.sub', q.sub), q.text && h('p', q.text), q.rows && h('dl', q.rows.map(([k, a, icon, n]) => [h('dt', ui.icon(icon, 1.15), k), h('dd', a, n !== undefined && n !== a && [' ', h('i', '\u25b8'), ' ', h('b', n)])])), warn ? h('p.warn', warn) : armed && h('p.again', o.again || 'Tap again to confirm')].filter(Boolean)); this.place(true);
     }
     /* Keep the ring on the stage and the card beside it */
     place(now) {
-      const r = this.ring, v = this.v, R = ui.rem, [sx, sy] = v.toScreen(r.p.x, r.p.y - (r.p.tower ? 40 : 8)), rad = 5.7 * R, m = rad + 2.7 * R, x = clamp(sx, m, v.w - m), y = clamp(sy, m - .4 * R, v.h - m - .4 * R); if (!now && r.x === x && r.y === y) return; r.x = x; r.y = y; r.el.style.transform = `translate(${x}px,${y}px)`;
-      for (const k in this.corner) { const q = this.corner[k], x0 = q.offsetLeft, y0 = q.offsetTop; q.classList.toggle('dim', x + m > x0 && x - m < x0 + q.offsetWidth && y + m > y0 && y - m < y0 + q.offsetHeight); }
-      if (r.info.hidden) return; const iw = r.info.offsetWidth, ih = r.info.offsetHeight, right = x + m + iw + .4 * R < v.w; r.info.style.transform = `translate(${right ? x + m : Math.max(.4 * R, x - m - iw)}px,${clamp(y - ih / 2, .6 * R, v.h - ih - .6 * R)}px)`;
+      const r = this.ring, v = this.v, R = ui.rem, [sx, sy] = v.toScreen(r.p.x, r.p.y - (r.p.tower ? 40 : 8)), m = 8.4 * R, up = 8.6 * R, down = (r.opts.some(o => o.a === 90) ? 9.5 : 8.4) * R, x = clamp(sx, m, v.w - m), y = clamp(sy, up, v.h - down); if (!now && r.x === x && r.y === y) return; r.x = x; r.y = y; r.el.style.transform = `translate(${x}px,${y}px)`; r.own = [x - 8 * R, y - up, 16 * R, up + down];
+      if (r.info.hidden) r.box = null; else { const iw = r.info.offsetWidth, ih = r.info.offsetHeight, ix = x + m + iw + .4 * R < v.w ? x + m : Math.max(.4 * R, x - m - iw), iy = clamp(y - ih / 2, .6 * R, v.h - ih - .6 * R); r.box = [ix, iy, iw, ih]; r.info.style.transform = `translate(${ix}px,${iy}px)`; } this.aside();
     }
     reach(t) { return [{ x: t.x, y: t.y, r: t.r, col: BLUE }]; }
     buildOpts(p) { const b = this.b; return LS.towerOrder.map((type, i) => { const T = LS.towers[type], s = b.statsOf(type, 1, 0); return { a: -90 + i * 72, label: T.name, pic: ui.towerPic(type, 1, 0, 3.9), price: b.price(type), again: 'Tap again to build', info: () => ({ title: T.name, text: T.role, rows: rows(type, s) }), show: () => [{ x: p.x, y: p.y, r: s.range, col: BLUE }], act: () => b.build(p.i, type) }; }); }
@@ -130,7 +141,7 @@
         if (q.tower) { const t = q.tower; pic = ui.towerPic(t.type, t.lv, t.m, 4.2); name = t.name; sub = t.m ? 'Mastery' : 'Level ' + ROMAN[t.lv]; list = rows(t.type, t.s).map(([l, v, icon]) => stat(icon, v.replace(' a second', '/s').replace(' paces', '').replace(' each', '').replace(' enemies', ''), l)); hp = false; }
         else if (q.foe) { const f = q.foe, D = f.D; pic = ui.foePic(f.type, 4.2); name = b.title(f); sub = D.fly ? 'Flies' : D.boss ? 'Boss' : D.big ? 'Giant' : 'On foot'; list = [stat('sword', D.dmg ? pair(D.dmg) : D.bomb ? pair(D.bomb) : 'None', 'Damage'), D.armour > 0 && stat('shield', pct(D.armour), 'Armour'), D.ward > 0 && stat('ward', pct(D.ward), 'Magic armour'), stat('boot', pace(D.speed), 'Speed'), stat('heart', '\u2212' + (D.lives || 1), 'Lives it costs')]; }
         else { const u = q.unit; pic = u.hero ? ui.heroPic(u.id0, 4.2, { lv: u.lv }) : ui.troopPic(u.art, 4.2); name = u.hero ? u.D.name : SOLDIER[u.art] || 'Soldier'; sub = u.hero ? 'Level ' + u.lv + ' \u00b7 ' + u.D.role : u.kind === 'militia' ? 'Here for a short while' : 'Holds the road'; list = [stat('sword', pair(u.dmg), 'Damage'), u.armour > 0 && stat('shield', pct(u.armour), 'Armour'), u.range > 0 && stat('ring', num(u.range / 10), 'Range'), stat('clock', num(u.rate) + ' s', 'Seconds between hits')]; }
-        this.bar.replaceChildren(h('span.shot', pic), h('div', h('p.nm', h('b', name), h('small', sub)), h('p.sts', hp && (this.barHp = h('span.st.life', ui.icon('heart', 1.35), h('i', h('i')), h('b'))), list)));
+        this.bar.replaceChildren(h('span.shot', pic), h('div', h('p.nm', h('b', name), h('small', sub)), h('p.sts', hp && (this.barHp = h('span.st.life', ui.icon('heart', 1.35), h('i', h('i')), h('b'))), list))); this.aside();
       });
       if (this.barHp && who) { this.set('barhp', Math.max(1, Math.ceil(who.hp)) + ' / ' + Math.ceil(who.max), x => { this.barHp.lastChild.textContent = x; this.barHp.style.setProperty('--hp', clamp(who.hp / who.max, 0, 1)); }); } else this.was.barhp = null;
     }
@@ -155,9 +166,9 @@
       const v = this.v, R = ui.rem, top = w.id0 || w.kind ? v.head(w) : w.y - (w.h || 80) * (w.scale || 1) - (w.fly && !w.low ? 56 : 0), [wx, wy] = v.spot(w), [x, y] = v.toScreen(wx, top - 12 + wy - w.y), L = clamp(x - q.w / 2, .8 * R, v.w - q.w - .8 * R), T = clamp(y - q.h - .7 * R, 6.2 * R, v.h - q.h - R); q.el.style.transform = `translate(${L}px,${T}px)`; q.el.style.setProperty('--t', clamp(x - L, 1.6 * R, q.w - 1.6 * R) + 'px');
     }
     /* While somebody picks a spot, the way out is always there and always in the same place: that is why the hint stands above the banner. */
-    say(text, sec = 4) { this.hint.hidden = !text; this.sayT = sec; if (!text) return; this.hint.replaceChildren(h('span', text), this.mode ? h('button', { type: 'button', onclick: () => { sfx('tap'); this.cancel(); } }, 'Cancel') : ''); }
-    shout(text, sub, cls = '') { this.root.classList.toggle('loud', cls === 'big'); this.banner.className = 'banner ' + cls + (text.length > 20 ? ' long' : ''); this.banner.replaceChildren(h('b', h('span', text)), sub ? h('p', sub) : ''); void this.banner.offsetWidth; this.banner.classList.add('show'); this.bannerT = cls === 'big' ? 2.8 : 1.5; }
-    showFoe(type) { const D = LS.foes[type]; this.cardT = 8; S.d.seen[type] = true; S.write(); this.card.replaceChildren(h('button', { type: 'button', 'aria-label': 'Close', onclick: () => { sfx('page'); this.card.classList.remove('show'); this.cardT = 0; } }, h('span.shot', ui.foePic(type, 4.4)), h('span', h('small', 'New enemy!'), h('b', D.name), h('em', D.note)))); this.card.classList.add('show'); sfx('page'); }
+    say(text, sec = 4) { this.hint.hidden = !text; this.sayT = sec; if (text) this.hint.replaceChildren(h('span', text), this.mode ? h('button', { type: 'button', onclick: () => { sfx('tap'); this.cancel(); } }, 'Cancel') : ''); this.aside(); }
+    shout(text, sub, cls = '') { this.root.classList.toggle('loud', cls === 'big'); this.banner.className = 'banner ' + cls + (text.length > 20 ? ' long' : ''); this.banner.replaceChildren(h('b', h('span', text)), sub ? h('p', sub) : ''); void this.banner.offsetWidth; this.banner.classList.add('show'); this.bannerT = cls === 'big' ? 2.8 : 1.5; this.aside(); }
+    showFoe(type) { const D = LS.foes[type]; this.cardT = 8; S.d.seen[type] = true; S.write(); this.card.replaceChildren(h('button', { type: 'button', 'aria-label': 'Close', onclick: () => { sfx('page'); this.card.classList.remove('show'); this.cardT = 0; } }, h('span.shot', ui.foePic(type, 4.4)), h('span', h('small', 'New enemy!'), h('b', D.name), h('em', D.note)))); this.card.classList.add('show'); this.by = 0; this.aside(); sfx('page'); }
 
     /* First level: say one thing at a time, and only when it matters */
     teach(dt) {
