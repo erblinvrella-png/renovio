@@ -98,7 +98,7 @@
     const word = [['G', 176], ['O', 0], ['B', 150], ['L', 146], ['I', 146], ['N', 150], ['S', 176]], gap = -3, font = px => `700 ${px}px ${LS.FONT}`; let total = 0; for (const q of word) { c.font = font(q[1]); q[2] = q[1] ? c.measureText(q[0]).width : 116; total += q[2] + gap; }
     let x = 340 - total / 2; const at = word.map(([ch, px, w]) => { const cx = x + w / 2, k = (cx - 340) / 340; x += w + gap; return { ch, px, x: cx, y: 158 + k * k * 34, a: k * .13 }; }), face = at[1];
     const each = fn => { for (const q of at) if (q.px) { c.save(); c.translate(q.x, q.y); c.rotate(q.a); c.font = font(q.px); fn(q); c.restore(); } };
-    const goblin = () => { c.save(); c.translate(face.x, face.y - 52); c.rotate(face.a); c.scale(2.72, 2.72); LS.foeKit.gobFace(c, { anim: 'idle', c: 0, sway: 0, open: .9, blink: 0, ko: 0 }); c.restore(); };
+    const goblin = () => { c.save(); c.translate(face.x, face.y - 52); c.rotate(face.a); c.scale(2.72, 2.72); LS.foeKit.gobFace(c, { anim: 'idle', k: 0, s: 0, c: 0, sway: 0, open: .9, blink: 0, ko: 0 }); c.restore(); };
     // depth first, then ears behind the letters, then the letters, then the face in front
     c.strokeStyle = INK; for (let d = 17; d >= 0; d -= 2) each(q => { c.lineWidth = 31; c.strokeText(q.ch, 0, d); }); for (const [col, r0, y0, y1] of [[INK, 78, 0, 17], ['#3d7420', 69, 6, 13]]) { c.fillStyle = col; for (let d = y0; d <= y1; d += 2) { c.beginPath(); c.ellipse(face.x + 3, face.y - 53 + d, r0, r0 - 6, face.a, 0, 7); c.fill(); } } goblin();
     c.strokeStyle = '#a4401a'; for (let d = 13; d >= 0; d--) each(q => { c.lineWidth = 13; c.strokeText(q.ch, 0, d); }); each(q => { c.lineWidth = 13; c.strokeStyle = INK; c.strokeText(q.ch, 0, 0); });

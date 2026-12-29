@@ -1,270 +1,389 @@
 /* The enemies on the road, small ones first. */
 (function () {
   'use strict';
-  const { TAU, lerp } = LS.util, A = LS.paint, R = LS.rig, { INK, piece, fill, line, disc, dot, slab, tube, rod, oval, dark, light, at, halo } = A, { person, beast, flyer, eyes } = R;
+  const { TAU, lerp } = LS.util, A = LS.paint, R = LS.rig, G = LS.grim, { INK, piece, fill, line, disc, dot, slab, tube, rod, oval, box, dark, light, at, halo } = A, { person, beast, flyer } = R, { glare, gaze, maw, skull, tooth, trophies, spike, chain, rags, shroud, pelt, rings, bolts, scar, belt, stain, pauldron } = G;
   const F = LS.foeArt = LS.foeArt || {};
-  const STEEL = '#c3ccd4', IRON = '#7f8894', WOOD = '#9a6233', HIDE = '#8a5a34', BONE = '#f1e6c8', GOLD = '#f3bf36', RED = '#c9362c';
+  const { STEEL, IRON, WOOD, HIDE, BONE, BRASS } = G;
 
-  /* ---- Shared bits ---- */
-  const tooth = (c, x, y, s = 1, up = 1) => piece(c, `M${x - 2.2 * s} ${y} L${x} ${y - 5.4 * s * up} L${x + 2.2 * s} ${y} Z`, '#fffbe6', { ow: 1.9, s: 0, l: 0 });
-  const belt = (c, y, w, col = '#5a3318', buckle = GOLD) => { slab(c, -w, y, w * 2, 5.4, col, 1.6, { ow: 2.4, dx: 0, dy: 1.6, w: 1 }); if (buckle) slab(c, 0, y - 1, 7, 7.4, buckle, 1.6, { ow: 2.2, dx: 1.2, dy: 1.2, w: 1 }); };
-  const cleaver = (c, o = {}) => { const s = o.s || 1; c.save(); c.scale(s, s); rod(c, 0, 7, 0, -7, o.wood || WOOD, 4.4); piece(c, 'M-4.6 -8 L4.4 -8 C6 -16 8 -24 5.4 -33 C2 -36 -2 -35 -5 -31 C-3.6 -24 -3.6 -16 -4.6 -8 Z', o.steel || STEEL, { dx: 3, dy: 1, w: 1.6 }); line(c, 'M4.6 -14 L1.8 -15 M5.8 -22 L2.8 -22.4', INK, 1.5); slab(c, -6, -10, 12, 4.4, o.guard || '#6b4524', 1.6, { ow: 2.6, dx: 1, dy: 1.4 }); c.restore(); };
-  const axe = (c, o = {}) => { const s = o.s || 1; c.save(); c.scale(s, s); rod(c, 0, 14, 0, -34, WOOD, 4.8); piece(c, 'M1 -36 C10 -42 19 -42 24 -36 C26 -28 25 -20 21 -13 C15 -14 7 -17 1 -20 Z', o.steel || STEEL, { dx: 3.6, dy: 2.4 }); if (o.twin) piece(c, 'M-1 -36 C-10 -42 -19 -42 -24 -36 C-26 -28 -25 -20 -21 -13 C-15 -14 -7 -17 -1 -20 Z', o.steel || STEEL, { dx: 3.6, dy: 2.4 }); else piece(c, 'M-1 -31 L-10 -28 L-1 -24 Z', o.steel || STEEL, { ow: 3, dx: 1, dy: 1.4 }); slab(c, -3.6, -38, 7.2, 20, '#5d3a1e', 2, { ow: 2.6, dx: 1.6, dy: 1 }); c.restore(); };
-
-  /* ---- Goblin ---- */
-  const GOB = '#8cc63f';
+  /* ---- Goblin: bent, wiry, always a step nearer than you thought ---- */
+  const GOB = '#7f8f3a', AMBER = '#ffb325';
+  const ear = (c, col, f, o = {}) => { piece(c, `M-6 -6 C-13 ${-13 - f * .3} -24 ${-19 - f} -37 ${-20 - f * 1.4} L-31 ${-15 - f} L-34 ${-10.6 - f} L-26.6 ${-10 - f * .7} L-26 ${-5 - f * .5} L-20 ${-5 - f * .3} C-16 1 -11 4 -5 4 Z`, col, { dx: 2, dy: 2.4 }); fill(c, `M-9 -4 C-14 ${-9 - f * .3} -20 ${-13 - f * .7} -27 ${-15 - f} C-24 ${-9 - f * .6} -17 -3 -9 -.6 Z`, dark('#8a4a3a', .3)); if (o.ring) line(c, oval(-24, -6 - f * .5, 2, 2.6), BRASS, 1.5); };
   function gobFace(c, p, o = {}) {
-    const g = o.skin || GOB, d = dark(g, .1), f = p.anim === 'walk' ? p.c * 1.6 : p.sway * 1.4;
-    piece(c, `M11 -8 C20 -15 30 ${-19 + f} 37 ${-19 + f} C35 ${-9 + f} 26 2 13 5 Z`, d, { dx: 2, dy: 2.4 }); fill(c, `M16 -6 C22 -11 28 ${-14 + f} 32 ${-15 + f} C29 ${-8 + f} 23 -1 16 1 Z`, dark('#e07a5a', .1));
-    piece(c, `M-9 -9 C-21 -18 -35 ${-19 - f} -45 ${-16 - f} C-40 ${-4 - f} -26 6 -10 8 Z`, g, { dx: 2.6, dy: 3 }); fill(c, `M-14 -5 C-22 -11 -31 ${-13 - f} -38 ${-12 - f} C-33 ${-4 - f} -24 2 -14 3 Z`, '#e07a5a');
-    piece(c, 'M-21 -4 C-21 -17 -11 -21 1 -21 C14 -21 23 -14 23 -3 C23 7 14 18 4 18.6 C-9 18 -21 9 -21 -4 Z', g, { dx: 5, dy: 4 });
-    if (o.hat) o.hat(c, p);
-    eyes(c, { x: 7, y: -4, gap: 8, r: 5.4, white: '#ffe84a', pupil: .42, brow: 2.2, browW: 3.4, browCol: dark(g, .55), ko: p.ko, blink: p.blink });
-    const m = p.open; piece(c, `M-5 6 Q8 ${10 + m * 1} 19 5 Q17 ${13 + m * 6} 7 ${14 + m * 6} Q-2 ${13 + m * 5} -5 6 Z`, '#7c1f1c', { ow: 2.4, s: 0, l: 0 }); tooth(c, 0, 12.4 + m * 3, .95); tooth(c, 13.4, 11.4 + m * 3, .95); tooth(c, 7, 8.4, .8, -1);
-    piece(c, 'M8 -2 C15 -3 27 3 25 8.6 C22 12 13 9.6 8 5.6 C6 3.6 6 -.6 8 -2 Z', light(g, .1), { ow: 2.8, dx: 2, dy: 2, w: 1.3 });
+    const g = o.skin || GOB, m = p.open, f = p.anim === 'walk' ? R.wave(p, .5) * 2.6 : p.anim === 'idle' ? p.s * 1.6 : (p.lag || 0) * 10;
+    c.save(); c.scale(-.72, .92); c.translate(-6, -1); ear(c, dark(g, .22), f); c.restore();
+    piece(c, `M-14 -5 C-15 -13 -7 -17 2 -17 C11 -17 18 -13 18 -6 C19 -2 18 2 15.6 5 L${14.6 + m} ${10 + m * 4} C12 ${15 + m * 5} 6 ${17 + m * 6} 2 ${16 + m * 5} C-4 ${13 + m * 3} -9 9 -11 5 C-13 2 -14 -1 -14 -5 Z`, g, { dx: 4, dy: 3.4 });
+    line(c, 'M-4 -15 C-2 -13 0 -13 3 -15 M-6 -12 C-2 -9.6 2 -10 6 -12', dark(g, .4), 1.2); line(c, `M-7 5 C-6 9 -3 11 0 ${12 + m * 2}`, dark(g, .45), 1.3); if (o.hat) o.hat(c, p);
+    maw(c, -5.6, 5.4, 15.6, 5, { m, sag: 1.6, h: 2.6, gape: 7, n: 7, size: 3.4, jut: -1 });
+    glare(c, p, { x: 7.6, y: -2.6, gap: 5.6, w: 3.4, h: 2.4, slant: 1.9, col: AMBER, lid: dark(g, .5) });
+    piece(c, 'M-6.4 -8.4 C-2 -9.4 3.6 -7.4 6.6 -3 L5.4 -1.2 C1.6 -4.6 -2.6 -5.6 -6.6 -5 Z', dark(g, .1), { ow: 2.2, dx: 1, dy: 1, w: .9 }); piece(c, 'M18.6 -8.6 C14.6 -8.8 10.8 -6.6 9 -3 L10.4 -1.2 C13 -4.4 16 -5.4 19 -5.4 Z', dark(g, .16), { ow: 2.2, dx: 1, dy: 1, w: .9 });
+    piece(c, 'M6.6 -3.4 C9 -4.6 10.6 -4.4 11.6 -3 C17 -1.4 23.6 2.8 24.6 8.4 C24.4 11 22 11.4 20 9.6 C16 7.6 11 7.6 7.4 5.6 C5 3.6 5 -1 6.6 -3.4 Z', light(g, .07), { ow: 2.4, dx: 1.6, dy: 1.8, w: 1.1 }); fill(c, oval(19, 8.2, 1.5, 1), INK);
+    ear(c, g, f, { ring: o.ring !== false }); if (o.brim) o.brim(c, p);
   }
-  const gobBody = (c, p, col = HIDE) => { piece(c, 'M-12 -38 C-17 -28 -16 -16 -13 -10 L13 -10 C16 -18 15 -30 11 -38 Z', col, { dx: 4.4, dy: 3 }); line(c, 'M2 -36 L3 -18', dark(col, .45), 1.8); for (const y of [-33, -27, -21]) line(c, `M-.6 ${y} L5.4 ${y + 1}`, dark(col, .45), 1.6); piece(c, `M-12 -13 L13 -13 L${11 + p.sway * 2} -4 L${5 + p.sway * 2} -8 L${p.sway * 2} -2 L${-6 + p.sway * 2} -7 L${-12 + p.sway * 2} -3 Z`, '#b8472f', { ow: 3, dx: 2, dy: 1.6 }); belt(c, -17, 13.4); };
-  F.goblin = person({
-    box: { x: -66, y: -98, w: 136, h: 110 }, kind: 'swing', step: 27, stride: 14, lift: 9, bounce: 5, swag: 1.25, hip: 16, sh: 35, sw: 10, al: [10, 10], aw: 7.6, lw: 8.4, gap: 6.4, hx: 3, hh: 54, hand: 5, sweep: 30,
-    rest: { an: [.8, .8, 2.05], af: [-.3, .9, 1.4], lean: .06 }, skin: GOB, pants: GOB, boot: GOB, bare: true, torso: gobBody, face: gobFace, item: c => cleaver(c)
-  });
-
-  /* ---- Orc ---- */
-  const ORC = '#6f9a48';
-  function orcFace(c, p, o = {}) {
-    const g = o.skin || ORC, m = p.open;
-    piece(c, 'M12 -5 C18 -11 25 -12 29 -10 C27 -3 21 3 14 4 Z', dark(g, .12), { dx: 2, dy: 2 }); piece(c, 'M-12 -5 C-19 -12 -27 -13 -32 -10 C-29 -2 -21 4 -12 5 Z', g, { dx: 2, dy: 2.4 });
-    piece(c, `M-17 -6 C-17 -17 -9 -21 2 -21 C13 -21 20 -15 20 -6 C24 0 26 9 22 ${15 + m * 3} C16 ${21 + m * 4} -6 ${21 + m * 4} -13 ${15 + m * 2} C-19 9 -20 1 -17 -6 Z`, g, { dx: 5, dy: 4 });
-    if (o.hat) o.hat(c, p); else { piece(c, 'M-10 -18 C-13 -28 -7 -36 1 -39 C0 -33 4 -29 8 -28 C5 -26 6 -21 7 -19 Z', '#2c2622', { ow: 3, dx: 2, dy: 2, l: .25 }); }
-    eyes(c, { x: 6.4, y: -5, gap: 7, r: 4.2, white: '#ffe27a', pupil: .44, brow: 2.6, browW: 4, browCol: dark(g, .55), ko: p.ko, blink: p.blink });
-    piece(c, 'M4 -1 C10 -2 14 2 13 5 C10 7 4 7 2 4.6 C1.4 2 2 0 4 -1 Z', dark(g, .1), { ow: 2.4, dx: 1.4, dy: 1.4, w: 1 });
-    piece(c, `M-7 9 Q7 7.6 20 9 Q19 ${14 + m * 8} 7 ${14.6 + m * 8} Q-6 ${14 + m * 7} -7 9 Z`, '#7c1f1c', { ow: 2.4, s: 0, l: 0 }); tooth(c, -3, 13 + m * 4, 1.5); tooth(c, 16, 12.6 + m * 4, 1.5);
-  }
-  const spikes = (c, x, y, s = 1) => { for (const [dx, dy, r] of [[-7, -5, -.7], [0, -8, 0], [7, -5, .7]]) at(c, x + dx * s, y + dy * s, r, g => piece(g, 'M-3 2 L0 -8 L3 2 Z', BONE, { ow: 2.4, dx: 1, dy: .6, w: 1 }), s); piece(c, `M${x - 12 * s} ${y + 7 * s} C${x - 13 * s} ${y - 6 * s} ${x - 6 * s} ${y - 9 * s} ${x} ${y - 9 * s} C${x + 7 * s} ${y - 9 * s} ${x + 12 * s} ${y - 5 * s} ${x + 12 * s} ${y + 6 * s} Z`, '#6b4426', { dx: 3, dy: 3 }); };
-  const orcBody = (c, p, g = ORC) => { piece(c, 'M-17 -57 C-24 -44 -20 -24 -15 -16 L16 -16 C22 -26 23 -44 16 -57 Z', g, { dx: 6, dy: 4 }); line(c, 'M-9 -44 Q0 -39 9 -44 M1 -42 L1 -32', dark(g, .4), 2); piece(c, 'M-17 -56 L-7 -58 L16 -26 L16 -17 L9 -17 Z', '#6b4426', { ow: 3, dx: 2, dy: 2 }); piece(c, `M-16 -20 L17 -20 L${18 + p.sway * 2} -4 L${9 + p.sway * 2} -8 L${2 + p.sway * 2} 0 L${-7 + p.sway * 2} -7 L${-15 + p.sway * 2} -3 Z`, '#8c4a2b', { dx: 3, dy: 2.4 }); belt(c, -24, 17.4, '#43301f', BONE); };
-  F.orc = person({
-    box: { x: -72, y: -122, w: 152, h: 134 }, kind: 'swing', step: 34, stride: 16, lift: 8, bounce: 4, hip: 22, sh: 51, sw: 17, al: [14, 13], aw: 12, lw: 12, gap: 9, hx: 9, hh: 65, hand: 6.6, hw: 6, sweep: 32,
-    rest: { an: [.75, .75, 2.15], af: [.05, .8, 1.4], lean: .08 }, skin: ORC, pants: '#5b4630', boot: '#47301c', fore: '#6b4426', torso: orcBody, face: orcFace, item: c => axe(c, { s: .92 }), front: (c) => spikes(c, -18, -53, .92)
-  });
-
-  /* ---- Dire wolf ---- */
-  const FUR = '#7d8596';
-  F.wolf = beast({
-    box: { x: -68, y: -88, w: 160, h: 100 }, step: 46, stride: 21, lift: 11, bounce: 7, hip: 27, len: 19, lw: 8, leg: FUR, pads: '#5e6576', tailAt: [-26, -36], headAt: [28, -44],
-    tailD: c => piece(c, 'M4 6 C-6 6 -18 -2 -30 -14 C-31 -19 -27 -21 -23 -18 C-14 -17 -2 -10 5 -6 Z', FUR, { dx: 2.4, dy: 2.6 }),
-    body(c) {
-      piece(c, 'M-31 -34 C-32 -46 -22 -48 -12 -45 C0 -49 14 -53 26 -48 C34 -42 34 -26 26 -20 C16 -14 6 -19 -4 -21 C-12 -17 -24 -17 -29 -23 Z', FUR, { dx: 4, dy: 5 });
-      piece(c, 'M2 -46 L4 -57 L11 -50 L15 -62 L21 -52 L28 -62 L31 -50 L39 -54 L36 -40 L40 -34 L34 -28 L34 -18 L27 -22 L22 -12 L17 -22 L9 -19 L10 -28 L1 -31 L7 -38 Z', '#555c6e', { dx: 3, dy: 4 }); line(c, 'M-20 -40 L-15 -36 M-10 -42 L-6 -37 M-22 -30 L-17 -27', dark(FUR, .4), 2);
-    },
-    head(c, p) {
-      const m = Math.max(p.open, .12); piece(c, 'M8 -13 L13 -27 L19 -10 Z', dark(FUR, .2), { dx: 1.6, dy: 1.6 });
-      piece(c, `M2 6 C10 ${9 + m * 9} 20 ${11 + m * 12} 30 ${8 + m * 13} L32 ${4 + m * 9} L10 0 Z`, dark(FUR, .15), { ow: 3.4, dx: 1.4, dy: 1.6 }); if (m > .3) fill(c, `M10 4 L29 ${5 + m * 8} L30 3 Z`, '#8c2420');
-      piece(c, 'M-13 -4 C-13 -14 -4 -19 6 -18 C15 -17 21 -11 27 -7 C35 -5 38 -2 37 2 C35 6 26 7 18 7 C10 11 -6 12 -13 -4 Z', FUR, { dx: 3.6, dy: 3.4 });
-      for (const x of [20, 26, 32]) tooth(c, x, 5.4, .85, -1); tooth(c, 26, 7 + m * 11, .8); disc(c, 36, -2.4, 3.4, 2.8, '#2a2220', { ow: 2, s: 0, l: .5, w: 1 });
-      piece(c, 'M-6 -13 L-9 -30 L5 -17 Z', FUR, { dx: 1.8, dy: 2 }); fill(c, 'M-4.6 -16 L-6.8 -25 L1.6 -17.4 Z', '#d08a78');
-      if (p.ko) line(c, 'M9 -9 L15 -3 M15 -9 L9 -3', INK, 2.4); else { piece(c, 'M8 -7 L17 -5.4 Q13 -.6 8 -7 Z', '#ffd83a', { ow: 2, s: 0, l: 0 }); dot(c, 13, -4.6, 1.5, INK); line(c, 'M5 -11 L17 -7.6', INK, 3); }
-    }
-  });
-
-  /* ---- Cave bat: big wings, small temper ---- */
-  const BAT = '#7a4f9a';
-  /* a jointed wing: shoulder, elbow, tip and two fingers that hold the skin. f: +1 raised, -1 pushed down */
-  const wing = (c, f, o) => {
-    const { root: [x, y], body: [bx, by], up = 24, out = 30, fin = 23, swing = .72, set = .18, bend = .3, col, bone, w = 2.6, dx = 3, dy = 4, claw } = o, a = set + f * swing, b = a * 1.05 - bend, g1 = b - 1.15 - .15 * f, g2 = b - 1.95 - .2 * f, go = (q, r, l) => [q[0] + Math.cos(r) * l, q[1] - Math.sin(r) * l], e = go([x, y], a, up), t = go(e, b, out), p1 = go(e, g1, fin), p2 = go(e, g2, fin * .92), pull = (m, n) => `${(m[0] + n[0]) / 2 * .58 + e[0] * .42} ${(m[1] + n[1]) / 2 * .58 + e[1] * .42}`;
-    piece(c, `M${x} ${y} L${e[0]} ${e[1]} Q${(e[0] + t[0]) / 2 + 3} ${(e[1] + t[1]) / 2 - 5} ${t[0]} ${t[1]} Q${pull(t, p1)} ${p1[0]} ${p1[1]} Q${pull(p1, p2)} ${p2[0]} ${p2[1]} Q${(p2[0] + bx) / 2} ${(p2[1] + by) / 2 - 3} ${bx} ${by} Z`, col, { dx, dy });
-    line(c, `M${x} ${y} L${e[0]} ${e[1]} Q${(e[0] + t[0]) / 2 + 3} ${(e[1] + t[1]) / 2 - 5} ${t[0]} ${t[1]} M${e[0]} ${e[1]} L${p1[0]} ${p1[1]} M${e[0]} ${e[1]} L${p2[0]} ${p2[1]}`, bone, w); if (claw) A.at(c, e[0], e[1], -a, g => piece(g, 'M-3 -1 L1 -10 L4 0 Z', BONE, { ow: 2.6, dx: 1, dy: .6 }));
+  const gobBody = (c, p, o = {}) => {
+    const g = o.skin || GOB, h = o.vest || HIDE; piece(c, 'M-10 -46 C-15 -39 -12 -29 -8 -22 L8 -22 C11 -29 12 -40 9 -48 C3 -53 -5 -52 -10 -46 Z', g, { dx: 4, dy: 3 }); line(c, 'M1 -33 Q5 -31.6 9 -33 M1 -29 Q5 -27.6 8.4 -29', dark(g, .42), 1.3);
+    rags(c, p, -9, 9, -25, 17, o.cloth || '#6b2f26', { n: 4, amp: 3, seed: o.seed || 3 });
+    piece(c, 'M-11 -47 C-15 -39 -13 -31 -10 -24 L-6 -27 L-3 -22 L1 -27 L2 -34 L6 -40 L10 -48 L5 -50 L0 -44 L-6 -51 Z', h, { ow: 3, dx: 2.4, dy: 2, in: q => { stain(q, -7, -34, 4, 6, '#2a1a14', .5); line(q, 'M-9 -40 l3 2 M-9.6 -35 l3 2 M-8.6 -30 l3 2', light(h, .35), 1.1); } }); trophies(c, -7, -46, 8, -46, 5, 4.6); belt(c, -27, 9.6, '#33241a', o.buckle === false ? null : BRASS);
   };
-  const batWing = (c, f, m, col, bone, s = 1) => { c.save(); c.scale(m * s, s); wing(c, f, { root: [4, -2], body: [5, 11], col, bone, claw: true }); c.restore(); };
-  F.bat = flyer({
-    box: { x: -70, y: -88, w: 140, h: 122 }, bob: 6,
-    draw(c, p) {
-      c.save(); c.translate(0, -26 + p.y); c.rotate(p.lean); c.scale(p.sx, p.sy); at(c, 8, -3, 0, g => batWing(g, p.flap, 1, dark(BAT, .2), dark(BAT, .55)));
-      piece(c, `M-5 13 L-7 ${24 + p.sway * 2} L-2 ${20 + p.sway} L-1 13 Z M3 13 L4 ${24 + p.sway * 2} L8 ${20 + p.sway} L8 12 Z`, dark(BAT, .3), { ow: 2.6, s: 0, l: 0 });
-      piece(c, 'M-17 -2 C-18 -14 -9 -18 1 -18 C12 -18 18 -12 18 -2 C18 9 10 17 0 17 C-10 17 -17 9 -17 -2 Z', BAT, { dx: 4, dy: 4 }); fill(c, 'M-7 9 C-3 5 7 5 11 8 C8 15 -2 16 -7 9 Z', light(BAT, .3));
-      piece(c, 'M-15 -8 L-19 -30 L-3 -16 Z', BAT, { dx: 2, dy: 2 }); fill(c, 'M-13 -13 L-15.6 -24 L-6 -16.6 Z', '#e59ab0'); piece(c, 'M6 -16 L16 -30 L17 -8 Z', BAT, { dx: 2, dy: 2 }); fill(c, 'M9 -16 L14.4 -24 L15 -12 Z', '#e59ab0');
-      eyes(c, { x: 5, y: -4, gap: 6.8, r: 5, white: '#ff5a3c', iris: '#2a0d08', pupil: .4, brow: 2.4, browW: 3.2, ko: p.ko }); piece(c, `M-3 4 Q5 7 14 3.6 Q12 ${10 + p.open * 6} 5 ${10.6 + p.open * 6} Q-1 ${10 + p.open * 5} -3 4 Z`, '#5e1020', { ow: 2.2, s: 0, l: 0 }); tooth(c, 1, 5, .95, -1); tooth(c, 10, 5, .95, -1);
-      at(c, -8, -2, 0, g => batWing(g, p.flap, -1, BAT, dark(BAT, .45))); c.restore();
-    }
+  const GOBLIN = { adult: true, gait: 'stalk', nerve: 1, kind: 'swing', step: 34, stride: 16, lift: 11, bounce: 4, hip: 25, sh: 45, sw: 8.4, al: [13, 13], aw: 6.6, lw: 7.6, gap: 6, hx: 8, hh: 56, hand: 4.8, hw: 4, sweep: 30, rest: { an: [.75, .95, 2.15], af: [-.2, 1.1, 1.3], lean: .3, tilt: -.24, fn: [-3, 0, 0], ff: [4, 0, 0] }, skin: GOB, pants: GOB, boot: GOB, bare: true, claw: '#d8cba4' };
+  F.goblin = person({
+    ...GOBLIN, box: { x: -66, y: -104, w: 146, h: 118 }, torso: (c, p) => gobBody(c, p), face: gobFace, gaze: gaze({ x: 7.6, y: -2.6, gap: 5.6, col: AMBER, glow: 7 }),
+    cap: c => pauldron(c, 0, -1, '#5c5148', .62, { spikes: [[-5, -8, -.5], [3, -10, .1]] }), item: c => G.cleaver(c, { s: .9 })
+  });
+
+  /* ---- Orc: a wall that walks ---- */
+  const ORC = '#5f7440', EMBER = '#ff6a2a';
+  function orcFace(c, p, o = {}) {
+    const g = o.skin || ORC, m = p.open; piece(c, 'M12 -4 C17 -8 22 -10 27 -9 L22 -5 L23 -1 C20 3 16 4 12 3 Z', dark(g, .24), { ow: 3, dx: 1.4, dy: 1.4 });
+    if (o.mane !== false) { const t = p.sway * 3; piece(c, `M-4 -15 C-9 -23 -8 -29 0 -30 L-1 -24 L6 -27 L6 -17 Z`, '#17131a', { ow: 3, dx: 1.6, dy: 1.6, l: .2 }); piece(c, `M-5 -22 C-15 -24 -23 ${-18 + t} -28 ${-6 + t * 1.6} L-24 ${-9 + t} L-25 ${2 + t * 1.6} C-20 ${-6 + t} -14 -13 -5 -14 Z`, '#17131a', { ow: 3, dx: 1.6, dy: 1.6, l: .2 }); slab(c, -8, -24, 6, 9, BRASS, 1.4, { ow: 2.4, dx: 1, dy: 1 }); }
+    piece(c, `M-14 -5 C-15 -14 -8 -17.4 2 -17.4 C11 -17.4 17 -13 17 -6 C20 -1 21 6 19 ${11 + m * 3} C14 ${18 + m * 5} -3 ${18 + m * 5} -9 ${11 + m * 2} C-14 6 -14 1 -14 -5 Z`, g, { dx: 4.4, dy: 3.6 });
+    line(c, 'M-3 -14 C0 -11.6 4 -11.6 8 -13.6 M-9 4 C-8 8 -6 10 -4 11', dark(g, .45), 1.3); if (o.paint) o.paint(c, p);
+    maw(c, -5, 7, 18.4, 6.4, { m, sag: -1, h: 2.8, gape: 7.4, n: 6, size: 2.6, tusk: [[.13, 11, 2.5], [.84, 10, 2.3]] });
+    glare(c, p, { x: 7.4, y: -3.4, gap: 5.4, w: 2.9, h: 1.9, slant: 1.4, col: EMBER, lid: dark(g, .5) });
+    piece(c, 'M-7.4 -8.6 C-1 -10.6 4 -8.6 7.2 -4.4 L9 -4.4 C11.6 -8.4 15.4 -9.6 19 -8.4 L18.6 -5.4 C15.6 -6 12.6 -4.6 11 -2 L6 -1.8 C3 -5 -2.4 -6.2 -7 -4.8 Z', dark(g, .1), { ow: 2.4, dx: 1.2, dy: 1.4, w: 1 });
+    piece(c, 'M6.6 -2 L10.6 -2 C14 .4 14.4 4 12.4 5 C9.6 6 7 5.6 4.8 4.6 C3.6 2.6 4.8 0 6.6 -2 Z', dark(g, .06), { ow: 2, dx: 1, dy: 1, w: .8 }); fill(c, 'M6.4 3.6 l1.8 -.8 l.3 1.4 Z M10.4 2.8 l1.8 .7 l-1.3 .8 Z', INK);
+    piece(c, 'M-10 -4 C-16 -10 -23 -13 -29 -12 L-24 -8 L-26 -4 L-20 -2 C-17 2 -13 4 -9 3 Z', g, { ow: 3, dx: 1.6, dy: 1.8 }); if (o.ring !== false) line(c, oval(-21, -1, 1.9, 2.4), BRASS, 1.4); if (o.scar !== false) scar(c, 'M-3 -13 L1.6 -5 M2 0 L3 4', g); if (o.hat) o.hat(c, p);
+  }
+  const brawn = (c, p, g, o = {}) => { // a chest like a barrel
+    piece(c, 'M-20 -66 C-28 -55 -25 -40 -17 -30 L15 -30 C23 -39 27 -55 19 -67 C8 -74 -9 -73 -20 -66 Z', g, { dx: 6, dy: 4.4 }); line(c, 'M-14 -55 C-8 -49 0 -49 4 -53 C9 -49 16 -50 20 -55 M4 -52 L5 -34 M-3 -45 Q1 -43 4 -45 M6 -45 Q10 -43 15 -46 M-3 -39 Q1 -37 5 -39 M6 -39 Q10 -37 14 -40', dark(g, .45), 1.7); if (o.scars !== false) scar(c, 'M9 -62 L18 -52', g);
+  };
+  const ORCISH = { adult: true, gait: 'lumber', kind: 'swing', step: 40, stride: 17, lift: 9, bounce: 5, hip: 31, sh: 62, sw: 17, al: [16, 15], aw: 12.4, lw: 12, gap: 9, hx: 10, hh: 74, hand: 6.4, hw: 7, sweep: 34, rest: { an: [.7, .85, 2.15], af: [.15, .75, 1.2], lean: .13, tilt: -.1, fn: [-4, 0, 0], ff: [5, 0, 0] }, skin: ORC, pants: '#4a3a2c', boot: '#2f2620', claw: '#cfc19a' };
+  F.orc = person({
+    ...ORCISH, box: { x: -76, y: -132, w: 166, h: 146 }, face: (c, p) => orcFace(c, p, { paint: g => { fill(g, 'M-9 -1 L3 1.4 L2 4 L-9 2 Z M12 1.4 L19 -.4 L19.4 2.4 L13 4 Z', '#8f1f1a'); } }), gaze: gaze({ x: 7.4, y: -3.4, gap: 5.4, col: EMBER, glow: 6 }),
+    torso: (c, p) => { brawn(c, p, ORC); rags(c, p, -17, 17, -34, 24, '#4c2f22', { n: 5, amp: 3.4, seed: 5 }); piece(c, 'M-19 -66 L-10 -70 L16 -38 L15 -31 L9 -31 Z', '#3f2d20', { ow: 3, dx: 2, dy: 2, in: g => line(g, 'M-14 -64 L12 -33', '#6d5238', 1.1) }); belt(c, -36, 17.4, '#2c2018', null); skull(c, 1, -33, .82, 0, { crack: true }); },
+    front: c => piece(c, 'M-22 -68 C-10 -76 14 -76 22 -66 L18 -62 C10 -69 -8 -69 -17 -61 Z', '#3a2c22', { ow: 3, dx: 1.6, dy: 1.8 }), cap: c => pauldron(c, -1, -2, '#4e4a4a', 1.14, { spikes: [[-9, -8, -.8, 12], [-1, -12, -.15, 14], [7, -9, .5, 11]], trim: '#77706a' }), item: c => G.axe(c, { s: .94 }), brace: (c, far, L) => { slab(c, -6.8, L * .22, 13.6, L * .56, far ? '#33251b' : '#46331f', 2, { ow: 3, dx: 2.4, dy: 1.6 }); bolts(c, [[-3, L * .36], [3, L * .36], [-3, L * .62], [3, L * .62]], '#8f867a', 1.1); }
   });
 
   /* ---- Nipper: what jumps out of a broken barrel ---- */
+  const NIP = '#93a043', PALE = '#ffd84a';
   F.nipper = person({
-    box: { x: -50, y: -78, w: 102, h: 90 }, kind: 'claw', step: 20, stride: 11, lift: 8, bounce: 6, swag: 1.4, hip: 11, sh: 25, sw: 7.4, al: [7.4, 7], aw: 6, lw: 6.6, gap: 5, hx: 2, hh: 40, hand: 4, armN: .6, rest: { an: [.7, .8, 2], af: [.5, .8, 1.4] }, skin: '#b2d94e', pants: '#b2d94e', boot: '#b2d94e', bare: true,
-    torso: (c, p) => { piece(c, 'M-9 -27 C-12 -20 -12 -12 -9 -7 L9 -7 C12 -13 11 -21 8 -27 Z', '#b2d94e', { dx: 3, dy: 2 }); piece(c, `M-9.6 -13 L9.6 -13 L${8 + p.sway} -4 L${p.sway} -7 L${-8 + p.sway} -4 Z`, '#8a5a34', { ow: 2.6, dx: 1.6, dy: 1.4 }); },
-    face: (c, p) => { c.save(); c.scale(.8, .8); gobFace(c, p, { skin: '#b2d94e', hat: g => { piece(g, 'M-17 -11 C-18 -25 -8 -31 2 -31 C12 -31 19 -24 19 -12 Z', '#8b939e', { dx: 4, dy: 3 }); slab(g, -20, -14, 42, 5.4, '#a7b0ba', 2.4, { ow: 3, dx: 0, dy: 2 }); rod(g, -20, -13, -31, -18, '#8b939e', 3.4); } }); c.restore(); }
+    ...GOBLIN, box: { x: -52, y: -84, w: 114, h: 98 }, gait: 'scuttle', kind: 'claw', step: 26, stride: 11, lift: 8, bounce: 3.6, hip: 17, sh: 31, sw: 6.6, al: [10, 10], aw: 5.2, lw: 6, gap: 4.6, hx: 8, hh: 38, hand: 4, sweep: 12, rest: { an: [.9, .7, 2], af: [.7, .8, 1.4], lean: .42, tilt: -.34, fn: [-3, 0, 0], ff: [4, 0, 0] }, skin: NIP, pants: NIP, boot: NIP, smear: '#cfc6a8', toe: .84, gaze: gaze({ x: 6.4, y: -2.2, gap: 4.7, col: PALE, glow: 6 }),
+    torso: (c, p) => { piece(c, 'M-8 -32 C-12 -26 -10 -18 -7 -14 L7 -14 C9 -20 10 -27 7 -33 C2 -37 -4 -36 -8 -32 Z', NIP, { dx: 3, dy: 2.4 }); line(c, 'M0 -26 Q3.4 -25 7 -26.4 M0 -22.4 Q3.4 -21.4 7 -22.8 M.6 -18.8 Q3.4 -18 6.4 -19', dark(NIP, .45), 1.2); rags(c, p, -8, 8, -17, 11, '#5a4632', { n: 4, amp: 2.4, seed: 7 }); rod(c, -8, -16.6, 8, -16.4, '#33241a', 2.4, { ow: 2.6 }); chain(c, -7, -31, 7, -31, 5, '#6f7378', 4); },
+    face: (c, p) => { c.save(); c.scale(.84, .84); gobFace(c, p, { skin: NIP, ring: false, hat: g => { piece(g, 'M-15 -7 C-16 -17 -7 -22 2 -22 C11 -22 18 -17 18 -8 L12 -9.6 L9 -6.6 L5 -9.6 L-4 -8.6 Z', '#6b6f76', { ow: 3.2, dx: 3.4, dy: 2.6, in: q => { stain(q, 6, -15, 4, 4); line(q, 'M3 -23 L1 -16 L5 -13', INK, 1.4); } }); spike(g, -2, -21, -.3, 9, 2.6); } }); c.restore(); }
   });
 
-  /* ---- Barrel roller: a goblin running on top of a barrel full of more goblins ---- */
-  const RIDER = person({ ...F.goblin, kind: 'swing', stride: 9, lift: 7, rest: { an: [1.6, .3, 2.6], af: [1.8, .3, 1.4] }, item: null, swag: 1.5, armN: .5 });
+  /* ---- Barrel roller: nails outside, claws inside, and one who steers ---- */
+  const RIDER = person({ ...GOBLIN, gait: 'scuttle', stride: 9, lift: 7, rest: { an: [1.9, .5, 2.9], af: [1.6, .5, 1.4], lean: .1, tilt: -.1 }, item: c => G.cleaver(c, { s: .8 }), torso: (c, p) => gobBody(c, p), face: (c, p) => gobFace(c, p), box: null });
   F.barrel = {
-    box: { x: -46, y: -118, w: 94, h: 130 }, kind: 'roll', step: 86, frames: { ...R.FRAMES, walk: 16 }, pose: (a, k) => R.pose(a, k, F.goblin),
+    box: { x: -54, y: -128, w: 112, h: 142 }, kind: 'roll', step: 92, frames: { ...R.FRAMES, walk: 20 }, pose: (a, k) => R.pose(a, k, F.goblin),
     draw(c, p) {
-      const turn = p.anim === 'walk' ? p.k * TAU : p.anim === 'attack' ? p.k * TAU : 0, hop = Math.abs(Math.sin(p.k * TAU * 2)) * (p.anim === 'walk' ? 2 : 0); c.save(); c.translate(0, -hop);
-      piece(c, 'M-8 -55 C-28 -52 -36 -38 -34 -22 C-32 -8 -22 3 -8 4 L8 2 L8 -52 Z', '#8a5329', { dx: 3, dy: 5 }); tube(c, 'M-15 -51 C-26 -44 -28 -14 -16 0', '#8d96a1', 4);
-      disc(c, 5, -25, 26, 28, '#b5773b', { dx: 4, dy: 4 }); c.save(); c.translate(5, -25); c.scale(26 / 28, 1); c.rotate(turn); c.save(); c.beginPath(); c.arc(0, 0, 25, 0, TAU); c.clip(); for (const x of [-15, -5, 5, 15]) line(c, `M${x} -27 L${x} 27`, dark('#b5773b', .5), 2); fill(c, 'M-26 -3 L26 -3 L26 5 L-26 5 Z', '#8a5329'); line(c, 'M-26 -4 L26 -4 M-26 5 L26 5', INK, 2); c.restore();
-      line(c, oval(0, 0, 25, 25), INK, 7.4); line(c, oval(0, 0, 25, 25), '#9aa3ae', 4); piece(c, 'M-9 -9 C-9 -15 9 -15 9 -9 C10 -4 7 -2 6 1 L6 5 L-6 5 L-6 1 C-7 -2 -10 -4 -9 -9 Z', '#fff6dc', { ow: 2.6, s: .1, l: 0 }); dot(c, -4, -7, 2.7, INK); dot(c, 4, -7, 2.7, INK); line(c, 'M-2 5 L-2 1 M2 5 L2 1', INK, 1.5); c.restore();
-      if (p.anim !== 'attack') { c.save(); c.translate(0, -52); c.scale(.6, .6); RIDER.draw(c, p.ko ? p : R.pose('walk', (p.k * 3) % 1, RIDER)); c.restore(); } c.restore();
+      const turn = p.anim === 'walk' ? p.k * TAU : p.anim === 'attack' ? p.k * TAU : 0, hop = Math.abs(Math.sin(p.k * TAU * 2)) * (p.anim === 'walk' ? 3 : 0), W = '#7a4f2e'; c.save(); c.translate(0, -hop); if (p.anim === 'walk') c.rotate(Math.sin(p.k * TAU * 2) * .035);
+      for (const a of [2.2, 2.8, 3.5, 4.2]) at(c, -10 + Math.cos(a + turn % .7) * 27, -25 + Math.sin(a + turn % .7) * 29, a + turn % .7 + Math.PI / 2, g => spike(g, 0, 2, 0, 9, 3, STEEL));
+      piece(c, 'M-8 -56 C-29 -53 -37 -39 -35 -22 C-33 -7 -23 4 -8 5 L8 3 L8 -53 Z', '#5e3b22', { dx: 3, dy: 5, in: g => line(g, 'M-34 -34 L10 -40 M-35 -22 L10 -24 M-32 -8 L10 -8', INK, 1.5) }); tube(c, 'M-15 -53 C-27 -45 -29 -13 -16 2', '#6b6f76', 4.4); bolts(c, [[-23, -39], [-25.4, -25], [-22, -9]], STEEL, 1.3);
+      disc(c, 5, -25, 26, 28, W, { dx: 5, dy: 5 }); c.save(); c.translate(5, -25); c.scale(26 / 28, 1); c.rotate(turn); c.save(); c.beginPath(); c.arc(0, 0, 25, 0, TAU); c.clip(); for (const [x, q] of [[-15, 1], [-5, -1], [6, 1], [15, -1]]) line(c, `M${x} -27 L${x + q} 0 L${x} 27`, INK, 1.8); stain(c, -10, 12, 9, 7, '#2a1a14', .5); stain(c, 13, -11, 7, 8, '#2a1a14', .4); fill(c, 'M-26 -3.4 L26 -3.4 L26 5.4 L-26 5.4 Z', '#4b2f1b'); line(c, 'M-26 -4 L26 -4 M-26 6 L26 6', INK, 1.8);
+      // something looks out between the boards
+      fill(c, 'M-19 -12 L-6 -14 L-8 -8 L-18 -7 Z M7 9 L19 10 L17 16 L8 15 Z', '#0c0709', true); if (!p.ko) for (const [x, y] of [[-15, -10], [-10.4, -10.6], [10.6, 12.6], [15, 13]]) { dot(c, x, y, 1.5, PALE); dot(c, x, y, .7, '#fff6d0'); } c.restore();
+      line(c, oval(0, 0, 25, 25), INK, 7.6); line(c, oval(0, 0, 25, 25), '#787c83', 4.2); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; dot(c, Math.cos(a) * 25, Math.sin(a) * 25, 2, INK); dot(c, Math.cos(a) * 25 - .4, Math.sin(a) * 25 - .4, 1.1, '#c9cdd1'); } skull(c, 0, 1, 1.24, 0, { crack: true }); c.restore();
+      if (p.anim !== 'attack') { c.save(); c.translate(0, -52); c.scale(.6, .6); RIDER.draw(c, p.ko || p.fall ? { ...R.pose('hurt', 0, RIDER) } : R.pose('walk', (p.k * 2) % 1, RIDER)); c.restore(); } c.restore();
     }
   };
 
-  /* ---- Iron orc: all plate, very little patience ---- */
-  const PLATE = '#707b8a';
-  const plateBody = (c, p, col, trim) => { piece(c, 'M-18 -56 C-24 -44 -21 -26 -16 -17 L17 -17 C23 -26 24 -44 17 -56 Z', col, { dx: 6, dy: 4 }); line(c, 'M1 -54 L2 -24 M-17 -36 Q1 -29 19 -37', INK, 2); piece(c, `M-17 -21 L18 -21 L${19 + p.sway} -5 L${9 + p.sway} -9 L${1 + p.sway} -2 L${-8 + p.sway} -8 L${-17 + p.sway} -4 Z`, trim, { dx: 3, dy: 2.4 }); belt(c, -25, 18, '#43301f'); };
-  const pauldron = (c, x, y, col, s = 1, spike = true) => { c.save(); c.translate(x, y); c.scale(s, s); if (spike) piece(c, 'M-6 -7 L-12 -22 L4 -9 Z', BONE, { ow: 3, dx: 1.6, dy: 1 }); piece(c, 'M-15 8 C-17 -7 -8 -12 2 -11 C12 -10 16 -3 14 8 Z', col, { dx: 3.6, dy: 3.6 }); line(c, 'M-13 2 C-4 -2 6 -2 13 2', INK, 2); c.restore(); };
-  F.ironorc = person({
-    box: { x: -72, y: -122, w: 152, h: 134 }, kind: 'swing', step: 32, stride: 14, lift: 7, bounce: 3, hip: 22, sh: 51, sw: 18, al: [14, 13], aw: 12.4, lw: 13, gap: 9.4, hx: 6, hh: 67, hand: 7, hw: 7, sweep: 30, rest: { an: [.55, .85, 1.95], af: [.5, .9, 1.5], lean: .05 }, armN: .2,
-    skin: '#5d6673', sleeve: '#5d6673', fore: PLATE, glove: '#43301f', pants: '#4a525e', boot: '#39404b', torso: (c, p) => plateBody(c, p, PLATE, '#a5301f'), front: c => pauldron(c, -19, -52, PLATE, 1),
-    offFront: true, off: c => { at(c, 0, 0, Math.PI - 1.5 + Math.PI, g => { piece(g, 'M-15 -20 C-6 -24 8 -24 17 -19 C18 -2 12 14 1 23 C-10 14 -16 -2 -15 -20 Z', '#8c2f22', { dx: 4, dy: 4 }); line(g, 'M-14 -18 C-6 -21 8 -21 15 -17 C16 -2 11 11 1 19 C-9 11 -14 -2 -14 -18 Z', '#aeb7c1', 3); piece(g, 'M-6 -9 C-6 -14 8 -14 8 -9 C9 -4 6 -2 5 1 L5 5 L-4 5 L-4 1 C-5 -2 -7 -4 -6 -9 Z', BONE, { ow: 2.2, s: .1, l: 0 }); dot(g, -2, -7, 2.2, INK); dot(g, 4.4, -7, 2.2, INK); }); },
-    face: (c, p) => { piece(c, 'M13 -12 C24 -14 30 -22 31 -31 C36 -20 31 -7 18 -3 Z', BONE, { dx: 2, dy: 2.4 }); piece(c, 'M-12 -12 C-24 -12 -32 -20 -34 -31 C-40 -18 -32 -3 -16 -2 Z', BONE, { dx: 2, dy: 2.4 }); piece(c, 'M-18 0 C-20 -18 -8 -24 2 -24 C13 -24 22 -17 21 0 L20 14 C12 22 -8 22 -16 14 Z', PLATE, { dx: 5, dy: 4 }); piece(c, 'M-8 -6 L21 -6 L20 2 L8 4 L-7 2 Z', '#1b1420', { ow: 2.6, s: 0, l: 0 }); if (!p.ko) { dot(c, 2, -2, 3, '#ff4a2a'); dot(c, 14, -2, 2.8, '#ff4a2a'); dot(c, 2.6, -2.6, 1.2, '#ffd9a0'); dot(c, 14.4, -2.6, 1.1, '#ffd9a0'); } line(c, 'M0 9 L0 16 M7 10 L7 18 M14 9 L14 16 M2 -24 L3 -7', INK, 2.2); },
-    item: c => { rod(c, 0, 12, 0, -26, WOOD, 5); for (const a of [0, 1.05, 2.1, 3.14, 4.2, 5.2]) at(c, 0, -33, a, g => piece(g, 'M-3.4 -9 L0 -17 L3.4 -9 Z', BONE, { ow: 2.6, s: .2, dx: 1, dy: 0, w: 1 })); disc(c, 0, -33, 10.4, 10.4, '#59626f', { dx: 3, dy: 3 }); }
-  });
-
-  /* ---- Cultist: robe, hood, nothing but eyes inside ---- */
-  const ROBE = '#5b3b8c';
-  F.cultist = person({
-    box: { x: -58, y: -126, w: 146, h: 138 }, kind: 'castF', step: 26, stride: 10, lift: 5, bounce: 3, hip: 20, sh: 45, sw: 11, al: [12, 11], aw: 10.5, lw: 8, gap: 6, hx: 4, hh: 63, hand: 4.8, rest: { an: [.7, 1, 1.6], af: [.95, .55, 3], lean: .05 }, armF: .12,
-    skin: '#b9c7b0', sleeve: ROBE, pants: '#31204f', boot: '#2b1c3f',
-    torso: (c, p) => { const w = p.sway * 3; piece(c, `M-11 -50 C-19 -34 -21 -16 ${-20 + w} -2 L${-12 + w} -5 L${-5 + w} 0 L${3 + w} -5 L${11 + w} 0 L${20 + w} -3 C21 -18 18 -36 11 -50 Z`, ROBE, { dx: 5.4, dy: 3 }); piece(c, `M-3 -48 L9 -48 L${11 + w * .6} -8 L${-3 + w * .6} -8 Z`, '#8a5bc4', { ow: 2.8, dx: 2, dy: 1 }); line(c, 'M3.4 -37 L3.4 -27 M-1 -33 L8 -33', '#ffd84a', 2.4); tube(c, 'M-15 -23 L15 -22', '#c9a13a', 3, { ow: 3 }); },
-    face: (c, p) => { piece(c, 'M-19 12 C-24 -8 -16 -24 0 -30 C5 -34 11 -33 13 -31 C11 -28 12 -26 14 -24 C23 -16 25 0 20 13 C9 20 -9 20 -19 12 Z', ROBE, { dx: 5, dy: 4 }); piece(c, 'M-7 10 C-12 -4 -6 -16 6 -16 C17 -16 21 -4 18 9 C10 14 0 14 -7 10 Z', '#1c1029', { ow: 3, s: 0, l: 0 }); if (p.ko) line(c, 'M-1 -5 L4 0 M4 -5 L-1 0 M11 -5 L16 0 M16 -5 L11 0', '#b8ff7a', 2.2); else { fill(c, 'M-4 -5 L5 -2.6 Q1 2.6 -4 -5 Z', '#b8ff7a'); fill(c, 'M18 -5 L9.6 -2.6 Q13 2.6 18 -5 Z', '#b8ff7a'); } },
-    off: c => { rod(c, 0, 26, 0, -24, '#4a3524', 4.4); piece(c, 'M-9 -30 C-9 -41 9 -41 9 -30 C10 -25 7 -23 6 -20 L-6 -20 C-7 -23 -10 -25 -9 -30 Z', BONE, { ow: 3.2, dx: 2, dy: 2 }); dot(c, -3.6, -29, 2.6, INK); dot(c, 3.8, -29, 2.6, INK); },
-    glow: (c, p, n, f) => { if (p.fx > .1) halo(c, f[4] + Math.sin(f[6]) * 31, f[5] + Math.cos(f[6]) * 31, 28, '#b8ff7a', p.fx * .9); }
-  });
-
-  /* ---- Witch doctor: a mask, a rattle, and bad medicine that works ---- */
-  F.shaman = person({
-    box: { x: -66, y: -136, w: 156, h: 148 }, kind: 'castF', special: 'castF', step: 25, stride: 12, lift: 8, bounce: 5, swag: 1.2, hip: 17, sh: 38, sw: 11, al: [11, 10], aw: 8, lw: 9, gap: 7, hx: 4, hh: 57, hand: 5, rest: { an: [.7, .9, 1.6], af: [.95, .6, 3.05], lean: .06 }, armF: .12, skin: '#5fae6a', pants: '#5fae6a', boot: '#5fae6a', bare: true,
-    torso: (c, p) => { gobBody(c, p, '#7a4b2a'); for (let i = 0; i < 5; i++) tooth(c, -8 + i * 4.4, -31 + Math.sin(i / 4 * Math.PI) * 4, .9, -1); },
-    face: (c, p) => {
-      for (const [x, y, r, col] of [[-13, -20, -.75, '#e0a02e'], [-5, -26, -.35, '#d2402e'], [4, -28, .02, '#3f8fd0'], [13, -26, .4, '#d2402e'], [20, -19, .8, '#e0a02e']]) at(c, x, y, r + p.sway * .06, g => { piece(g, 'M-4.4 4 C-8 -8 -5 -20 0 -27 C5 -20 8 -8 4.4 4 Z', col, { ow: 3, dx: 2, dy: 1.4 }); line(g, 'M0 2 L0 -20', dark(col, .5), 1.6); });
-      piece(c, 'M-15 -22 C-6 -27 14 -27 22 -21 C26 -4 22 14 5 24 C-10 15 -19 -4 -15 -22 Z', '#e9d3a0', { dx: 5, dy: 4 }); piece(c, 'M-10 -9 L2 -5 L-1 3 L-10 0 Z', INK, { ow: 1, s: 0, l: 0 }); piece(c, 'M19 -9 L8.6 -5 L11 3 L19 0 Z', INK, { ow: 1, s: 0, l: 0 }); if (!p.ko) { dot(c, -4.4, -3, 2.5, '#7dff8a'); dot(c, 14, -3, 2.5, '#7dff8a'); }
-      line(c, 'M-12 -16 L20 -15', '#c9402c', 3.4); line(c, 'M5 -13 L5 6', '#c9402c', 3); piece(c, 'M-3 10 L13 10 L10 17 L0 17 Z', '#7c1f1c', { ow: 2.4, s: 0, l: 0 }); line(c, 'M1 10 L1.6 17 M5 10 L5 17 M9 10 L8.4 17', '#fffbe6', 2);
-    },
-    off: (c, p) => { rod(c, 0, 24, 0, -24, '#7a4b2a', 4.4); at(c, 0, -24, p.sway * .1, g => { piece(g, 'M-9 0 C-13 -12 -5 -20 4 -19 C13 -18 13 -6 5 -4 C1 -3 0 -8 4 -9', '#7a4b2a', { ow: 3.4, s: 0, l: 0 }); disc(g, 1, -9, 6.6, 6.6, '#7dff8a', { ow: 3, dx: 2, dy: 2 }); }); rod(c, -2, -20, -11, -10, BONE, 2, { ow: 2.6 }); },
-    glow: (c, p, n, f) => { const x = f[4] + Math.sin(f[6]) * 33, y = f[5] + Math.cos(f[6]) * 33; halo(c, x, y, 15 + p.fx * 24, '#7dff8a', .55 + p.fx * .4); }
-  });
-
-  /* ---- Kobold digger ---- */
-  const KOB = '#c98a52';
-  F.kobold = person({
-    box: { x: -62, y: -100, w: 134, h: 112 }, kind: 'swing', step: 25, stride: 12, lift: 8, bounce: 5, swag: 1.2, hip: 15, sh: 34, sw: 11, al: [10.6, 10], aw: 8.6, lw: 9, gap: 7, hx: 5, hh: 48, hand: 5.4, sweep: 26, armN: .16, rest: { an: [.35, 2, 3.9], af: [.1, .9, 1.4], lean: .12 }, skin: KOB, pants: KOB, boot: '#a56a3a', bare: true,
-    back: (c, p) => { piece(c, `M-10 -14 C-22 -12 -32 ${-6 + p.sway * 4} -40 ${-13 + p.sway * 6} C-34 ${2 + p.sway * 3} -18 0 -8 -6 Z`, KOB, { dx: 2, dy: 2 }); disc(c, -17, -27, 11, 13, '#7d5a34', { dx: 3, dy: 3 }); line(c, 'M-24 -31 Q-17 -27 -10 -31', INK, 2); },
-    torso: (c, p) => { piece(c, 'M-13 -37 C-17 -26 -16 -15 -13 -9 L13 -9 C16 -17 16 -28 12 -37 Z', KOB, { dx: 4, dy: 3 }); fill(c, 'M-3 -34 C-7 -24 -6 -14 -3 -9 L9 -9 C11 -18 10 -28 7 -34 Z', light(KOB, .45)); piece(c, 'M-14 -16 L14 -16 L12 -5 L-12 -5 Z', '#4d5a7a', { ow: 3, dx: 2, dy: 2 }); tube(c, 'M-12 -36 L9 -15', '#5a3318', 3.6, { ow: 3 }); },
-    face: (c, p) => {
-      const m = p.open; piece(c, 'M-15 -2 L-33 -12 L-29 -2 L-34 6 L-14 9 Z', dark(KOB, .12), { dx: 2, dy: 2 }); piece(c, `M2 8 C12 ${12 + m * 6} 22 ${13 + m * 8} 31 ${9 + m * 8} L31 4 L6 0 Z`, dark(KOB, .16), { ow: 3, dx: 1, dy: 1.4 });
-      piece(c, 'M-17 -2 C-18 -16 -8 -21 3 -20 C14 -19 18 -11 23 -8 C32 -6 38 -2 37 4 C34 9 20 9 13 11 C2 16 -14 12 -17 -2 Z', KOB, { dx: 4, dy: 4 }); tooth(c, 22, 8.4, .8, -1); tooth(c, 30, 7.6, .8, -1); disc(c, 35, .4, 3.2, 2.8, '#3a241a', { ow: 1.8, s: 0, l: .4, w: 1 });
-      eyes(c, { x: 9, y: -4, gap: 6, r: 4.6, white: '#fff6c4', pupil: .5, brow: 1.4, browCol: dark(KOB, .5), ko: p.ko, blink: p.blink });
-      piece(c, 'M-18 -10 C-18 -26 -7 -31 3 -30 C14 -29 20 -22 19 -11 L24 -9 L-19 -8 Z', '#e0a32c', { dx: 4, dy: 3 }); slab(c, 5, -25, 10, 11, '#6d7683', 2, { ow: 2.8 }); disc(c, 10.4, -19.6, 3.8, 3.8, '#fff3a8', { ow: 2, s: 0, l: 0 });
-    },
-    item: c => { rod(c, 0, 12, 0, -28, WOOD, 4.8); piece(c, 'M-24 -21 C-15 -34 15 -36 26 -23 C15 -28 6 -28 4 -24 L-4 -24 C-8 -27 -16 -26 -24 -21 Z', '#8b95a2', { dx: 2.4, dy: 2.4 }); }, glow: (c, p) => { if (!p.ko) halo(c, 22, -69, 17, '#fff0a0', .5); }
-  });
-
-  /* ---- Axe thrower ---- */
-  const TH = '#a7a349';
+  /* ---- Axe thrower: lean, patient, and his belt is never empty ---- */
+  const TH = '#7f7f45', hatchet = (c, s = .72) => G.axe(c, { s });
   F.thrower = person({
-    box: { x: -92, y: -124, w: 164, h: 136 }, kind: 'throw', step: 29, stride: 14, lift: 9, bounce: 5, hip: 21, sh: 45, sw: 13, al: [12, 12], aw: 9, lw: 10, gap: 7.6, hx: 5, hh: 62, hand: 5.6, rest: { an: [.8, .8, 2.3], af: [.1, .8, 1.4], lean: .06 }, skin: TH, pants: '#7a4b2a', boot: '#4b3220', fore: '#5a3318',
-    torso: (c, p) => { piece(c, 'M-14 -50 C-19 -38 -17 -24 -13 -16 L14 -16 C18 -25 18 -40 13 -50 Z', TH, { dx: 5, dy: 3.4 }); tube(c, 'M-13 -49 L12 -21', '#5a3318', 5, { ow: 3 }); for (const q of [.25, .5, .75]) slab(c, -13 + 25 * q - 3, -49 + 28 * q - 5, 6, 8, STEEL, 1.6, { ow: 2.2, dx: 1, dy: 1 }); piece(c, `M-14 -19 L15 -19 L${14 + p.sway * 2} -6 L${p.sway * 2} -10 L${-13 + p.sway * 2} -5 Z`, '#9c4a2c', { ow: 3, dx: 2, dy: 2 }); belt(c, -22, 14.6); },
-    face: (c, p) => orcFace(c, p, { skin: TH, hat: (g, q) => { piece(g, `M-17 -10 C-28 ${-10 + q.sway * 3} -36 ${-4 + q.sway * 5} -40 ${3 + q.sway * 6} L-32 ${2 + q.sway * 5} L-34 ${10 + q.sway * 5} C-28 2 -22 -2 -15 -4 Z`, RED, { ow: 3, dx: 1.6, dy: 1.6 }); piece(g, 'M-18 -13 C-8 -18 12 -18 21 -12 L20 -5 C10 -10 -8 -10 -18 -6 Z', RED, { ow: 3, dx: 2, dy: 2 }); line(g, 'M-6 -21 C-4 -27 2 -29 8 -27 M0 -21 C3 -25 7 -26 12 -24', '#2c2622', 3.4); } }), item: (c, p) => p.gone > .5 ? 0 : axe(c, { s: .74 })
+    ...ORCISH, box: { x: -100, y: -134, w: 184, h: 148 }, gait: 'stalk', crouch: 1, kind: 'throw', step: 34, stride: 16, lift: 11, bounce: 4, hip: 32, sh: 60, sw: 12.4, al: [15, 15], aw: 9, lw: 9.6, gap: 7.6, hx: 8, hh: 74, hand: 5.4, armN: .4, rest: { an: [.85, .85, 2.3], af: [.1, .8, 1.2], lean: .15, tilt: -.12, fn: [-4, 0, 0], ff: [5, 0, 0] }, skin: TH, pants: '#4b382a', boot: '#2c231d', gaze: gaze({ x: 7.2, y: -3.2, gap: 5.2, col: '#ffd23a', glow: 6 }),
+    torso: (c, p) => { piece(c, 'M-15 -64 C-20 -54 -18 -40 -12 -31 L12 -31 C18 -40 20 -54 14 -65 C6 -70 -7 -70 -15 -64 Z', TH, { dx: 5, dy: 3.6 }); line(c, 'M-9 -54 Q-2 -49 3 -53 Q8 -49 14 -54 M3 -52 L4 -36 M-3 -45 L3 -45 M5 -45 L11 -46 M-2 -39 L4 -39', dark(TH, .45), 1.5); rags(c, p, -13, 13, -34, 19, '#5b2a22', { n: 5, amp: 3.4, seed: 9 }); piece(c, 'M-15 -63 L-8 -67 L13 -36 L8 -31 Z', '#3a291d', { ow: 3, dx: 1.6, dy: 1.6 }); for (const q of [.2, .48, .76]) at(c, lerp(-10, 10, q), lerp(-62, -36, q), .9, g => { slab(g, -2.6, -6.6, 5.4, 9, STEEL, 1, { ow: 2.4, dx: 1.2, dy: .8 }); }); belt(c, -36, 13.6, '#2c2018'); trophies(c, -10, -65, 11, -66, 6, 5); },
+    face: (c, p) => orcFace(c, p, { skin: TH, mane: false, ring: true, hat: (g, q) => { const t = q.sway * 4; piece(g, `M-12 -8 C-22 ${-10 + t * .4} -30 ${-5 + t} -37 ${3 + t * 1.4} L-31 ${1 + t} L-33 ${9 + t * 1.3} C-26 1 -20 -2 -11 -2 Z`, '#7c241c', { ow: 3, dx: 1.6, dy: 1.6 }); piece(g, 'M-14 -7 C-16 -17 -7 -21 3 -21 C12 -21 18 -17 18 -9 C10 -12.6 -5 -12.4 -14 -7 Z', '#8f2a20', { ow: 3, dx: 3, dy: 2.4 }); line(g, 'M-12 -9 C-3 -14 9 -14.4 17 -11', dark('#8f2a20', .45), 1.4); } }), item: (c, p) => p.gone > .5 ? 0 : hatchet(c, .74)
   });
 
-  /* ---- Berserker: two axes and no plan ---- */
-  const BZ = '#c56a3e';
+  /* ---- Berserker: a muzzle, a broken chain, and two axes ---- */
+  const BZ = '#8f4a30', HOT = '#ffdf5a';
   F.berserk = person({
-    box: { x: -84, y: -132, w: 176, h: 144 }, kind: 'twin', step: 34, stride: 17, lift: 10, bounce: 5, swag: 1.2, hip: 24, sh: 55, sw: 19, al: [15, 14], aw: 13, lw: 12.6, gap: 9.4, hx: 7, hh: 70, hand: 7, hw: 7, sweep: 34, rest: { an: [.55, .75, 1.95], af: [.75, .6, 1.95], lean: .1 }, skin: BZ, pants: '#5a4634', boot: '#6e5a46', fore: '#7d8794',
-    torso: (c, p) => { piece(c, 'M-20 -61 C-27 -46 -22 -26 -15 -17 L17 -17 C24 -27 27 -47 19 -61 Z', BZ, { dx: 6, dy: 4 }); line(c, 'M-11 -47 Q0 -41 12 -47 M2 -45 L2 -30 M-6 -36 L8 -36', dark(BZ, .42), 2.2); line(c, 'M-17 -56 L-7 -42 M-12 -58 L-3 -45', '#e8f0f0', 3); piece(c, `M-17 -21 L19 -21 L${20 + p.sway * 2} -4 L${10 + p.sway * 2} -8 L${2 + p.sway * 2} 0 L${-8 + p.sway * 2} -7 L${-17 + p.sway * 2} -2 Z`, '#8d6b46', { dx: 3, dy: 2.4 }); belt(c, -25, 18, '#43301f', '#c3ccd4'); },
-    face: (c, p) => orcFace(c, p, { skin: BZ, hat: g => { piece(g, 'M14 -20 C24 -23 28 -32 26 -40 C35 -30 33 -14 19 -11 Z', BONE, { dx: 2, dy: 2 }); piece(g, 'M-12 -20 C-22 -22 -28 -30 -28 -39 C-37 -27 -31 -11 -16 -10 Z', BONE, { dx: 2, dy: 2 }); piece(g, 'M-17 -9 C-18 -23 -8 -28 2 -28 C13 -28 21 -22 20 -9 L10 -12 L3 -3 L-3 -11 Z', '#7d8794', { dx: 4, dy: 3 }); } }),
-    front: (c, p) => { c.save(); c.translate(7, -70); piece(c, `M-9 15 C-10 26 -3 ${36 + p.sway * 2} 5 ${40 + p.sway * 2} C13 36 20 27 20 14 C13 20 -2 21 -9 15 Z`, '#e2572b', { dx: 3, dy: 3 }); c.restore(); }, item: c => axe(c, { s: .96 }), off: c => axe(c, { s: .9 })
-  });
-
-  /* ---- Imp: red, rude, never alone ---- */
-  const IMP = '#dd4433';
-  F.imp = flyer({
-    box: { x: -54, y: -78, w: 108, h: 96 }, bob: 7,
-    draw(c, p) {
-      c.save(); c.translate(0, -28 + p.y); c.rotate(p.lean + .06); c.scale(p.sx, p.sy); at(c, 6, -6, 0, g => batWing(g, p.flap, 1, '#7d1f2c', '#4a1018', .72));
-      tube(c, `M-8 12 C-18 18 -28 ${12 + p.sway * 4} -30 ${2 + p.sway * 6}`, IMP, 3.6, { ow: 3.4 }); piece(c, `M-36 ${3 + p.sway * 6} L-29 ${-9 + p.sway * 6} L-24 ${4 + p.sway * 6} Z`, IMP, { ow: 3, dx: 1.4, dy: 1 }); limb2(c, -3, 14, -5 + p.sway * 3, 25, IMP); limb2(c, 6, 14, 7 + p.sway * 3, 24, dark(IMP, .12));
-      piece(c, 'M-9 0 C-12 9 -8 17 1 17 C10 17 13 9 10 0 Z', IMP, { dx: 3, dy: 3 }); fill(c, 'M-3 5 C-4 12 0 14 3 14 C7 14 8 9 7 5 Z', light(IMP, .35)); limb2(c, 10, 4, 21, 1 + p.sway * 2, dark(IMP, .1)); piece(c, 'M8 -21 L15 -35 L18 -17 Z', BONE, { ow: 3, dx: 1.4, dy: 1 }); piece(c, 'M-9 -20 L-15 -34 L-1 -23 Z', BONE, { ow: 3, dx: 1.4, dy: 1 });
-      piece(c, 'M-15 -11 L-29 -17 L-16 -2 Z', IMP, { ow: 3.4, dx: 1.4, dy: 1.4 }); piece(c, 'M-17 -9 C-17 -21 -7 -25 3 -25 C14 -25 20 -18 20 -9 C20 0 12 6 3 6 C-8 6 -17 1 -17 -9 Z', IMP, { dx: 4, dy: 4 }); eyes(c, { x: 5, y: -11, gap: 7, r: 5, white: '#ffe84a', pupil: .4, brow: 2.4, browW: 3.2, ko: p.ko }); piece(c, `M-5 -3 Q6 1 16 -4 Q14 ${3 + p.open * 5} 6 ${3.4 + p.open * 5} Q-3 ${3 + p.open * 4} -5 -3 Z`, '#fffbe6', { ow: 2.2, s: 0, l: 0 }); line(c, 'M0 -1.6 L0 2.4 M5 -.8 L5 3 M10 -1.4 L10 2.6', INK, 1.4);
-      limb2(c, -8, 4, -1 + p.sway * 2, 10, IMP); at(c, -8, -5, 0, g => batWing(g, p.flap, -1, '#9c2836', '#4a1018', .72)); c.restore();
-    }
-  });
-  function limb2(c, x0, y0, x1, y1, col) { rod(c, x0, y0, x1, y1, col, 5, { ow: 3.6 }); disc(c, x1, y1, 3.4, 3.4, col, { ow: 3, dx: 1, dy: 1, w: 1 }); }
-
-  /* ---- Magma brute: stones held together by something hot ---- */
-  const ROCK = '#6a5650', LAVA = '#ff9a1f';
-  const rock = (c, d, cracks, o) => { piece(c, d, ROCK, { dx: 5, dy: 5, l: .2, ...o }); if (cracks) { line(c, cracks, '#d2400e', 4.4); line(c, cracks, LAVA, 2.6); line(c, cracks, '#ffe890', 1.1); } };
-  F.magma = person({
-    box: { x: -76, y: -122, w: 156, h: 134 }, kind: 'slam', step: 32, stride: 13, lift: 7, bounce: 3, hip: 21, sh: 56, sw: 22, al: [16, 16], aw: 13, lw: 15, gap: 11, hx: 7, hh: 66, hand: 11, hw: 8, armN: .3, rest: { an: [.3, .5, 2], af: [.35, .5, 1.6], lean: .1 }, skin: ROCK, pants: ROCK, boot: dark(ROCK, .15),
-    foot: (c, col) => rock(c, 'M-10 -8 L7 -9 L13 -1 L14 5 L-10 5 L-12 -1 Z', 'M-2 -7 L1 -1 L6 1', { dx: 2.6, dy: 2 }), torso: c => rock(c, 'M-20 -64 L-4 -69 L17 -65 L27 -48 L22 -26 L10 -14 L-13 -14 L-24 -28 L-28 -49 Z', 'M-12 -62 L-7 -48 L-16 -37 L-8 -26 M9 -63 L6 -52 L15 -42 L8 -30 L11 -18 M-7 -48 L6 -52'),
-    face: (c, p) => { rock(c, 'M-16 -8 L-9 -20 L5 -23 L18 -16 L21 0 L15 13 L0 17 L-13 11 Z', 'M-8 -19 L-3 -12 L-9 -6'); piece(c, 'M-4 -7 L7 -3 L4 4 L-4 1 Z', '#ffe45a', { ow: 2.4, s: 0, l: 0 }); piece(c, 'M20 -7 L11 -3 L13 4 L20 1 Z', '#ffe45a', { ow: 2.4, s: 0, l: 0 }); piece(c, `M-3 8 L4 10 L9 8 L16 9 L13 ${14 + p.open * 5} L1 ${15 + p.open * 5} Z`, LAVA, { ow: 2.4, s: 0, l: 0 }); for (const [x, s] of [[-7, 1], [3, 1.3], [12, .9]]) piece(c, `M${x - 5 * s} -20 C${x - 7 * s} -29 ${x - 1} -30 ${x + p.sway * 3} ${-41 * (.8 + s * .2)} C${x + 4 * s} -32 ${x + 8 * s} -28 ${x + 5 * s} -20 Z`, LAVA, { ow: 3, s: .2, l: .5 }); },
-    front: c => { for (const x of [-22]) rock(c, `M${x - 13} -54 L${x - 6} -66 L${x + 8} -66 L${x + 15} -54 L${x + 9} -44 L${x - 9} -44 Z`, `M${x - 4} -64 L${x + 1} -56 L${x - 4} -49`, { dx: 3, dy: 3 }); }, glow: c => { halo(c, 0, -42, 58, '#ff7a1a', .26); }
-  });
-
-  /* ---- War boar, with somebody small holding on ---- */
-  const BOAR = '#8f5b3a', JOCKEY = person({ ...F.goblin, box: null, rest: { an: [1, .5, 1.75], af: [1, .4, 1.4], lean: .12 }, item: c => { rod(c, 0, 16, 0, -40, WOOD, 4.4); piece(c, 'M-5 -40 L0 -56 L5 -40 Z', STEEL, { ow: 3, dx: 1.4, dy: 1 }); } });
-  F.boar = beast({
-    box: { x: -72, y: -122, w: 156, h: 134 }, step: 42, stride: 17, lift: 9, bounce: 6, hip: 25, len: 21, lw: 9.6, leg: BOAR, pads: '#3b2820', paw: 'M-5 -5 L5 -5 L7 4.4 L-6 4.4 Z', tailAt: [-32, -40], headAt: [31, -36], tailD: c => tube(c, 'M0 0 C-8 -3 -8 -11 -2 -10 C3 -8 -4 -3 -11 -9', BOAR, 3.4, { ow: 3.4 }),
-    body(c) { piece(c, 'M-35 -34 C-37 -52 -20 -57 -4 -56 C12 -60 32 -56 37 -42 C41 -28 32 -15 18 -14 C2 -9 -16 -11 -26 -16 C-33 -20 -35 -26 -35 -34 Z', BOAR, { dx: 5, dy: 6 }); piece(c, 'M-10 -56 L-3 -66 L2 -57 L8 -69 L14 -58 L22 -69 L25 -57 L34 -63 L36 -46 C28 -52 6 -52 -10 -56 Z', '#4a2f22', { dx: 2, dy: 3 }); line(c, 'M-24 -36 L-18 -32 M-18 -46 L-12 -42 M-26 -25 L-20 -22', dark(BOAR, .42), 2.2); },
-    head(c, p) {
-      piece(c, 'M6 -15 L15 -26 L18 -10 Z', dark(BOAR, .2), { dx: 1.6, dy: 1.6 }); piece(c, 'M-14 -4 C-14 -16 -4 -20 6 -18 C18 -16 24 -8 34 -6 C38 -3 38 7 34 10 C22 14 6 17 -4 13 C-12 9 -14 3 -14 -4 Z', BOAR, { dx: 4, dy: 4 }); piece(c, 'M29 -7 C36 -9 41 -4 40 3 C39 10 34 12 30 10 C27 4 27 -2 29 -7 Z', '#d98d7e', { ow: 3, dx: 2, dy: 2 }); dot(c, 33.6, -.6, 1.8, INK); dot(c, 34, 5, 1.8, INK);
-      piece(c, 'M17 11 C20 18 27 18 29 6 C32 16 26 25 18 22 C14 20 13 14 17 11 Z', BONE, { ow: 3, dx: 1.4, dy: 1.4 }); piece(c, 'M0 -17 L22 -13 L26 -3 L14 1 L-1 -4 Z', '#8993a0', { ow: 3.4, dx: 2.6, dy: 2.6 }); piece(c, 'M9 -15 L16 -28 L17 -12 Z', BONE, { ow: 3, dx: 1.4, dy: 1 }); piece(c, 'M-6 -13 L-13 -27 L2 -17 Z', BOAR, { dx: 1.6, dy: 1.6 });
-      if (p.ko) line(c, 'M6 -9 L12 -3 M12 -9 L6 -3', INK, 2.4); else { piece(c, 'M5 -8 L15 -5 Q10 0 5 -8 Z', '#ff5a3c', { ow: 2.2, s: 0, l: 0 }); }
-    },
-    rider(c, p) { c.save(); c.translate(-8, -40); c.scale(.64, .64); JOCKEY.draw(c, p.ko ? R.pose('hurt', 0, JOCKEY) : { ...R.pose('idle', p.k, JOCKEY), fn: [8, 4, 0], ff: [8, 4, 0], lean: .1 + (p.pitch || 0), y: (p.c || 0) * 3, open: p.open }); c.restore(); }
-  });
-
-  /* ---- Wyvern rider ---- */
-  const WY = '#3f9a8c', LANCER = person({ ...F.ironorc, offFront: false, off: null, rest: { an: [.9, .6, 1.72], af: [.9, .4, 1.4], lean: .1 }, item: c => { rod(c, 0, 22, 0, -66, WOOD, 5); piece(c, 'M-6 -60 L0 -84 L6 -60 Z', STEEL, { ow: 3.4, dx: 2, dy: 1 }); piece(c, 'M1 -56 L22 -50 L2 -40 Z', RED, { ow: 3, dx: 1.6, dy: 1.6 }); } });
-  const wyWing = (c, f, col, bone) => { c.save(); c.scale(-1, 1); wing(c, f, { root: [-8, 0], body: [2, 14], up: 30, out: 42, fin: 32, swing: .78, set: .42, bend: .5, col, bone, w: 3, claw: true }); c.restore(); };
-  F.wyvern = flyer({
-    box: { x: -92, y: -128, w: 186, h: 176 }, bob: 7,
-    draw(c, p) {
-      c.save(); c.translate(0, -36 + p.y); c.rotate(p.lean * .6); c.scale(p.sx, p.sy); at(c, 8, -10, 0, g => { g.scale(-.62, .92); wyWing(g, p.flap, dark('#e0a04a', .25), dark(WY, .4)); });
-      piece(c, `M-18 -8 C-32 -8 -44 ${2 + p.sway * 4} -58 ${-2 + p.sway * 8} C-66 ${-6 + p.sway * 9} -72 ${-1 + p.sway * 9} -76 ${2 + p.sway * 10} C-70 ${8 + p.sway * 8} -62 ${8 + p.sway * 8} -56 ${7 + p.sway * 7} C-42 ${12 + p.sway * 3} -28 10 -14 8 Z`, WY, { dx: 2, dy: 4 });
-      for (const [x, d] of [[-2, 0], [9, .12]]) { limb2(c, x, 10, x - 7, 22 + p.sway * 2, d ? dark(WY, .2) : WY); }
-      piece(c, 'M-26 0 C-26 -14 -10 -18 6 -17 C18 -18 26 -26 34 -34 L44 -26 C38 -14 32 2 18 11 C4 18 -22 16 -26 0 Z', WY, { dx: 4, dy: 5 }); fill(c, 'M-14 9 C0 14 14 9 24 -3 C28 -9 33 -18 38 -25 L42 -23 C36 -10 30 4 17 10 C6 15 -8 14 -14 9 Z', '#f0dc9a'); for (const [x, y, r] of [[17, -17, .5], [26, -25, .7]]) at(c, x, y, r - .9, g => piece(g, 'M-4 3 L0 -8 L4 3 Z', '#e0a04a', { ow: 2.6, dx: 1, dy: 1 }));
-      c.save(); c.translate(-6, 4); c.scale(.6, .6); LANCER.draw(c, p.ko ? R.pose('hurt', 0, LANCER) : { ...R.pose('idle', p.k, LANCER), fn: [6, -8, 0], ff: [4, -8, 0], y: p.y * -.5 }); c.restore();
-      at(c, 38, -31, p.tilt - p.y * .012, g => { const m = Math.max(.15, p.open); piece(g, 'M-6 -9 L-20 -20 L-2 -16 Z', BONE, { ow: 3, dx: 1.4, dy: 1.4 }); piece(g, `M2 6 C12 ${9 + m * 10} 22 ${9 + m * 12} 30 ${5 + m * 12} L26 ${m * 6} L8 -1 Z`, dark(WY, .15), { ow: 3, dx: 1.4, dy: 1.4 }); piece(g, 'M-12 0 C-13 -11 -2 -15 8 -14 C18 -13 24 -8 33 -5 C38 -2 36 5 30 5 C20 6 12 8 4 10 C-6 11 -12 7 -12 0 Z', WY, { dx: 3, dy: 3 }); for (const x of [18, 25, 31]) tooth(g, x, 5, .9, -1); dot(g, 32, -2, 1.5, INK); if (p.ko) line(g, 'M5 -8 L11 -2 M11 -8 L5 -2', INK, 2.4); else { piece(g, 'M4 -7 L15 -5 Q9 1 4 -7 Z', '#ffd83a', { ow: 2.2, s: 0, l: 0 }); dot(g, 10, -4.6, 1.4, INK); line(g, 'M2 -10 L15 -7', INK, 2.8); } });
-      at(c, -4, -9, 0, g => wyWing(g, p.flap, '#e0a04a', dark(WY, .25))); c.restore();
-    }
-  });
-
-  /* ---- Cyclops ---- */
-  const CY = '#8fa3c4';
-  F.cyclops = person({
-    unit: .74, box: { x: -100, y: -196, w: 200, h: 224 }, kind: 'slam', step: 58, stride: 17, lift: 9, bounce: 4, hip: 25, sh: 67, sw: 25, al: [20, 18], aw: 16, lw: 16, gap: 12, hx: 8, hh: 85, hand: 9, hw: 9, sweep: 0, two: false, rest: { an: [.35, 2.05, 3.95], af: [.3, .6, 1.6], lean: .1 }, armN: .12, skin: CY, pants: CY, boot: CY, bare: true, fore: '#6b4426',
-    torso: (c, p) => { piece(c, 'M-25 -73 C-36 -54 -34 -26 -21 -15 L24 -15 C36 -28 37 -54 25 -73 Z', CY, { dx: 7, dy: 6 }); fill(c, 'M-9 -46 C-19 -34 -15 -20 -7 -17 L20 -17 C27 -26 25 -40 17 -47 C9 -43 -1 -42 -9 -46 Z', light(CY, .28)); line(c, 'M-14 -57 Q2 -48 18 -57 M8 -27 L8 -24', dark(CY, .4), 2.4); piece(c, `M-24 -24 L27 -24 L${27 + p.sway * 2} -4 L${15 + p.sway * 2} -10 L${4 + p.sway * 2} 0 L${-10 + p.sway * 2} -9 L${-23 + p.sway * 2} -3 Z`, '#8a5a34', { dx: 4, dy: 3 }); tube(c, 'M-24 -24 Q2 -17 27 -24', BONE, 4, { ow: 3 }); },
+    ...ORCISH, box: { x: -100, y: -146, w: 206, h: 160 }, gait: 'run', kind: 'twin', step: 46, stride: 17, lift: 11, bounce: 5, hip: 32, sh: 65, sw: 18.6, al: [17, 16], aw: 13, lw: 12, hx: 9, hh: 78, hand: 6.8, sweep: 36, rest: { an: [.6, .8, 1.95], af: [.8, .7, 1.95], lean: .16, tilt: -.1, fn: [-5, 0, 0], ff: [6, 0, 0] }, skin: BZ, pants: '#3c302a', boot: '#2a2220', nerve: 1, gaze: gaze({ x: 7.2, y: -3.6, gap: 5.4, col: '#ff3a1a', glow: 9, a: .7 }),
+    torso: (c, p) => { brawn(c, p, BZ); fill(c, 'M-15 -62 L-9 -64 L2 -44 L-3 -42 Z M-8 -66 L-3 -67 L8 -47 L3.4 -45 Z', '#c9c2b4'); rags(c, p, -18, 18, -34, 25, '#3e2c26', { n: 5, amp: 4, seed: 12 }); belt(c, -36, 18, '#241a16', null); chain(c, -16, -34, 16, -33, 9, '#7b8088', 5); skull(c, 10, -30, .7, .2); skull(c, -8, -30, .66, -.1); },
     face: (c, p) => {
-      const m = p.open; piece(c, 'M13 -4 L27 -12 L20 5 Z', dark(CY, .12), { dx: 2, dy: 2 }); piece(c, 'M-17 -4 L-32 -12 L-22 7 Z', CY, { dx: 2, dy: 2 }); piece(c, `M-20 -4 C-20 -20 -9 -25 3 -25 C16 -25 24 -18 24 -4 C27 6 24 ${15 + m * 3} 17 ${19 + m * 3} C8 ${23 + m * 4} -8 ${23 + m * 3} -15 ${16 + m * 2} C-20 11 -20 4 -20 -4 Z`, CY, { dx: 5, dy: 5 });
-      piece(c, 'M-3 -24 L3 -40 L10 -24 Z', BONE, { ow: 3.4, dx: 2, dy: 1 }); if (p.ko) line(c, 'M0 -11 L12 1 M12 -11 L0 1', INK, 3.4); else if (p.blink) line(c, 'M-4 -4 Q6 2 16 -4', INK, 3.4); else { piece(c, oval(6, -5, 11, 10), '#fffdf2', { ow: 3.4, s: .12, l: 0 }); dot(c, 9, -4, 5.6, '#e0892a'); dot(c, 9.6, -4, 3, INK); dot(c, 8, -6, 1.6, '#fff'); } line(c, 'M-8 -14 Q6 -21 20 -13', dark(CY, .55), 5);
-      piece(c, `M-8 10 Q6 8 20 10 Q19 ${16 + m * 8} 6 ${17 + m * 8} Q-7 ${16 + m * 7} -8 10 Z`, '#7c1f1c', { ow: 2.6, s: 0, l: 0 }); tooth(c, -3, 11, 1.1, -1); tooth(c, 14, 15.6 + m * 6, 1.4);
+      const g = BZ, m = p.open, w = p.sway * 3; piece(c, 'M12 -4 C17 -9 22 -11 27 -10 L23 -5 L24 -1 C20 3 16 4 12 3 Z', dark(g, .24), { ow: 3, dx: 1.4, dy: 1.4 });
+      piece(c, `M-14 -5 C-15 -14 -8 -17.4 2 -17.4 C11 -17.4 17 -13 17 -6 C20 -1 21 6 19 ${11 + m * 3} C14 ${18 + m * 5} -3 ${18 + m * 5} -9 ${11 + m * 2} C-14 6 -14 1 -14 -5 Z`, g, { dx: 4.4, dy: 3.6 });
+      piece(c, `M-7 -13 L-14 -27 L-5 -21 L-4 -33 L3 -22 L9 -31 L10 -18 L15 -14 C8 -18 -1 -17 -7 -13 Z`, '#b8341c', { ow: 3, dx: 2, dy: 2 }); piece(c, `M-8 -14 C-18 -18 -26 ${-12 + w} -32 ${-3 + w * 1.6} L-26 ${-5 + w} L-28 ${5 + w * 1.5} C-20 -4 -14 -7 -8 -7 Z`, '#b8341c', { ow: 3, dx: 1.6, dy: 1.6 });
+      fill(c, 'M-4 -7 L1 -5.6 L-2 6 L-5 3 Z M12 -6 L17 -7 L17 2 L14 4 Z', '#e6dfcf'); glare(c, p, { x: 7.2, y: -3.6, gap: 5.4, w: 3, h: 2.1, slant: 1.5, col: '#ff3a1a', core: '#ffd0a0' }); piece(c, 'M-7.4 -9 C-1 -11 4 -9 7.2 -4.6 L9 -4.6 C11.6 -8.8 15.4 -10 19 -8.8 L18.6 -5.6 C15.6 -6.2 12.6 -4.8 11 -2 L6 -1.8 C3 -5 -2.4 -6.4 -7 -5 Z', dark(g, .1), { ow: 2.4, dx: 1.2, dy: 1.4, w: 1 });
+      maw(c, -5, 7, 18.4, 6.4, { m, sag: -1, h: 3.4, gape: 8, n: 6, size: 3 }); // an iron muzzle: somebody once tried to keep him
+      const y = m * 6; piece(c, `M-8 ${3 + y * .1} L-1 1.4 L0 6 L4 4 L6 7 L10 4 L13 6.4 L15 2 L20 3 L20 ${11 + y} C15 ${20 + y} -1 ${20 + y} -7 ${11 + y} Z`, '#5c6066', { ow: 3, dx: 3, dy: 3, in: q => { stain(q, 3, 14 + y, 6, 4); line(q, `M-9 ${9 + y * .6} C0 ${12 + y} 12 ${12 + y} 21 ${8.6 + y * .6}`, INK, 1.4); } }); for (const x of [0, 6, 12]) fill(c, `M${x} ${9 + y * .6} l3.4 .2 l-.4 ${5 + y * .3} l-2.6 0 Z`, '#0e080a', true); bolts(c, [[-4.4, 5.4 + y * .2], [17, 5 + y * .2]]); piece(c, 'M-10 -4 C-16 -10 -23 -13 -29 -12 L-24 -8 L-26 -4 L-20 -2 C-17 2 -13 4 -9 3 Z', g, { ow: 3, dx: 1.6, dy: 1.8 });
     },
-    item: c => { piece(c, 'M-5 16 L-7 -30 C-14 -40 -13 -56 -2 -60 C10 -62 17 -50 13 -38 C11 -32 8 -28 7 -22 L6 16 Z', '#8a5f38', { dx: 5, dy: 2 }); line(c, 'M-3 -46 Q2 -50 7 -46 M-2 -36 Q2 -39 7 -37 M1 -26 L2 4', dark('#8a5f38', .45), 2); for (const [x, y, r] of [[-12, -46, -1.2], [13, -50, 1.1], [1, -61, 0]]) at(c, x, y, r, g => piece(g, 'M-3.6 2 L0 -11 L3.6 2 Z', '#aeb7c1', { ow: 2.8, dx: 1, dy: 1 })); }
+    front: null, cap: null, item: c => G.axe(c, { s: .96 }), off: c => G.axe(c, { s: .9 }), brace: (c, far, L) => { const k = far ? .75 : 1; slab(c, -7.4, L * .2, 14.8, L * .6, far ? '#4a4c50' : '#63666c', 2, { ow: 3, dx: 2.6, dy: 1.6 }); spike(c, -7, L * .4, -1.5, 8 * k, 2.6, STEEL); spike(c, -7, L * .64, -1.5, 8 * k, 2.6, STEEL); if (!far) chain(c, 6, L * .7, 11, L * .7 + 13, 3, '#7b8088'); }
   });
 
-  /* ---- Balloon bomber: he drops things ---- */
-  const PILOT = person({ ...F.goblin, rest: { an: [-.5, .5, 2], af: [2.7, .2, 1.4] }, item: null });
+  /* ---- Iron orc: nobody has seen his face and told of it ---- */
+  const PLATE = '#4e545c', visor = '#ff4422';
+  const shieldD = 'M-16 -23 L-9 -27 L1 -24 L11 -28 L19 -22 C20 -4 14 14 1 26 C-11 15 -18 -3 -16 -23 Z';
+  F.ironorc = person({
+    ...ORCISH, box: { x: -86, y: -136, w: 184, h: 150 }, gait: 'lumber', kind: 'swing', step: 36, stride: 15, lift: 8, bounce: 4.6, hip: 30, sh: 63, sw: 18, al: [15.4, 14.6], aw: 12.6, lw: 12.4, gap: 9.6, hx: 7, hh: 76, hand: 6.8, sweep: 34, armN: .22, rest: { an: [.55, .95, 2], af: [.55, .95, 1.5], lean: .08, tilt: -.05, fn: [-4, 0, 0], ff: [5, 0, 0] }, skin: '#474c54', sleeve: '#3d4148', fore: null, glove: '#2c2522', pants: '#3b4048', boot: '#2f333a', knee: PLATE, gaze: gaze({ x: 7, y: -2.6, gap: 5.4, col: visor, glow: 11, a: .75 }),
+    back: (c, p) => shroud(c, p, '#5c1a18', { x: -6, y: -66, len: 50, w0: 12, w1: 17, back: 10, fly: 14, amp: 6 }),
+    torso: (c, p) => { rags(c, p, -18, 18, -34, 24, '#5c1a18', { n: 4, amp: 3, seed: 15 }); piece(c, 'M-20 -66 C-27 -54 -24 -40 -17 -30 L16 -30 C23 -40 26 -55 19 -67 C8 -73 -9 -73 -20 -66 Z', PLATE, { dx: 6.4, dy: 4.4, in: g => { stain(g, -12, -40, 7, 5, G.RUST, .35); line(g, 'M2 -72 L4 -30 M-26 -44 Q3 -36 26 -46 M-24 -37 Q3 -30 24 -39', INK, 1.7); line(g, 'M-15 -62 L-8 -52 M-12 -63 L-6 -55', light(PLATE, .4), 1.1); } }); bolts(c, [[-13, -47], [15, -49], [-11, -34], [14, -35]]); belt(c, -36, 17.6, '#231b17', null); skull(c, 2, -33, .84, 0, { eye: null, crack: true }); for (const x of [-12, 12]) piece(c, `M${x - 7} -34 L${x + 7} -34 L${x + 5} -21 L${x} -16 L${x - 6} -21 Z`, PLATE, { ow: 3, dx: 2.4, dy: 2 }); },
+    front: null, cap: c => pauldron(c, -1, -2, PLATE, 1.24, { lames: 2, spikes: [[-9, -8, -.9, 13], [-1, -12, -.2, 16], [8, -9, .5, 12]], trim: '#8a7a5a' }),
+    offFront: true, off: c => at(c, 0, 0, Math.PI - 1.5 + Math.PI, g => { piece(g, shieldD, '#5b2320', { dx: 5, dy: 4, in: q => { line(q, 'M1 -26 L1 26 M-18 -4 L20 -5', INK, 1.6); stain(q, -8, 6, 6, 9, '#2a1412', .6); line(q, 'M-12 -18 L-3 -6 M8 -20 L14 -9 M5 6 L-2 15', '#c9b8a0', 1.2); } }); line(g, shieldD, INK, 6.6); line(g, shieldD, '#7a7f86', 3.6); skull(g, 1, -3, 1.26, 0, { crack: true }); bolts(g, [[-11.4, -19], [14, -19], [1, 19]]); }),
+    face: (c, p) => {
+      for (const [m, d] of [[1, 0], [-1, .2]]) at(c, m > 0 ? 13 : -9, -12, 0, g => { g.scale(m, 1); piece(g, 'M0 2 C7 1 14 -4 15 -13 C15 -18 13 -22 10 -26 C20 -22 25 -13 22 -3 C19 6 9 10 1 9 Z', d ? '#a99c7c' : dark('#a99c7c', .16), { ow: 3.2, dx: 2, dy: 2 }); line(g, 'M8 1 L10 7 M13 -3 L18 1', dark(BONE, .5), 1.2); });
+      piece(c, 'M-15 1 C-17 -14 -8 -21 3 -21 C13 -21 20 -14 19 0 L20 9 L15 16 L8 13.6 L6 19 L2 13.6 L-6 16 L-13 10 Z', '#474c54', { dx: 5, dy: 4, in: g => { stain(g, -8, 8, 6, 5, G.RUST, .4); line(g, 'M6 -22 L7 -6', light(PLATE, .4), 1.6); } }); piece(c, 'M3.6 -22 L8 -22 L9 -7 L4 -7 Z', '#6b6257', { ow: 2.2, dx: 1.4, dy: 0, w: .8 });
+      fill(c, 'M-7 -6.4 L4 -3 L10 -3 L19 -6.6 L18.4 -.8 L11 1.6 L10 12 L5.6 12 L5 1.6 L-5.6 -.4 Z', '#090507', true); glare(c, p, { x: 7, y: -2.6, gap: 5.4, w: 3, h: 1.8, slant: 1.1, col: visor, core: '#ffd0a0', hole: false }); line(c, 'M-3 5 L-3 11 M.6 6 L.8 12 M14.6 5 L14.6 11', INK, 1.7); bolts(c, [[-10.6, 2], [-9, 8]]);
+    },
+    item: c => G.mace(c, { s: .98 }), brace: (c, far, L) => { piece(c, `M-6.4 ${L * .12} L6.8 ${L * .12} L5.6 ${L * .82} L-5.6 ${L * .82} Z`, far ? dark(PLATE, .2) : PLATE, { ow: 3, dx: 2.4, dy: 1.4 }); line(c, `M-6 ${L * .46} L6 ${L * .46}`, INK, 1.3); }
+  });
+
+  /* ---- Wolf: starved, and somebody broke his chain ---- */
+  const FUR = '#4b4d58', FURD = '#2b2c36', FURL = '#7a7a80', RED = '#ff3b1c';
+  function wolfHead(c, p, o = {}) {
+    const f = o.fur || FUR, m = p.open, j = m * .42; piece(c, 'M4 -12 L2 -25 L8 -20 L12 -11 Z', dark(f, .3), { ow: 3, dx: 1.4, dy: 1.4 });
+    at(c, 6, 2, j, g => { piece(g, 'M-6 0 L19 -1 L25 0 L23 4 C15 8.6 3 9 -5 5 Z', dark(f, .16), { ow: 3, dx: 2, dy: 1.6 }); fill(g, 'M0 0 L22 -.4 L20 2 L2 3 Z', '#5a1518'); for (const x of [4, 8, 12, 16, 20]) fill(g, `M${x - 1.5} 1.4 L${x - .2} ${-3.6 - (x === 20 ? 2.4 : 0)} L${x + 1.4} 1.4 Z`, '#e2d6b4'); if (m > .5) line(g, 'M9 4 Q10 10 9.4 15', 'rgba(220,230,235,.55)', 1); });
+    piece(c, 'M-12 -8 C-12 -15 -4 -18 3 -17 C10 -16 14 -12 18 -9 L31 -6.4 C35 -5.4 35 -1.6 32 .4 L24 2 L12 2.6 C6 6.4 -3 7.6 -9 4 C-13 1 -13 -4 -12 -8 Z', f, { dx: 3, dy: 3 }); fill(c, 'M14 -1.6 C20 -3 28 -3 33 -1.6 L30 1 L14 2.2 Z', FURL); line(c, 'M17 -7.4 L19 -3.6 M21 -6.6 L22.6 -3.2 M25 -5.8 L26 -3', dark(f, .5), 1.2); fill(c, oval(32.6, -4.2, 2.6, 2.2), '#0f0b10', true);
+    for (const [x, l] of [[13.6, 3], [17, 3.4], [20.4, 3], [24, 3.2], [28.6, 5.4]]) fill(c, `M${x - 1.6} .6 L${x + .2} ${1 + l} L${x + 1.5} .4 Z`, '#e8dcbb');
+    glare(c, p, { x: 11, y: -8.4, gap: 4.4, w: 2.7, h: 1.6, slant: 1.3, col: RED, core: '#ffd8a0', far: .6 }); piece(c, 'M4 -13 C9 -13 13 -11 16 -7.4 L14.4 -6.6 C11 -9.6 7 -10.6 3.4 -10.4 Z', FURD, { ow: 1.8, dx: .8, dy: .8, w: .7 });
+    piece(c, 'M-7 -11 L-17 -24 L-12 -23 L-13 -27 L-6 -23 L1 -14 Z', f, { ow: 3, dx: 1.8, dy: 1.6 }); fill(c, 'M-6 -13 L-12 -21 L-7 -20 L-2.4 -14.4 Z', '#5a2a28'); if (o.hat) o.hat(c, p);
+  }
+  F.wolf = beast({
+    box: { x: -76, y: -96, w: 178, h: 110 }, step: 56, stride: 25, lift: 13, bounce: 8, hip: 31, len: 21, lw: 7.6, hock: 11, belly: 14, leg: '#454752', pads: '#34353f', claw: '#cfc4a4', tailAt: [-27, -40], headAt: [31, -50],
+    gaze: gaze({ x: 11, y: -8.4, gap: 4.4, col: RED, glow: 8, a: .7 }),
+    tailD: (c, p) => piece(c, `M5 -4 C-8 ${-8 + p.tail * 8} -22 ${-4 + p.tail * 14} -34 ${6 + p.tail * 16} L-27 ${5 + p.tail * 12} L-31 ${13 + p.tail * 14} L-21 ${8 + p.tail * 9} L-22 ${15 + p.tail * 9} C-14 ${8 + p.tail * 6} -4 7 3 6 Z`, FURD, { dx: 2, dy: 2.4 }),
+    body: (c, p) => {
+      piece(c, 'M-30 -40 C-30 -51 -18 -51 -7 -49 C6 -52 17 -61 30 -57 C39 -53 38 -42 33 -33 C28 -22 16 -20 7 -26 C-1 -31 -9 -34 -17 -31 C-25 -27 -31 -32 -30 -40 Z', FUR, { dx: 5, dy: 4.4 }); line(c, 'M-2 -46 C1 -40 0 -36 -3 -32 M4 -47 C8 -40 7 -33 3 -28.6 M10 -48 C15 -41 14 -32 9 -26 M16 -49 C21 -42 20 -33 16 -26', dark(FUR, .55), 1.6); line(c, 'M-1 -45 C2 -40 1 -37 -1.6 -33.6 M5 -46 C9.4 -40 8.4 -34 4.6 -30 M11.4 -47 C16.4 -40 15.6 -33 11 -27.6', light(FUR, .22), .8);
+      pelt(c, [[-28, -48], [-12, -49], [4, -51], [16, -57], [30, -59], [37, -50]], 13, FURD, { n: 12, side: -1, lay: -.7, body: 4, seed: 4 }); pelt(c, [[34, -44], [31, -34], [24, -26]], 9, FURL, { n: 5, side: -1, lay: -.4, body: 5, seed: 9 });
+      line(c, 'M20 -60 C27 -53 33 -46 34 -38', INK, 8.6); line(c, 'M20 -60 C27 -53 33 -46 34 -38', '#3a2a20', 5); for (const [x, y, r] of [[23.6, -57, .2], [28.4, -51.6, .6], [32, -45.4, .9], [34, -39.6, 1.2]]) spike(c, x, y, r + .5, 9, 2.6, STEEL); chain(c, 32, -37, 28 + p.sway * 3, -18, 4, '#7b8088');
+    },
+    head: wolfHead
+  });
+
+  /* ---- Cave bat ---- */
+  const BAT = '#4a3a4e', SKINW = '#6e3038';
+  function batWing(c, s, flap, col, web, o = {}) { // s: +1 near, -1 far
+    const a = -flap * .95 * s, L = o.L || 40, tip = o.tip === undefined ? flap : o.tip; at(c, (o.x ?? 9) * s, o.y ?? 0, a, g => {
+      g.scale(s, 1); const b = (flap - tip) * .5, hx = L * .46, hy = -L * .34, ex = L * 1.24, ey = -L * (.06 - b * .6), f1 = [L * 1.06, L * (.5 + b * .5)], f2 = [L * .68, L * (.7 + b * .3)], f3 = [L * .3, L * .62], q = (a, b, k) => [(a[0] + b[0]) / 2 + (hx - (a[0] + b[0]) / 2) * k, (a[1] + b[1]) / 2 + (hy - (a[1] + b[1]) / 2) * k], m1 = q([ex, ey], f1, .3), m2 = q(f1, f2, .3), m3 = q(f2, f3, .3), m4 = q(f3, [0, L * .3], .16);
+      piece(g, `M0 -5 Q${hx * .5} ${hy * .9} ${hx} ${hy} Q${L * .9} ${hy * 1.1} ${ex} ${ey} Q${m1[0]} ${m1[1]} ${f1[0]} ${f1[1]} L${f1[0] - 4} ${f1[1] - 7} L${f1[0] - 9} ${f1[1] - 2} Q${m2[0]} ${m2[1]} ${f2[0]} ${f2[1]} Q${m3[0]} ${m3[1]} ${f3[0]} ${f3[1]} L${f3[0] - 2} ${f3[1] - 9} L${f3[0] - 7} ${f3[1] - 3} Q${m4[0]} ${m4[1]} 0 ${L * .24} Z`, web, { dx: 3, dy: 4, in: z => { for (const e of [f1, f2, f3]) line(z, `M${hx} ${hy} Q${(hx + e[0]) / 2 + 4} ${(hy + e[1]) / 2 - 3} ${e[0]} ${e[1]}`, dark(web, .5), 2.2); for (const [x, y, r] of [[L * .62, L * .22, 2.6], [L * .36, L * .3, 1.8]]) fill(z, oval(x, y, r * 1.3, r * .8, .5), INK); } });
+      tube(g, `M0 0 Q${hx * .5} ${hy * .8} ${hx} ${hy} Q${L * .9} ${hy * 1.1} ${ex} ${ey}`, col, L * .1, { ow: 3.4 }); at(g, hx, hy, -.5, z => piece(z, 'M-2 1 L.6 -11 L3 1 Z', BONE, { ow: 2.2, dx: 1, dy: 0, w: .8 }));
+    });
+  }
+  F.bat = flyer({
+    box: { x: -84, y: -92, w: 168, h: 116 }, bob: 7, low: 10,
+    draw(c, p) {
+      at(c, p.x || 0, -28 + p.y, p.lean + p.tilt, g => {
+        batWing(g, -1, p.flap, dark(BAT, .3), dark(SKINW, .3), { tip: p.tip }); batWing(g, 1, p.flap, BAT, SKINW, { tip: p.tip }); g.scale(p.sx, p.sy); for (const x of [-4, 5]) { tube(g, `M${x} 9 L${x + p.sway * 1.6 - 1} 17`, BAT, 2.6, { ow: 2.6 }); for (const q of [-2.4, .6, 3]) line(g, `M${x + p.sway * 1.6 - 1} 17 l${q} 4.4`, BONE, 1.4); }
+        piece(g, 'M-12 -4 C-13 -15 -6 -19 1 -19 C10 -19 15 -13 14 -3 C13 8 7 14 1 14 C-6 14 -11 7 -12 -4 Z', BAT, { dx: 3.6, dy: 3.6 }); pelt(g, [[-9, -1], [-6, 7], [1, 11], [8, 7], [12, -1]], 5.4, light(BAT, .12), { n: 8, side: 1, lay: 0, body: 5, seed: 3 });
+        piece(g, 'M-7 -14 C-13 -22 -15 -31 -13 -39 L-9 -33 L-7 -37 C-3 -31 1 -24 2 -17 Z', BAT, { ow: 3.2, dx: 2, dy: 1.6 }); fill(g, 'M-7 -17 C-11 -23 -12 -28 -11.4 -33 C-7 -29 -3.6 -23 -2 -18 Z', '#7a3a3a'); piece(g, 'M5 -16 C8 -25 13 -32 19 -36 L18 -30 L21 -31 C20 -23 17 -17 12 -13 Z', dark(BAT, .2), { ow: 3.2, dx: 2, dy: 1.6 });
+        glare(g, p, { x: 3.4, y: -8, gap: 5, w: 3, h: 2.1, slant: 1.6, col: RED, core: '#ffe0b0' }); piece(g, 'M1.6 -4 L4 -7.4 L6.4 -4 L4.6 -2.4 Z', dark(BAT, .3), { ow: 1.6, s: 0, l: .2, w: .7 }); maw(g, -4.6, .6, 11.4, .2, { m: p.open, sag: 1, h: 2, gape: 6, n: 5, size: 2.6, low: 3 }); for (const x of [-.6, 6.6]) fill(g, `M${x - 1.4} .6 L${x + .2} ${6.4 + p.open * 1.6} L${x + 1.5} .8 Z`, '#efe4c4');
+      });
+    },
+    glow(c, p) { if (!p.ko) at(c, p.x || 0, -28 + p.y, p.lean + p.tilt, g => gaze({ x: 3.4, y: -8, gap: 5, col: RED, glow: 8, a: .65 })(g, p)); }
+  });
+
+  /* ---- Cultist: a mask, a robe, and nothing that touches the ground ---- */
+  const { flame, crack, lamp, odd } = G, VI = '#c27bff', ROBE = '#432a5c', ROBED = '#2a1a3a', VFIRE = ['#5a2a9c', '#a45cff', '#f0dcff'];
+  /* A staff with something dead on top */
+  const staff = (c, o = {}) => { const L = o.L || 58; tube(c, `M1 ${o.low ?? 34} C-2 14 3 0 0 ${-L * .4} C-2 ${-L * .6} 2 ${-L * .8} 0 ${-L}`, o.col || '#4a3428', o.w || 4, { ow: 3.4 }); for (const y of [-4, 2, 8]) line(c, `M-2.4 ${y + 1} L2.6 ${y - 1}`, '#8f7a58', 1.4); if (o.top) o.top(c, -L); };
+  F.cultist = person({
+    adult: true, seated: true, box: { x: -60, y: -140, w: 156, h: 154 }, gait: 'glide', kind: 'castF', step: 40, stride: 9, hip: 32, sh: 58, sw: 11, al: [14, 14], aw: 9.4, lw: 8, gap: 6, hx: 6, hh: 72, hand: 4.6, rest: { an: [.7, 1.15, 1.6], af: [.95, .5, 3.02], lean: .1, tilt: -.05 }, armF: .1, skin: '#a9b0a0', claw: '#d8cba4', sleeve: ROBE, pants: ROBED, boot: ROBED, gaze: gaze({ x: 6, y: -4, gap: 5, col: VI, glow: 8, a: .7 }),
+    back: (c, p) => { rags(c, p, -21, 18, -26, 26, ROBED, { n: 6, amp: 6, back: 7, seed: 21 }); },
+    torso: (c, p) => {
+      piece(c, 'M-12 -60 C-19 -46 -21 -30 -23 -16 L20 -16 C20 -32 17 -48 12 -60 C5 -66 -6 -66 -12 -60 Z', ROBE, { dx: 6, dy: 4, in: g => line(g, 'M-14 -44 Q-17 -28 -16 -14 M-4 -34 Q-6 -24 -5 -14 M14 -40 Q14 -28 12 -14', dark(ROBE, .45), 2) }); rags(c, p, -22, 20, -20, 21, ROBE, { n: 6, amp: 6, back: 6, seed: 23 });
+      piece(c, 'M-3 -52 L8 -52 L10 -14 L4 -8 L-3 -14 Z', '#6e1f24', { ow: 3, dx: 2.4, dy: 2, in: g => line(g, 'M2.6 -46 L2.6 -38 M-.4 -42 L6 -42 M2.6 -31 L0 -26 L5.6 -26 Z M0 -20 L6 -20 M3 -23 L3 -16', '#d8c79a', 1.5) }); chain(c, -14, -50, 14, -46, 8, '#8a8f96', 7); chain(c, -14, -44, 14, -40, 8, '#8a8f96', 8);
+      piece(c, 'M-17 -60 C-10 -68 12 -69 18 -60 C20 -54 18 -49 15 -47 L9 -53 L4 -47 L-1 -53 L-7 -46 L-11 -52 L-17 -47 C-20 -52 -19 -57 -17 -60 Z', ROBED, { ow: 3.2, dx: 3, dy: 2.4 }); disc(c, 2.6, -49, 4, 4.4, VI, { ow: 2.6, raw: true, dx: 1.4, dy: 1.4, w: 1.2 });
+    },
+    face: (c, p) => {
+      const t = p.sway * 2.2; piece(c, `M-16 14 C-22 -4 -17 -19 -5 -25 C-3 -31 -9 ${-38 + t * .4} ${-21 + t} ${-40 + t} C-6 ${-45 + t * .3} 8 -39 12 -27 C21 -19 23 -3 19 14 C12 20 -9 20 -16 14 Z`, ROBE, { dx: 5, dy: 4, in: g => line(g, `M-2 -26 C-6 -32 -12 ${-37 + t * .5} -17 ${-39 + t} M-13 -6 C-14 2 -13 8 -11 14`, dark(ROBE, .45), 1.8) }); fill(c, 'M-9 13 C-13 -2 -9 -15 4 -19 C15 -17 20 -4 16 13 C10 17 -4 17 -9 13 Z', '#0b070d', true);
+      piece(c, 'M-5.4 -10 C-3 -15 14 -15.6 17 -10 C18.6 -2 14.6 9 9.4 18 C7 21 3.4 21 1.4 17.6 C-3.4 9 -7 -2 -5.4 -10 Z', BONE, { ow: 3, dx: 2.6, dy: 2, w: 1.3 }); line(c, 'M6 -14 L6 -8 M12.6 -13 L11 -8 L13 -5 M2 14 L8.6 14.4', dark(BONE, .5), 1.2); fill(c, 'M-3 1 L.6 1 L-.4 9 L-1.4 6 Z M10 1 L13.4 1 L11.6 10 L11 5 Z', '#8f1f1a'); fill(c, 'M5.4 1 L4 6 L8 6 Z M2.6 10 L9.4 10 L8.6 11.8 L3.2 11.8 Z', INK);
+      glare(c, p, { x: 6, y: -4, gap: 5, w: 3, h: 1.9, slant: 1.4, col: VI, core: '#fdf2ff', hole: '#160a1c' });
+    },
+    off: (c, p) => staff(c, { L: 50, top: (g, y) => { for (const m of [-1, 1]) at(g, 0, y - 6, 0, q => { q.scale(m, 1); piece(q, 'M4 -3 C12 -5 17 -12 14 -22 C22 -14 21 -2 9 3 Z', dark(BONE, m < 0 ? .22 : .08), { ow: 2.8, dx: 1.4, dy: 1.4, w: 1 }); }); skull(g, 0, y - 6, 1.12, 0, { hole: '#1a0a24', crack: true }); chain(g, -4, y + 4, -8 + p.sway * 2, y + 17, 3, '#8a8f96'); } }),
+    glow: (c, p, n, f) => { const k = p.k, up = p.fx; at(c, f[4], f[5], Math.PI - f[6], g => { flame(g, 0, -68, 17 + up * 16, k, VFIRE); halo(g, 0, -72, 22 + up * 24, VI, .5 + up * .4); halo(g, -2, -57, 6, VI, .8); halo(g, 4, -57, 6, VI, .8); }); halo(c, 2.6, -49, 10, VI, .55); }
+  });
+
+  /* ---- Shaman: the skull of a stag, the feathers of crows, and green fire ---- */
+  const SH = '#6f8a58', GR = '#8dff4a', GFIRE = ['#1f7a2a', '#58d83a', '#eaffb8'], CROW = '#23212c';
+  F.shaman = person({
+    adult: true, box: { x: -78, y: -146, w: 184, h: 160 }, gait: 'stalk', crouch: 1.6, kind: 'castF', special: 'castF', step: 32, stride: 14, lift: 9, bounce: 4, hip: 27, sh: 50, sw: 10, al: [14, 14], aw: 6.8, lw: 7.6, gap: 6.6, hx: 11, hh: 62, hand: 4.8, rest: { an: [.8, 1, 1.6], af: [1, .55, 3.02], lean: .28, tilt: -.24, fn: [-3, 0, 0], ff: [4, 0, 0] }, armF: .12, skin: SH, pants: SH, boot: SH, bare: true, claw: '#d8cba4', gaze: gaze({ x: 7, y: -4, gap: 5.6, col: GR, glow: 9, a: .75 }),
+    back: (c, p) => { const w = p.sway * 1.6; for (const [x, y, r, l] of [[-9, -44, -2.5, 36], [-11, -40, -2.75, 34], [-11, -36, -3, 30], [-8, -46, -2.2, 34]]) at(c, x, y, r + Math.PI + w * .03, g => piece(g, `M-3 0 C-7 ${l * .4} -5 ${l * .8} 0 ${l} C5 ${l * .8} 6 ${l * .4} 3 0 Z`, CROW, { ow: 2.8, dx: 1.6, dy: 1, w: 1, in: q => line(q, `M0 0 L0 ${l}`, '#4a4a5c', 1) })); },
+    torso: (c, p) => {
+      piece(c, 'M-11 -50 C-16 -42 -14 -31 -9 -24 L8 -24 C12 -31 13 -43 10 -52 C4 -57 -5 -56 -11 -50 Z', SH, { dx: 4, dy: 3 }); line(c, 'M-1 -40 Q3 -38 8 -40 M-1 -36 Q3 -34 8 -36 M0 -32 Q3 -30 7 -32', dark(SH, .45), 1.3); line(c, 'M-6 -44 L-2 -30 M-9 -42 L-5 -30', '#c9c2a8', 1.6);
+      rags(c, p, -11, 11, -27, 21, '#5a3d2c', { n: 5, amp: 4, seed: 31 }); belt(c, -29, 10.6, '#33241a', null); for (const [x, q, l] of [[-7, .1, 9], [0, 0, 11], [7, -.1, 9]]) { line(c, `M${x} -26 L${x + p.sway * 1.6} ${-26 + l}`, '#8f7a58', 1.4); at(c, x + p.sway * 1.6, -24 + l, q, g => { if (x) tooth(g, 0, 0, 1.1, -1); else skull(g, 0, 3, .6); }); }
+      pelt(c, [[-15, -46], [-6, -51], [6, -52], [15, -48]], 13, CROW, { n: 9, side: 1, lay: 0, body: 6, seed: 5 }); trophies(c, -9, -47, 11, -47, 6, 6);
+    },
+    face: (c, p) => {
+      const m = p.open; for (const [s, k] of [[-1, .24], [1, 0]]) at(c, s > 0 ? -6 : 11, -14, 0, g => { g.scale(s > 0 ? -1 : 1, 1); const h = dark('#b7a27a', k), e = { ow: 3, s: .24, l: .3 }; tube(g, 'M0 2 C8 -8 16 -16 17 -30', h, 4, e); tube(g, 'M9 -8 C15 -8 21 -12 24 -18', h, 3, e); tube(g, 'M14 -16 C18 -18 24 -24 25 -31', h, 2.8, e); tube(g, 'M17 -30 C17 -34 15 -38 12 -40', h, 2.6, e); });
+      pelt(c, [[-13, 6], [-13, -6], [-8, -15]], 13, CROW, { n: 6, side: 1, lay: -.4, body: 7, seed: 8 }); fill(c, `M-8 2 C-8 12 0 ${18 + m * 5} 9 ${18 + m * 6} C14 ${14 + m * 4} 15 8 14 2 Z`, SH); maw(c, 0, 10, 15, 10, { m, sag: 1.4, h: 1.8, n: 5, size: 2.4 });
+      piece(c, 'M-12 -8 C-12 -16 -4 -19 4 -19 C12 -19 18 -15 18 -8 C18 -2 17 2 19 7 C20 12 18 16 14 16 C11 16 10 12 6 11 C1 10 0 6 -4 4 C-9 3 -12 -3 -12 -8 Z', '#d3c7a2', { dx: 3.6, dy: 3.2, in: g => { line(g, 'M5 -18 L4 -11 L7 -8 M-3 -17 L-4 -13', INK, 1.2); stain(g, 12, 12, 5, 4, '#6a4a30', .5); } }); fill(c, 'M12 4 L10.6 10 L13 12 Z M16.6 5 L16.4 12 L18.4 10 Z', INK); line(c, 'M-9 -12 L-2 -10 M12 -11 L17 -12', '#8f1f1a', 2);
+      glare(c, p, { x: 7, y: -4, gap: 5.6, w: 2.7, h: 2.3, slant: 1, col: GR, core: '#f4ffd8', hole: '#0d140a' });
+    },
+    off: (c, p) => staff(c, { L: 50, col: '#6a5138', top: (g, y) => { for (const m of [-1, 1]) at(g, 0, y, 0, q => { q.scale(m, 1); piece(q, 'M0 4 C10 2 15 -6 11 -17 C9 -10 6 -6 0 -5 Z', dark(BONE, m < 0 ? .2 : .06), { ow: 2.8, dx: 1.4, dy: 1.2, w: 1 }); }); for (const [x, l] of [[-7, 13], [6, 10]]) { line(g, `M${x * .4} ${y + 6} L${x + p.sway * 2} ${y + 6 + l}`, '#8f7a58', 1.4); skull(g, x + p.sway * 2, y + 10 + l, .56); } line(g, `M-4 ${y + 7} L4 ${y + 5} M-4 ${y + 10} L4 ${y + 8}`, '#b9a98a', 1.6); } }),
+    glow: (c, p, n, f) => { const up = p.fx; at(c, f[4], f[5], Math.PI - f[6], g => { flame(g, 0, -57, 21 + up * 18, p.k, GFIRE); halo(g, 0, -62, 26 + up * 26, GR, .5 + up * .4); }); }
+  });
+
+  /* ---- Kobold digger: half rat, half dog, all hunger ---- */
+  const KO = '#96704e';
+  F.kobold = person({
+    adult: true, box: { x: -78, y: -106, w: 158, h: 122 }, gait: 'scuttle', kind: 'swing', step: 30, stride: 11, lift: 9, bounce: 4, hip: 22, sh: 41, sw: 8.6, al: [12, 12], aw: 7, lw: 7.6, gap: 6, hx: 10, hh: 48, hand: 5.2, sweep: 28, armN: .16, rest: { an: [.3, 1.95, 3.95], af: [.35, 1, 1.4], lean: .38, tilt: -.36, fn: [-3, 0, 0], ff: [4, 0, 0] }, skin: KO, pants: KO, boot: '#5a4232', bare: true, claw: '#cfc4a4', toe: .94, gaze: gaze({ x: 8.4, y: -7, gap: 4.6, col: '#ffe14a', glow: 6 }),
+    back: (c, p) => { tube(c, `M-8 -24 C-22 -22 -30 ${-10 + p.sway * 3} -40 ${-14 + p.sway * 7}`, '#8a5a4a', 4.4, { ow: 3.4 }); for (let i = 0; i < 4; i++) line(c, `M${-16 - i * 5} ${-19 + i * 1.6 + p.sway * i * .8} l1 5`, dark('#8a5a4a', .5), 1.2); piece(c, 'M-20 -44 C-26 -34 -24 -22 -16 -20 L-5 -22 L-4 -42 C-9 -49 -16 -49 -20 -44 Z', '#4b3a2c', { ow: 3.4, dx: 3, dy: 3 }); rod(c, -20, -30, -8, -54, WOOD, 2.6, { ow: 2.6 }); for (const x of [-20, -14]) tube(c, `M${x} -45 L${x - 4} -54`, '#d9c9a0', 3, { ow: 2.6 }); },
+    torso: (c, p) => { piece(c, 'M-10 -42 C-15 -35 -12 -26 -8 -20 L8 -20 C11 -27 12 -36 9 -43 C3 -48 -5 -47 -10 -42 Z', KO, { dx: 4, dy: 3 }); line(c, 'M0 -33 Q4 -31.4 8 -33 M0 -29 Q4 -27.4 8 -29 M1 -25 Q4 -23.8 7 -25.2', dark(KO, .45), 1.3); rags(c, p, -9, 9, -23, 14, '#4a3b30', { n: 4, amp: 3, seed: 41 }); line(c, 'M-10 -41 L9 -24', INK, 6); line(c, 'M-10 -41 L9 -24', '#33241a', 3.4); belt(c, -24.6, 9.6, '#33241a'); lamp(c, 7, -13, .9); },
+    face: (c, p) => {
+      const m = p.open, j = m * .5; piece(c, 'M9 -13 L13 -28 L18 -23 L17 -10 Z', dark(KO, .28), { ow: 3, dx: 1.4, dy: 1.6 }); at(c, 5, 2, j, g => { piece(g, 'M-6 -1 L17 0 L21 2 C15 7 4 8 -5 5 Z', dark(KO, .16), { ow: 3, dx: 1.8, dy: 1.4 }); for (const x of [6, 10, 14, 17.6]) fill(g, `M${x - 1.3} 1.4 L${x} -2.8 L${x + 1.3} 1.4 Z`, '#e2d6b4'); });
+      piece(c, 'M-12 -7 C-12 -15 -4 -18 3 -17 C10 -16 14 -11 18 -8 L28 -5 C31 -3.6 31 -.4 28 .6 L12 3 C5 7 -3 7 -8 4 C-12 1 -13 -3 -12 -7 Z', KO, { dx: 3, dy: 3 }); line(c, 'M15 -6 L17 -3 M19 -5 L20.6 -2.4', dark(KO, .5), 1.2); fill(c, oval(28.6, -3, 2.4, 2), '#3a1c1c', true); for (const x of [15, 19, 23]) fill(c, `M${x - 1.4} 1 L${x} 5.4 L${x + 1.3} .8 Z`, '#e8dcbb'); fill(c, 'M25.4 0 L26.4 6 L28.6 0 Z', '#e8dcbb'); line(c, 'M23 -1 L33 3 M23 -2 L34 -1', 'rgba(230,220,190,.5)', .8);
+      glare(c, p, { x: 8.4, y: -7, gap: 4.6, w: 2.9, h: 2.2, slant: 1, col: '#ffe14a', far: .7 }); piece(c, 'M-8 -11 C-14 -18 -19 -20 -26 -20 L-21 -15 L-24 -12 L-17 -11 C-14 -6 -10 -4 -6 -5 Z', KO, { ow: 3, dx: 1.8, dy: 1.8 }); fill(c, 'M-10 -10 C-14 -14 -17 -16 -21 -17 C-18 -12 -14 -8 -9 -7.4 Z', '#6a322a');
+      piece(c, 'M-12 -14 C-12 -23 -4 -26 2 -26 C9 -26 13 -22 13 -16 L17 -13.6 L15 -12 L-13 -12.4 Z', '#7d828a', { ow: 3.2, dx: 3.4, dy: 2.6, in: g => stain(g, -4, -17, 5, 4) }); bolts(c, [[-8, -14.6], [0, -15], [8, -15]]); slab(c, 0, -32, 5, 7, '#d9ccaa', 1, { ow: 2.4, dx: 1.2, dy: 1 }); },
+    item: c => { rod(c, 0, 14, 0, -26, WOOD, 3.6, { ow: 3.2 }); piece(c, 'M-22 -20 C-14 -30 -6 -33 0 -33 C8 -33 16 -29 21 -19 C14 -24 8 -26 0 -26 C-8 -26 -14 -24 -22 -20 Z', IRON, { ow: 3.2, dx: 1.6, dy: 2, w: 1.1, in: g => stain(g, -10, -27, 5, 3) }); slab(c, -3, -34, 6, 10, '#4a3324', 1, { ow: 2.6, dx: 1.4, dy: 1 }); },
+    glow: (c, p) => { halo(c, 7, -13, 15, '#ffb347', .6); if (p.ko) return; at(c, 10 + p.nod, -48, p.tilt, g => { flame(g, 2.6, -32, 11, p.k); halo(g, 2.6, -36, 16, '#ffb347', .65); }); }
+  });
+
+  /* ---- Imp: burnt black, still glowing inside ---- */
+  const COAL = '#3a2b2e', HEAT = '#ff7a1f';
+  F.imp = flyer({
+    box: { x: -72, y: -88, w: 146, h: 104 }, bob: 8, low: 12,
+    draw(c, p) {
+      at(c, p.x || 0, -28 + p.y, p.lean + p.tilt + .1, g => {
+        batWing(g, -1, p.flap, dark(COAL, .25), '#5a1c14', { tip: p.tip, L: 28, x: 5, y: -4 }); batWing(g, 1, p.flap, COAL, '#8a2a16', { tip: p.tip, L: 28, x: 5, y: -4 }); g.scale(p.sx, p.sy); tube(g, `M-4 10 C-12 16 -16 ${22 + p.sway * 3} -24 ${20 + p.sway * 5}`, COAL, 3, { ow: 3 }); at(g, -24, 20 + p.sway * 5, -1.9, q => piece(q, 'M-4 0 L0 -9 L4 0 Z', COAL, { ow: 2.6, dx: 1, dy: 0, w: .8 }));
+        const pull = p.fx * 4; limb2(g, -5, 7, -9 - pull, 12, -5 - pull, 18 + p.sway, 4, COAL); limb2(g, 3, 8, 0, 14, 5, 19 - p.sway, 4, dark(COAL, .1));
+        piece(g, 'M-9 -5 C-12 2 -9 9 -4 12 L4 12 C9 8 10 1 8 -5 C4 -9 -5 -9 -9 -5 Z', COAL, { dx: 3, dy: 2.4 }); crack(g, 'M-3 -3 L-1 2 L-4 6 M5 -2 L3 3 L5 8', 1.4); const r = p.fx; limb2(g, -8, -3, -14 + r * 6, 2 - r * 5, -8 + r * 18, 7 - r * 9, 3.6, COAL); limb2(g, 7, -3, 13, 1 - r * 4, 16 + r * 6, -3 - r * 3, 3.6, COAL); R.talon(g, -8 + r * 18, 7 - r * 9, .6 + r, 3.2, COAL, HEAT); R.talon(g, 16 + r * 6, -3 - r * 3, 1.7, 3.2, COAL, HEAT);
+        at(g, 3, -14, 0, q => {
+          for (const [s, x] of [[-1, 9], [1, -7]]) at(q, x, -7, 0, z => { z.scale(-s, 1); piece(z, 'M-3 3 C-1 -4 5 -9 12 -11 C16 -17 14 -21 11 -25 C20 -21 22 -11 15 -5 C10 -1 5 3 2 5 Z', s < 0 ? '#5a4638' : '#7a6048', { ow: 2.8, dx: 1.4, dy: 1.4, w: 1 }); });
+          piece(q, `M-11 -3 C-12 -10 -5 -13 2 -13 C10 -13 14 -9 14 -3 L16 1 L13 5 C11 ${10 + p.open * 4} 6 ${13 + p.open * 4} 2 ${12 + p.open * 4} C-4 ${10 + p.open * 2} -10 5 -11 -3 Z`, COAL, { dx: 3, dy: 2.6 }); piece(q, 'M-9 -2 C-15 -6 -20 -7 -25 -5 L-20 -2 L-22 1 L-10 3 Z', COAL, { ow: 2.8, dx: 1.4, dy: 1.4 });
+          const m = p.open, d = `M-5 4 Q5 6 13 3 Q10 ${9 + m * 7} 4 ${8 + m * 7} Q-2 ${7 + m * 6} -5 4 Z`; piece(q, d, HEAT, { ow: 2.4, raw: true, s: 0, l: 0, in: z => { fill(z, oval(5, 7 + m * 3, 5, 2 + m * 2), '#ffe08a', true); for (const x of [-2, 2, 6, 10]) { fill(z, `M${x - 1.6} 3.4 L${x} ${7 + m} L${x + 1.6} 3.4 Z`, '#1a0d0c', true); fill(z, `M${x} ${9.6 + m * 7} L${x + 1.6} ${5.6 + m * 5} L${x + 3} ${9.6 + m * 7} Z`, '#1a0d0c', true); } } });
+          glare(q, p, { x: 5.4, y: -3.4, gap: 4.6, w: 2.8, h: 2, slant: 1.7, col: '#ffb02a' }); crack(q, 'M-6 -9 L-3 -6 L-5 -2', 1.2);
+        });
+      });
+    },
+    glow(c, p) { at(c, p.x || 0, -28 + p.y, p.lean + p.tilt + .1, g => { halo(g, 0, 2, 18, HEAT, .3); if (!p.ko) { halo(g, 8, -8, 12, HEAT, .5); at(g, 3, -14, 0, q => gaze({ x: 5.4, y: -3.4, gap: 4.6, glow: 6 })(q, p)); } if (p.fx > .1) { flame(g, 12 + p.fx * 6, -4, 12 * p.fx, p.k); halo(g, 14, -8, 18 * p.fx, HEAT, .7); } }); }
+  });
+  /* a thin arm or leg for whoever has no skeleton of his own */
+  function limb2(c, x0, y0, xm, ym, x1, y1, w, col, o) { R.limb(c, x0, y0, xm, ym, x1, y1, w, col, { ow: 3.2, ...o }); }
+
+  /* ---- Magma brute: a mountain that has started to walk ---- */
+  const ROCK = '#4a4044', ROCKD = '#332c31';
+  const slabs = (c, list) => { for (const [d, col = ROCK, o] of list) piece(c, d, col, { ow: 3.4, dx: 3, dy: 3, w: 1.5, ...o }); };
+  F.magma = person({
+    adult: true, box: { x: -82, y: -142, w: 172, h: 158 }, gait: 'lumber', kind: 'slam', step: 36, stride: 15, lift: 8, bounce: 5, hip: 29, sh: 62, sw: 22, al: [19, 20], aw: 13, lw: 14, gap: 11, hx: 11, hh: 66, hand: 10, hw: 9, armN: .3, rest: { an: [.25, .5, 2], af: [.4, .5, 1.6], lean: .18, tilt: -.1, fn: [-4, 0, 0], ff: [5, 0, 0] }, skin: ROCK, pants: ROCKD, boot: ROCKD, sleeve: '#a83412', gaze: gaze({ x: 7, y: -5, gap: 6.4, col: '#ffb02a', glow: 9, a: .6 }),
+    foot: (c, col) => { piece(c, 'M-9 -8 L5 -9 L13 -2 L14 4.6 L-10 4.6 L-11 -2 Z', col, { dx: 3, dy: 2.4 }); crack(c, 'M-3 -8 L0 -3 L-2 2', 1.4); },
+    torso: (c, p) => {
+      piece(c, 'M-24 -64 C-32 -50 -28 -36 -18 -27 L16 -27 C26 -36 31 -52 24 -66 C10 -75 -10 -74 -24 -64 Z', '#b8370f', { raw: true, dx: 6, dy: 5, s: .3, l: 0 }); fill(c, oval(3, -46, 13, 15), '#ff8a1f', true); fill(c, oval(3, -46, 7, 9), '#ffdc6a', true);
+      slabs(c, [['M-26 -66 L-8 -74 L-3 -61 L-13 -53 L-28 -51 Z'], ['M-5 -74 L14 -73 L26 -64 L18 -54 L5 -58 Z'], ['M-29 -48 L-13 -50 L-9 -39 L-19 -31 L-27 -39 Z', ROCKD], ['M20 -52 L29 -58 L27 -42 L18 -32 L12 -40 Z', ROCKD], ['M-8 -36 L4 -32 L12 -37 L16 -27 L-17 -27 Z']]); line(c, 'M-20 -62 L-16 -57 M12 -68 L16 -62 M-22 -44 L-18 -40', light(ROCK, .25), 1.2);
+    },
+    front: (c, p) => { for (const [x, y, r, l] of [[-22, -66, -.7, 17], [-13, -72, -.3, 21], [17, -71, .4, 17], [25, -64, .8, 13]]) at(c, x, y, r, g => piece(g, `M-6 3 L-3 ${-l * .7} L1 ${-l} L4 ${-l * .5} L7 3 Z`, ROCKD, { ow: 3.2, dx: 2.4, dy: 1, w: 1.2 })); },
+    face: (c, p) => {
+      const m = p.open; fill(c, `M-9 2 L16 2 L13 ${14 + m * 7} L-5 ${14 + m * 7} Z`, '#ff8a1f', true); fill(c, `M-4 4 L13 4 L10 ${11 + m * 6} L-1 ${11 + m * 6} Z`, '#ffe08a', true);
+      piece(c, `M-9 ${8 + m * 6} L-5 ${6 + m * 7} L-3 ${10 + m * 7} L1 ${6 + m * 7} L4 ${10 + m * 7} L8 ${6 + m * 7} L11 ${10 + m * 7} L16 ${6 + m * 6} L14 ${15 + m * 7} L5 ${19 + m * 7} L-6 ${15 + m * 7} Z`, ROCKD, { ow: 3, dx: 2, dy: 1.8 }); piece(c, 'M-13 0 L-12 -11 L-4 -17 L8 -17 L17 -12 L19 0 L15 5 L12 1.4 L8.6 6 L5 1.6 L1 6 L-3 2 L-7 6 L-10 3 Z', ROCK, { dx: 3.6, dy: 3 }); crack(c, 'M2 -17 L4 -12 L1 -9 M-9 -9 L-5 -10', 1.4);
+      glare(c, p, { x: 7, y: -5, gap: 6.4, w: 4.4, h: 3.2, slant: 2.2, col: '#ffb02a', hole: '#1c0c0a' });
+    },
+    palm: (c, far) => { const q = far ? ROCKD : ROCK; slabs(c, [['M-11 -5 L8 -7 L13 2 L11 13 L-2 17 L-12 11 Z', q]]); line(c, 'M-5 16 L-4 8 M2 16.6 L2 8 M8 14 L7.6 7', INK, 1.8); crack(c, 'M-7 -4 L-3 1 L-7 5 M4 -5 L6 0', 1.5); },
+    brace: (c, far, L) => { slabs(c, [[`M-9 ${L * .1} L8 ${L * .06} L10 ${L * .5} L7 ${L * .9} L-8 ${L * .92} L-10 ${L * .5} Z`, far ? ROCKD : ROCK]]); crack(c, `M-3 ${L * .2} L1 ${L * .45} L-3 ${L * .7}`, 1.6); }, cap: c => { slabs(c, [['M-13 6 L-14 -7 L-4 -14 L9 -11 L14 0 L8 8 Z']]); crack(c, 'M-5 -9 L-1 -3 L-6 2', 1.5); },
+    glow: (c, p, n, f) => { halo(c, 3, -46, 32, HEAT, .45 + p.fx * .3); for (const a of [n, f]) halo(c, a[4], a[5], 15, HEAT, .3 + p.fx * .4); }
+  });
+
+  /* ---- Boar rider ---- */
+  const BR = '#3f322d', BRD = '#241c1c';
+  const BOARGOB = person({ ...GOBLIN, seated: true, hip: 12, sh: 32, hh: 43, rest: { an: [.9, .75, 1.5], af: [1.2, .5, 1.6], lean: .2, tilt: -.18 }, cap: c => pauldron(c, 0, -1, '#5c5148', .62, { spikes: [[-5, -8, -.5], [3, -10, .1]] }), item: c => at(c, 0, 0, 0, g => G.spear(g, { len: 40 })), torso: (c, p) => { c.save(); c.translate(0, 13); gobBody(c, p); c.restore(); }, face: (c, p) => gobFace(c, p, { hat: g => { piece(g, 'M-15 -8 C-16 -18 -7 -23 2 -23 C11 -23 18 -18 18 -9 L13 -10.4 L9 -7 L5 -10.4 L-5 -9.6 Z', '#5f636b', { ow: 3.2, dx: 3.4, dy: 2.6, in: q => stain(q, 6, -15, 5, 4) }); spike(g, 1, -22, 0, 11, 3); } }), box: null });
+  F.boar = beast({
+    box: { x: -80, y: -124, w: 204, h: 138 }, step: 48, stride: 20, lift: 10, bounce: 6, hip: 27, len: 22, lw: 9.4, hock: 9, belly: 17, leg: BR, tailAt: [-34, -42], headAt: [34, -38], gaze: gaze({ x: 9, y: -7, gap: 5, col: RED, glow: 7, a: .7 }),
+    hoof: (c, far) => piece(c, 'M-4.6 -6 L4.6 -6 L7.4 4.6 L1.4 4.6 L.8 0 L-.2 4.6 L-6 4.6 Z', far ? '#171214' : '#1f1819', { ow: 3.4, dx: 1.8, dy: 1.4, w: 1.1 }),
+    tailD: (c, p) => { tube(c, `M4 0 C-6 -4 -12 ${p.tail * 8} -14 ${10 + p.tail * 8}`, BR, 3, { ow: 3 }); piece(c, `M-16 ${8 + p.tail * 8} L-12 ${8 + p.tail * 8} L-13 ${19 + p.tail * 9} L-19 ${17 + p.tail * 9} Z`, BRD, { ow: 2.6, dx: 1, dy: 1 }); },
+    body: (c, p) => {
+      piece(c, 'M-36 -36 C-37 -52 -20 -58 -4 -58 C16 -60 38 -56 42 -40 C44 -26 32 -16 14 -15 L-14 -16 C-28 -18 -36 -26 -36 -36 Z', BR, { dx: 6, dy: 6 }); for (const [x, y] of [[-24, -34], [-12, -26], [2, -30], [14, -24], [-4, -40], [-20, -44]]) line(c, `M${x} ${y} l-6 4 M${x + 4} ${y + 1} l-6 4`, dark(BR, .5), 1.4);
+      pelt(c, [[-34, -46], [-18, -56], [4, -59], [24, -59], [40, -49]], 14, BRD, { n: 13, side: -1, lay: -.6, body: 5, seed: 6 });
+      piece(c, 'M16 -57 C30 -58 41 -50 43 -38 L38 -26 L22 -30 L14 -44 Z', '#5f636b', { ow: 3.4, dx: 4, dy: 3.4, in: g => { stain(g, 30, -34, 7, 5); line(g, 'M18 -44 L42 -42', INK, 1.4); } }); bolts(c, [[20, -51], [37, -44], [25, -33]]); spike(c, 30, -53, .5, 12, 3.4, STEEL); spike(c, 38, -45, .95, 11, 3.2, STEEL);
+      piece(c, 'M-16 -60 C-6 -66 8 -66 15 -60 L18 -44 C8 -39 -8 -39 -18 -44 Z', '#6b2620', { ow: 3.4, dx: 3, dy: 3, in: g => line(g, 'M-15 -48 C-6 -43 8 -43 16 -48', '#b08a3e', 1.6) }); line(c, 'M-2 -42 L-2 -16', INK, 6); line(c, 'M-2 -42 L-2 -16', '#33241a', 3.4);
+    },
+    head: (c, p) => {
+      const m = p.open; piece(c, 'M2 -14 L-3 -26 L6 -22 L12 -13 Z', BRD, { ow: 3, dx: 1.4, dy: 1.4 }); piece(c, `M-2 8 L20 8 L26 ${10 + m * 6} C20 ${17 + m * 8} 6 ${17 + m * 6} -4 14 Z`, dark(BR, .18), { ow: 3.2, dx: 2, dy: 1.6 }); if (m > .2) fill(c, `M2 8 L22 8 L22 ${9 + m * 6} L4 ${10 + m * 5} Z`, '#5a1518');
+      piece(c, 'M-15 -6 C-15 -17 -4 -20 6 -18 C15 -16 22 -9 29 -5 L33 4 L30 10 C20 13 4 14 -6 12 C-13 9 -15 2 -15 -6 Z', BR, { dx: 4, dy: 4 }); disc(c, 31, 2.4, 5, 7.4, '#6a4a44', { ow: 3.2, dx: 1.6, dy: 1.8, rot: -.2 }); fill(c, oval(32, 0, 1.4, 2.1) , INK); fill(c, oval(31.6, 5, 1.3, 1.8), INK); line(c, 'M20 -7 L22 -1 M24 -5 L25.6 0', dark(BR, .55), 1.3);
+      piece(c, 'M-8 -19 C2 -23 12 -20 22 -12 L27 -7 L18 -3 L10 -3 L6 -9 L-6 -10 Z', '#5f636b', { ow: 3.2, dx: 3, dy: 2.4, in: g => { stain(g, 4, -15, 5, 3); line(g, 'M-6 -15 L24 -8', light(IRON, .3), 1.1); } }); spike(c, 8, -19, .3, 12, 3.4, STEEL); bolts(c, [[-3, -14], [19, -8.6]]); glare(c, p, { x: 9, y: -7, gap: 5, w: 2.8, h: 1.8, slant: 1.3, col: RED, core: '#ffd8a0', far: .7 });
+      piece(c, 'M12 9 C12 1 18 -8 28 -12 C24 -6 22 2 21 9 Z', BONE, { ow: 3, dx: 1.6, dy: 1.4 }); piece(c, 'M22 9 C24 3 29 -2 36 -4 C32 0 30 5 29 10 Z', dark(BONE, .12), { ow: 2.8, dx: 1.4, dy: 1.2 }); piece(c, 'M-10 -14 L-20 -25 L-11 -24 L-1 -17 Z', BR, { ow: 3, dx: 1.6, dy: 1.6 }); pelt(c, [[-13, 8], [-14, -4], [-9, -15]], 9, BRD, { n: 5, side: 1, lay: -.4, body: 5, seed: 3 });
+      line(c, 'M20 3 C8 8 -6 2 -22 -16', INK, 4.4); line(c, 'M20 3 C8 8 -6 2 -22 -16', '#5a4030', 2);
+    },
+    rider: (c, p) => { c.save(); c.translate(-2, -46); c.scale(.96, .96); BOARGOB.draw(c, { ...R.pose(p.fall || p.ko ? 'hurt' : p.anim === 'attack' ? 'attack' : 'idle', p.k, { ...BOARGOB, kind: 'thrust' }), sway: p.sway }); c.restore(); },
+    glow: (c, p) => { if (p.ko || p.fall) return; }
+  });
+
+  /* ---- Wyvern rider: black iron on torn wings ---- */
+  const WY = '#4f5a48', WYD = '#333b34', WEB = '#6b3a34';
+  function dragonWing(c, s, flap, col, web, o = {}) { // bigger, with fingers; s: 1 near, -1 far
+    const L = o.L || 62, tip = o.tip === undefined ? flap : o.tip; at(c, o.x || 0, o.y || 0, -flap * .62, g => { const b = flap - tip, hx = -L * .28, hy = -L * .56, e = [-L * 1.02, -L * (.94 - b * .5)], f1 = [-L * 1.22, -L * (.3 - b * .45)], f2 = [-L * .98, L * (.12 + b * .3)], f3 = [-L * .56, L * (.26 + b * .1)], mid = (p, q, k) => [(p[0] + q[0]) / 2 + (hx - (p[0] + q[0]) / 2) * k, (p[1] + q[1]) / 2 + (hy - (p[1] + q[1]) / 2) * k], a = mid(e, f1, .26), d = mid(f1, f2, .26), h = mid(f2, f3, .24), z = mid(f3, [L * .16, L * .2], .1);
+      piece(g, `M${L * .06} -3 L${hx} ${hy} L${e[0]} ${e[1]} Q${a[0]} ${a[1]} ${f1[0]} ${f1[1]} L${f1[0] + 9} ${f1[1] - 1} L${f1[0] + 9} ${f1[1] + 8} Q${d[0]} ${d[1]} ${f2[0]} ${f2[1]} L${f2[0] + 9} ${f2[1] - 5} L${f2[0] + 12} ${f2[1] + 3} Q${h[0]} ${h[1]} ${f3[0]} ${f3[1]} Q${z[0]} ${z[1]} ${L * .16} ${L * .16} Z`, web, { dx: 4, dy: 5, in: q => { for (const f of [f1, f2, f3]) line(q, `M${hx} ${hy} Q${(hx + f[0]) / 2 - 6} ${(hy + f[1]) / 2 - 4} ${f[0]} ${f[1]}`, dark(web, .5), 2.8); fill(q, oval(-L * .72, -L * .14, 5, 3, .5), INK); fill(q, oval(-L * .42, -L * .02, 3, 2, .3), INK); } });
+      tube(g, `M${L * .06} -2 L${hx} ${hy} L${e[0]} ${e[1]}`, col, L * .09, { ow: 3.8 }); at(g, hx, hy, -.3, q => piece(q, 'M-3 2 L1 -13 L4 2 Z', BONE, { ow: 2.6, dx: 1.2, dy: 0, w: .9 }));
+    });
+  }
+  const KNIGHT = person({ adult: true, seated: true, hip: 10, sh: 34, sw: 9, al: [12, 12], aw: 7.4, lw: 8, hx: 3, hh: 47, hand: 4.8, kind: 'thrust', rest: { an: [.7, .95, 1.5], af: [1, .8, 1.5], lean: .1 }, skin: '#3d4148', sleeve: '#3d4148', glove: '#2c2522', pants: '#33373f', boot: '#2a2d34', box: null,
+    torso: c => { piece(c, 'M-11 -36 C-15 -26 -12 -14 -8 -8 L9 -8 C13 -16 14 -28 10 -37 C4 -41 -6 -41 -11 -36 Z', '#4e545c', { dx: 4, dy: 3, in: g => line(g, 'M1 -40 L2 -8 M-13 -20 Q1 -15 13 -21', INK, 1.4) }); belt(c, -11, 9.4, '#231b17', null); }, cap: c => pauldron(c, 0, -1, '#4e545c', .72, { spikes: [[-6, -8, -.6], [2, -11, 0]] }),
+    face: (c, p) => { piece(c, 'M-9 6 C-12 -8 -5 -15 3 -15 C11 -15 15 -8 14 2 L12 9 L7 6 L5 11 L2 6 L-6 9 Z', '#4e545c', { ow: 3.4, dx: 3, dy: 2.6 }); fill(c, 'M-3 -4 L4 -1.4 L13 -4 L12 0 L6 1.6 L5 6 L3 1.6 L-2.6 -.4 Z', '#090507', true); glare(c, p, { x: 5, y: -2, gap: 3.8, w: 2.2, h: 1.2, slant: .8, col: visor, core: '#ffd0a0', hole: false }); for (const [x, r] of [[-3, -.7], [3, -.05], [9, .5]]) spike(c, x, -13 + Math.abs(x - 3) * .3, r, 12, 2.6, '#7a7f86'); },
+    item: c => { rod(c, 0, 26, 0, -52, '#4a3a30', 4, { ow: 3.4 }); piece(c, 'M-4 -50 L-7 -56 L-2 -58 L0 -76 L3 -58 L8 -55 L4 -50 Z', STEEL, { ow: 3, dx: 2, dy: 0, w: 1.1 }); G.wrap(c, -44, -36, 2.4, '#8f1f1a'); }
+  });
+  F.wyvern = flyer({
+    box: { x: -116, y: -138, w: 232, h: 158 }, bob: 8, low: 16,
+    draw(c, p) {
+      at(c, p.x || 0, -40 + p.y, p.lean * .7 + p.tilt, g => {
+        dragonWing(g, -1, p.flap, dark(WY, .3), dark(WEB, .3), { x: 14, y: -10, L: 50, tip: p.tip }); g.scale(p.sx, p.sy);
+        tube(g, `M-24 2 C-42 6 -54 ${2 + p.sway * 6} -72 ${8 + p.sway * 12}`, WY, 9, { ow: 4 }); tube(g, `M-46 ${5 + p.sway * 4} C-56 ${3 + p.sway * 7} -62 ${4 + p.sway * 9} -72 ${8 + p.sway * 12}`, WY, 5, { ow: 3.6 }); at(g, -72, 8 + p.sway * 12, -1.8, q => piece(q, 'M-7 2 L-2 -5 L0 -18 L3 -5 L8 2 Z', BONE, { ow: 3, dx: 1.6, dy: 0, w: 1 })); for (const [x, y] of [[-34, -3], [-46, 0], [-57, 1]]) spike(g, x, y + p.sway * (-x - 24) * .13, -.6, 9, 3, WYD);
+        for (const [x, d] of [[-13, .26], [-5, 0]]) { limb2(g, x, 6, x - 6 + p.sway, 16, x + 3, 22 + p.sway * 2, 7, dark(WY, d), { shape: [1.6, 1.4, .9, .8, .7] }); R.talon(g, x + 3, 23 + p.sway * 2, .3, 5, dark(WY, d), BONE); }
+        piece(g, 'M-30 -4 C-28 -17 -8 -22 10 -21 C24 -20 32 -12 30 -2 C27 10 8 14 -8 12 C-22 11 -31 6 -30 -4 Z', WY, { dx: 5, dy: 5, in: q => { fill(q, 'M-24 6 C-6 14 16 11 30 -4 L30 14 L-24 16 Z', '#8a8264'); line(q, 'M-16 9 L-13 13 M-6 10 L-4 14 M4 10 L6 14 M14 7 L17 11', dark('#8a8264', .5), 1.5); } });
+        const hd = p.open, nx = 47 + p.fx * 9, ny = -31 + p.fx * 7 + p.sway * 2; tube(g, `M20 -8 C34 -8 34 -24 ${nx - 7} ${ny + 3}`, WY, 13, { ow: 4 }); for (const [x, y, r] of [[23, -20, -.2], [29, -25, -.1], [34, -32, .1]]) spike(g, x, y, r - .3, 10, 3, WYD);
+        at(g, nx, ny, p.tilt * .6 + hd * -.14, q => {
+          at(q, -1, 4, hd * .55, z => { piece(z, 'M-6 -2 L22 -1 L26 2 C18 8 4 9 -5 5 Z', dark(WY, .14), { ow: 3.2, dx: 2, dy: 1.6 }); for (const x of [6, 11, 16, 21]) fill(z, `M${x - 1.6} .6 L${x} -4 L${x + 1.6} .6 Z`, '#e2d6b4'); });
+          for (const y of [0, 5]) tube(q, `M-6 ${-8 + y} C-14 ${-14 + y} -22 ${-15 + y} -30 ${-12 + y * 1.6}`, dark(BONE, .3 + y * .03), 4, { ow: 3 }); piece(q, 'M-12 -4 C-12 -12 -3 -15 6 -13 C16 -10 26 -8 32 -2 L31 4 L16 5 C6 8 -6 8 -11 3 Z', WY, { dx: 3, dy: 3 }); for (const x of [13, 18, 23, 28]) fill(q, `M${x - 1.6} 3.4 L${x} ${8.4 + (x === 28 ? 2 : 0)} L${x + 1.6} 3 Z`, '#e8dcbb'); fill(q, oval(28, -3.6, 1.5, 1), INK); line(q, 'M8 -10 L12 -5 M15 -8 L18 -4', dark(WY, .5), 1.3); glare(q, p, { x: 7, y: -5.6, gap: 4.2, w: 3, h: 1.7, slant: 1.4, col: '#ffb325', far: .6 });
+        });
+        for (const x of [-16, -24]) spike(g, x, -15 + (x < -20 ? 4 : 0), -.5, 10, 3, WYD); piece(g, 'M-15 -20 C-6 -26 6 -26 13 -20 L14 -10 L-15 -10 Z', '#4a2a24', { ow: 3.2, dx: 2, dy: 2 });
+        g.save(); g.translate(-2, -14); g.scale(.92, .92); KNIGHT.draw(g, { ...R.pose(p.ko || p.fall ? 'hurt' : p.anim === 'attack' ? 'attack' : 'idle', p.k, KNIGHT) }); g.restore(); limb2(g, -3, -16, 3, -6, 0, 6, 8, '#33373f'); piece(g, 'M-5 4 L4 4 L10 9 L-6 10 Z', '#2a2d34', { ow: 3, dx: 1.4, dy: 1.2 });
+        g.scale(1 / p.sx, 1 / p.sy); dragonWing(g, 1, p.flap, WY, WEB, { x: 6, y: -8, L: 58, tip: p.tip });
+      });
+    },
+    glow(c, p) { if (!p.ko) at(c, p.x || 0, -40 + p.y, p.lean * .7 + p.tilt, g => halo(g, 52 + p.fx * 9, -37 + p.fx * 7, 9, '#ffb325', .55)); }
+  });
+
+  /* ---- Cyclops: one eye, and it is looking at you ---- */
+  const CY = '#74808c';
+  F.cyclops = person({
+    adult: true, unit: .74, box: { x: -112, y: -196, w: 226, h: 210 }, gait: 'lumber', kind: 'slam', step: 56, stride: 20, lift: 10, bounce: 6, hip: 38, sh: 84, sw: 27, al: [24, 23], aw: 16, lw: 17, gap: 13, hx: 17, hh: 96, hand: 9, hw: 10, rest: { an: [.3, 2, 4], af: [.35, .6, 1.4], lean: .2, tilt: -.14, fn: [-5, 0, 0], ff: [6, 0, 0] }, armN: .12, skin: CY, pants: '#4a3a30', boot: CY, bare: true, claw: '#cfc4a4', toe: 1.5, gaze: (c, p) => { halo(c, 7, -5, 17, '#ffd23a', .55); },
+    back: (c, p) => { rags(c, p, -20, 6, -80, 40, '#3a2c28', { n: 4, amp: 5, back: 8, seed: 51 }); },
+    torso: (c, p) => {
+      piece(c, 'M-31 -88 C-42 -72 -37 -48 -25 -36 L22 -36 C34 -48 40 -72 29 -90 C12 -101 -14 -100 -31 -88 Z', CY, { dx: 8, dy: 6 }); line(c, 'M-22 -72 C-12 -62 0 -63 6 -69 C14 -62 24 -64 31 -72 M6 -68 L8 -42 M-4 -56 Q2 -53 7 -56 M9 -56 Q16 -53 23 -57 M-4 -48 Q2 -45 7 -48 M9 -48 Q15 -45 21 -49', dark(CY, .45), 2.2); scar(c, 'M-20 -84 L-2 -64 M-24 -78 L-8 -60', CY); scar(c, 'M14 -52 L26 -44', CY);
+      rags(c, p, -25, 24, -42, 30, '#5a3d2c', { n: 6, amp: 4, seed: 52, ow: 3.6 }); piece(c, 'M-27 -45 L25 -45 L24 -35 L-25 -35 Z', '#2c2018', { ow: 3.6, dx: 2.4, dy: 2.4 }); for (const [x, s] of [[-17, .98], [0, 1.2], [16, .98]]) skull(c, x, -36, s, x * .008, { crack: x === 0 }); chain(c, -26, -40, 25, -40, 12, '#8a8f96', 12);
+    },
+    face: (c, p) => {
+      const m = p.open; piece(c, 'M17 -3 C23 -8 29 -9 34 -7 L28 -2 L28 3 C24 6 20 6 16 5 Z', dark(CY, .24), { ow: 3.2, dx: 1.6, dy: 1.6 });
+      piece(c, `M-17 -5 C-19 -17 -9 -23 4 -23 C17 -23 24 -16 23 -5 C26 1 27 9 24 ${15 + m * 5} C17 ${24 + m * 8} -4 ${24 + m * 8} -11 ${15 + m * 4} C-17 8 -17 1 -17 -5 Z`, CY, { dx: 5, dy: 4.4 }); piece(c, 'M-14 -12 C-14 -23 -4 -31 4 -31 C6 -28 3 -26 6 -24 C14 -26 20 -22 22 -13 C12 -20 -4 -20 -14 -12 Z', '#2b2628', { ow: 3.2, dx: 2.4, dy: 2, l: .2 });
+      maw(c, -7, 10, 22, 9, { m, sag: -1.4, h: 3.4, gape: 10, n: 7, size: 3.4, tusk: [[.12, 11, 2.8], [.86, 14, 3]] });
+      // the eye: bloodshot, the pupil a slit
+      fill(c, 'M-7 -6 C-4 -15 17 -16 21 -7 C18 4 -2 5 -7 -6 Z', '#140a0c', true); if (p.ko || p.blink) line(c, 'M-3 -4 Q7 3 17 -4', dark(CY, .3), 3); else { fill(c, 'M-4 -5 C0 -12 14 -12.6 17.6 -6 C14 2 1 2 -4 -5 Z', '#f0dca0', true); line(c, 'M-3 -5 L2 -5.6 M-1 -2.6 L3 -3.6 M17 -6 L12 -6 M15 -3 L11.6 -4', '#c22a1a', .9, 'round', true); fill(c, oval(8.6, -5.4, 5, 5.2), '#ff9a1a', true); fill(c, oval(8.8, -5.4, 1.7, 4.6), '#160a08', true); dot(c, 7, -7.6, 1.2, '#fff8e0'); }
+      piece(c, 'M-11 -13 C-2 -19 14 -20 23 -12 L22 -7 C15 -13 0 -13 -9 -6 Z', dark(CY, .12), { ow: 2.8, dx: 1.6, dy: 1.6, w: 1.2 }); scar(c, 'M-3 -20 L2 -12 M3 1 L1 7', CY); piece(c, 'M9 1 C13 1 15 4 14 7 C11 9 7 8.6 5 7 C5 4 6 2 9 1 Z', dark(CY, .06), { ow: 2.4, dx: 1.2, dy: 1.2, w: .9 });
+      piece(c, 'M-13 -3 C-20 -10 -28 -12 -34 -10 L-28 -5 L-30 0 L-23 1 C-19 5 -15 6 -11 5 Z', CY, { ow: 3.2, dx: 1.8, dy: 2 }); line(c, oval(-25, 2, 2.6, 3.4), BRASS, 1.8);
+    },
+    item: c => { piece(c, 'M-4 24 L4 24 L7 -8 L15 -44 C16 -60 8 -68 0 -68 C-9 -68 -17 -60 -15 -44 L-7 -8 Z', '#5d4330', { ow: 4.4, dx: 5, dy: 3, in: g => { line(g, 'M-5 -14 L-9 -48 M4 -18 L6 -40 M-1 -28 L-1 -60', dark('#5d4330', .45), 1.8); stain(g, 3, -56, 9, 7, '#5a1512', .6); } }); for (const [x, y, r] of [[-15, -52, -1.3], [15, -48, 1.3], [-12, -36, -1.6], [12, -32, 1.6], [-8, -65, -.5], [7, -66, .5]]) spike(c, x, y, r, 14, 3.8, STEEL); for (const y of [-22, -42]) { line(c, `M${-10 + (y + 42) * .2} ${y} Q0 ${y + 4} ${10 - (y + 42) * .2} ${y}`, INK, 7); line(c, `M${-10 + (y + 42) * .2} ${y} Q0 ${y + 4} ${10 - (y + 42) * .2} ${y}`, '#6f747c', 4); } G.wrap(c, 2, 22, 4.4); },
+    brace: (c, far, L) => { slab(c, -9, L * .5, 18, L * .38, far ? '#4a4c50' : '#63666c', 2, { ow: 3.4, dx: 3, dy: 2, in: g => stain(g, 2, L * .7, 5, 4) }); chain(c, far ? 3 : -3, L * .86, (far ? 3 : -3) - 3, L * .86 + 20, 4, '#7b8088'); }
+  });
+
+  /* ---- Bomb balloon: hides, stitches and a painted skull ---- */
+  const HIDEB = '#7a5642';
   F.balloon = flyer({
-    box: { x: -64, y: -166, w: 128, h: 192 }, bob: 3, slow: true,
+    slow: true, box: { x: -70, y: -174, w: 140, h: 190 }, bob: 3, low: 0,
     draw(c, p) {
-      const sw = p.s * .06, throwing = p.anim === 'attack'; c.save(); c.translate(0, -8 + Math.sin(p.k * TAU) * 4); c.rotate(sw * 1.5 + p.lean * .3); line(c, 'M-15 -28 L-26 -82 M15 -28 L26 -82 M0 -28 L0 -72', INK, 5); line(c, 'M-15 -28 L-26 -82 M15 -28 L26 -82 M0 -28 L0 -72', '#d9b878', 2);
-      piece(c, 'M-36 -104 C-38 -128 -20 -142 0 -142 C20 -142 38 -128 36 -104 C34 -88 20 -76 10 -66 L-10 -66 C-20 -76 -34 -88 -36 -104 Z', '#d8472f', { dx: 6, dy: 7 }); c.save(); c.clip(A.P('M-36 -104 C-38 -128 -20 -142 0 -142 C20 -142 38 -128 36 -104 C34 -88 20 -76 10 -66 L-10 -66 C-20 -76 -34 -88 -36 -104 Z')); fill(c, 'M-12 -144 C-20 -120 -16 -90 -6 -64 L6 -64 C16 -90 20 -120 12 -144 Z', '#f2d79a'); fill(c, 'M4 -144 C10 -120 9 -90 3 -64 L6 -64 C16 -90 20 -120 12 -144 Z', dark('#f2d79a', .2)); line(c, 'M-12 -144 C-20 -120 -16 -90 -6 -64 M12 -144 C20 -120 16 -90 6 -64', INK, 2.4); c.restore();
-      piece(c, 'M16 -122 L30 -117 L28 -102 L14 -106 Z', '#e8a03a', { ow: 2.8, dx: 1.6, dy: 1.6 }); line(c, 'M14 -119 L18 -122 M29 -114 L32 -112 M26 -100 L28 -97 M12 -109 L10 -111', INK, 1.8); piece(c, 'M-7 -114 C-7 -121 9 -121 9 -114 C10 -109 7 -107 6 -103 L6 -99 L-5 -99 L-5 -103 C-6 -107 -8 -109 -7 -114 Z', INK, { ow: 1, s: 0, l: 0 }); dot(c, -2.6, -111, 2.4, '#f2d79a'); dot(c, 4.6, -111, 2.4, '#f2d79a');
-      slab(c, -12, -68, 24, 7, '#8a5329', 2, { ow: 3 }); c.save(); c.translate(0, -7 - Math.abs(Math.sin(p.k * TAU * 1.5)) * 7); c.rotate(Math.sin(p.k * TAU * 3) * .09); c.scale(.62, .62); PILOT.draw(c, p.ko ? R.pose('hurt', 0, PILOT) : R.pose(throwing ? 'attack' : 'idle', p.k, PILOT)); c.restore();
-      piece(c, 'M-19 -29 L19 -29 L15 0 L-15 0 Z', '#c08a48', { dx: 4, dy: 3 }); line(c, 'M-17 -19 L17 -19 M-16 -10 L16 -10 M-9 -28 L-8 -1 M0 -28 L0 -1 M9 -28 L8 -1', dark('#c08a48', .42), 1.8); slab(c, -21, -32, 42, 6, '#8a5329', 2.6, { ow: 3, dx: 0, dy: 2 }); if (!throwing || p.k < .45) { rod(c, -12, -1, -12, 6, '#d9b878', 1.6, { ow: 2 }); disc(c, -12, 10, 6.4, 6.4, '#3d4350', { ow: 3, dx: 2, dy: 2 }); } disc(c, 12, 8, 6.4, 6.4, '#3d4350', { ow: 3, dx: 2, dy: 2 }); c.restore();
-    }
+      const torn = p.ko || p.fall, w = p.sway; at(c, 0, p.y - 4, p.tilt * .7 + p.lean * .3, g => {
+        for (const [x0, x1] of [[-30, -15], [30, 15], [-10, -6], [10, 6]]) line(g, `M${x0} -86 L${x1} -33`, INK, 3.4); for (const [x0, x1] of [[-30, -15], [30, 15], [-10, -6], [10, 6]]) line(g, `M${x0} -86 L${x1} -33`, '#8f7a58', 1.4);
+        at(g, 0, -114, torn ? .14 : w * .025, q => {
+          q.scale(1 + p.s * .012, torn ? .82 : 1 - p.s * .014); const D = 'M-46 -4 C-48 -36 -24 -52 0 -52 C26 -52 48 -34 45 -2 C42 20 22 34 12 40 L-12 40 C-24 33 -43 20 -46 -4 Z';
+          piece(q, D, HIDEB, { dx: 9, dy: 8, in: z => { fill(z, 'M-46 -20 C-30 -60 -10 -56 -14 -20 C-16 6 -14 26 -8 44 L-40 40 Z', '#8a6a4c'); fill(z, 'M18 -54 C40 -46 52 -20 46 6 C40 24 24 34 12 42 C24 14 30 -18 18 -54 Z', '#5f4234'); for (const d of ['M-14 -52 C-20 -20 -16 14 -8 42', 'M18 -52 C28 -18 24 14 11 42', 'M-46 -12 C-20 -4 20 -4 46 -12']) { line(z, d, INK, 1.6); } for (let i = 0; i < 8; i++) { const y = -44 + i * 11; line(z, `M${-20 + Math.sin(i) * 1.6} ${y} l7 2 M${21 + Math.sin(i) * 2} ${y} l7 2`, '#cdb892', 1.4); } for (let i = 0; i < 9; i++) line(z, `M${-42 + i * 10} ${-15 + Math.sin(i / 8 * 3.1) * 7} l2 7`, '#cdb892', 1.4); } });
+          at(q, 3, -12, 0, z => { fill(z, 'M-19 -3 C-22 -22 -8 -27 2 -27 C14 -27 25 -20 22 -2 C21 4 16 6 14 9 L13 18 L-9 18 L-10 9 C-14 6 -18 4 -19 -3 Z', '#c8bb98'); fill(z, 'M-13 -8 C-10 -14 -2 -12 -1 -6 C-2 1 -11 4 -13 -1 Z M7 -7 C9 -13 17 -13 18 -7 C18 0 10 3 7 -2 Z M2 1 L-1 8 L6 8 Z', '#171015'); line(z, 'M-5 11 L-5 18 M0 11 L0 18 M5 11 L5 18 M10 11 L10 18', '#171015', 1.8); line(z, 'M-12 -26 L-6 -18 L-10 -13 M16 9 L20 22', '#171015', 1.4); });
+          if (torn) piece(q, 'M20 -40 L36 -28 L28 -14 L38 -4 L24 -6 L22 -20 L14 -28 Z', '#171015', { ow: 3, s: 0, l: 0 }); for (const x of [-34, 34]) spike(q, x, -30, x < 0 ? -.8 : .8, 12, 3.4, STEEL); spike(q, 0, -50, 0, 14, 4, STEEL);
+        });
+        slab(g, -13, -74, 26, 6, '#4a4c50', 1.4, { ow: 3.2, dx: 2, dy: 1.4 }); disc(g, 0, -62, 7.4, 6, '#4a4c50', { ow: 3.4, dx: 2, dy: 2 });
+        // basket: iron ribs, a goblin with a bomb, and more bombs outside
+        g.save(); g.translate(3, -15); g.scale(.74, .74); g.beginPath(); g.rect(-60, -90, 120, 66); g.clip(); const q = R.pose(torn ? 'hurt' : p.anim === 'attack' ? 'attack' : 'idle', p.k, BGOB); BGOB.draw(g, q); g.restore();
+        piece(g, 'M-20 -36 L20 -36 L16 -4 L-16 -4 Z', '#5d4330', { dx: 4, dy: 3, in: z => { line(z, 'M-20 -28 L20 -28 M-19 -20 L19 -20 M-18 -12 L18 -12', dark('#5d4330', .5), 1.6); line(z, 'M-9 -36 L-8 -4 M9 -36 L8 -4', dark('#5d4330', .5), 1.6); } }); slab(g, -22, -39, 44, 6, '#63666c', 1.6, { ow: 3.4, dx: 2, dy: 1.6 }); for (const x of [-15, 0, 15]) spike(g, x, -36, Math.PI, 7, 2.6, STEEL); skull(g, 0, -15, 1);
+        for (const [x, y] of [[-20, -8], [21, -10]]) { line(g, `M${x * .9} -30 L${x + w} ${y}`, '#8f7a58', 1.6); disc(g, x + w, y + 5, 6.4, 6.4, '#2b2b33', { ow: 3, dx: 2, dy: 2 }); line(g, `M${x + w} ${y - 2} l2 -4`, '#d9c9a0', 1.8); }
+      });
+    },
+    glow(c, p) { at(c, 0, p.y - 4, p.tilt * .7 + p.lean * .3, g => { if (!p.ko && !p.fall) { flame(g, 0, -66, 17, (p.k * 3) % 1); halo(g, 0, -76, 34, '#ff9a3c', .6); halo(g, 0, -112, 34, '#ff9a3c', .22); } for (const [x, y] of [[-20, -14], [21, -16]]) { halo(g, x + p.sway + 2, y + .4, 7, '#ffb347', .9); } }); }
   });
+  const BGOB = person({ ...GOBLIN, seated: true, kind: 'throw', rest: { an: [.8, .9, 2.4], af: [.9, .9, 1.3], lean: .2, tilt: -.14 }, box: null, torso: (c, p) => gobBody(c, p), face: (c, p) => gobFace(c, p, { hat: g => { piece(g, 'M-15 -6 C-17 -18 -7 -22 2 -22 C11 -22 19 -17 18 -7 C8 -11 -6 -11 -15 -6 Z', '#4a3224', { ow: 3, dx: 3, dy: 2.4 }); } }), item: (c, p) => { if (p.gone > .5) return; disc(c, 0, -8, 9, 9, '#2b2b33', { ow: 3, dx: 3, dy: 3 }); line(c, 'M0 -17 Q2 -22 6 -22', '#d9c9a0', 2); } });
 
-  /* ---- Wraith ---- */
-  const GH = '#bfe9ea';
+  /* ---- Wraith: what is left when somebody would not lie down ---- */
+  const GH = '#8fb0b4', GHD = '#3d5560', COLD = '#b9f4ff';
   F.wraith = flyer({
-    box: { x: -66, y: -124, w: 136, h: 152 }, bob: 4, slow: true, ghost: true,
+    slow: true, ghost: true, box: { x: -74, y: -140, w: 150, h: 158 }, bob: 5, low: 4,
     draw(c, p) {
-      const a = p.s * 6, b = p.c * 6; c.save(); c.translate(p.c * 3, -8 + p.s * 6); c.rotate(p.lean + p.c * .09); c.scale(1 - p.s * .035, 1 + p.s * .045); piece(c, `M-15 -74 C-26 -56 -24 -34 -30 ${-10 + a} C-34 ${2 + b} -42 ${4 + a} -46 ${8 + b} C-36 ${14 + a} -28 ${10 + b} -22 ${4 + a} C-20 ${12 + b} -14 ${16 + a} -10 ${20 + b} C-8 ${10 + a} -4 ${6 + b} 0 ${4 + a} C4 ${10 + b} 10 ${12 + a} 16 ${14 + b} C14 ${4 + a} 20 -12 20 -34 C22 -52 20 -64 14 -74 Z`, GH, { dx: 6, dy: 4, s: .3 });
-      tube(c, `M-12 -54 C-16 -42 -6 -34 ${8 + p.fx * 10} ${-38 - p.fx * 6}`, GH, 8); for (const d of [-5, 0, 5]) rod(c, 10 + p.fx * 10, -38 - p.fx * 6, 19 + p.fx * 12, -38 + d - p.fx * 6, '#f4ffff', 2, { ow: 2.6 });
-      piece(c, 'M-20 -62 C-25 -82 -16 -98 0 -103 C6 -106 11 -104 13 -102 C24 -96 27 -78 22 -62 C12 -52 -10 -52 -20 -62 Z', '#6fb3bd', { dx: 5, dy: 4 }); piece(c, 'M-8 -64 C-13 -78 -7 -91 6 -91 C18 -91 22 -78 19 -65 C11 -59 0 -59 -8 -64 Z', '#15303b', { ow: 3, s: 0, l: 0 });
-      if (p.ko) line(c, 'M-2 -81 L3 -76 M3 -81 L-2 -76 M10 -81 L15 -76 M15 -81 L10 -76', '#eaffff', 2.4); else { piece(c, oval(1, -78, 3.6, 5), '#eaffff', { ow: 0, s: 0, l: 0 }); piece(c, oval(13, -78, 3.2, 4.8), '#eaffff', { ow: 0, s: 0, l: 0 }); } fill(c, oval(7.4, -67, 3.4 + p.open * 2, 2.6 + p.open * 5), '#eaffff'); c.restore();
-    }, glow: (c, p) => { halo(c, 2, -58, 56, '#9ff0ff', .3); }
+      const m = Math.max(.55, p.open), w = R.wave, q = { ...p, anim: 'walk' }; at(c, p.x || 0, -4 + p.y, p.lean * .8 + p.tilt * 1.4 + .08, g => {
+        G.shroud(g, q, '#1d2830', { x: -8, y: -90, len: 88, w0: 12, w1: 15, back: 20, fly: 15, amp: 9, tears: 6 }); G.shroud(g, q, GHD, { x: 1, y: -88, len: 80, w0: 13, w1: 13, back: 14, fly: 13, amp: 8, tears: 5 });
+        const r = p.fx, claw = (x0, y0, x1, y1, a, d) => { const mx = (x0 + x1) / 2 - 5, my = (y0 + y1) / 2 + 6; limb2(g, x0, y0, mx, my, x1, y1, 6, dark(GH, d), { shape: [1, .8, .9, .7, .6] }); piece(g, `M${x0 - 5} ${y0 - 5} L${x0 + 6} ${y0 - 4} L${mx + 6} ${my} L${mx + 2} ${my + 9 + p.sway * 2} L${mx - 2} ${my + 3} L${mx - 6} ${my + 12 + p.sway * 3} L${mx - 8} ${my} Z`, dark(GHD, d * .6), { ow: 3, dx: 2, dy: 2 }); R.talon(g, x1, y1, a, 5.4, dark(GH, d), '#e9f6f2', 1 + r * .3); };
+        claw(12, -76, 33 + r * 14, -72 - p.sway * 2 - r * 6, 1.35 + r * .3, .22);
+        piece(g, 'M-15 -88 C-20 -72 -16 -52 -10 -44 L10 -44 C16 -54 18 -72 13 -88 C6 -95 -8 -95 -15 -88 Z', GHD, { dx: 5, dy: 4 }); fill(g, 'M-6 -82 L8 -82 L8 -50 L-3 -50 Z', '#0d1418'); for (let i = 0; i < 5; i++) line(g, `M-8 ${-79 + i * 6.4} Q1 ${-75 + i * 6.4} 10 ${-79 + i * 6.4}`, dark(GH, .06), 2.6); line(g, 'M1 -82 L1 -50', dark(GH, .16), 2.4); chain(g, -13, -86, 12, -62, 7, '#7f8d96', 4); rags(g, q, -14, 13, -50, 22, GHD, { n: 5, amp: 6, back: 7, seed: 61 });
+        at(g, 5, -102, p.tilt * .5 - .1, z => {
+          piece(z, `M-14 14 C-22 0 -20 -16 -6 -21 C-2 -27 -10 ${-32 + p.sway} -20 ${-31 + p.sway * 2} C-6 -40 8 -34 12 -23 C20 -16 21 0 16 13 L8 17 L-6 18 Z`, GHD, { dx: 5, dy: 4 }); fill(z, 'M-8 13 C-12 -2 -8 -14 4 -17 C14 -15 18 -2 13 12 Z', '#070b0e', true);
+          piece(z, `M-6 -6 C-6 -13 0 -15 5 -15 C11 -15 16 -12 15 -5 C15 0 13 2 12 4 L11 ${8 + m * 3} C10 ${16 + m * 11} 1 ${16 + m * 11} -1 ${8 + m * 3} L-2 4 C-5 2 -6 -2 -6 -6 Z`, GH, { ow: 3, dx: 2.4, dy: 2, w: 1.3 }); fill(z, `M.6 ${5 + m} C3 ${3 + m} 8 ${3 + m} 10 ${5 + m} C11 ${10 + m * 8} 8 ${14 + m * 9} 5 ${14 + m * 9} C2 ${14 + m * 9} 0 ${10 + m * 8} .6 ${5 + m} Z`, '#070b0e', true); for (const x of [2, 4.4, 6.8, 9]) fill(z, `M${x - 1} ${4 + m} l1 3 l1 -3 Z`, '#d9ece8'); fill(z, 'M4 0 L2.8 3 L6.6 3 Z', '#0d1418'); line(z, 'M-4 5 L-3 11 M13 4 L12 10 M7 -15 L6 -11', dark(GH, .5), 1.1); glare(z, { ko: p.ko }, { x: 5, y: -5, gap: 4.8, w: 2.6, h: 2.6, slant: -.8, col: COLD, core: '#ffffff', hole: '#070b0e' });
+        });
+        claw(-13, -78, 17 + r * 24, -58 + p.sway * 3 - r * 14, 1.1 + r * .5, 0);
+      });
+    },
+    glow(c, p) { at(c, p.x || 0, -4 + p.y, p.lean * .8 + p.tilt * 1.4 + .08, g => { halo(g, 0, -64, 52, '#6fd8ea', .22); if (!p.ko) { halo(g, 5, -107, 14, COLD, .6); halo(g, 5, -94, 12, COLD, .2 + p.open * .3); } }); }
   });
 
-  LS.foeKit = { tooth, belt, cleaver, axe, gobFace, gobBody, orcFace, orcBody, spikes, pauldron, plateBody, wing, batWing, limb2, STEEL, IRON, WOOD, HIDE, BONE, GOLD, RED, GOB, ORC };
+  LS.foeKit = { gobFace, gobBody, GOBLIN, orcFace, brawn, ORCISH, batWing, dragonWing, limb2, staff, slabs, wolfHead, BGOB, GOB, ORC, AMBER, EMBER, RED, FUR, FURD, FURL, BAT, SKINW, COAL, HEAT, ROCK, ROCKD, GH, GHD, COLD, CROW, SH, GR, GFIRE, VI, VFIRE, PLATE, visor };
 })();
