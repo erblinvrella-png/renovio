@@ -105,5 +105,36 @@
   /* A little lantern of iron */
   const lamp = (c, x, y, s = 1, col = '#ffb347') => at(c, x, y, 0, g => { line(g, 'M-3 -7 Q0 -12 3 -7', INK, 3); line(g, 'M-3 -7 Q0 -12 3 -7', IRON, 1.4); slab(g, -4.4, -7, 8.8, 3, IRON, 1, { ow: 2.6, dx: 1, dy: .6, w: .8 }); piece(g, 'M-3.8 -4 L3.8 -4 L4.4 5 L-4.4 5 Z', col, { ow: 2.6, raw: true, s: .1, l: .5, dx: 1, dy: 1, w: 1 }); line(g, 'M0 -4 L0 5', INK, 1); slab(g, -5, 4.6, 10, 2.8, IRON, 1, { ow: 2.6, dx: 1, dy: .6, w: .8 }); }, s);
 
-  LS.grim = { FIRE, flame, crack, lamp, IRON, STEEL, RUST, WOOD, HIDE, BONE, BRASS, BLOOD, PITCH, MAW, odd, glare, gaze, maw, skull, tooth, trophies, spike, chain, rags, shroud, pelt, rings, bolts, scar, belt, nick, stain, wrap, cleaver, axe, oldSword, spear, mace, pauldron };
+  /* ---- People ----
+     A hard face, three quarters to the right: the brow throws a shadow, the cheekbones stand out, the eyes are narrow.
+     o: skin, eye, white, brow, browCol, browW, jaw 0..1, lash, lips, mouth, ear, y, nose, stubble (colour), scar (path), old (wrinkles), gaunt, hood (shadow from above), lit (eyes that glow) */
+  function mug(c, p, o = {}) {
+    const sk = o.skin || '#e2b591', ink = dark(sk, .62), j = o.jaw ?? .5, w = 13.4 + j, ch = 14.6 + j * 2, y = o.y ?? -.4, sh = dark(sk, .3), dp = dark(sk, .48);
+    piece(c, `M${-w} -4 C${-w} -14 -7 -17.4 1 -17.4 C10 -17.4 ${w + .6} -12 ${w + .8} -4 L${w - .1} 2.4 L${11 + j * 1.5} ${9 + j} L7.6 ${ch} L-.6 ${ch - .5} C-7 ${ch - 3.6} ${-w + .4} ${6 + j * 2} ${-w} -4 Z`, sk, { dx: 4.6, dy: 3.6, w: 1.6 });
+    fill(c, `M-6 ${y + 5.4} C-3 ${y + 8} -1.4 ${y + 9.4} .4 ${y + 14} L-.6 ${ch - 1} C-6 ${ch - 4} -10.6 ${7 + j} -11.4 1 C-9.6 4 -8 5 -6 ${y + 5.4} Z`, sh); if (o.gaunt) fill(c, `M-4.6 ${y + 6.4} C-1 ${y + 6.4} 2.4 ${y + 7} 3.4 ${y + 9} C2.6 ${y + 11.4} .4 ${y + 12.6} -1.6 ${y + 11.6} C-3.6 ${y + 10} -4.6 ${y + 8} -4.6 ${y + 6.4} Z`, dp);
+    if (o.stubble) { c.save(); c.globalAlpha = .55; fill(c, `M-9 ${y + 6.4} C-4 ${y + 9} 0 ${y + 7.6} 4 ${y + 7.4} L13 ${y + 6.6} L${10.6 + j} ${9.6 + j} L7.6 ${ch - .6} L-.6 ${ch - 1} C-5 ${ch - 3} -8 ${ch - 6} -9 ${y + 6.4} Z`, o.stubble); c.restore(); }
+    if (o.ear !== 0) piece(c, o.ear === 'elf' ? 'M-5 -2 C-10 -7 -17 -12 -21 -12 C-19 -4 -13 5 -6 6 Z' : 'M-5.4 -2.4 C-10 -6.6 -12.6 2.6 -6.6 6 Z', dark(sk, .1), { ow: 2.6, s: .3, l: .24, dx: 1, dy: 1, w: 1 });
+    fill(c, `M-4 ${y - 5.4} C0 ${y - 7} 4 ${y - 6} 6.4 ${y - 3.4} C8.6 ${y - 6} 12 ${y - 6.4} 14 ${y - 5} L14 ${y + .6} C12 ${y + 3.4} 9 ${y + 3} 7.4 ${y + .4} C5 ${y + 4.2} -1.6 ${y + 4.4} -4 ${y + 1} Z`, sh); // the hollow the eyes lie in
+    const eye = (x, s) => {
+      if (p.ko || p.blink || o.shut) { line(c, `M${x - 3.6 * s} ${y + .6} Q${x} ${y + 2.8} ${x + 3.6 * s} ${y + .4}`, INK, 1.9); return; }
+      const d = P(`M${x - 4 * s} ${y + .8} C${x - 2 * s} ${y - 2.7 * s} ${x + 2 * s} ${y - 2.9 * s} ${x + 4 * s} ${y - .3} C${x + 2.4 * s} ${y + 2.6 * s} ${x - 2.2 * s} ${y + 2.8 * s} ${x - 4 * s} ${y + .8} Z`), big = o.lash ? 1.14 : 1;
+      c.save(); c.clip(d); fill(c, d, o.white || '#ddd2ba', true); c.fillStyle = o.eye || '#6b4426'; c.beginPath(); c.ellipse(x + 1 * s, y - .1, 2.1 * s * big, 2.5 * s * big, 0, 0, TAU); c.fill(); if (!o.lit) { c.fillStyle = '#120a08'; c.beginPath(); c.ellipse(x + 1.2 * s, y, 1.1 * s, 1.6 * s, 0, 0, TAU); c.fill(); } fill(c, `M${x - 5} ${y - 5} L${x + 5} ${y - 5} L${x + 5} ${y - 1.5 * s} Q${x} ${y - 1.9 * s} ${x - 5} ${y - .5 * s} Z`, 'rgba(18,8,12,.5)', true); c.restore(); dot(c, x + .4 * s, y - 1.1, .7 * s, '#fff8e6');
+      line(c, `M${x - 4.4 * s} ${y + .9} C${x - 2.4 * s} ${y - 3.1 * s} ${x + 2.4 * s} ${y - 3.3 * s} ${x + 4.3 * s} ${y - .6}`, INK, o.lash ? 2.4 : 2); line(c, `M${x - 2.8 * s} ${y + 3.1 * s} Q${x + .4} ${y + 3.9 * s} ${x + 3 * s} ${y + 2.7 * s}`, dp, 1); if (o.lash) line(c, x < 6 ? `M${x - 4.2 * s} ${y + .6} l-1.8 -1.7` : `M${x + 4.1 * s} ${y - .7} l1.4 -1.4`, INK, 1.5);
+    };
+    eye(2.4, 1); eye(10.8, .84);
+    if (o.brow !== null) { const b = Math.max(.2, o.brow ?? .8) + (p.open > .5 ? .9 : 0), bw = (o.browW ?? 2.3) * 1.1, bc = o.browCol || INK; line(c, `M-3 ${y - 4.8 - b * .55} Q1.6 ${y - 6.8} 5.8 ${y - 4.3 + b * .7}`, bc, bw); line(c, `M8.4 ${y - 4.1 + b * .7} Q11.2 ${y - 6.3} 14.4 ${y - 4.5 - b * .35}`, bc, bw); if (b > 1) line(c, `M6.4 ${y - 7} L6.9 ${y - 4.4} M8.2 ${y - 6.8} L8 ${y - 4.4}`, dp, 1); }
+    if (o.nose !== 0) { fill(c, `M7.4 ${y - 2} L8.4 ${y - 2} C10 ${y + 2} 11.6 ${y + 4.4} 11.2 ${y + 6.2} C10.4 ${y + 7.6} 8 ${y + 7.4} 6.6 ${y + 6.8} C7.6 ${y + 4} 7.6 ${y + 1} 7.4 ${y - 2} Z`, sh); fill(c, `M7 ${y - 2.4} L8.2 ${y - 1} C9.4 ${y + 2} 10.4 ${y + 4} 9.8 ${y + 5} C9 ${y + 5.6} 8 ${y + 5} 7.4 ${y + 4.4} Z`, light(sk, .22)); line(c, `M11 ${y + 4.4} C11.6 ${y + 6.4} 10 ${y + 7.2} 8.6 ${y + 7} M6.6 ${y + 6.4} Q7 ${y + 7.4} 8.2 ${y + 7}`, INK, 1.4); }
+    line(c, `M4.6 ${y + 6.4} C3.4 ${y + 8} 2.8 ${y + 9.4} 2.6 ${y + 11}`, dp, 1.1); fill(c, `M-1.6 ${y + 3.8} C1.4 ${y + 5.4} 4 ${y + 5} 5.4 ${y + 3.8} C4.6 ${y + 6.2} .4 ${y + 6.8} -1.6 ${y + 3.8} Z`, light(sk, .16));
+    if (o.old) line(c, `M-1 -13 Q5 -14.6 11 -13 M-1.6 -10.6 Q5 -12.2 12 -10.4 M-3.4 ${y + 2.4} l-3 1.6 M-3.4 ${y + 1} l-3.4 0 M4 ${y + 12.6} q3 1.4 6 0`, dp, 1);
+    const m = p.open > .45 ? 'shout' : o.mouth || 'grim', my = y + 10.4;
+    if (m !== 'none') {
+      if (o.lips && m !== 'shout') fill(c, `M4 ${my} C5.6 ${my - 1.6} 7 ${my - 1.2} 7.8 ${my - .8} C8.8 ${my - 1.4} 10 ${my - 1.2} 11.2 ${my - .2} C9.6 ${my + 2.2} 5.8 ${my + 2.2} 4 ${my} Z`, o.lips);
+      if (m === 'smirk') line(c, `M4 ${my + 1} Q8 ${my + 1.4} 12 ${my - 1}`, INK, 1.8); else if (m === 'grin') { piece(c, `M3 ${my - .8} Q7.4 ${my + .2} 12.4 ${my - 1.5} Q11.4 ${my + 2.8} 7 ${my + 2.8} Q3.8 ${my + 2.4} 3 ${my - .8} Z`, '#d8cdb0', { ow: 1.9, s: 0, l: 0 }); line(c, `M5.6 ${my} l0 2.4 M7.8 ${my} l0 2.6 M10 ${my - .4} l0 2.4`, INK, .9); } else if (m === 'shout') { piece(c, `M3.6 ${my - 2} L11.8 ${my - 2.4} L11 ${my + 3.4} L7.6 ${my + 4.6} L4.4 ${my + 3} Z`, '#3a0c0c', { ow: 2, s: 0, l: 0 }); fill(c, `M4.2 ${my - 1.6} L11.4 ${my - 2} L11.2 ${my - .4} L4.4 ${my} Z`, '#d8cdb0'); fill(c, `M5 ${my + 2.6} L10.4 ${my + 2.4} L9.6 ${my + 3.4} L6 ${my + 3.4} Z`, '#8f2a26'); } else line(c, `M3.8 ${my + .8} Q7.4 ${my - .8} 11.4 ${my + .5}`, INK, 1.9);
+      if (m !== 'shout') line(c, `M6 ${my + 3} Q7.8 ${my + 3.7} 9.6 ${my + 2.8}`, dp, 1.1);
+    }
+    if (o.scar) { line(c, o.scar, dark(sk, .5), 2.6); line(c, o.scar, light('#b86a58', .1), 1.2); }
+    if (o.hood) { c.save(); c.globalAlpha = o.hood === true ? .6 : o.hood; fill(c, `M-17 -20 L17 -20 L17 ${y - 3.4} C11 ${y - 6} 3 ${y - 6} -4 ${y - 1} C-8 ${y + 4} -9 ${y + 10} -7 ${y + 15} L-17 ${y + 15} Z`, INK); c.restore(); }
+  }
+
+  LS.grim = { FIRE, flame, crack, lamp, IRON, STEEL, RUST, WOOD, HIDE, BONE, BRASS, BLOOD, PITCH, MAW, odd, glare, gaze, maw, skull, tooth, trophies, spike, chain, rags, shroud, pelt, rings, bolts, scar, belt, nick, stain, wrap, cleaver, axe, oldSword, spear, mace, pauldron, mug };
 })();

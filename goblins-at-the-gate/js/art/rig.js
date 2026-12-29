@@ -243,32 +243,5 @@
   }
   const flyer = S => ({ ...S, frames: { ...FRAMES, walk: 14, idle: 14, ...(S.frames || {}) }, dies: true, pose: (a, k) => flyPose(a, k, S), over(c, p) { if (S.glow) S.glow(c, p); } });
 
-  /* ---- Faces ---- */
-  /* Round cartoon eyes. o: x,y middle of the pair, gap, r size, col iris/sclera, look, brow angle, blink, ko */
-  function eyes(c, o = {}) {
-    const x = o.x ?? 6, y = o.y ?? 0, g = o.gap ?? 6.4, r = o.r ?? 4.2, white = o.white || '#fffdf2', far = o.far ?? .86, ry = r * (o.tall ?? 1.12), e = [[x - g, r, ry], [x + g, r * far, ry * .96]];
-    for (const [ex, a, b] of e) {
-      if (o.ko) { line(c, `M${ex - a * .8} ${y - b * .7} L${ex + a * .8} ${y + b * .7} M${ex + a * .8} ${y - b * .7} L${ex - a * .8} ${y + b * .7}`, INK, 2.3); continue; }
-      if (o.blink) { line(c, `M${ex - a} ${y + 1} Q${ex} ${y + 3.4} ${ex + a} ${y + 1}`, INK, 2.2); continue; }
-      piece(c, oval(ex, y, a, b), white, { ow: 2.6, s: .12, l: 0, dx: 1, dy: -1.4 }); const pr = r * (o.pupil ?? .5), lx = o.look ?? r * .3; c.fillStyle = o.iris || INK; c.beginPath(); c.ellipse(ex + lx, y + (o.lookY ?? .3), pr, pr * 1.2, 0, 0, TAU); c.fill(); dot(c, ex + lx - pr * .35, y - pr * .5, pr * .36, '#fff');
-    }
-    if (o.brow !== undefined && !o.ko) { const b = o.brow, w = o.browW ?? 2.8, col = o.browCol || INK; line(c, `M${x - g - r * 1.25} ${y - ry * 1.15 - b * .7} L${x - g + r * 1.05} ${y - ry * 1.05 + b}`, col, w); line(c, `M${x + g - r * .95} ${y - ry * 1.05 + b} L${x + g + r * 1.15} ${y - ry * 1.15 - b * .6}`, col, w); }
-  }
-  /* Simple human face: x to the right of the middle because everyone looks right */
-  function face(c, p, o = {}) {
-    const y = o.y ?? 1, skin = o.skin || '#f3bf8f', dot2 = (ex, r) => { if (p.ko) line(c, `M${ex - 2.6} ${y - 2.6} L${ex + 2.6} ${y + 2.6} M${ex + 2.6} ${y - 2.6} L${ex - 2.6} ${y + 2.6}`, INK, 2.2); else if (p.blink || o.shut) line(c, `M${ex - r - .6} ${y + .8} Q${ex} ${y + 3} ${ex + r + .6} ${y + .8}`, INK, 2.1); else { c.fillStyle = INK; c.beginPath(); c.ellipse(ex, y, r, r * 1.5, 0, 0, TAU); c.fill(); dot(c, ex + .7, y - r * .7, r * .38, '#fff'); } };
-    if (o.cheek !== 0) { c.fillStyle = 'rgba(224,84,60,.32)'; c.beginPath(); c.ellipse(-2.6, y + 7, 3.8, 2.6, 0, 0, TAU); c.ellipse(14.4, y + 6.6, 2.4, 2.4, 0, 0, TAU); c.fill(); }
-    dot2(1.6, o.eye ?? 2.6); dot2(11.6, (o.eye ?? 2.6) * .9);
-    if (o.brow !== null) { const b = o.brow ?? 1, bc = o.browCol || INK, bw = o.browW ?? 2.7; line(c, `M-2.6 ${y - 6 - b * .6} L5 ${y - 6.2 + b}`, bc, bw); line(c, `M8.8 ${y - 6 + b} L15 ${y - 6 - b * .5}`, bc, bw); }
-    if (o.nose !== 0) piece(c, `M7.4 ${y + .6} C12 ${y + 2.4} 12.4 ${y + 7} 7.6 ${y + 6.8} C5.2 ${y + 6.4} 5.6 ${y + 2.4} 7.4 ${y + .6} Z`, dark(skin, .06), { ow: 1.8, ink: dark(skin, .5), s: .15, l: .3, w: 1, dx: 1, dy: 1 });
-    const m = p.open > .45 ? 'shout' : o.mouth || 'smile', my = y + 10;
-    if (m === 'smile') line(c, `M3 ${my} Q7 ${my + 3.4} 11.4 ${my - .4}`, INK, 1.9); else if (m === 'grim') line(c, `M3.4 ${my + 1.6} Q7 ${my - .4} 11 ${my + 1.2}`, INK, 1.9); else if (m === 'grin') { piece(c, `M2 ${my - 1.2} Q7 ${my + .6} 12.4 ${my - 1.6} Q11 ${my + 5.4} 6.6 ${my + 5} Q2.8 ${my + 4.4} 2 ${my - 1.2} Z`, '#fffdf2', { ow: 2, s: 0, l: 0 }); } else if (m === 'shout') { piece(c, oval(7.4, my + 1.4, 4.2, 4.4), '#7c1f1c', { ow: 2, s: 0, l: 0 }); fill(c, oval(7.4, my + 3.6, 2.6, 1.8), '#e2685a'); }
-  }
-  /* Head shape with an ear, facing right */
-  function head(c, skin, o = {}) {
-    const r = o.r ?? 18, j = o.jaw ?? 1; piece(c, `M${-r} -1 C${-r} ${-r * .86} ${-r * .5} ${-r} 1 ${-r} C${r * .76} ${-r} ${r} ${-r * .62} ${r} 0 C${r} ${r * .6 * j} ${r * .62} ${r * .96 * j} 3 ${r * .96 * j} C${-r * .6} ${r * .96 * j} ${-r} ${r * .5} ${-r} -1 Z`, skin, { dx: 4, dy: 3.4 });
-    if (o.ear !== 0) piece(c, `M${-r * .42} -1 C${-r * .72} -5 ${-r * .84} 4.6 ${-r * .46} 7 Z`, dark(skin, .05), { ow: 2.4, ink: dark(skin, .5), s: .2, l: .3, dx: 1, dy: 1, w: 1 });
-  }
-
-  LS.rig = { FRAMES, MOVES, GAITS, pose, play, step, drop, wave, ik, limb, hold, fist, talon, hoofless, person, beast, flyer, flyPose, eyes, face, head, seg, BOOT, PAW };
+  LS.rig = { FRAMES, MOVES, GAITS, pose, play, step, drop, wave, ik, limb, hold, fist, talon, hoofless, person, beast, flyer, flyPose, seg, BOOT, PAW };
 })();
