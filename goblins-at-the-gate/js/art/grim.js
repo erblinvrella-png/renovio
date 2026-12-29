@@ -90,15 +90,16 @@
     }, s);
   }
 
-  /* ---- Fire that is alive: a low, a tall and a middle tongue, and hotter fire inside. h: height; k: 0..1 running time; cols: outside, middle, heart ---- */
-  const FIRE = ['#b5300f', '#ff7d1e', '#ffdc84'];
-  function flame(c, x, y, h, k, cols = FIRE, lean = 0) {
-    const t = k * TAU; for (const [i, s] of [[0, 1], [1, .68], [2, .4]]) {
-      const H = h * s, w = H * (i === 2 ? .3 : .37), q = t + i * 1.3, l = lean * s, a = H * (.6 + sin(q + 1) * .13), b = H * (1 + sin(t * 2 + i) * .09), d = H * (.7 + sin(q + 3.4) * .13), s1 = sin(q + .6) * w * .2 + l * .4, s2 = sin(t * 2 + i * .8) * w * .26 + l, s3 = sin(q + 2.2) * w * .2 + l * .5, yb = y + (i ? -h * .02 * i : 0), X = v => x + v * w, Y = v => yb - v * H; c.fillStyle = cols[i]; c.beginPath(); c.moveTo(X(-.86), Y(.12));
-      if (i < 2) { c.bezierCurveTo(X(-1.14), Y(.34), X(-.72) + s1, Y(.4), X(-.84) + s1, yb - a); c.bezierCurveTo(X(-.5), Y(.52), X(-.42), Y(.46), X(-.36), Y(.52)); } else c.bezierCurveTo(X(-1.1), Y(.36), X(-.7), Y(.5), X(-.36), Y(.6));
-      c.bezierCurveTo(X(-.3), Y(.72), X(-.22) + s2, Y(.84), x + s2, yb - b); c.bezierCurveTo(X(.06) + s2 * .6, Y(.82), X(.42), Y(.7), X(.36), Y(.5));
-      if (i < 2) { c.bezierCurveTo(X(.5), Y(.5), X(.56), Y(.56), X(.84) + s3, yb - d); c.bezierCurveTo(X(.78) + s3 * .5, Y(.42), X(1.12), Y(.32), X(.86), Y(.12)); } else c.bezierCurveTo(X(.8), Y(.44), X(1.06), Y(.32), X(.86), Y(.12)); c.bezierCurveTo(X(.6), Y(-.09), X(-.6), Y(-.09), X(-.86), Y(.12)); c.fill();
-    }
+  /* ---- Fire that is alive: thin tongues that lick upwards, each with its own temper, hotter towards the inside; bits of it tear loose at the top.
+     h: height; k: 0..1 running time; cols: outside, middle, heart; o.wide: how far the tongues stand apart; o.n: how many ---- */
+  const FIRE = ['#b5300f', '#ff7d1e', '#ffdc84'], TONGUES = [[-.62, .56, .2, 0], [.64, .62, .19, 2.1], [-.3, .8, .23, 4], [.33, .74, .22, 5.3], [.02, 1, .28, 1]];
+  const lick = (c, x, y, w, H, a, b) => { c.moveTo(x - w, y); c.bezierCurveTo(x - w * 1.24, y - H * .3, x - w * .3 + a, y - H * .52, x + b, y - H); c.bezierCurveTo(x + w * .34 + a * .8, y - H * .62, x + w * 1.3, y - H * .36, x + w, y); c.quadraticCurveTo(x, y + w * .7, x - w, y); };
+  function flame(c, x, y, h, k, cols = FIRE, lean = 0, o = {}) {
+    const t = k * TAU, wide = o.wide ?? 1, all = o.n ? Array.from({ length: o.n }, (_, i) => [lerp(-1, 1, (i + .5) / o.n) * (.94 + odd(i) * .1), .5 + odd(i * 3 + 1) * .5, .17 + odd(i + 4) * .08, odd(i + 9) * TAU]) : TONGUES;
+    [[dark(cols[0], .28), 1, 1], [cols[0], .88, .84], [cols[1], .7, .64], [cols[2], .42, .38]].forEach(([col, s, f], i) => {
+      c.fillStyle = col; c.beginPath(); for (const [u, v, w, ph] of all) { if (i === 3 && v < .7 && !o.n) continue; const H = h * v * s * (1 + sin(t * 2 + ph) * .1 + sin(t + ph * 2) * .07), q = sin(t + ph) * h * .05; lick(c, x + u * h * .4 * wide, y - (i ? h * .015 * i : 0), h * w * f, H, q + lean * v * .4, sin(t + ph - 1.1) * h * .09 * s + lean * v); } c.fill();
+    });
+    for (const [u, ph, z] of [[-.2, .1, 1], [.26, .46, .8], [.02, .8, .7]]) { const e = (k + ph) % 1, w = h * .05 * z * (1 - e); if (w < .3) continue; c.fillStyle = e < .5 ? cols[1] : cols[0]; c.beginPath(); lick(c, x + u * h * wide * .6 + sin(e * 7 + ph * 9) * h * .06 + lean * (.8 + e * .5), y - h * (.72 + e * .5), w, w * 3.4, 0, w); c.fill(); }
   }
   /* A crack with heat in it */
   const crack = (c, d, w = 2, col = '#ff7a1f', core = '#ffe08a') => { line(c, d, '#4a1208', w + 2, 'round', true); line(c, d, col, w, 'round', true); line(c, d, core, w * .38, 'round', true); };

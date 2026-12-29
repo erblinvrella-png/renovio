@@ -128,17 +128,13 @@
     c.lineWidth = 1; for (let i = 0; i < 46; i++) { const x = r() * n, y = r() * n, a = -.9 + r() * .5, l = 3 + r() * 9; c.strokeStyle = r() < .7 ? `rgba(8,5,10,${.1 + r() * .16})` : `rgba(236,224,200,${.06 + r() * .08})`; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke(); }
     return grit;
   }
-  /* One sheet for the steps in between, as large as the largest picture so far */
-  let bench = null;
-  function edge(rc, raw, col, dx, dy, a) {
-    const w = raw.width, h = raw.height; if (!bench) bench = canvas(w, h); else if (bench.width < w || bench.height < h) { bench.width = Math.max(bench.width, w); bench.height = Math.max(bench.height, h); }
-    const c = bench.getContext('2d'); c.globalCompositeOperation = 'copy'; c.drawImage(raw, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = col; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'destination-out'; c.drawImage(raw, dx, dy); c.globalCompositeOperation = 'source-over';
-    rc.globalAlpha = a; rc.drawImage(bench, 0, 0, w, h, 0, 0, w, h); rc.globalAlpha = 1;
-  }
+  /* Everything around the figure as one sheet in one colour: pushed a little to one side and laid over the figure, it leaves a strip of that colour along the other side.
+     Few steps, and a sheet no larger than the picture: every tree, stone and frame of a figure goes through here */
   function relight(raw, rc, px, o) {
-    const w = raw.width, h = raw.height, e = Math.max(1, px * 1.9), L = LIGHT; rc.save(); rc.setTransform(1, 0, 0, 1, 0, 0);
-    edge(rc, raw, INK, -e * 1.9, -e * 1.3, .3); edge(rc, raw, INK, -e * .9, -e * .7, .3); edge(rc, raw, o.sky || L.sky, e * .72, e * .62, o.glint ?? L.a);
-    rc.globalCompositeOperation = 'source-atop'; const g = rc.createLinearGradient(0, h * .3, 0, h); g.addColorStop(0, alpha(INK, 0)); g.addColorStop(1, alpha(INK, o.low ?? L.low)); rc.fillStyle = g; rc.fillRect(0, 0, w, h);
+    const w = raw.width, h = raw.height, e = Math.max(1, px * 1.9), L = LIGHT, k = canvas(w, h), c = k.getContext('2d'); c.fillStyle = INK; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'destination-out'; c.drawImage(raw, 0, 0);
+    rc.save(); rc.setTransform(1, 0, 0, 1, 0, 0); rc.globalCompositeOperation = 'source-atop'; rc.globalAlpha = .3; rc.drawImage(k, -e * 1.9, -e * 1.3); rc.drawImage(k, -e * .9, -e * .7);
+    c.globalCompositeOperation = 'source-in'; c.fillStyle = o.sky || L.sky; c.fillRect(0, 0, w, h); rc.globalAlpha = o.glint ?? L.a; rc.drawImage(k, e * .72, e * .62); free(k); rc.globalAlpha = 1;
+    const g = rc.createLinearGradient(0, h * .3, 0, h); g.addColorStop(0, alpha(INK, 0)); g.addColorStop(1, alpha(INK, o.low ?? L.low)); rc.fillStyle = g; rc.fillRect(0, 0, w, h);
     rc.fillStyle = rc.createPattern(dirt(), 'repeat'); rc.globalAlpha = o.dirt ?? .8; rc.fillRect(0, 0, w, h); rc.restore();
   }
 
@@ -148,7 +144,7 @@
   function cutout(box, unit, res, draw, o = {}) {
     const rim = o.rim ?? 1, pad = Math.ceil((rim + 1.5) * res) / res, w = box.w * unit + pad * 2, h = box.h * unit + pad * 2;
     const raw = canvas(w * res, h * res), rc = raw.getContext('2d'), place = c => { c.scale(res, res); c.translate(pad - box.x * unit, pad - box.y * unit); c.scale(unit, unit); };
-    rc.save(); place(rc); draw(rc); rc.restore(); if (!o.flat) relight(raw, rc, unit * res, o);
+    rc.save(); place(rc); draw(rc); rc.restore(); if (!(o.flat ?? !rim)) relight(raw, rc, unit * res, o); // what has no outline is light itself: nothing shines on it
     let out = raw;
     if (rim) {
       out = canvas(raw.width, raw.height); const oc = out.getContext('2d'), back = tint(raw, o.rimCol || INK), n = rim * res > 1.6 ? 12 : 8;
