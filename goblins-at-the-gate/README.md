@@ -67,7 +67,7 @@ themselves. The run is kept when you close the game.
 | `js/view.js`, `js/motion.js`, `js/effects.js`, `js/deaths.js`, `js/weather.js` | drawing the battle: how figures move, hits and magic, how everybody falls, fog, rain and things in the dark |
 | `js/ui/`, `js/main.js`, `css/` | the screens and the main loop |
 | `js/save.js` | the saved progress |
-| `fonts/` | Skranji and Alegreya Sans, with their licences (SIL Open Font License) |
+| `fonts/` | Piedra and Alegreya Sans, with their licences (SIL Open Font License) |
 | `tests/` | see below. Not needed to play |
 
 Common changes:

@@ -15,7 +15,7 @@
     constructor() { this.stage = $('stage'); this.canvas = $('board'); ui.root = $('ui'); this.gate = $('gate'); this.view = new LS.View(this.canvas); this.name = null; this.node = null; this.speed = clamp(S.d.speed, 1, 3); this.quality = 1; this.paces = {}; this.at = S.next(); this.full = false; this.titleScene = new LS.scenes.Title(this.view); this.kingdom = new LS.scenes.Kingdom(this.view); this.below = new LS.scenes.Below(this.view); this.last = performance.now(); }
 
     async start() {
-      const skin = ui.skins(), css = document.documentElement.style; css.setProperty('--wood', skin.wood); css.setProperty('--parch', skin.paper); css.setProperty('--hand', skin.hand); css.setProperty('--point', skin.point);
+      const skin = ui.skins(), css = document.documentElement.style; for (const k in skin) css.setProperty('--' + k, skin[k]);
       this.resize(); addEventListener('resize', () => this.resize()); addEventListener('keydown', e => this.key(e)); addEventListener('pagehide', () => this.settle()); document.addEventListener('fullscreenchange', () => { this.full = !!document.fullscreenElement; });
       // the Tab key must not pull the page after something that is still outside, and whatever is fading away no longer listens
       addEventListener('scroll', () => { for (const e of [document.documentElement, document.body, this.stage, ui.root]) if (e.scrollTop || e.scrollLeft) e.scrollTop = e.scrollLeft = 0; }, true);
@@ -23,7 +23,7 @@
       ui.pull(() => this.rot, e => this.pos(e));
       document.addEventListener('visibilitychange', () => { if (document.hidden) { if (this.name === 'battle' && !this.paused && this.battle.state === 'play' && !this.busy) this.pause(true); audio.pause(true); } else { audio.pause(false); this.last = performance.now(); } });
       // the name of the game is painted with this lettering, so it has to be here first
-      if (document.fonts && document.fonts.load) await Promise.race([Promise.all(['700 20px Skranji', '500 16px "Alegreya Sans"', '800 16px "Alegreya Sans"'].map(f => document.fonts.load(f))), wait(2500)]).catch(() => {});
+      if (document.fonts && document.fonts.load) await Promise.race([Promise.all(['700 20px Piedra', '500 16px "Alegreya Sans"', '800 16px "Alegreya Sans"'].map(f => document.fonts.load(f))), wait(2500)]).catch(() => {});
       this.view.rush = true; this.enter('title'); requestAnimationFrame(t => this.frame(t)); await frame(); await frame(); await this.drawn(900); this.view.rush = false; this.gate.classList.remove('shut'); setTimeout(() => $('turn').classList.remove('show'), 3400);
     }
 

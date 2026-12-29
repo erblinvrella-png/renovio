@@ -3,7 +3,7 @@
   'use strict';
   const { TAU, clamp, lerp, ease, rng, TILT } = LS.util, A = LS.paint, { INK, P, light, dark, canvas } = A, SKY = LS.SKY, { STUFF, of: made, EDGE } = LS.gore;
   const R = Math.random, rr = (a, b) => a + (b - a) * R(), pick = a => a[(R() * a.length) | 0];
-  const FONT = 'Skranji, "Alegreya Sans", sans-serif';
+  const FONT = 'Piedra, "Alegreya Sans", sans-serif';
   /* Few colours, and each of them always says the same: old gold for luck, fire, cold blue, violet for magic, moss for healing, red for what is lost */
   const GOLD = '#e8bd62', PALE = '#efe4cb', HOT = '#ff8a2c', GLOW = '#ffb257', FROST = '#a9d8ec', VIOLET = '#a673ff', MIND = '#cfb6ff', SPIRIT = '#6fe0cc', MOSS = '#b4d06a', LOST = '#d8432c', SMOKE = '#241d22', DUSTY = '#3a3036';
   const TIMBER = ['#6b4a31', '#8a6a48', '#50565c'], EMBERS = ['#ffb84a', '#ff7a1c', '#ffe3a0'];
@@ -56,7 +56,7 @@
     /* Rings running outwards: horns, roars, songs */
     waves(x, y, r, col, w = 6) { for (let i = 0; i < 3; i++) this.ring(x, y, r, col, .6 + i * .16, w, -i * .12); },
     /* Broken ground, in the colours of this place */
-    clods(x, y, n, pow, z = 4) { const B = this.board, cols = B.clods || (B.clods = [dark(this.earth(), .16), dark(this.earth(), .4), '#4a4046']); this.bits(x, y, z, cols, n, pow); },
+    clods(x, y, n, pow, z = 4) { const col = this.earth(); this.bits(x, y, z, [dark(col, .16), dark(col, .4), '#4a4046'], n, pow); },
     explode(x, y, z, r, big) {
       const k = r / 52; this.burst('fire', x, y, k, big ? .74 : .6, z, rr(-.25, .25)); this.flare(x, y, 12 + z, r * 2.2, '#ff9a3c', .3); this.sparks(x, y, 10 + z, big ? 14 : 7, '#ffc46a', 270); this.bits(x, y, 8 + z, ['#3a2a26', '#5d4a40', '#2a2430'], big ? 9 : 5, 130); this.fumes(x, y, z + 14, big ? 6 : 3, r * .2, SMOKE, r * .4);
       for (let i = 0; i < (big ? 7 : 3); i++) this.add({ k: 'flame', x, y, z: z + 8, vx: rr(-150, 150), vy: rr(-40, 40), vz: rr(90, 210), g: 520, T: rr(.5, .9), s: rr(3.4, 6) }); if (z < 10) { this.ring(x, y, r * 1.1, '#ffd9a0', .34, big ? 8 : 5); this.stain(x, y, r * .72, 8); this.kick(0, big ? 4.5 : 1.5); }
