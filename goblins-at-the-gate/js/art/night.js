@@ -5,13 +5,15 @@
   const { TAU, rng, clamp } = LS.util, A = LS.paint, { light, dark, alpha, rgb, canvas, poly } = A, B = LS.board;
   const mix = (a, b, t) => a + (b - a) * t, step = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
-  /* A sheet of storm clouds that joins itself from left to right. top: what the night leaves of them, low: the light on their bellies. full: how much of the sky they cover. */
-  function storm(w, h, seed, { top = '#12111c', mid = '#2c2432', low = '#9a3f22', full = .56, big = 120, a = 1, down = .55 } = {}) {
-    const k = canvas(w, h), g = k.getContext('2d'), n = B.noise(rng(seed), w, h, [[w / Math.round(w / big), 1], [w / Math.round(w / big * 2.4), .52], [w / Math.round(w / big * 6), .26], [w / Math.round(w / big * 14), .12]], true), d = g.createImageData(w, h), px = d.data, T = rgb(top), M = rgb(mid), L = rgb(low), D = Math.max(3, Math.round(big / 15)), cut = 1 - full, r = rng(seed + 1);
+  /* pushes a field about with another one, so that nothing in it runs along straight lines */
+  function stir(n, m, w, h, amp) { const z = new Float32Array(n.length); for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) { const X = Math.floor(x + (m[i] - .5) * amp * .62 + w * 2) % w, Y = clamp(Math.floor(y + (m[y * w + (x + (w >> 1)) % w] - .5) * amp * .3), 0, h - 1); z[i] = n[Y * w + X]; } return z; }
+  /* A sheet of storm clouds that joins itself from left to right. top: what the night leaves of them, low: the light on their bellies. full: how much of the sky they cover. soft: without grain, for pictures that are looked at closely. */
+  function storm(w, h, seed, { top = '#12111c', mid = '#2c2432', low = '#9a3f22', full = .56, big = 120, a = 1, down = .55, soft } = {}) {
+    const k = canvas(w, h), g = k.getContext('2d'), n0 = B.noise(rng(seed), w, h, [[w / Math.round(w / big), 1], [w / Math.round(w / big * 2.4), .52], [w / Math.round(w / big * 6), .26], [w / Math.round(w / big * 14), .12]], true), n = soft ? stir(n0, B.noise(rng(seed + 7), w, h, [[w / Math.round(w / big * 1.7), 1], [w / Math.round(w / big * 4), .5]], true), w, h, big) : n0, d = g.createImageData(w, h), px = d.data, T = rgb(top), M = rgb(mid), L = rgb(low), D = Math.max(3, Math.round(big / 15)), cut = 1 - full, r = rng(seed + 1);
     for (let y = 0, i = 0; y < h; y++) {
       const v = y / h, edge = step(0, .16, v) * (1 - step(.7, 1, v)), y1 = Math.min(h - 1, y + D);
       for (let x = 0; x < w; x++, i++) {
-        const q = n[i] * (.62 + edge * .38), z = step(cut - .06, cut + .13, q), under = clamp((n[i] - n[y1 * w + x]) * 5.2 + .08, 0, 1) * mix(1 - down, 1, v), body = clamp((q - cut) * 3.4, 0, 1), s = Math.floor(under * 7 + r() * .8) / 7, p = i * 4;
+        const q = n[i] * (.62 + edge * .38), z = step(cut - .06, cut + .13, q), under = clamp((n[i] - n[y1 * w + x]) * 5.2 + .08, 0, 1) * mix(1 - down, 1, v), body = clamp((q - cut) * 3.4, 0, 1), s = soft ? under : Math.floor(under * 7 + r() * .8) / 7, p = i * 4;
         for (let j = 0; j < 3; j++) px[p + j] = mix(mix(M[j], T[j], body), L[j], s); px[p + 3] = 255 * a * z * edge;
       }
     }
@@ -47,7 +49,7 @@
       const giant = r() < big, k = s * (giant ? 2.2 + r() * .9 : .8 + r() * .45), Y = y + up(x) + (r() - .5) * 7 * s, at = (a, b) => [x + a * k, Y + b * k], kind = r(), lean = (r() - .4) * 5;
       shape([at(-7, 4), at(-7.4, -8), at(-4, -13), at(-3.2, -15), ...(kind < .5 ? [at(-8.6, -18.4), at(-2.8, -18.6), at(0, -20.4), at(2.8, -18.6), at(8.6, -18.4)] : kind < .76 ? [at(-4.4, -22.6), at(-2.4, -18.8), at(0, -19.6), at(2.4, -18.8), at(4.4, -22.6)] : [at(-3, -19), at(-1, -24), at(1.6, -19.4), at(3.2, -18)]), at(3.2, -15), at(4, -13), at(7.4, -8), at(7, 4)]);
       const pole = (L, w = 1) => shape([at(5, 0), at(5 + w, 0), at(5 + w + lean, -L), at(5 + lean, -L)]), tip = (L, q = 1.9) => shape([at(5.4 + lean - q, -L), at(5.4 + lean, -L - 7), at(5.4 + lean + q, -L)]), w = r();
-      if (giant) { shape([at(6, -4), at(8, -5), at(11, -20), at(13, -27), at(9, -28), at(7.4, -19)]); } else if (w < torch) { pole(24); out.fires.push([x + (5.4 + lean) * k, Y - 26 * k, k]); } else if (w < torch + .06) { const L = 38 + r() * 14; pole(L, 1.2); tip(L); shape([at(5 + lean, -L), at(18 + lean, -L + 2), at(15 + lean, -L + 7), at(19 + lean, -L + 12), at(13 + lean, -L + 13), at(14 + lean, -L + 19), at(5 + lean * .7, -L + 16)]); } else if (w < .62) { const L = 25 + r() * 9; pole(L, .9); tip(L, 1.7); } else if (w < .74) shape([at(5, -4), at(6.4, -4), at(9, -20), at(13, -21), at(10, -27), at(6, -24), at(7, -19)]);
+      if (giant) shape([at(5.6, -4), at(7.4, -5), at(9.4, -15), at(12.6, -16.4), at(11.6, -18.6), at(15.4, -20.4), at(12.8, -22.4), at(15.8, -26), at(12.4, -26.4), at(12.6, -30.4), at(9.6, -27.8), at(7.2, -29.6), at(7.6, -25.4), at(4.8, -24.6), at(7.6, -21.6), at(7.8, -16)]); else if (w < torch) { pole(24); out.fires.push([x + (5.4 + lean) * k, Y - 26 * k, k]); } else if (w < torch + .06) { const L = 38 + r() * 14; pole(L, 1.2); tip(L); shape([at(5 + lean, -L), at(18 + lean, -L + 2), at(15 + lean, -L + 7), at(19 + lean, -L + 12), at(13 + lean, -L + 13), at(14 + lean, -L + 19), at(5 + lean * .7, -L + 16)]); } else if (w < .62) { const L = 25 + r() * 9; pole(L, .9); tip(L, 1.7); } else if (w < .74) shape([at(5, -4), at(6.4, -4), at(9, -20), at(13, -21), at(10, -27), at(6, -24), at(7, -19)]);
       if (r() < eyes || giant) out.eyes.push([x, Y - 16.6 * k, k, r() * 9]);
     }
     return out;

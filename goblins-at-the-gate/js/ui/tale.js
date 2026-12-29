@@ -4,16 +4,30 @@
   'use strict';
   const { clamp } = LS.util, ui = LS.ui, h = ui.h, S = LS.save, P = LS.pages, A = LS.paint, sfx = (k, d, p) => LS.audio.sfx(k, d, p), HIGH = 51.4, GAP = .9;
 
-  /* ---- One picture: a still back, whatever moves, and a still front. The drawings are in js/art/tales.js. ---- */
+  /* ---- One picture, in layers from far to near: the sky, clouds that move along it, a still middle with everything that lives on it, and a still front.
+     Every layer is painted a little larger than the frame, the near ones most, so that the camera can wander and the picture gets depth.
+     The drawings are in js/art/tales.js. ---- */
+  const FAR = 1.03, MID = 1.055, NEAR = 1.12;
   class Picture {
-    constructor([id, , , w, hh]) { this.id = id; this.art = LS.panels[id]; this.w = (w - GAP) * 10; this.h = (hh - GAP) * 10; this.k = A.canvas(1, 1); this.k.className = 'pic'; this.k.setAttribute('aria-hidden', 'true'); this.t = -1; this.shelf = new Map(); }
+    constructor([id, , , w, hh], calm) { this.id = id; this.calm = calm; this.art = LS.panels[id]; this.w = (w - GAP) * 10; this.h = (hh - GAP) * 10; this.k = A.canvas(1, 1); this.k.className = 'pic'; this.k.setAttribute('aria-hidden', 'true'); this.t = -1; this.shelf = new Map(); this.layers = []; }
     /* u: pixels a unit */
     fit(u) {
-      if (this.u === u) return; this.u = u; this.shelf.clear(); this.k.width = Math.ceil(this.w * u); this.k.height = Math.ceil(this.h * u); this.kit = LS.panelKit(u, this.shelf, this.w, this.h);
-      const layer = fn => { if (!fn) return null; const k = A.canvas(this.k.width, this.k.height), c = k.getContext('2d'); c.scale(u, u); fn(c, this.w, this.h, LS.util.rng(77), this.kit); return k; }; this.back = layer(this.art.still); this.front = layer(this.art.front); this.draw();
+      if (this.u === u) return; this.wipe(); this.u = u; this.k.width = Math.ceil(this.w * u); this.k.height = Math.ceil(this.h * u); const { art, w, h } = this;
+      const layer = (fn, z) => { if (!fn) return null; const k = A.canvas(Math.ceil(w * u * z), Math.ceil(h * u * z)), c = k.getContext('2d'), kit = LS.panelKit(u * z, this.shelf, w, h, this.calm); c.scale(u * z, u * z); kit.fixed = true; fn(c, w, h, LS.util.rng(77), kit); kit.fixed = false; this.layers.push(k); return { k, z, kit }; };
+      this.sky = layer(art.sky, FAR); this.sheets = art.clouds ? art.clouds(w, h) : []; this.layers.push(...this.sheets.map(q => q.k)); this.back = layer(art.still, MID); this.front = layer(art.front, NEAR); this.draw();
     }
-    draw() { const c = this.k.getContext('2d'), u = this.u, t = Math.max(0, this.t); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(this.back, 0, 0); c.setTransform(u, 0, 0, u, 0, 0); if (this.art.live) this.art.live(c, t, this.w, this.h, this.kit); c.setTransform(1, 0, 0, 1, 0, 0); if (this.front) c.drawImage(this.front, 0, 0); }
-    free() { for (const k of [this.k, this.back, this.front]) if (k) k.width = k.height = 0; for (const s of this.shelf.values()) if (s.img) s.img.width = s.img.height = 0; this.shelf.clear(); }
+    /* Where the camera looks, from -1 to 1: it comes in from one side, then it only breathes. What shakes the ground shakes the camera. */
+    look(t) { if (this.calm) return [0, 0]; const [a, b] = this.art.pan || [1, .3], q = 1 - (1 - clamp(t / 6.5, 0, 1)) ** 3, s = this.art.shake ? this.art.shake(t) : 0; return [clamp(a * (q - 1) + q * .5 * Math.sin(t * .29) + s * Math.sin(t * 57), -1, 1), clamp(b * (q - 1) + q * .34 * Math.sin(t * .23 + 1) + s * Math.sin(t * 71 + 1), -1, 1)]; }
+    draw() {
+      const c = this.k.getContext('2d'), { u, w, h, art } = this, t = this.shelf.now = Math.max(0, this.t), [X, Y] = this.look(t), off = z => [Math.round((1 - z + X * (z - 1)) * w * u / 2), Math.round((1 - z + Y * (z - 1)) * h * u / 2)], still = q => { c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(q.k, ...off(q.z)); }, live = q => c.setTransform(u * q.z, 0, 0, u * q.z, ...off(q.z));
+      this.shelf.purse = 2; if (this.sky) still(this.sky); for (const q of this.sheets) { c.setTransform(u, 0, 0, u, off(FAR)[0], 0); c.globalAlpha = q.a ?? 1; const W = q.w || q.k.width, x = ((t * q.v + (q.x || 0)) % W + W) % W; LS.panelTools.band(c, q, q.k, x, q.y, W, q.h, w); c.globalAlpha = 1; }
+      still(this.back); live(this.back); this.back.kit.parts(c, t); if (art.live) art.live(c, t, w, h, this.back.kit);
+      if (this.front) { still(this.front); live(this.front); this.front.kit.parts(c, t); } this.sweep(t);
+    }
+    /* what has not been needed for a while is forgotten: a phone allows a page only so much memory for pictures */
+    sweep(t) { if (t - (this.swept || 0) < 2) return; this.swept = t; for (const [k, s] of this.shelf) if (s.img && t - s.at > 5) { s.img.width = s.img.height = 0; this.shelf.delete(k); } }
+    wipe() { for (const k of this.layers) k.width = k.height = 0; for (const s of this.shelf.values()) if (s.img) s.img.width = s.img.height = 0; this.layers = []; this.shelf.clear(); }
+    free() { this.wipe(); this.k.width = this.k.height = 0; this.u = 0; }
   }
   const words = q => q.at ? h('p.cap.' + q.at, { style: { '--w': q.w } }, q.text) : h('p.say.' + q.side, { style: { '--x': q.x, '--y': q.y, '--w': q.w, '--t': q.tail + '%' } }, q.text);
 
@@ -24,7 +38,7 @@
   const covers = new Map(); let queue = Promise.resolve();
   const cover = (T, rem, hr) => {
     const k = A.canvas(1, 1), w = Math.round(rem * ui.rem * Math.min(2, window.devicePixelRatio || 1)), hh = Math.round(w * hr / rem), key = T.id + w; k.className = 'pic'; k.setAttribute('aria-hidden', 'true'); k.style.width = rem + 'rem'; k.style.height = hr + 'rem'; k.width = w; k.height = hh; const show = c => k.getContext('2d').drawImage(c, 0, 0);
-    if (covers.has(key)) { show(covers.get(key)); return k; } queue = queue.then(() => new Promise(r => setTimeout(r, 30))).then(() => { if (!covers.has(key)) { const [p, n] = T.cover, q = new Picture(T.pages[p][n]), u = Math.max(w / q.w, hh / q.h), c = A.canvas(w, hh); q.t = 2.6; q.fit(u); c.getContext('2d').drawImage(q.k, (w - q.w * u) / 2, (hh - q.h * u) * .4); q.free(); covers.set(key, c); } show(covers.get(key)); }); return k;
+    if (covers.has(key)) { show(covers.get(key)); return k; } queue = queue.then(() => new Promise(r => setTimeout(r, 30))).then(() => { if (!covers.has(key)) { const [p, n] = T.cover, q = new Picture(T.pages[p][n], true), u = Math.max(w / q.w, hh / q.h), c = A.canvas(w, hh); q.t = 2.6; q.fit(u); c.getContext('2d').drawImage(q.k, (w - q.w * u) / 2, (hh - q.h * u) * .4); q.free(); covers.set(key, c); } show(covers.get(key)); }); return k;
   };
 
   /* A whole story as a page of its own. arg: { id, then } */
@@ -35,7 +49,7 @@
     const done = () => { if (left) return; left = true; S.d.tales[T.id] = 1; S.write(); arg.then(); };
     const open = n => {
       for (const q of pics) q.free(); page = n; shown = 0; pics = []; const L = T.pages[n], last = n + 1 === T.pages.length;
-      strip.replaceChildren(...L.map((q, i) => { const pic = new Picture(q); pics.push(pic); return h('figure.panel', { style: { left: q[1] + GAP / 2 + 'em', top: q[2] + GAP / 2 + 'em', width: q[3] - GAP + 'em', height: q[4] - GAP + 'em' } }, pic.k, (q[5] || []).map((w, k) => { const e = words(w); e.style.setProperty('--d', (.3 + k * .75) + 's'); return e; })); }));
+      strip.replaceChildren(...L.map((q, i) => { const pic = new Picture(q, app.view.calm); pics.push(pic); return h('figure.panel', { style: { left: q[1] + GAP / 2 + 'em', top: q[2] + GAP / 2 + 'em', width: q[3] - GAP + 'em', height: q[4] - GAP + 'em' } }, pic.k, (q[5] || []).map((w, k) => { const e = words(w); e.style.setProperty('--d', (.3 + k * .75) + 's'); return e; })); }));
       dots.replaceChildren(...T.pages.length > 1 ? T.pages.map((_, i) => h('i' + (i === n ? '.on' : ''))) : []); name.textContent = last ? 'Go on' : 'Next'; more.classList.remove('ready'); root.seat(); wait = .25;
     };
     /* the next picture; how long it stays alone depends on how much there is to read */
@@ -53,5 +67,5 @@
     ui.live.push({ k: root, tick(dt) { if (left || turning || !pics.length || app.busy) return; dt = Math.min(dt, .1); if (shown < pics.length) { if ((wait -= dt) <= 0) show(); } else if (!more.classList.contains('ready') && (wait -= dt) <= 0) more.classList.add('ready'); beat += dt; if (beat < clamp(cost * .0025, .03, .14)) return; const t0 = performance.now(); for (const q of pics) if (q.t >= 0) { q.t += beat; q.draw(); } beat = 0; cost += (performance.now() - t0 - cost) * .2; } });
     return root;
   };
-  P.tale.cover = cover;
+  P.tale.cover = cover; LS.Picture = Picture;
 })();
