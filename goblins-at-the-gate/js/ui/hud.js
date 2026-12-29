@@ -2,7 +2,7 @@
    the info bar, aiming, dragging and keys. */
 (function () {
   'use strict';
-  const { clamp, gdist } = LS.util, ui = LS.ui, h = ui.h, S = LS.save, sfx = k => LS.audio.sfx(k);
+  const { clamp, gdist } = LS.util, ui = LS.ui, h = ui.h, S = LS.save, sfx = k => LS.audio.sfx(k), area = (q, P) => [q.offsetLeft + (P ? P.offsetLeft : 0), q.offsetTop + (P ? P.offsetTop : 0), q.offsetWidth, q.offsetHeight], cut = (a, b) => Math.max(0, Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1])); /* a box on this page as left, top, width, height, and how much two of them share */
   const num = v => String(v >= 10 ? Math.round(v) : Math.round(v * 10) / 10), pair = a => num(a[0]) + '\u2013' + num(a[1]), pct = v => Math.round(v * 100) + '%';
   const BLUE = '#8fe0ff', GREEN = '#b4f57a', ROMAN = ['', 'I', 'II', 'III'];
   const SOLDIER = { sword1: 'Footman', sword2: 'Swordsman', sword3: 'Knight', guard: 'Royal Shieldguard', great: 'Greatsword', militia: 'Militia', sapling: 'Sapling' };
@@ -49,7 +49,7 @@
       if (b.timer !== null && b.wave < b.level.waves.length) { this.set('timer', Math.ceil(clamp(b.timer / Math.min(b.waveSpan, b.level.rest), 0, 1) * 90) / 90, x => this.marks.style.setProperty('--cd', x)); if (this.early) this.set('bonus', b.bonus(), x => { this.early.textContent = '+' + x + ' coins if you call them now'; }); }
       if (this.boss) { const f = this.boss; this.set('bosshp', Math.ceil(Math.max(0, f.hp / f.max) * 200) / 200, x => this.bossBar.style.setProperty('--hp', x)); this.set('bossname', b.title(f), x => { this.bossBar.querySelector('b').textContent = x; }); if (f.dead) { this.boss = null; this.mood.classList.remove('night'); this.bossBar.classList.remove('show'); this.app.tune(); } }
       const q = this.sel; if (q && ((q.foe && (q.foe.dead || q.foe.hidden)) || (q.unit && (q.unit.dead || q.unit.gone)))) this.sel = null; this.inform();
-      if (this.ring) this.place(); this.set('room', this.v.w + 'x' + this.v.h + ' ' + ui.rem, () => this.aside()); this.seat(); this.teach(dt); this.chat(dt);
+      if (this.ring) this.place(); this.set('room', this.v.w + 'x' + this.v.h + ' ' + ui.rem, () => this.shove()); this.seat(); this.teach(dt); this.chat(dt);
       if (this.greet > 0 && (this.greet -= dt) <= 0 && !b.wave) { const F = b.floor, O = F.omen && LS.dungeon.OMENS[F.omen]; this.shout('Floor ' + F.n, O ? O.name + '. ' + O.text : F.boss ? 'It is very quiet down here. Too quiet.' : F.name, 'big'); }
       if (this.cardT > 0 && !this.card.classList.contains('waits') && (this.cardT -= dt) <= 0) this.card.classList.remove('show'); if (!(this.cardT > -.4) && this.queue.length) this.showFoe(this.queue.shift()); else if (this.cardT <= 0 && this.cardT > -.4) this.cardT -= dt;
       if (this.bannerT > 0 && (this.bannerT -= dt) <= 0) { this.banner.classList.remove('show'); this.root.classList.remove('loud'); this.aside(); } if (this.sayT > 0 && !this.mode && (this.sayT -= dt) <= 0) this.say(null);
@@ -98,16 +98,16 @@
     act(o) { if (o.price > this.b.coins) { sfx('no'); o.el.classList.remove('shake'); void o.el.offsetWidth; o.el.classList.add('shake'); this.look(o, true, 'You need ' + (o.price - this.b.coins) + ' more coins.'); return; } if (!o.keep) this.close(); o.act(); this.nameSpots(); }
     close() { if (this.ring) { const { el, info } = this.ring; el.classList.remove('open', 'ready'); info.remove(); setTimeout(() => el.remove(), 160); this.ring = null; this.aside(); } this.sel = null; }
     /* Nothing on this page may lie on top of something else.
-       Words at the upper edge keep clear of the coins, and the card of a new enemy hangs below a hint that reaches into its corner. It waits outside for a banner that does.
+       Words at the upper edge keep clear of the coins, and the card of a new enemy keeps clear of hints and of the buttons that call a wave. It waits outside for a banner that needs its place.
        What an open ring and the box beside it would cover steps back: bars, corners and the banner fade, the card waits until the ring is closed, and a hint moves to the lower edge if there is more room. */
     aside() {
-      const r = this.ring, C = this.corner, H = this.hint, W = H.parentNode, K = this.card, R = ui.rem, words = W.classList, card = K.classList, all = r ? [r.own, r.box].filter(Boolean) : [], cut = (a, b, c, d) => Math.max(0, Math.min(a + b, c + d) - Math.max(a, c));
-      const under = (q, P, L = all) => { const x = q.offsetLeft + (P ? P.offsetLeft : 0), y = q.offsetTop + (P ? P.offsetTop : 0), w = q.offsetWidth, h = q.offsetHeight; return L.reduce((s, b) => s + cut(b[0], b[2], x, w) * cut(b[1], b[3], y, h), 0) / (w * h || 1); }, at = low => { words.toggle('low', low); return under(H, W); };
+      const r = this.ring, C = this.corner, H = this.hint, W = H.parentNode, K = this.card, R = ui.rem, words = W.classList, card = K.classList, all = r ? [r.own, r.box].filter(Boolean) : [];
+      const under = (q, P, L = all) => { const A = area(q, P); return L.reduce((s, b) => s + cut(b, A), 0) / (A[2] * A[3] || 1); }, at = low => { words.toggle('low', low); return under(H, W); };
       let low = !!r && !H.hidden && words.contains('low'), dx = 0; words.remove('low'); W.style.setProperty('--dx', '0px'); for (const q of C.tl.children) if (W.offsetTop < C.tl.offsetTop + q.offsetTop + q.offsetHeight + .3 * R) dx = Math.max(dx, C.tl.offsetLeft + q.offsetLeft + q.offsetWidth + .8 * R - W.offsetLeft); W.style.setProperty('--dx', 2 * clamp(dx, 0, Math.max(0, W.offsetLeft - .6 * R)) + 'px');
       if (r && !H.hidden) { const here = at(low); if (here > .02 && at(!low) < here * .8) low = !low; } H.classList.toggle('dim', at(low) > .08 || (!!r && !!r.box && under(H, W, [r.box]) > .03));
-      K.style.setProperty('--by', '0px'); const col = K.offsetLeft - .8 * R; if (!H.hidden && !low && W.offsetLeft + H.offsetLeft + H.offsetWidth > col) this.by = Math.max(this.by || 0, W.offsetTop + H.offsetTop + H.offsetHeight + .9 * R - K.offsetTop); K.style.setProperty('--by', (this.by || 0) + 'px');
+      const [kx, ky, kw, kh] = area(K), [nx, ny] = this.free(kx, ky, kw, kh, true), mx = Math.round(nx - kx), my = Math.round(ny - ky), col = nx - .8 * R; if (mx || my) this.shove(mx, my);
       for (const q of [C.tl, C.tr, C.bl, C.br, this.bar, this.bossBar]) q.classList.toggle('dim', under(q) > 0); this.banner.classList.toggle('dim', under(this.banner, W) > 0);
-      card.toggle('waits', (!!r && (card.contains('waits') || under(K) > 0)) || (this.bannerT > 0 && under(this.banner, W, [[col, K.offsetTop - .5 * R, K.offsetWidth + 2 * R, K.offsetHeight + R]]) > 0));
+      card.toggle('waits', (!!r && (card.contains('waits') || under(K) > 0)) || (this.bannerT > 0 && under(this.banner, W, [[col, ny - .5 * R, kw + 1.6 * R, kh + R]]) > 0));
     }
     /* Fill the card beside the ring */
     look(o, armed, warn) {
@@ -163,12 +163,26 @@
     chat(dt) {
       const q = this.talks[0]; if (!q) return; const w = q.who, gone = w.dead || w.hidden || w.gone; if (q.delay > 0) { q.delay -= dt; return; } if (!q.el) { if (gone) { this.talks.shift(); return; } if (this.bannerT > 0 && this.banner.classList.contains('big')) return; q.el = h('div.balloon', { 'aria-live': 'polite' }, h('p', q.text)); this.root.append(q.el); q.w = q.el.offsetWidth; q.h = q.el.offsetHeight; for (let i = 0; i < Math.min(4, q.text.length / 7); i++) LS.audio.sfx('talk', i * .09, LS.voices[w.id0 || w.type] || (w === this.v.guest ? LS.voices.nib : 1)); if (w === this.v.guest) w.word = q.sec; }
       q.sec -= dt; if (q.sec <= 0 || gone) { q.el.classList.add('out'); const e = q.el; setTimeout(() => e.remove(), 200); this.talks.shift(); return; }
-      const v = this.v, R = ui.rem, top = w.id0 || w.kind ? v.head(w) : w.y - (w.h || 80) * (w.scale || 1) - (w.fly && !w.low ? 56 : 0), [wx, wy] = v.spot(w), [x, y] = v.toScreen(wx, top - 12 + wy - w.y), L = clamp(x - q.w / 2, .8 * R, v.w - q.w - .8 * R), T = clamp(y - q.h - .7 * R, 6.2 * R, v.h - q.h - R); q.el.style.transform = `translate(${L}px,${T}px)`; q.el.style.setProperty('--t', clamp(x - L, 1.6 * R, q.w - 1.6 * R) + 'px');
+      const v = this.v, R = ui.rem, top = w.id0 || w.kind ? v.head(w) : w.y - (w.h || 80) * (w.scale || 1) - (w.fly && !w.low ? 56 : 0), [wx, wy] = v.spot(w), [x, y] = v.toScreen(wx, top - 12 + wy - w.y), [L, T] = this.free(clamp(x - q.w / 2, .8 * R, v.w - q.w - .8 * R), clamp(y - q.h - .7 * R, 6.2 * R, v.h - q.h - R), q.w, q.h); q.el.style.transform = `translate(${L}px,${T}px)`; q.el.style.setProperty('--t', clamp(x - L, 1.6 * R, q.w - 1.6 * R) + 'px');
+    }
+    /* The card of a new enemy moves over, and glides there if somebody can see it. Without numbers it goes back to its corner. */
+    shove(x, y) {
+      const K = this.card, was = this.at || [0, 0], at = this.at = x === undefined ? [0, 0] : [was[0] + x, was[1] + y]; K.style.setProperty('--bx', at[0] + 'px'); K.style.setProperty('--by', at[1] + 'px');
+      if (x !== undefined && K.firstChild && K.classList.contains('show') && !K.classList.contains('waits') && !this.v.calm) K.firstChild.animate([{ transform: `translate(${-x}px,${-y}px)` }, { transform: 'none' }], { duration: 200, easing: 'ease-out' });
+    }
+    /* The nearest place where a speech bubble, or the card of a new enemy, covers nothing: left or right of what stands in its way, above or below it. If there is none, the one where it covers least. */
+    free(x, y, w, h, card = false) {
+      const r = this.ring, C = this.corner, W = this.hint.parentNode, R = ui.rem, G = .5 * R, on = this.root.classList, K = this.card.classList, all = [...C.tl.children].map(q => area(q, C.tl)).concat([C.tr, C.bl, C.br, this.bar, this.bossBar].map(q => area(q)), [area(this.hint, W)]);
+      if (card || this.marks.classList.contains('show')) for (const q of this.calls) if (q.x !== undefined) all.push([q.x - 2.2 * R, q.y - 2.2 * R, 4.4 * R, 4.4 * R]);
+      if (!card) { if (this.bannerT > 0) all.push(area(this.banner, W)); if (K.contains('show') && !K.contains('waits') && !on.contains('loud') && !on.contains('aiming')) all.push(area(this.card)); if (r) all.push(r.own); if (r && r.box) all.push(r.box); }
+      const hard = all.filter(b => b[2] && b[3]).map(b => [b[0] - G, b[1] - G, b[2] + 2 * G, b[3] + 2 * G]), over = (a, b) => hard.reduce((s, q) => s + cut(q, [a, b, w, h]), 0); if (over(x, y) < 1) return [x, y];
+      const X = [x], Y = [y]; for (const b of hard) { X.push(b[0] - w, b[0] + b[2]); Y.push(b[1] - h, b[1] + b[3]); } let best = [x, y], least = Infinity;
+      for (const a of X) for (const b of Y) if (a >= G && b >= G && a + w <= this.v.w - G && b + h <= this.v.h - G) { const s = over(a, b), d = (s < 1 ? 0 : s * 1e3) + Math.hypot(a - x, b - y); if (d < least) { least = d; best = [a, b]; } } return best;
     }
     /* While somebody picks a spot, the way out is always there and always in the same place: that is why the hint stands above the banner. */
     say(text, sec = 4) { this.hint.hidden = !text; this.sayT = sec; if (text) this.hint.replaceChildren(h('span', text), this.mode ? h('button', { type: 'button', onclick: () => { sfx('tap'); this.cancel(); } }, 'Cancel') : ''); this.aside(); }
     shout(text, sub, cls = '') { this.root.classList.toggle('loud', cls === 'big'); this.banner.className = 'banner ' + cls + (text.length > 20 ? ' long' : ''); this.banner.replaceChildren(h('b', h('span', text)), sub ? h('p', sub) : ''); void this.banner.offsetWidth; this.banner.classList.add('show'); this.bannerT = cls === 'big' ? 2.8 : 1.5; this.aside(); }
-    showFoe(type) { const D = LS.foes[type]; this.cardT = 8; S.d.seen[type] = true; S.write(); this.card.replaceChildren(h('button', { type: 'button', 'aria-label': 'Close', onclick: () => { sfx('page'); this.card.classList.remove('show'); this.cardT = 0; } }, h('span.shot', ui.foePic(type, 4.4)), h('span', h('small', 'New enemy!'), h('b', D.name), h('em', D.note)))); this.card.classList.add('show'); this.by = 0; this.aside(); sfx('page'); }
+    showFoe(type) { const D = LS.foes[type]; this.cardT = 8; S.d.seen[type] = true; S.write(); this.card.replaceChildren(h('button', { type: 'button', 'aria-label': 'Close', onclick: () => { sfx('page'); this.card.classList.remove('show'); this.cardT = 0; } }, h('span.shot', ui.foePic(type, 4.4)), h('span', h('small', 'New enemy!'), h('b', D.name), h('em', D.note)))); this.shove(); this.aside(); this.card.classList.add('show'); sfx('page'); }
 
     /* First level: say one thing at a time, and only when it matters */
     teach(dt) {
@@ -207,6 +221,7 @@
         if (!free(x, y)) { const z = box.find(w => x > w[0] && x < w[2] && y > w[1] && y < w[3]), up = z && (z[1] > v.h / 2 ? z[1] - 1 : z[3] + 1); if (z && Math.abs(up - y) < 5.5 * R && free(x, up)) y = up; else { for (d += 10; d < road.len * .6; d += 10) { at = road.at(d); [x, y] = v.toScreen(at.x, at.y); if (free(x, y)) break; } } }
         q.x = x; q.y = y; taken.push([x, y]); q.el.style.transform = `translate(${q.x}px,${q.y}px)`; q.el.style.setProperty('--a', Math.atan2(at.dy, at.dx).toFixed(2) + 'rad');
       }
+      this.aside();
     }
 
     /* ---- Pointer ---- */
