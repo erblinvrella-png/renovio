@@ -1,7 +1,7 @@
 /* The king's side: soldiers from the barracks, the militia, and the crews who work the towers. Nobody here has slept well lately. */
 (function () {
   'use strict';
-  const { TAU } = LS.util, A = LS.paint, R = LS.rig, G = LS.grim, { INK, P, piece, fill, line, disc, dot, slab, tube, rod, oval, dark, light, at, halo } = A, { person } = R, { mug, spike, bolts, stain, rings, skull, scar } = G, sin = Math.sin, cos = Math.cos, PI = Math.PI;
+  const { TAU } = LS.util, A = LS.paint, R = LS.rig, G = LS.grim, { INK, piece, fill, line, disc, dot, slab, tube, rod, oval, dark, light, at, halo } = A, { person } = R, { mug, spike, bolts, stain, rings, skull, scar } = G, sin = Math.sin, cos = Math.cos, PI = Math.PI;
   const T = LS.troopArt = {}, BLUE = '#4a76b4', NAVY = '#34558a', STEEL = '#a9b2ba', PLATE = '#8b949d', MAIL = '#7d858f', DARKI = '#5b626c', GOLD = '#b8913f', RED = '#a03029', LEATHER = '#654632', WOOD = '#785335', CREAM = '#cbbf9f', BOOT = '#44332a';
   const SKIN = { fair: '#e0b28e', tan: '#bf8c62', brown: '#8d5b3b', deep: '#6b4129' };
 

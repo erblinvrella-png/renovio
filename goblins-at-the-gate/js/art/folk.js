@@ -1,7 +1,7 @@
 /* The people of the story who do not fight: Nib with his mother's pot on his head, his mother, and goblins with their whole household on their backs. */
 (function () {
   'use strict';
-  const { TAU } = LS.util, A = LS.paint, R = LS.rig, G = LS.grim, { INK, piece, fill, line, disc, dot, slab, tube, rod, oval, dark, light, at, halo } = A, { person } = R, { STEEL, IRON, RUST, WOOD, HIDE, BRASS, maw, belt, rags, stain, bolts, wrap, nick } = G, sin = Math.sin, cos = Math.cos, PI = Math.PI;
+  const { TAU } = LS.util, A = LS.paint, R = LS.rig, G = LS.grim, { INK, piece, fill, line, disc, dot, slab, rod, oval, dark, light, at, halo } = A, { person } = R, { STEEL, IRON, RUST, WOOD, HIDE, BRASS, maw, belt, rags, stain, bolts, wrap, nick } = G, sin = Math.sin, cos = Math.cos, PI = Math.PI;
   const X = LS.folk = {}, NIB = '#8f9c55', EAR = '#8c4a38', LINEN = '#b9ad93';
 
   /* A goblin who has never hurt anybody, and has seen a lot. o.mood: how the brows sit, below 0 is worried; o.r: size of the eyes; o.grin; o.lid: how tired */

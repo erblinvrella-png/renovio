@@ -3,7 +3,7 @@
    Arm angles: 0 hangs down, a quarter turn points forward, half a turn points up. The third number is where the held thing points. */
 (function () {
   'use strict';
-  const { TAU, clamp, lerp, ease } = LS.util, A = LS.paint, { INK, piece, fill, line, disc, dot, tube, oval, dark, light } = A;
+  const { TAU, clamp, lerp, ease } = LS.util, A = LS.paint, { piece, line, disc, tube, dark } = A;
   const FRAMES = { idle: 14, walk: 18, attack: 20, special: 22, own: 20, fidget: 20, hurt: 1, die: 12, die2: 12 };
   const seg = (k, a, b) => clamp((k - a) / (b - a), 0, 1), sin = Math.sin, cos = Math.cos, PI = Math.PI;
   const E = { io: ease.inOut, o: ease.out, i: t => t * t, i3: t => t * t * t, l: t => t, b: ease.back };

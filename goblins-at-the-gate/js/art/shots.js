@@ -2,7 +2,7 @@
    What is solid has a line of ink around it. What burns or glows has none (rim: 0) and keeps its full colour. */
 (function () {
   'use strict';
-  const { TAU, clamp, lerp, ease, rng } = LS.util, A = LS.paint, G = LS.grim, { INK, piece, fill, line, disc, dot, slab, rod, oval, at, dark, light, blend, alpha, poly, halo } = A, sin = Math.sin, cos = Math.cos, PI = Math.PI;
+  const { TAU, clamp, lerp, ease, rng } = LS.util, A = LS.paint, G = LS.grim, { INK, piece, fill, line, disc, dot, slab, rod, oval, at, dark, light, alpha, poly, halo } = A, sin = Math.sin, cos = Math.cos, PI = Math.PI;
   const IRON = '#666d75', STEEL = '#b9c0c6', WOOD = '#76563a', BONE = '#d9ccaa', RED = '#a03029', PITCH = '#2b2630';
   /* From the outside to the heart */
   const FIRE = ['#8e1a10', '#e4541a', '#ffab36', '#fff1b8'], SOUL = ['#0f4a48', '#2aa596', '#9df5dd', '#f4fffb'], VIOLET = ['#3b1d80', '#7d47e6', '#caa6ff', '#fcf6ff'], ICE = ['#1c4870', '#4c9cd0', '#b3e5fa', '#ffffff'], BILE = ['#2a4a12', '#5f9a1e', '#b4e64a', '#f4ffcf'];

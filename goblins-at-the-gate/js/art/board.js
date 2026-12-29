@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const { TAU, rng, clamp, lerp } = LS.util;
-  const A = LS.paint, { INK, P, rgb, light, dark, alpha, canvas, free, cutout, line, fill, piece } = A;
+  const A = LS.paint, { INK, rgb, light, dark, alpha, canvas, free, cutout, line, fill, piece } = A;
   const W = { x0: -200, y0: -120, w: 1680, h: 960 };           // everything that gets painted
   const U = .5;                                                  // scenery scale
 

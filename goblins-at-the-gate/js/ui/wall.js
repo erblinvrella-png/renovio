@@ -3,7 +3,7 @@
    on either side. Zooming in pushes the wall out of the way. It has stood through many sieges, and nobody had time to clean it. */
 (function () {
   'use strict';
-  const { rng, TAU } = LS.util, A = LS.paint, { INK, light, dark, blend, alpha, canvas, piece, fill, line, slab, box, disc, poly, free } = A, B = LS.board, W = B.W, grim = LS.grim;
+  const { rng, TAU } = LS.util, A = LS.paint, { INK, light, dark, blend, canvas, piece, fill, line, slab, box, poly, free } = A, B = LS.board, W = B.W, grim = LS.grim;
   const COL = '#4f535c', CAP = '#6d717a', LEAF = ['#33391f', '#434a28', '#292e1a', '#4a2c22'];
   const OVER = 46, CAST = 34;                                     // how far the wall reaches over the land, and how far its shadow falls
 

@@ -1,7 +1,7 @@
 /* Icons: numbers, buttons, spells and abilities, made of the same things as the war: iron, bone, blood and fire. All drawn around (0,0), about 60 units wide. */
 (function () {
   'use strict';
-  const A = LS.paint, { TAU } = LS.util, S = LS.shotArt, G = LS.grim, { INK, P, piece, fill, line, disc, dot, slab, rod, light, dark, oval, box, poly, at, cutout, canvas } = A;
+  const A = LS.paint, { TAU } = LS.util, S = LS.shotArt, G = LS.grim, { INK, piece, fill, line, disc, dot, rod, light, dark, oval, box, poly, at, cutout, canvas } = A;
   const GOLD = '#d8a640', RED = '#b8302a', CREAM = '#e4d8b8', STEEL = '#bcc4ca', IRON = '#7d858e', WOOD = '#83582f', BLUE = '#47689a', GREEN = '#8fb03c', PURPLE = '#7a55b0', EMBER = '#ec6a1e';
   const I = {}, star = (r1, r2, n = 5, a0 = -Math.PI / 2, x = 0, y = 0) => poly(Array.from({ length: n * 2 }, (_, i) => { const a = a0 + i * Math.PI / n, r = i % 2 ? r2 : r1; return [x + Math.cos(a) * r, y + Math.sin(a) * r]; }));
   /* A star forged out of one piece: every point has a side in the light and one in the dark */

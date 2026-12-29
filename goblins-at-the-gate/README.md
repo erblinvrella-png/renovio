@@ -9,6 +9,9 @@ the road, send swordsmen to hold it, and lead a hero from Southfold Road to the
 Ashen Beacon. That is only half of the story: the goblins were running away from
 something, and the road goes on below the ground.
 
+The look is grim fantasy: heavy ink, weathered stone and iron, and light that comes
+only from fire and from eyes in the dark. Every picture is drawn in code.
+
 The names, characters, maps, pictures, story and music are original.
 
 ## Play
@@ -98,6 +101,7 @@ node tests/hands.js mouse            plays with real clicks and keys (also: touc
 node tests/sizes.js                  does everything fit, in 26 windows from a small phone to a wide screen
 node tests/sizes.js sweep            the same for the sheets and maps in 477 window sizes
 node tests/sizes.js turn             opens everything on a phone and turns the phone
+node tests/contrast.js               can every word be read on what is behind it
 node tests/monkey.js 1 60 mouse all  presses whatever it finds for a minute, in no order
 node tests/parade.js levels 1 2 3    plays whole levels in the browser and looks for errors
 node tests/parade.js cast 0 5        heroes 1 to 5, every tower and every enemy (also: stair, talks)

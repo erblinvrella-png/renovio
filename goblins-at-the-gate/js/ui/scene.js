@@ -1,7 +1,7 @@
 /* The two painted scenes outside a battle: the fight for the gate on the title page, and the map of the kingdom. */
 (function () {
   'use strict';
-  const { TAU, rng, clamp, lerp, ease } = LS.util, N = LS.night, A = LS.paint, { INK, light, dark, alpha, blend, canvas, cutout, piece, fill, line, disc, poly, oval } = A, B = LS.board, W = B.W, BIO = B.BIOME;
+  const { TAU, rng, clamp, lerp, ease } = LS.util, N = LS.night, A = LS.paint, { INK, light, dark, alpha, canvas, cutout, piece, fill, line, disc, poly } = A, B = LS.board, W = B.W, BIO = B.BIOME;
   const R = Math.random, rr = (a, b) => a + (b - a) * R(), pick = a => a[(R() * a.length) | 0], shuffle = a => a.map(v => [R(), v]).sort((p, q) => p[0] - q[0]).map(q => q[1]);
 
   /* A mountain with a sunny side, a shady side and, if you like, snow. x,y: middle of its foot */

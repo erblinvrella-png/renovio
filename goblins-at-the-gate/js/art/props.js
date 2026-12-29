@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const { TAU, lerp } = LS.util, A = LS.paint, S = LS.stone, G = LS.grim, N = LS.wild, { INK, piece, fill, line, disc, dot, slab, tube, rod, light, dark, oval, box, poly, at, wear } = A, { skull } = G, { add, cane, watcher, perched, shard, BONE, SNOW } = N;
-  const { round, ring, spikes, deck, teeth, roof, slope, timber, gateway, pane, slit, front, framed, gable, chimney, rack, ivy, rock, stake, cask, crate, sack, bags, brazier, pennant, hanging, flame, blaze, torch, lantern, smoke, cage, dangle, crest, spears, growth, tuft, crackIn } = S, { STONE, DSTONE, WOOD, WOOD2, DWOOD, GOLD, RED, CREAM, IRON, STEEL } = S;
+  const { round, ring, spikes, teeth, roof, slope, timber, gateway, pane, slit, front, framed, gable, chimney, rack, ivy, rock, stake, cask, crate, sack, brazier, pennant, hanging, flame, blaze, torch, lantern, smoke, cage, dangle, crest, growth, crackIn } = S, { STONE, DSTONE, WOOD, WOOD2, DWOOD, RED, IRON, STEEL } = S;
   const { odd } = G, sin = Math.sin, cos = Math.cos, PI = Math.PI, SLATE = '#525c70', ROT = '#7b4638', THATCH = '#83704a', PLASTER = '#a0916f', LAMP = '#ffab48', CHAR = '#453a38', GREEN = '#7dff9a';
   /* whatever covers the land lies on this too: snow with a ragged lower edge */
   const snow = (c, x, y, w, h = 6) => { let d = `M${x - w} ${y + 3} Q${x - w * .5} ${y - h} ${x} ${y - h * .8} Q${x + w * .6} ${y - h * .7} ${x + w} ${y + 3}`; const n = Math.max(3, Math.round(w / 5)); for (let i = 0; i < n; i++) { const a = lerp(w, -w, (i + .5) / n), e = lerp(w, -w, (i + 1) / n); d += ` L${x + a} ${y + 4 + odd(i + x) * 6} L${x + e} ${y + 2}`; } piece(c, d + ' Z', SNOW, { ow: 2.8, s: .22, l: 0, dx: 3, dy: 2 }); };

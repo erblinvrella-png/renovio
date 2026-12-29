@@ -1,7 +1,7 @@
 /* One for the end of every level. Whoever meets them hears them first. */
 (function () {
   'use strict';
-  const { TAU, lerp } = LS.util, A = LS.paint, R = LS.rig, G = LS.grim, K = LS.foeKit, F = LS.foeArt, { INK, piece, fill, line, disc, dot, slab, tube, rod, oval, dark, light, at, halo } = A, { person, beast, flyer, seg, wave } = R, { STEEL, IRON, RUST, WOOD, BONE, BRASS, FIRE, glare, gaze, maw, skull, tooth, trophies, spike, chain, rags, shroud, pelt, bolts, scar, belt, stain, pauldron, flame, crack, odd } = G, { gobFace, orcFace, ORCISH, GOBLIN, AMBER, EMBER, batWing, limb2, slabs } = K, sin = Math.sin, cos = Math.cos, PI = Math.PI;
+  const { TAU, lerp } = LS.util, A = LS.paint, R = LS.rig, G = LS.grim, K = LS.foeKit, F = LS.foeArt, { INK, piece, fill, line, disc, dot, slab, tube, rod, oval, dark, light, at, halo } = A, { person, beast, flyer, seg, wave } = R, { STEEL, RUST, WOOD, BONE, BRASS, FIRE, glare, gaze, maw, skull, trophies, spike, chain, rags, shroud, pelt, bolts, scar, belt, stain, pauldron, flame, crack, odd } = G, { gobFace, orcFace, ORCISH, GOBLIN, AMBER, EMBER, batWing, limb2, slabs } = K, sin = Math.sin, cos = Math.cos, PI = Math.PI;
 
   /* A crown somebody was killed for. teeth: [place, height, lean] */
   const TEETH = [[-.84, 13, -.24], [-.44, 18, -.1], [0, 23, 0], [.44, 17, .1], [.84, 13, .24]];

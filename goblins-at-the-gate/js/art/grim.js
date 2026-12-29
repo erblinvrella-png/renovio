@@ -1,7 +1,7 @@
 /* What nightmares are made of: eyes in deep sockets, mouths full of teeth, torn cloth, fur, chains, skulls and notched iron. */
 (function () {
   'use strict';
-  const { TAU, lerp, clamp } = LS.util, A = LS.paint, R = LS.rig, { INK, P, piece, fill, line, disc, dot, slab, tube, rod, oval, dark, light, at, halo } = A, { wave } = R, sin = Math.sin, cos = Math.cos, PI = Math.PI;
+  const { TAU, lerp } = LS.util, A = LS.paint, R = LS.rig, { INK, P, piece, fill, line, disc, dot, slab, rod, oval, dark, light, at, halo } = A, { wave } = R, sin = Math.sin, cos = Math.cos, PI = Math.PI;
   const IRON = '#7b8088', STEEL = '#a9b0b6', RUST = '#8a4b2a', WOOD = '#6d4a2e', HIDE = '#5d4430', BONE = '#d9ccaa', BRASS = '#b08a3e', BLOOD = '#8f1f1a', PITCH = '#211a1e', MAW = '#2a0a0c';
   /* always the same accidents: the i-th number between 0 and 1 */
   const odd = i => { const v = sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };

@@ -1,7 +1,7 @@
 /* More of the horde: what joined the goblins on the road since the first summer. */
 (function () {
   'use strict';
-  const { TAU, lerp, clamp } = LS.util, A = LS.paint, R = LS.rig, G = LS.grim, K = LS.foeKit, F = LS.foeArt, { INK, piece, fill, line, disc, dot, slab, tube, rod, oval, box, dark, light, at, halo } = A, { person, flyer, seg } = R, { glare, gaze, maw, skull, tooth, trophies, spike, chain, rags, shroud, pelt, bolts, scar, belt, stain, pauldron, flame, odd, STEEL, IRON, WOOD, HIDE, BONE, BRASS, RUST } = G, { gobFace, gobBody, GOBLIN, limb2, AMBER, RED, CROW } = K, sin = Math.sin, cos = Math.cos, PI = Math.PI;
+  const { TAU, lerp } = LS.util, A = LS.paint, R = LS.rig, G = LS.grim, K = LS.foeKit, F = LS.foeArt, { INK, piece, fill, line, disc, dot, slab, tube, rod, oval, box, dark, light, at, halo } = A, { person, flyer, seg } = R, { glare, gaze, maw, skull, trophies, spike, chain, rags, pelt, bolts, scar, stain, odd, STEEL, WOOD, BONE, BRASS } = G, { gobFace, gobBody, GOBLIN, AMBER } = K, sin = Math.sin, cos = Math.cos, PI = Math.PI;
   const arrow = (c, x, y, r, L = 15) => at(c, x, y, r, g => { rod(g, 0, 0, 0, -L, '#8f7a58', 1.8, { ow: 2.2 }); piece(g, `M0 ${-L + 4} L-3.4 ${-L} L-3.4 ${-L - 5} L0 ${-L - 2} L3.4 ${-L - 5} L3.4 ${-L} Z`, '#b9b0a0', { ow: 2, dx: 1, dy: 0, w: .7 }); });
 
   /* ---- Door goblin: somebody's front door, and what is behind it ---- */

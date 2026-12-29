@@ -2,7 +2,7 @@
    The battle only says who has died and of what; everything here is for the eye. */
 (function () {
   'use strict';
-  const { TAU, clamp, lerp, ease, rng, TILT } = LS.util, A = LS.paint, { INK, alpha, canvas, dark, light } = A, SKY = LS.SKY, sin = Math.sin, cos = Math.cos, PI = Math.PI;
+  const { TAU, clamp, lerp, ease, rng } = LS.util, A = LS.paint, { alpha, canvas, dark, light } = A, SKY = LS.SKY, sin = Math.sin, cos = Math.cos, PI = Math.PI;
   const R = Math.random, rr = (a, b) => a + (b - a) * R(), pick = a => a[(R() * a.length) | 0], hash = i => { const q = sin(i * 127.1 + 31.7) * 43758.5453; return q - Math.floor(q); };
   const G = 640, CROWD = 26, DROPS = 110, POOLS = 28;                    // how hard the ground pulls; how many bodies, drops and pools may lie around
 

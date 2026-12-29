@@ -2,7 +2,7 @@
    Used exactly like the Kingdom in js/ui/scene.js: build() paints once, draw() brings it to life. */
 (function () {
   'use strict';
-  const { TAU, rng, clamp, lerp } = LS.util, A = LS.paint, { INK, light, dark, alpha, blend, canvas, cutout, piece, fill, line, poly, oval } = A, B = LS.board, W = B.W, BIO = B.BIOME, { propPic, alive, walker, trail } = LS.sceneKit, N = LS.night, G = LS.grim;
+  const { TAU, rng, clamp, lerp } = LS.util, A = LS.paint, { INK, light, dark, alpha, blend, canvas, cutout, piece, fill, line, poly } = A, B = LS.board, W = B.W, BIO = B.BIOME, { propPic, alive, walker, trail } = LS.sceneKit, N = LS.night, G = LS.grim;
   const R = Math.random, rr = (a, b) => a + (b - a) * R();
 
   /* The caves: middle, floor, half width, height; what stands in them (id, x, y, size, mirrored); who lives there (kind, x from, x to, y, size, in the air) */

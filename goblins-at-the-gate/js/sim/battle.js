@@ -1,7 +1,7 @@
 /* One battle: the clock, the coins, the horde, the soldiers. No drawing here, so it also runs headless. */
 (function () {
   'use strict';
-  const { clamp, lerp, rng, gdist, TILT } = LS.util;
+  const { clamp, rng, gdist, TILT } = LS.util;
   const STEP = 1 / 60, SKY = LS.SKY = 56;                       // SKY: how high flyers fly
   let uid = 1;
 

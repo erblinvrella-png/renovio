@@ -2,7 +2,7 @@
    heroArt.maren is a beginner, heroArt.maren1 a veteran, heroArt.maren2 a legend. */
 (function () {
   'use strict';
-  const { TAU, lerp, clamp } = LS.util, A = LS.paint, R = LS.rig, G = LS.grim, HK = LS.heroKit, { INK, P, piece, fill, line, disc, dot, slab, tube, rod, oval, box, dark, light, at, halo } = A, { person, beast } = R;
+  const { TAU, lerp } = LS.util, A = LS.paint, R = LS.rig, G = LS.grim, HK = LS.heroKit, { INK, P, piece, fill, line, disc, dot, slab, tube, rod, oval, box, dark, light, at, halo } = A, { person, beast } = R;
   const { T, GOLD, STEEL, IRON, SKIN, wave, wind, flow, cape, chain, lock, braid, mug, plate, boots, sabaton, blade, oak, star, fire, neck, strap, buckle, shine, BODY } = HK, sin = Math.sin, cos = Math.cos, PI = Math.PI, H = LS.heroArt = {}, make = {};
 
   /* Maren Oakhand: guardian. Mail and a wooden shield, then steel, then the golden oak */

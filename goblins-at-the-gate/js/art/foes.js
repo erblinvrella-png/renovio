@@ -1,7 +1,7 @@
 /* The enemies on the road, small ones first. */
 (function () {
   'use strict';
-  const { TAU, lerp } = LS.util, A = LS.paint, R = LS.rig, G = LS.grim, { INK, piece, fill, line, disc, dot, slab, tube, rod, oval, box, dark, light, at, halo } = A, { person, beast, flyer } = R, { glare, gaze, maw, skull, tooth, trophies, spike, chain, rags, shroud, pelt, rings, bolts, scar, belt, stain, pauldron } = G;
+  const { TAU, lerp } = LS.util, A = LS.paint, R = LS.rig, G = LS.grim, { INK, piece, fill, line, disc, dot, slab, tube, rod, oval, box, dark, light, at, halo } = A, { person, beast, flyer } = R, { glare, gaze, maw, skull, tooth, trophies, spike, chain, rags, shroud, pelt, bolts, scar, belt, stain, pauldron } = G;
   const F = LS.foeArt = LS.foeArt || {};
   const { STEEL, IRON, WOOD, HIDE, BONE, BRASS } = G;
 
@@ -163,7 +163,7 @@
   });
 
   /* ---- Cultist: a mask, a robe, and nothing that touches the ground ---- */
-  const { flame, crack, lamp, odd } = G, VI = '#c27bff', ROBE = '#432a5c', ROBED = '#2a1a3a', VFIRE = ['#5a2a9c', '#a45cff', '#f0dcff'];
+  const { flame, crack, lamp } = G, VI = '#c27bff', ROBE = '#432a5c', ROBED = '#2a1a3a', VFIRE = ['#5a2a9c', '#a45cff', '#f0dcff'];
   /* A staff with something dead on top */
   const staff = (c, o = {}) => { const L = o.L || 58; tube(c, `M1 ${o.low ?? 34} C-2 14 3 0 0 ${-L * .4} C-2 ${-L * .6} 2 ${-L * .8} 0 ${-L}`, o.col || '#4a3428', o.w || 4, { ow: 3.4 }); for (const y of [-4, 2, 8]) line(c, `M-2.4 ${y + 1} L2.6 ${y - 1}`, '#8f7a58', 1.4); if (o.top) o.top(c, -L); };
   F.cultist = person({

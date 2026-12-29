@@ -87,7 +87,7 @@
     const q = { k, tick(dt) {
       time += dt; if (hit >= 0 && (hit += dt / (move === 'attack' ? .62 : .95)) >= 1) hit = -1; const anim = hit >= 0 ? move : base, n = count(a, anim), i = hit >= 0 ? Math.min(n - 1, hit * n | 0) : Math.floor(time * (o.fly ? 1.7 : .85) * n) % n, key = anim + i; if (q.was === key) return; q.was = key;
       const p = pose(a, anim, i / n), s = cache[key] || (cache[key] = A.cutout((a.fit && a.fit[anim]) || a.box, u, 1, g => a.draw(g, p, i), { rim: 2 * d, over: a.over && (g => a.over(g, p, i)) })); c.clearRect(0, 0, k.width, k.height); const x = k.width / 2 - (t.x + t.w / 2) * u, y = k.height * .9 - (o.fly ? k.height * .1 + (t.y + t.h) * u : 0);
-      c.fillStyle = 'rgba(43,22,7,.32)'; c.beginPath(); c.ellipse(k.width / 2, k.height * .905, Math.min(k.width * .36, t.w * u * .4), k.height * .034, 0, 0, Math.PI * 2); c.fill(); c.drawImage(s.img, x - s.ox, y - s.oy);
+      c.fillStyle = 'rgba(6,4,12,.46)'; c.beginPath(); c.ellipse(k.width / 2, k.height * .905, Math.min(k.width * .36, t.w * u * .4), k.height * .034, 0, 0, Math.PI * 2); c.fill(); c.drawImage(s.img, x - s.ox, y - s.oy);
     }, free() { for (const i in cache) A.free(cache[i].img); } };
     k.className = 'pic puppet'; k.style.width = rem + 'rem'; k.style.height = hr + 'rem'; k.addEventListener('click', () => { if (hit < 0) { hit = 0; move = !o.special ? 'attack' : ['attack', 'special', 'own'][++turn % 3]; LS.audio.sfx(o.sound || 'steel'); } }); q.tick(0); ui.live.push(q); return k;
   };
@@ -188,17 +188,17 @@
       c.fillStyle = dark(base, .42); c.fillRect(0, y + 42, 256, 4); c.fillStyle = '#0c080b'; c.fillRect(0, y + 45, 256, 3); const nx = (i * 97 + 30) % 256; c.fillRect(nx, y, 2.6, 46); for (const q of [-8, 10]) bolt(c, nx + q, y + 22, 2.7, '#6c727a'); } });
     /* Old vellum: water marks, fibres, folds and a few dark drops */
     make('parch', 320, 320, p => {
-      p.fillStyle = '#b9a57d'; p.fillRect(0, 0, 320, 320); const all = (x, y, R, fn) => { for (const ox of [-320, 0, 320]) for (const oy of [-320, 0, 320]) if (x + ox > -R && x + ox < 320 + R && y + oy > -R && y + oy < 320 + R) fn(x + ox, y + oy); };
-      for (let i = 0; i < 130; i++) { const R = 12 + r() * r() * 74, tone = ['86,54,22', '214,198,158', '64,36,16'][i % 3], a = [.17, .2, .12][i % 3], sy = .5 + r() * .7; all(r() * 320, r() * 320, R, (x, y) => { p.save(); p.translate(x, y); p.scale(1, sy); const g = p.createRadialGradient(0, 0, 0, 0, 0, R); g.addColorStop(0, `rgba(${tone},${a})`); g.addColorStop(.45, `rgba(${tone},${a * .5})`); g.addColorStop(1, `rgba(${tone},0)`); p.fillStyle = g; p.fillRect(-R, -R, R * 2, R * 2); p.restore(); }); }
+      p.fillStyle = '#cbb891'; p.fillRect(0, 0, 320, 320); const all = (x, y, R, fn) => { for (const ox of [-320, 0, 320]) for (const oy of [-320, 0, 320]) if (x + ox > -R && x + ox < 320 + R && y + oy > -R && y + oy < 320 + R) fn(x + ox, y + oy); };
+      for (let i = 0; i < 130; i++) { const R = 12 + r() * r() * 74, tone = ['86,54,22', '214,198,158', '64,36,16'][i % 3], a = [.13, .2, .09][i % 3], sy = .5 + r() * .7; all(r() * 320, r() * 320, R, (x, y) => { p.save(); p.translate(x, y); p.scale(1, sy); const g = p.createRadialGradient(0, 0, 0, 0, 0, R); g.addColorStop(0, `rgba(${tone},${a})`); g.addColorStop(.45, `rgba(${tone},${a * .5})`); g.addColorStop(1, `rgba(${tone},0)`); p.fillStyle = g; p.fillRect(-R, -R, R * 2, R * 2); p.restore(); }); }
       for (let i = 0; i < 520; i++) { p.fillStyle = r() < .7 ? 'rgba(70,40,18,.15)' : 'rgba(236,222,186,.2)'; p.fillRect(r() * 320, r() * 320, 1 + r() * 4, 1); }
       for (const [x, y, w, h] of [[108, 0, 1.4, 320], [0, 214, 320, 1.4]]) { p.fillStyle = 'rgba(60,34,14,.17)'; p.fillRect(x, y, w, h); p.fillStyle = 'rgba(240,228,196,.24)'; p.fillRect(x + (w < 9 ? 1.6 : 0), y + (h < 9 ? 1.6 : 0), w, h); }
     });
-    /* Somebody bled on it, a while ago */
+    /* Somebody bled on it, a while ago. It dried in the corner, where nothing is written, and it is darkest along its rim. */
     make('blot', 420, 320, g => {
-      const drop = (x, y, q, a, L) => { g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(-q, 0); g.bezierCurveTo(-q, -q, q * .4, -q, L, -q * .12); g.lineTo(L, q * .12); g.bezierCurveTo(q * .4, q, -q, q, -q, 0); g.fill(); g.restore(); }; const cx = 316, cy = 236;
-      for (const [k, col] of [[1, 'rgba(70,14,8,.34)'], [.8, 'rgba(58,8,6,.3)'], [.52, 'rgba(40,5,5,.26)']]) { g.fillStyle = col; const q = LS.util.rng(5); g.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI * 2, R = (46 + q() * 26 + (i % 5 === 2 ? 26 : 0)) * k; g[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * R * 1.2, cy + Math.sin(a) * R * .86); } g.fill(); }
-      g.fillStyle = 'rgba(66,12,8,.36)'; for (let i = 0; i < 60; i++) { const a = Math.PI * (.86 + r() * .72), d = 74 + r() * r() * 250, q = 1.2 + r() * r() * 7 * (1 - d / 420); drop(cx + Math.cos(a) * d, cy + Math.sin(a) * d * .82, q, a + Math.PI, q * (1.4 + r() * 3)); }
-      for (const [x, L] of [[290, 66], [322, 82], [350, 50]]) { g.fillStyle = 'rgba(58,8,6,.3)'; g.beginPath(); g.moveTo(x - 5, cy + 20); g.lineTo(x - 2, cy + L); g.arc(x, cy + L, 3.4, Math.PI, 0, true); g.lineTo(x + 5, cy + 20); g.fill(); }
+      const cx = 404, cy = 304, ring = (R, q) => { const d = new Path2D(); for (let i = 0; i <= 90; i++) { const a = i / 90 * Math.PI * 2, k = R * (1 + .09 * Math.sin(a * 3 + q) + .05 * Math.sin(a * 7 + q * 2) + .035 * Math.sin(a * 16 + q * 3)); d[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * k * 1.24, cy + Math.sin(a) * k); } return d; }, pool = ring(92, 2.2);
+      const drop = (x, y, q, a, L) => { g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(q, 0); g.bezierCurveTo(q, -q, -q * .4, -q, -L, 0); g.bezierCurveTo(-q * .4, q, q, q, q, 0); g.fill(); g.restore(); };
+      g.fillStyle = 'rgba(82,18,10,.25)'; g.fill(pool); g.fillStyle = 'rgba(70,12,8,.13)'; g.fill(ring(70, 2.5)); g.strokeStyle = 'rgba(58,8,6,.3)'; g.lineWidth = 3.4; g.stroke(pool); g.lineWidth = 1.4; g.stroke(ring(97, 2.3));
+      g.fillStyle = 'rgba(70,13,8,.3)'; for (let i = 0; i < 34; i++) { const a = Math.PI * (1.04 + r() * .42), d = 104 + r() * r() * 190, q = (1 + r() * r() * 5) * (1 - d / 380); drop(cx + Math.cos(a) * d * 1.2, cy + Math.sin(a) * d, q, a, q * (1.5 + r() * 3.4)); }
     });
     /* The frame around a sheet: a band of iron, bolted, with a barbed fitting on every corner */
     make('frame', 300, 300, g => {
