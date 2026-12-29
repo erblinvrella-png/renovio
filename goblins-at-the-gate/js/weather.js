@@ -102,10 +102,12 @@
     /* A bang: everything with wings takes off, everything else ducks */
     startle(x, y, r = 1e9) { for (const q of this.pets) if (LS.critters[q.id] && LS.critters[q.id].flee && !q.away && (r > 1e8 || Math.hypot(q.x - x, q.y - y) < r) && R() < .7) { q.away = .01; q.go = null; } for (const e of this.peeps) if (r > 1e8 || Math.hypot(e.q.x - x, e.q.y - y) < r) e.t = Math.max(e.t, e.T - .3); },
 
-    /* ---- Where the roads come in: it is darkest there, and before a wave more and more eyes are waiting ---- */
+    /* ---- Where the roads come in: it is darkest there, and before a wave more and more eyes are waiting. A road that begins in the middle of the picture has a hole or a throne of its own to come from. ---- */
     throats() {
       const key = this.w + 'x' + this.h; if (this.mouthKey === key || this.cam.z > 1.001) return this.mouths; this.mouthKey = key; this.mouths = []; const seen = [];
-      this.b.roads.forEach((road, i) => { const d = this.entry(road, 0), a = road.at(d), e = road.at(d + 60), L = Math.hypot(e.x - a.x, e.y - a.y) || 1, old = seen.find(m => Math.hypot(m.x - a.x, m.y - a.y) < 70); if (old) { old.roads.push(i); return; } const m = { x: a.x, y: a.y, ux: (e.x - a.x) / L, uy: (e.y - a.y) / L, roads: [i], road, d, off: 0, eyes: [], wait: rr(1, 4), p: R() * 9 }; seen.push(m); this.mouths.push(m); }); return this.mouths;
+      this.b.roads.forEach((road, i) => { if (road.door < 13) return; const d = this.entry(road, 0), a = road.at(d), e = road.at(d + 60), L = Math.hypot(e.x - a.x, e.y - a.y) || 1, old = seen.find(m => Math.hypot(m.x - a.x, m.y - a.y) < 70); if (old) { old.roads.push(i); return; } const ux = (e.x - a.x) / L, uy = (e.y - a.y) / L;
+        // back: it leaves the building spots beside the road alone
+        const back = Math.max(0, ...this.b.plots.map(q => { const X = q.x - a.x, Y = q.y - a.y; return Math.abs(X * uy - Y * ux) < 120 ? (110 - X * ux - Y * uy) * .7 : 0; })), m = { x: a.x, y: a.y, ux, uy, roads: [i], road, d, back, off: 0, eyes: [], wait: rr(1, 4), p: R() * 9 }; seen.push(m); this.mouths.push(m); }); return this.mouths;
     },
     swallow(dt) {
       const b = this.b, c = this.c, G = this.gloom || (this.gloom = [pit('#07060d', 11), pit('#07060d', 14)]), info = b.wave < b.level.waves.length && b.state === 'play' ? b.waveInfo() : null, soon = info ? b.timer === null ? .45 : clamp(1 - b.timer / 14, 0, 1) : 0, col = this.sky.eyes || '#ffb43c';
@@ -115,7 +117,7 @@
         const near = (q, r) => Math.hypot(q.x - m.x, q.y - m.y) < r, open = b.foes.some(f => f.boss && !f.dead && !f.hidden && f.d > m.d - 30 && near(f, 270)) || this.fx.some(q => q.hold && near(q, 270)) || b.units.some(u => !u.dead && near(u, 130));
         m.off = lerp(m.off, (open ? 110 : 0) + (this.cam.z > 1.001 ? Math.max(0, m.d - this.entry(m.road, 0)) : 0), Math.min(1, dt * 3.4));
         // three shreds that breathe against each other; the nearer the wave, the further they reach in
-        for (let i = 0; i < 3; i++) { const s = 1 + sin(this.t * .5 + m.p + i * 2) * .08 + m.k * .1, far = i * 24 - 26 + m.k * 20 - m.off, X = m.x + m.ux * far + sin(this.t * .37 + i * 2.4 + m.p) * 11, Y = m.y - 14 + m.uy * far + cos(this.t * .43 + i * 1.7 + m.p) * 8; c.globalAlpha = [.9, .62, .4][i]; c.drawImage(G[i % 2], X - w * s / 2, Y - h * s / 2, w * s, h * s); } c.globalAlpha = 1;
+        for (let i = 0; i < 3; i++) { const s = 1 + sin(this.t * .5 + m.p + i * 2) * .08 + m.k * .1, far = i * 24 - 26 + m.k * 20 - m.off - m.back, X = m.x + m.ux * far + sin(this.t * .37 + i * 2.4 + m.p) * 11, Y = m.y - 14 + m.uy * far + cos(this.t * .43 + i * 1.7 + m.p) * 8; c.globalAlpha = [.9, .62, .4][i]; c.drawImage(G[i % 2], X - w * s / 2, Y - h * s / 2, w * s, h * s); } c.globalAlpha = 1;
         if ((m.wait -= dt) <= 0) { m.wait = (this.calm ? 3 : 1) * lerp(rr(4, 9), rr(.25, .7), k); if (m.eyes.length < 1 + k * 7 && !this.crowded(m.x, m.y, 70)) { const far = rr(4, 84), off = (far < 62 ? rr(44, 78) : rr(6, 62)) * (R() < .5 ? -1 : 1); m.eyes.push({ x: m.x + m.ux * far - m.uy * off, y: m.y + m.uy * far + m.ux * off - 14, t: 0, T: rr(1.6, 4.4), s: rr(.55, 1.15), p: R() * 9, m: m.ux < 0 ? -1 : 1 }); } }
         if (!m.eyes.length) continue; m.eyes = m.eyes.filter(e => (e.t += dt) < e.T); for (const e of m.eyes) { const a = Math.min(1, e.t * 4, (e.T - e.t) * 5), shut = sin(e.t * 2.6 + e.p) > .93, s = this.still('glare.' + (shut ? 1 : 0) + col, { x: -20, y: -10, w: 40, h: 20 }, .5, g => eyes(g, col, shut ? 1 : 0, [[-7, 0, 5.4, .3], [7.4, 0, 4.8, -.3]]), 0), X = e.x + sin(e.t * 1.1 + e.p) * 2.4, Y = e.y + sin(e.t * 2.3 + e.p) * 1.2; this.put(s, X, Y, { flip: e.m < 0, sx: e.s, a }); if (!shut) this.shine(X, Y, 19 * e.s, col, .42 * a); }
       }

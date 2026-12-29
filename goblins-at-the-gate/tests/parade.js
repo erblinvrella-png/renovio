@@ -3,7 +3,7 @@
    node tests/parade.js stair 1 5         floors 1 to 5 of the endless dungeon with the same player, SEED=another dungeon
    node tests/parade.js cast 0 6          heroes 0 to 5: all ten masteries with their abilities, every enemy, every hero with the ability and the move of their own, on many maps
    node tests/parade.js talks 1 3 5       the talks of whole levels: before the first wave, when the boss has come, when it has fallen; every line, face, name and camera trip, and that
-                                          neither the boss nor a hero at the entrance is lost in the darkness there
+                                          neither the boss nor a hero at the entrance is lost in the darkness there, nor a building spot
    SHOTS=folder also saves pictures, PHONE=1 plays on the screen of a phone */
 const { chromium } = require('playwright'), path = require('path'), [what = 'levels', ...args] = process.argv.slice(2), nums = args.map(Number), shots = process.env.SHOTS, phone = !!process.env.PHONE;
 (async () => {
@@ -17,11 +17,14 @@ const { chromium } = require('playwright'), path = require('path'), [what = 'lev
   });
   // how much of the picture around somebody is as good as black
   const dim = hero => p.evaluate(hero => { const v = LS.app.view, b = LS.app.battle, q = hero ? b.hero : b.foes.find(f => f.boss && !f.dead) || v.fx.find(o => o.hold); if (!q) return 1; const h = (q.h || 60) * (q.scale || 1), k = v.S * v.dpr, [x, y] = v.toScreen(q.x, q.y - (q.fly ? 56 : 0)), d = v.c.getImageData(Math.max(0, x * v.dpr - h * .45 * k), Math.max(0, y * v.dpr - h * .95 * k), h * .9 * k, h * k).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11 < 15) n++; return n / (d.length / 4); }, hero);
+  // building spots and the gate, with the darkness as deep as it gets before a wave
+  const spots = async () => { await p.evaluate(() => { const v = LS.app.view, s = v.swallow; v.swallow = function () { for (const m of this.throats()) m.k = 1; return s.call(this, 0); }; }); await p.waitForTimeout(150); return p.evaluate(() => { const v = LS.app.view, b = LS.app.battle, dark = (x, y, w, h) => { const [X, Y] = v.toScreen(x, y), k = v.S * v.dpr, d = v.c.getImageData(Math.max(0, X * v.dpr - w / 2 * k), Math.max(0, Y * v.dpr - h * .7 * k), w * k, h * k).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11 < 15) n++; return n / (d.length / 4); }; delete v.swallow; const out = b.plots.flatMap((q, i) => dark(q.x, q.y, 100, 70) > .32 ? ['building spot ' + (i + 1) + ' is in the dark'] : []); if (dark(...b.map.goal, 110, 110) > .32) out.push('the gate is in the dark'); return out; }); };
   const deep = what === 'stair', seed = +(process.env.SEED || 2024), enter = async (n, hero, xp, up) => { p.evaluate(([n, hero, xp, up, seed]) => { LS.save.d.hero = hero; LS.save.d.diff = 1; LS.save.d.heroes[hero] = { xp, up }; if (seed) { const D = LS.dungeon, r = LS.save.d.deep.run = D.start(seed); while (r.floor <= n) { D.clear(r, 20); D.take(r, D.offer(r)[r.floor % 3]); } } LS.app.go('battle', seed ? 'deep' : n); }, [n, hero, xp, up, deep && seed]); await p.waitForTimeout(500); await ready(); };
   let bad = 0; const start = Date.now();
 
   if (what === 'levels' || deep) for (const n of deep ? Array.from({ length: nums[1] - nums[0] + 1 }, (_, i) => nums[0] + i - 1) : nums.map(k => k - 1)) {
     const hero = await p.evaluate(n => LS.heroOrder[(n * 4 + 3) % LS.heroOrder.length], n); await enter(n, hero, n * 900, [0, 0, n ? 1 : 0, 0]); // a hero who has seen the levels before this one
+    const dark = await spots(); for (const t of dark) { bad++; console.log(`BAD ${deep ? 'floor' : 'level'} ${n + 1}: ${t}`); }
     const run = p.evaluate(n => new Promise(done => {
       const app = LS.app, b = app.battle, hud = app.hud, T = LS.towerOrder, R = LS.util.rng(n + 5), o = {}, stop = watch(b, o); let k = 0, seen = 0; b.coins = 900; b.plots.forEach((q, i) => { if (i % 3) b.build(i, T[(i + n) % 5]); }); hud.callWave();
       const act = () => {
@@ -50,7 +53,7 @@ const { chromium } = require('playwright'), path = require('path'), [what = 'lev
       }
       if (!await p.waitForFunction(() => !LS.app.speech && !document.querySelector('.speech'), null, { timeout: 4000 }).then(() => true, () => false)) out.push(when + ': does not end'); const c = await p.evaluate(k => { const { x, y, z } = LS.app.view.cam; return x === 640 && y === 360 && z === 1 && !LS.app.view.act && !!LS.save.d.tales[k]; }, when[0] + n); if (!c) out.push(when + ': the camera did not come back');
     };
-    await talk('start'); for (let i = 0; i < await p.evaluate(() => LS.app.view.throats().length); i++) { await p.evaluate(i => { const b = LS.app.battle, m = LS.app.view.mouths[i], H = b.hero; H.home = [H.x = H.px = m.x + m.ux * 30, H.y = H.py = m.y + m.uy * 30]; }, i); await p.waitForTimeout(900); const k = await dim(true); if (k > .3) out.push(`${(k * 100).toFixed(0)}% of a hero at entrance ${i + 1} is in the dark`); }
+    await talk('start'); out.push(...await spots()); for (let i = 0; i < await p.evaluate(() => LS.app.view.throats().length); i++) { await p.evaluate(i => { const b = LS.app.battle, m = LS.app.view.mouths[i], H = b.hero; H.home = [H.x = H.px = m.x + m.ux * 30, H.y = H.py = m.y + m.uy * 30]; }, i); await p.waitForTimeout(900); const k = await dim(true); if (k > .3) out.push(`${(k * 100).toFixed(0)}% of a hero at entrance ${i + 1} is in the dark`); }
     await talk('boss', () => p.evaluate(() => { const b = LS.app.battle, L = b.level.waves, w = L[L.length - 1].find(g => g.type === b.level.boss) || L.flat().find(g => g.type === b.level.boss); b.wave = L.length; b.timer = null; b.lives = 20; b.hero.hp = b.hero.max = 1e6; b.spawn(b.level.boss, w.road, 0, 0); b.spawn('goblin', w.road, 0, 20); })); await p.waitForTimeout(500);
     await talk('fall', () => p.evaluate(() => { for (let i = 0, f; i < 6 && (f = LS.app.battle.foes.find(q => q.boss && !q.dead)); i++) { f.hp = 1; LS.app.battle.kill(f); } })); await p.evaluate(() => { const b = LS.app.battle; for (const f of [...b.foes]) if (!f.dead) b.kill(f); }); if (!await p.waitForSelector('.sheet.won', { timeout: 9000 }).then(() => true, () => false)) out.push('no victory afterwards'); if (out.length) bad++;
     console.log(`${out.length ? 'BAD' : 'ok '} level ${String(n + 1).padStart(2)}, ${hero}: ${lines} lines${out.map(q => '\n      ' + q).join('')}`);
