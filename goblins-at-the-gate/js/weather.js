@@ -29,6 +29,8 @@
   const HIDE = /^(bush|rock|stump|log|crates|barrels|sacks|hay|bales|grave|rubble|ruin|cart|boat|statue|stalag|eggs|puffball|hoard|relics|bonepile|crystal|marble|clam|basalt|spire_low|chevaux|minecart|camp_goods|skulls|ox|cauldron)/;
 
   /* One bank of fog: torn, never round */
+  /* The dark a road comes out of: so thick that nothing is seen in it but eyes, and torn at its edge */
+  const pit = (col, n) => { const w = 220, h = 180, k = canvas(w, h), g = k.getContext('2d'), z = LS.board.noise(rng(n * 53 + 9), w, h, [[52, 1], [21, .8], [8, .3]]), d = g.createImageData(w, h), q = A.rgb(col); for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) { const u = Math.hypot((x - w / 2) / (w / 2), (y - h / 2) / (h / 2)); d.data[i * 4] = q[0]; d.data[i * 4 + 1] = q[1]; d.data[i * 4 + 2] = q[2]; d.data[i * 4 + 3] = 255 * clamp((1 - u) * 2.5 + (z[i] - .56) * 2.1, 0, 1) * clamp((1 - u) * 6, 0, 1); } g.putImageData(d, 0, 0); return k; };
   const bank = (col, n) => { const w = 200, h = 76, k = canvas(w, h), g = k.getContext('2d'), z = LS.board.noise(rng(n * 71 + 5), w, h, [[46, 1], [18, .7], [7, .34]]), d = g.createImageData(w, h), q = A.rgb(col); for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) { const u = Math.min(1, Math.hypot((x - w / 2) / (w / 2), (y - h / 2) / (h / 2))), a = clamp((z[i] - .3) * 2.6, 0, 1) * (1 - u * u) ** 1.2; d.data[i * 4] = q[0]; d.data[i * 4 + 1] = q[1]; d.data[i * 4 + 2] = q[2]; d.data[i * 4 + 3] = 255 * a; } g.putImageData(d, 0, 0); return k; };
 
   /* Whoever looks out: only an outline and two eyes. Head at (0, 0), shoulders below. k 0: awake, 1: blinking */
@@ -53,7 +55,7 @@
       const b = this.b, B = this.board.biome, S = this.sky = SKYS[b.map.biome] || {}, calm = this.calm, n = calm ? 10 : MANY[B.air] || 34; this.wind = 1; this.blow = 0; this.windAt = R() * 9;
       this.air = Array.from({ length: n }, (_, i) => ({ x: rr(W.x0, W.x0 + W.w), y: rr(W.y0, W.y0 + W.h), p: R() * 9, v: rr(.6, 1.4), i }));
       const F = S.fog, N = F ? (calm ? 3 : F[2]) : 0; this.banks = Array.from({ length: N + (N ? 3 : 0) }, (_, i) => { const near = i >= N, w = near ? rr(620, 900) : rr(420, 760); return { near, i, x: rr(W.x0 - 200, W.x0 + W.w + 200), y: near ? (i % 3 ? W.y0 + W.h - rr(4, 40) : W.y0 + rr(10, 40)) : W.y0 + (i + .5) * W.h / N + rr(-40, 40), w, h: w * rr(.26, .34), v: rr(.6, 1.4), p: R() * 9 }; });
-      this.flock = { wait: rr(3, 9), list: [] }; this.bolt = { wait: S.storm ? rr(4, 9) : 1e9, t: 9 }; this.peeps = []; this.peepT = rr(1, 4); this.runner = { wait: rr(4, 9) }; this.roll = { wait: S.rolls ? rr(2, 6) : 1e9 }; this.gritT = S.grit ? rr(3, 9) : 1e9; this.voiceT = S.howl ? S.howl * rr(.3, .8) : 1e9; this.quakeT = S.quake ? rr(9, 18) : 1e9;
+      this.mouths = []; this.mouthKey = null; this.flock = { wait: rr(3, 9), list: [] }; this.bolt = { wait: S.storm ? rr(4, 9) : 1e9, t: 9 }; this.peeps = []; this.peepT = rr(1, 4); this.runner = { wait: rr(4, 9) }; this.roll = { wait: S.rolls ? rr(2, 6) : 1e9 }; this.gritT = S.grit ? rr(3, 9) : 1e9; this.voiceT = S.howl ? S.howl * rr(.3, .8) : 1e9; this.quakeT = S.quake ? rr(9, 18) : 1e9;
       const far = (x, y, r) => { const q = b.closest(x, y); return Math.hypot(q.x - x, q.y - y) > r && b.plots.every(p => Math.hypot(p.x - x, p.y - y) > r + 14) && Math.hypot(b.map.goal[0] - x, b.map.goal[1] - y) > 130; };
       this.hides = this.board.live.filter(q => q.spr && HIDE.test(q.id) && q.spr.oy > 13 && q.x > W.x0 + 60 && q.x < W.x0 + W.w - 60 && q.y > W.y0 + 90 && far(q.x, q.y, 34)).map(q => ({ x: q.x, y: q.y, top: q.spr.oy, w: q.spr.w }));
       this.spots = []; for (let i = 0; i < 90 && this.spots.length < 14; i++) { const x = rr(60, 1220), y = rr(70, 640); if (far(x, y, 74)) this.spots.push([x, y]); }
@@ -100,9 +102,25 @@
     /* A bang: everything with wings takes off, everything else ducks */
     startle(x, y, r = 1e9) { for (const q of this.pets) if (LS.critters[q.id] && LS.critters[q.id].flee && !q.away && (r > 1e8 || Math.hypot(q.x - x, q.y - y) < r) && R() < .7) { q.away = .01; q.go = null; } for (const e of this.peeps) if (r > 1e8 || Math.hypot(e.q.x - x, e.q.y - y) < r) e.t = Math.max(e.t, e.T - .3); },
 
+    /* ---- Where the roads come in: it is darkest there, and before a wave more and more eyes are waiting ---- */
+    throats() {
+      const key = this.w + 'x' + this.h; if (this.mouthKey === key || this.cam.z > 1.001) return this.mouths; this.mouthKey = key; this.mouths = []; const seen = [];
+      this.b.roads.forEach((road, i) => { const d = this.entry(road, 0), a = road.at(d), e = road.at(d + 60), L = Math.hypot(e.x - a.x, e.y - a.y) || 1, old = seen.find(m => Math.hypot(m.x - a.x, m.y - a.y) < 70); if (old) { old.roads.push(i); return; } const m = { x: a.x, y: a.y, ux: (e.x - a.x) / L, uy: (e.y - a.y) / L, roads: [i], eyes: [], wait: rr(1, 4), p: R() * 9 }; seen.push(m); this.mouths.push(m); }); return this.mouths;
+    },
+    swallow(dt) {
+      const b = this.b, c = this.c, G = this.gloom || (this.gloom = [pit('#07060d', 11), pit('#07060d', 14)]), info = b.wave < b.level.waves.length && b.state === 'play' ? b.waveInfo() : null, soon = info ? b.timer === null ? .45 : clamp(1 - b.timer / 14, 0, 1) : 0, col = this.sky.eyes || '#ffb43c';
+      for (const m of this.throats()) {
+        const k = info && info.some(g => m.roads.includes(g.road)) ? soon : 0, side = Math.abs(m.ux) > Math.abs(m.uy), w = side ? 230 : 310, h = side ? 250 : 170; m.k = lerp(m.k || 0, k, Math.min(1, dt * .8));
+        // three shreds that breathe against each other; the nearer the wave, the further they reach in
+        for (let i = 0; i < 3; i++) { const s = 1 + sin(this.t * .5 + m.p + i * 2) * .08 + m.k * .1, far = i * 24 - 26 + m.k * 20, X = m.x + m.ux * far + sin(this.t * .37 + i * 2.4 + m.p) * 11, Y = m.y - 14 + m.uy * far + cos(this.t * .43 + i * 1.7 + m.p) * 8; c.globalAlpha = [.9, .62, .4][i]; c.drawImage(G[i % 2], X - w * s / 2, Y - h * s / 2, w * s, h * s); } c.globalAlpha = 1;
+        if ((m.wait -= dt) <= 0) { m.wait = (this.calm ? 3 : 1) * lerp(rr(4, 9), rr(.25, .7), k); if (m.eyes.length < 1 + k * 7 && !this.crowded(m.x, m.y, 70)) { const far = rr(4, 84), off = (far < 62 ? rr(44, 78) : rr(6, 62)) * (R() < .5 ? -1 : 1); m.eyes.push({ x: m.x + m.ux * far - m.uy * off, y: m.y + m.uy * far + m.ux * off - 14, t: 0, T: rr(1.6, 4.4), s: rr(.55, 1.15), p: R() * 9, m: m.ux < 0 ? -1 : 1 }); } }
+        if (!m.eyes.length) continue; m.eyes = m.eyes.filter(e => (e.t += dt) < e.T); for (const e of m.eyes) { const a = Math.min(1, e.t * 4, (e.T - e.t) * 5), shut = sin(e.t * 2.6 + e.p) > .93, s = this.still('glare.' + (shut ? 1 : 0) + col, { x: -20, y: -10, w: 40, h: 20 }, .5, g => eyes(g, col, shut ? 1 : 0, [[-7, 0, 5.4, .3], [7.4, 0, 4.8, -.3]]), 0), X = e.x + sin(e.t * 1.1 + e.p) * 2.4, Y = e.y + sin(e.t * 2.3 + e.p) * 1.2; this.put(s, X, Y, { flip: e.m < 0, sx: e.s, a }); if (!shut) this.shine(X, Y, 19 * e.s, col, .42 * a); }
+      }
+    },
+
     /* ---- What is in the air, in front of everybody ---- */
     climate(dt) {
-      const c = this.c, k = this.board.biome.air, S = this.sky; c.save(); if (k === 'rain') this.rain(); else if (k === 'snow') this.snow(dt); else this.motes(dt, k); if (k === 'ember' || k === 'spark') this.ash(dt); c.restore();
+      this.swallow(dt); const c = this.c, k = this.board.biome.air, S = this.sky; c.save(); if (k === 'rain') this.rain(); else if (k === 'snow') this.snow(dt); else this.motes(dt, k); if (k === 'ember' || k === 'spark') this.ash(dt); c.restore();
       if (S.fog) { for (const q of this.banks) if (q.near) this.bankAt(q, dt); c.globalAlpha = 1; } this.storm(dt);
       if ((this.voiceT -= dt) <= 0) { this.voiceT = S.howl * rr(.7, 1.5); if (LS.audio) LS.audio.sfx('howl'); this.startle(); }
       if ((this.gritT -= dt) <= 0) { this.gritT = S.grit * rr(.5, 1.5); const x = rr(80, 1200), y = rr(80, 640), q = this.board.biome.cliff; for (let i = 0; i < (this.calm ? 3 : 11); i++) this.add({ k: 'bit', x: x + rr(-34, 34), y: y + rr(-16, 16), z: rr(210, 330), vx: rr(-6, 6), vz: 0, g: 620, T: rr(.8, 1.1), s: rr(2, 5), r: R() * 6, vr: rr(-9, 9), col: i % 2 ? dark(q, .2) : light(q, .16) }); }

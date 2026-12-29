@@ -25,7 +25,7 @@
 
     body(q, dt, k) {
       if (q.dead || q.dark > 0) { q.m = null; return; } let { x, y, z } = q, m = q.m; if (q.px !== undefined && Math.abs(x - q.px) < 24 && Math.abs(y - q.py) < 24) { x = lerp(q.px, x, k); y = lerp(q.py, y, k); if (z !== undefined) z = lerp(q.pz, z, k); }
-      if (!m || Math.abs(x - m.x) > 44 || Math.abs(y - m.y) > 44) m = q.m = { x, y, v: 0, vs: 0, lean: 0, slim: 1, pace: q.pace || 0, walk: false, half: undefined, p: 0, pv: 0, step: 0, hit: q.hit || 0, hp: q.hp, bar: q.hp / q.max, now: [x, y] };
+      if (!m || Math.abs(x - m.x) > 44 || Math.abs(y - m.y) > 44) m = q.m = { x, y, v: 0, vs: 0, lean: 0, slim: 1, pace: q.pace || 0, walk: false, half: undefined, p: 0, pv: 0, fl: 0, step: 0, hit: q.hit || 0, hp: q.hp, bar: q.hp / q.max, now: [x, y] };
       m.rx = q.x; m.ry = q.y; m.rz = q.z; if (dt > 0) this.sway(q, m, x, y, dt); q.x = m.x + m.p + m.step; q.y = m.y; if (z !== undefined) q.z = z; m.now[0] = m.x; m.now[1] = m.y;
     },
     sway(q, m, x, y, dt) {
@@ -36,10 +36,10 @@
       if (q.moving || m.v > 9) { m.walk = true; m.pace += d; } else if (m.walk) { const p = m.pace / len - Math.floor(m.pace / len), to = p < .25 ? .25 : p < .75 ? .75 : 1.25, go = dt * 1.8; if (p + go >= to) m.walk = false; else m.pace += go * len; }
       const half = Math.floor(m.pace / len * 2); if (half !== m.half) { if (m.half !== undefined && m.walk && !tight) this.tread(q, m, half, side, dy, d); m.half = half; }
       // a blow
-      if ((q.hit || 0) > m.hit + .01) m.pv = clamp(m.pv - side * (46 + 330 * Math.sqrt(clamp((m.hp - q.hp) / q.max, 0, 1))) * (q.boss ? .22 : q.big ? .45 : 1), -300, 300); m.hit = q.hit || 0; m.hp = q.hp;
+      if ((q.hit || 0) > m.hit + .01) { const lost = clamp((m.hp - q.hp) / q.max, 0, 1); m.pv = clamp(m.pv - side * (60 + 400 * Math.sqrt(lost)) * (q.boss ? .22 : q.big ? .45 : 1), -340, 340); if (lost > .07 && m.fl <= 0 && !(q.atk >= 0)) m.fl = .5; } m.hit = q.hit || 0; m.hp = q.hp; if (m.fl > 0) m.fl -= dt; // whoever loses a good part of its life in one blow doubles up for a moment
       const n = Math.ceil(dt / .02), t = dt / n; for (let i = 0; i < n; i++) { m.pv -= (m.p * SPRING + m.pv * DAMP) * t; m.p += m.pv * t; }
       // a stroke of one's own
-      const a = q.atk >= 0 && q.atk < 1 && !q.leap ? FAR.has(art.kind) ? kick(q.atk) * 4 : stroke(q.atk) * (q.boss ? 13 : q.big || q.hero ? 11 : 8) : 0; m.step += (a * side - m.step) * Math.min(1, dt * 40);
+      const a = q.atk >= 0 && q.atk < 1 && !q.leap ? FAR.has(art.kind) ? kick(q.atk) * 4 : stroke(q.atk) * (q.boss ? 15 : q.big || q.hero ? 13 : 10) : 0; m.step += (a * side - m.step) * Math.min(1, dt * 40);
       // the bar shows for a moment what was lost
       const left = Math.max(0, q.hp / q.max); m.bar = left >= m.bar ? left : Math.max(left, m.bar - Math.max(dt * .16, (m.bar - left) * dt * 3.4));
     },
@@ -52,7 +52,7 @@
     /* What a foot leaves behind here: nothing on stone and planks, a print of everybody in the snow, elsewhere only the heavy ones */
     soil(B) { return B.slabs || B.planks ? null : { col: dark(B.road, .34), a: B.ice ? .5 : .36, all: !!B.ice }; },
     /* The colour of the dust here */
-    earth() { const B = this.board; return B && B.biome ? B.dust || (B.dust = light(B.biome.road, .36)) : '#efdcb0'; },
+    earth() { const B = this.board; return B && B.biome ? B.dust || (B.dust = light(B.biome.road, .1)) : '#a08a68'; },
     /* Footprints fade away one after the other */
     trail() {
       const l = this.prints, c = this.c, T = 7; let i = 0; while (i < l.length && this.t - l[i].t > T) i++; if (i) l.splice(0, i); if (!l.length) return; c.save(); c.fillStyle = this.board.print.col;
@@ -60,6 +60,9 @@
     },
 
     /* ---- Camera ---- */
+    /* A blow to the camera: it gives way, comes a little closer, and swings back. dir: -1 to 1 for the side it goes to, 0 for straight down; n: how hard */
+    kick(dir, n) { if (this.calm) return; const s = this.spring || (this.spring = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0 }); s.vx = clamp(s.vx + dir * n * 24, -170, 170); s.vy = clamp(s.vy + (dir ? .4 : 1) * n * 24, -170, 170); s.vz = Math.min(.55, s.vz + n * .045); },
+    sprung(dt) { const s = this.spring; if (!s) return [0, 0, 0]; const n = Math.ceil(dt / .016), t = dt / n; for (let i = 0; i < n; i++) for (const q of ['x', 'y', 'z']) { s['v' + q] -= (s[q] * 420 + s['v' + q] * 17) * t; s[q] += s['v' + q] * t; } if (Math.abs(s.x) + Math.abs(s.y) + s.z * 100 < .02 && Math.abs(s.vx) + Math.abs(s.vy) < .5 && Math.abs(s.vz) < .01) this.spring = null; return [-s.x, -s.y, Math.max(0, s.z)]; },
     /* The wheel asks for a size; the picture gets there softly, around the spot under the pointer */
     reach(k, px, py) { if (this.calm) { this.zoom(k, px, py); return; } const q = this.pull || (this.pull = { z: this.cam.z }); q.z = clamp(q.z * k, 1, 2.4); q.x = px; q.y = py; this.slide = this.trip = null; },
     /* Let go in the middle of a pull, and the map glides on */

@@ -521,11 +521,4 @@
   };
 
   for (const id in make) for (let t = 0; t < 3; t++) H[id + (t || '')] = make[id](t);
-
-  const FALC = '#596980', RED = '#9e2724';
-  /* Small creatures that other things need */
-  LS.bits = {
-    falcon: { box: { x: -46, y: -44, w: 92, h: 78 }, frames: 8, draw(c, k) { const f = Math.sin(k * TAU); c.save(); c.translate(0, -4 - f * 3); piece(c, 'M-14 4 L-32 10 L-26 2 L-33 -3 L-14 -3 Z', dark(FALC, .15), { ow: 3.4, dx: 2, dy: 2 }); at(c, 4, -4, 0, g => { g.scale(.8, 1); piece(g, `M-8 0 C-10 ${-16 * f - 4} -4 ${-30 * f - 4} 10 ${-34 * f - 2} C8 ${-20 * f + 2} 10 ${-8 * f + 6} 10 4 Z`, dark(FALC, .3), { ow: 3.4, dx: 2, dy: 2 }); }); piece(c, 'M-18 0 C-14 -10 6 -12 18 -8 C22 -2 16 8 2 9 C-8 10 -16 6 -18 0 Z', '#c8bca5', { dx: 3, dy: 3 }); piece(c, 'M8 -8 C10 -17 24 -18 28 -10 C28 -4 22 0 16 0 Z', FALC, { ow: 3.6, dx: 2, dy: 2 }); piece(c, 'M26 -11 C34 -10 35 -4 31 0 C30 -4 27 -5 24 -5 Z', '#c0934e', { ow: 2.8, dx: 1, dy: 1 }); dot(c, 22, -10, 2, INK); piece(c, `M-12 -2 C-16 ${-20 * f - 6} -10 ${-36 * f - 6} 4 ${-40 * f - 4} C2 ${-24 * f + 2} 8 ${-8 * f + 6} 8 4 Z`, FALC, { dx: 3, dy: 3 }); c.restore(); } },
-    hen: { box: { x: -34, y: -58, w: 72, h: 68 }, frames: 8, draw(c, k) { const s = Math.sin(k * TAU), b = Math.abs(s) * 3; for (const [x, m] of [[-4, 1], [6, -1]]) { line(c, `M${x} -13 L${x + s * 6 * m} 0 l5 0`, INK, 5); line(c, `M${x} -13 L${x + s * 6 * m} 0 l5 0`, '#c0934e', 2.4); } c.save(); c.translate(0, -b); c.rotate(s * .06); piece(c, 'M-14 -22 L-30 -38 L-25 -25 L-32 -22 L-18 -12 Z', '#c8bda5', { ow: 3.4, dx: 2, dy: 2 }); piece(c, 'M-20 -20 C-22 -34 -6 -32 2 -34 C6 -44 14 -50 20 -46 C27 -42 24 -32 21 -24 C19 -10 6 -7 -4 -8 C-14 -9 -19 -14 -20 -20 Z', '#c5bdad', { dx: 4, dy: 4 }); piece(c, 'M-12 -22 C-6 -28 4 -26 7 -19 C2 -12 -8 -12 -12 -22 Z', '#c8bda5', { ow: 2.8, dx: 2, dy: 2 }); piece(c, 'M11 -46 C8 -54 13 -56 15 -51 C17 -57 22 -55 21 -50 C26 -52 26 -46 22 -44 Z', RED, { ow: 2.8, dx: 1, dy: 1 }); piece(c, 'M23 -41 L33 -37 L23 -34 Z', '#c0934e', { ow: 2.8, dx: 1, dy: 1 }); piece(c, 'M22 -34 C26 -33 26 -26 22 -26 C19 -27 19 -33 22 -34 Z', RED, { ow: 2.4, dx: 1, dy: 1 }); dot(c, 18, -40, 2.4, INK); dot(c, 18.8, -40.9, .9, '#c1bdb5'); c.restore(); } }
-  };
 })();

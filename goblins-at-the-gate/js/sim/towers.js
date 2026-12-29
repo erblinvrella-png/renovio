@@ -59,7 +59,7 @@
   B.tear = function (i) { const t = this.plots[i] && this.plots[i].tower; if (!t || !(t.stop > 0) || this.state !== 'play') return false; t.stop = Math.max(0, t.stop - .9); this.emit('tear', { tower: t, by: t.stopBy, free: t.stop <= 0 }); return true; };
   B.shut = function (t, sec, by) { if (this.plots[t.i].tower !== t || t.stop > sec) return; t.stop = t.stopT = sec; t.stopBy = by; this.emit('hush', { tower: t, by }); };
   B.refund = function (t) { return Math.round(t.spent * (this.wave === 0 ? 1 : .7)); };
-  B.sell = function (i) { const p = this.plots[i], t = p && p.tower; if (!t || this.state !== 'play') return false; const n = this.refund(t); this.coins += n; for (const u of t.units) { this.release(u); if (!u.dead) this.emit('poof', { x: u.x, y: u.y }); u.dead = u.gone = true; } p.tower = null; this.starlight(); this.emit('sell', { x: t.x, y: t.y, n }); return true; };
+  B.sell = function (i) { const p = this.plots[i], t = p && p.tower; if (!t || this.state !== 'play') return false; const n = this.refund(t); this.coins += n; for (const u of t.units) { this.release(u); if (!u.dead) this.emit('poof', { x: u.x, y: u.y }); u.dead = u.gone = true; } p.tower = null; this.starlight(); this.emit('sell', { x: t.x, y: t.y, n, tower: t }); return true; };
 
   /* Three soldiers around the flag. New ones step out of the door one after the other. */
   B.muster = function (t) {
@@ -161,7 +161,7 @@
     const by = { tower: s.tower, hero: s.hero, kind: s.kind };
     if (s.evil) { // thrown by the enemy: at a tower, at a place, or at somebody
       if (s.onto) { this.shut(s.onto, s.stop, s.by); return; }
-      if (!s.r) { if (s.unit) this.wound(s.unit, s.dmg, null); this.emit('hit', { x: s.tx, y: s.ty - 16, kind: s.kind }); return; }
+      if (!s.r) { if (s.unit) this.wound(s.unit, s.dmg, null); this.emit('hit', { x: s.tx, y: s.ty - 16, kind: s.kind, unit: s.unit, from: s.sx }); return; }
       for (const u of this.units) if (!u.dead && !u.fly && gdist(u.x, u.y, s.tx, s.ty) < s.r) this.wound(u, s.dmg, null); if (s.fire) this.zone({ kind: s.fire.kind || 'blaze', evil: 1, x: s.tx, y: s.ty, r: s.r * .9, T: s.fire.T, dps: s.fire.dps }); this.emit('boom', { x: s.tx, y: s.ty, z: 0, r: s.r, kind: s.kind }); return;
     }
     if (s.puddle) { this.zone({ kind: 'slime', x: s.tx, y: s.ty, ...s.puddle, tower: s.tower }); this.emit('splat', { x: s.tx, y: s.ty, kind: 'slime' }); return; }
@@ -169,20 +169,20 @@
     if (s.splash) {
       this.blast(s.tx, s.ty, s.splash, s.dmg, s.type, { ...by, air: s.air, stun: s.stun, show: s.show }); if (s.fire) this.zone({ kind: 'fire', x: s.tx, y: s.ty, r: s.splash * .95, T: s.fire.T, dps: s.fire.dps, slow: s.fire.slow, tower: s.tower, hero: s.hero });
       if (s.shards) for (const g of this.near(s.tx, s.ty, 175, g => !g.fly && gdist(g.x, g.y, s.tx, s.ty) > s.splash * .5).slice(0, s.shards.n)) this.shots.push({ kind: 'shard', foe: g, sx: s.tx, sy: s.ty, sz: 8, tx: g.x, ty: g.y, tz: g.h * .5, x: s.tx, y: s.ty, z: 8, t: 0, T: .16 + Math.hypot(g.x - s.tx, g.y - s.ty) / 420, arc: 26, dmg: s.shards.dmg, type: 'blast', tower: s.tower, wob: this.rand() * 6 });
-      if (!s.quiet) this.emit('boom', { x: s.tx, y: s.ty, z: s.tz, r: s.splash, kind: s.kind, big: s.big }); else this.emit('hit', { x: s.tx, y: s.ty, kind: 'arrow' });
+      if (!s.quiet) this.emit('boom', { x: s.tx, y: s.ty, z: s.tz, r: s.splash, kind: s.kind, big: s.big }); else this.emit('hit', { x: s.tx, y: s.ty, kind: 'arrow', ground: 1, from: s.sx });
       if (s.hops > 0) { const c = this.near(s.tx, s.ty, 125, f => !f.fly && gdist(f.x, f.y, s.tx, s.ty) > 12), g = c[Math.floor(this.rand() * Math.min(3, c.length))], x = g ? g.x : s.tx, y = g ? g.y : s.ty; this.shots.push({ ...s, foe: null, hops: s.hops - 1, sx: s.tx, sy: s.ty, sz: 4, tx: x, ty: y, tz: 0, x: s.tx, y: s.ty, z: 4, t: 0, T: .5, arc: 46, done: false }); } // a hot potato goes on to the next one
       return;
     }
     if (s.home) { // a thrown shield goes on to the next one, and at last back to its owner
-      const u = s.home, hit = s.foe && !s.foe.dead ? s.foe : null, on = (o) => this.shots.push({ ...s, delay: 0, done: false, sx: s.tx, sy: s.ty, sz: s.tz, x: s.tx, y: s.ty, z: s.tz, t: 0, ...o }); if (s.back) return; if (hit) { if (s.stun) this.stun(hit, s.stun); this.hurt(hit, s.dmg, s.type, by); this.emit('hit', { x: s.tx, y: s.ty - s.tz, kind: 'shield' }); }
+      const u = s.home, hit = s.foe && !s.foe.dead ? s.foe : null, on = (o) => this.shots.push({ ...s, delay: 0, done: false, sx: s.tx, sy: s.ty, sz: s.tz, x: s.tx, y: s.ty, z: s.tz, t: 0, ...o }); if (s.back) return; if (hit) { if (s.stun) this.stun(hit, s.stun); this.hurt(hit, s.dmg, s.type, by); this.emit('hit', { x: s.tx, y: s.ty - s.tz, kind: 'shield', foe: hit, from: s.sx }); }
       const g = s.hops > 0 ? this.near(s.tx, s.ty, 150, q => !s.met.includes(q))[0] : null; if (g) { s.met.push(g); on({ foe: g, unit: null, hops: s.hops - 1, T: Math.max(.1, Math.hypot(g.x - s.tx, g.y - s.ty) / 480) }); } else if (!u.dead) on({ foe: null, unit: u, back: 1, T: Math.max(.12, Math.hypot(u.x - s.tx, u.y - s.ty) / 480) }); return;
     }
     if (s.chill) { const f = s.foe; for (const g of this.near(s.tx, s.ty, 48)) { this.stun(g, s.chill); g.froze = Math.max(g.froze || 0, g.boss ? s.chill * .4 : s.chill); this.hurt(g, g === f ? s.dmg : s.dmg * .5, s.type, by); } this.emit('hit', { x: s.tx, y: s.ty - s.tz, kind: 'frost' }); return; }
     if (s.warm) for (const g of this.near(s.tx, s.ty, s.warm, q => q !== s.foe)) this.hurt(g, s.dmg * s.share, s.type, by);
-    const f = s.foe; if (!f || f.dead) { if (s.warm) this.emit('hit', { x: s.tx, y: s.ty - s.tz, kind: s.kind }); return; }
+    const f = s.foe; if (!f || f.dead) { if (s.warm) this.emit('hit', { x: s.tx, y: s.ty - s.tz, kind: s.kind }); else this.emit('miss', { x: s.tx, y: s.ty, kind: s.kind, from: s.sx }); return; }
     if (s.mark) { f.mark = Math.max(f.markT > 0 ? f.mark : 0, s.mark); f.markT = 4; } if (s.dazzle) this.slow(f, 'dazzle', s.dazzle, 1); if (s.slow) this.slow(f, 'shot', s.slow, 1.6); if (s.bleed) f.bleed = { dps: s.bleed, t: 3, tower: s.tower };
     if (s.burn) f.burn = { dps: s.burn, t: 3, hero: s.hero }; if (s.poison) f.poison = { dps: s.poison, t: 4, hero: s.hero }; if (s.sleep && !f.boss) { f.sleep = Math.max(f.sleep, s.sleep); f.atk = -1; } if (s.stun) this.stun(f, s.stun);
-    this.hurt(f, s.dmg, s.type, { ...by, pierce: s.pierce, crit: s.crit, show: s.show }); this.emit('hit', { x: s.tx, y: s.ty - s.tz, kind: s.kind, crit: s.crit });
+    this.hurt(f, s.dmg, s.type, { ...by, pierce: s.pierce, crit: s.crit, show: s.show }); this.emit('hit', { x: s.tx, y: s.ty - s.tz, kind: s.kind, crit: s.crit, foe: f, from: s.sx, shot: s });
   };
   /* Acid on one enemy. Every tower's acid counts on its own; a new flask from the same tower only refreshes it. */
   B.corrode = function (f, a) { if (!f.acid.has(a.src)) f.hit = .1; f.acid.set(a.src, { ...a, t: a.T }); this.slow(f, 'acid', a.slow, a.T); if (a.eat) { f.soft = Math.max(f.softT > 0 ? f.soft : 0, a.eat); f.softT = a.T; } };

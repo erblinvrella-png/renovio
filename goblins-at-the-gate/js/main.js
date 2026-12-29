@@ -102,6 +102,8 @@
       }
       if (e.t === 'leak') this.leaks[e.foe.type] = (this.leaks[e.foe.type] || 0) + e.n;
     }
+    /* Now and then one of them snarls, the big ones deep down */
+    snarl(dt) { if ((this.snarlT = (this.snarlT ?? 6) - dt) > 0) return; this.snarlT = 3 + Math.random() * 8; const l = this.battle.foes.filter(f => !f.dead && !f.hidden && !(f.hen > 0) && !(f.rising > 0)); if (!l.length) return; const f = l[Math.random() * l.length | 0]; audio.sfx(f.big ? 'snarl' : 'growl', 0, VOICE[f.type]); }
     /* What a boss was before it changed */
     first(type) { for (let k; (k = Object.keys(LS.foes).find(q => LS.foes[q].next === type));) type = k; return type; }
     /* The same battle once more */
@@ -112,7 +114,10 @@
       else if (won) { const before = S.total(); S.record(i, S.d.diff, b.stars()); info = { gain: S.total() - before, first: last && !S.d.ended }; if (last) { S.d.ended = true; S.write(); } } else info = P.advice(this, this.leaks);
       info.learned = this.settle(); info.joined = S.heroes().filter(q => !had.includes(q));
       // kept already; the boss may finish speaking first
-      const show = () => { this.hud.quiet(); this.hud.root.classList.add('over'); audio.jingle(won ? 'win' : 'lose'); setTimeout(() => { if (this.battle === b) (run ? won ? P.loot : P.fallen : P.result)(this, run ? info : won, info); }, won ? 1300 : 1100); }; if (this.due) this.after = show; else show();
+      const show = () => {
+        const q = won && this.view.fx.find(o => o.how === 'boss' && o.stage < 3), wait = q ? q.stage ? 2300 : 3300 : won ? 1300 : 1100; // nobody covers up the fall of a boss
+        this.hud.quiet(); this.hud.root.classList.add('over'); setTimeout(() => { if (this.battle === b) audio.jingle(won ? 'win' : 'lose'); }, q ? wait - 1300 : 0); setTimeout(() => { if (this.battle === b) (run ? won ? P.loot : P.fallen : P.result)(this, run ? info : won, info); }, wait);
+      }; if (this.due) this.after = show; else show();
     }
 
     key(e) {
@@ -138,7 +143,7 @@
       this.keepPace(real); this.view.wake(now); // before the drawing: a new size wipes the canvas
       if (this.name === 'battle') {
         if (this.paused) { if (!this.still) { this.view.draw(0, this.hud.view()); this.still = true; } return; }
-        const b = this.battle, v = this.view; if (this.speech) { v.direct(dt); this.speech.tick(dt); v.draw(dt, this.speech ? {} : this.hud.view()); return; } if (this.due && !this.busy && !ui.stack.length) this.cue(dt); let d = dt * this.speed; if (v.pause > 0) { v.pause -= dt; d *= .05; } else if (v.linger > 0) { v.linger -= dt; d *= .38; } b.update(d); if (b.events.length) { const l = b.events; b.events = []; for (const e of l) this.hear(e); } v.drift(dt); this.hud.tick(dt); v.draw(d, this.hud.view());
+        const b = this.battle, v = this.view; if (this.speech) { v.direct(dt); this.speech.tick(dt); v.draw(dt, this.speech ? {} : this.hud.view()); return; } if (this.due && !this.busy && !ui.stack.length) this.cue(dt); let d = dt * this.speed; if (v.pause > 0) { v.pause -= dt; d *= .05; } else if (v.linger > 0) { v.linger -= dt; d *= .38; } b.update(d); this.snarl(d); if (b.events.length) { const l = b.events; b.events = []; for (const e of l) this.hear(e); } v.drift(dt); this.hud.tick(dt); v.draw(d, this.hud.view());
       } else if (this.name === 'tale') { /* its pictures draw themselves */ } else if (this.name === 'map') (this.at < LS.upper ? this.kingdom : this.below).draw(dt, this.at); else this.titleScene.draw(dt);
     }
   }

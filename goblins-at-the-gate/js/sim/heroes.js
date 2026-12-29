@@ -5,7 +5,7 @@
   'use strict';
   const { gdist, clamp } = LS.util;
   const d = (b, u) => b.roll(u.dmg), ground = f => !f.fly;
-  const spark = (b, u, f, kind = 'steel') => b.emit('hit', { x: (u.x + f.x) / 2, y: f.y - Math.min(24, f.h * .5), kind });
+  const spark = (b, u, f, kind = 'steel') => b.emit('hit', { x: (u.x + f.x) / 2, y: f.y - Math.min(24, f.h * .5), kind, foe: f, from: u.x });
   const thorns = (b, u, f) => { if (f.D.reflect && f.hen <= 0) b.wound(u, u.dmg[0] * f.D.reflect, null); };
   const melee = (b, u, f, k = 1, kind = 'phys') => { b.hurt(f, d(b, u) * k, kind, { hero: 1 }); spark(b, u, f); thorns(b, u, f); };
   const friends = (b, u, r, fn) => { for (const q of b.units) if (!q.dead && gdist(q.x, q.y, u.x, u.y) < r) fn(q); };

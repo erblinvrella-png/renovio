@@ -32,7 +32,7 @@
       b.plots.forEach(p => { const s = h('button.spot', { type: 'button', onclick: e => { if (e.detail === 0 && !this.b.tear(p.i)) this.open(p, true); } }); s.p = p; this.spots.append(s); });
       const F = b.floor, O = F && F.omen && LS.dungeon.OMENS[F.omen]; this.greet = F ? 1.7 : 0;
       this.corner = { tl: h('div.tl', h('div.plaque', this.lives, this.coins, this.wave), O && ui.token(O.icon, O.name + ': ' + O.text, () => this.say(O.name + '. ' + O.text, 4.5), { cls: 'sign', size: 1.8 })), tr: h('div.tr', this.fit, this.speed, ui.token('pause', 'Pause', () => app.pause(true), { size: 2 })), bl: h('div.bl', this.heroB), br: h('div.br', this.ability, this.meteors, this.militia) };
-      this.root = h('div.page.hud', this.spots, this.marks, this.corner.tl, this.corner.tr, this.bossBar, h('div.tc', this.hint, this.banner), this.corner.bl, this.corner.br, this.bar, this.card, this.tip);
+      this.mood = h('div.mood', { 'aria-hidden': 'true' }, h('i'), h('i')); this.root = h('div.page.hud', this.mood, this.spots, this.marks, this.corner.tl, this.corner.tr, this.bossBar, h('div.tc', this.hint, this.banner), this.corner.bl, this.corner.br, this.bar, this.card, this.tip);
       this.signals(); this.bind(); this.nameSpots(); this.lesson = b.n === 0 && !b.run && !S.won(0) ? 0 : -1; this.lessonT = 0; this.tick(0);
     }
 
@@ -40,20 +40,22 @@
     set(key, v, fn) { if (this.was[key] !== v) { this.was[key] = v; fn(v); } }
     tick(dt) {
       const b = this.b, u = b.hero, v = this.v;
-      this.set('lives', b.lives, n => { this.lives.n.textContent = n; this.lives.classList.toggle('low', n < 6); }); this.set('coins', b.coins, n => { this.coins.n.textContent = n; if (this.ring) for (const o of this.ring.opts) this.afford(o); });
+      this.set('lives', b.lives, n => { this.lives.n.textContent = n; this.lives.classList.toggle('low', n < 6); this.mood.classList.toggle('last', n < 6 && n > 0); }); this.set('coins', b.coins, n => { this.coins.n.textContent = n; if (this.ring) for (const o of this.ring.opts) this.afford(o); });
       this.set('wave', b.wave, n => { this.wave.n.textContent = (b.floor ? 'Floor ' + b.floor.n + ' \u00b7 ' : 'Wave ') + n + ' / ' + b.level.waves.length; });
       const cd = (el, key, k, sec) => { this.set(key + 'cd', Math.ceil(k * 90) / 90, x => { el.style.setProperty('--cd', x); el.classList.toggle('ready', x <= 0); }); this.set(key + 't', sec > 0 ? Math.ceil(sec) : '', x => { el.sec.textContent = x; }); };
       cd(this.ability, 'ab', u.dead ? 1 : u.ab / u.abMax, u.dead ? 0 : u.ab); cd(this.militia, 'mi', b.powers.militia.cd / b.powers.militia.max, b.powers.militia.cd); cd(this.meteors, 'me', b.powers.meteors.cd / b.powers.meteors.max, b.powers.meteors.cd);
       this.set('hhp', Math.ceil(u.hp / u.max * 60) / 60, x => this.heroB.style.setProperty('--hp', x)); this.set('hlv', u.lv, x => { const text = u.D.ability.name + ': ' + LS.skillText(u.id0, 'ability', u.up[0], u.k); this.heroB.lastChild.textContent = x; this.heroB.firstChild.replaceChildren(ui.heroPic(u.id0, 5, { lv: x })); this.ability.setAttribute('aria-label', text); this.ability.title = text + (ui.touch ? '' : ' (Q)'); }); this.set('hxp', Math.floor(LS.heroPart(u.xp) * 80) / 80, x => this.heroB.style.setProperty('--xp', x)); this.set('hdead', u.dead ? Math.ceil(u.wait) : 0, x => { this.heroB.classList.toggle('dead', x > 0); this.heroB.querySelector('.cd').textContent = x > 0 ? x : ''; }); this.set('hsel', this.heroSel, x => this.heroB.classList.toggle('on', x));
       this.set('zoom', v.cam.z > 1.04, x => this.fit.classList.toggle('show', x)); this.set('open', this.canCall(), x => { this.marks.classList.toggle('show', x); if (x && b.wave) sfx('ready'); if (!x) this.peek(null); });
       if (b.timer !== null && b.wave < b.level.waves.length) { this.set('timer', Math.ceil(clamp(b.timer / Math.min(b.waveSpan, b.level.rest), 0, 1) * 90) / 90, x => this.marks.style.setProperty('--cd', x)); if (this.early) this.set('bonus', b.bonus(), x => { this.early.textContent = '+' + x + ' coins if you call them now'; }); }
-      if (this.boss) { const f = this.boss; this.set('bosshp', Math.ceil(Math.max(0, f.hp / f.max) * 200) / 200, x => this.bossBar.style.setProperty('--hp', x)); this.set('bossname', b.title(f), x => { this.bossBar.querySelector('b').textContent = x; }); if (f.dead) { this.boss = null; this.bossBar.classList.remove('show'); this.app.tune(); } }
+      if (this.boss) { const f = this.boss; this.set('bosshp', Math.ceil(Math.max(0, f.hp / f.max) * 200) / 200, x => this.bossBar.style.setProperty('--hp', x)); this.set('bossname', b.title(f), x => { this.bossBar.querySelector('b').textContent = x; }); if (f.dead) { this.boss = null; this.mood.classList.remove('night'); this.bossBar.classList.remove('show'); this.app.tune(); } }
       const q = this.sel; if (q && ((q.foe && (q.foe.dead || q.foe.hidden)) || (q.unit && (q.unit.dead || q.unit.gone)))) this.sel = null; this.inform();
       if (this.ring) this.place(); this.seat(); this.teach(dt); this.chat(dt);
       if (this.greet > 0 && (this.greet -= dt) <= 0 && !b.wave) { const F = b.floor, O = F.omen && LS.dungeon.OMENS[F.omen]; this.shout('Floor ' + F.n, O ? O.name + '. ' + O.text : F.boss ? 'It is very quiet down here. Too quiet.' : F.name, 'big'); }
       if (this.cardT > 0 && (this.cardT -= dt) <= 0) this.card.classList.remove('show'); if (!(this.cardT > -.4) && this.queue.length) this.showFoe(this.queue.shift()); else if (this.cardT <= 0 && this.cardT > -.4) this.cardT -= dt;
       if (this.bannerT > 0 && (this.bannerT -= dt) <= 0) { this.banner.classList.remove('show'); this.root.classList.remove('loud'); } if (this.sayT > 0 && !this.mode && (this.sayT -= dt) <= 0) this.say(null);
     }
+    /* The edges of the picture: a red breath when somebody has got through, darkness for as long as a boss is about */
+    dread(what) { const l = this.mood.classList; if (what === 'boss') { l.add('night'); return; } l.remove('hurt'); void this.mood.offsetWidth; l.add('hurt'); }
     /* What the painter should show on the ground */
     view() {
       const b = this.b, o = { rings: [], sel: this.sel, hover: this.hover, heroSel: this.heroSel, nudge: this.lesson === 0 && !this.sel }, m = this.mode; if (this.ring && this.ring.show) o.rings.push(...this.ring.show());

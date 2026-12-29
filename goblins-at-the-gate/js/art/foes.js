@@ -264,6 +264,9 @@
   /* ---- Boar rider ---- */
   const BR = '#3f322d', BRD = '#241c1c';
   const BOARGOB = person({ ...GOBLIN, seated: true, hip: 12, sh: 32, hh: 43, rest: { an: [.9, .75, 1.5], af: [1.2, .5, 1.6], lean: .2, tilt: -.18 }, cap: c => pauldron(c, 0, -1, '#5c5148', .62, { spikes: [[-5, -8, -.5], [3, -10, .1]] }), item: c => at(c, 0, 0, 0, g => G.spear(g, { len: 40 })), torso: (c, p) => { c.save(); c.translate(0, 13); gobBody(c, p); c.restore(); }, face: (c, p) => gobFace(c, p, { hat: g => { piece(g, 'M-15 -8 C-16 -18 -7 -23 2 -23 C11 -23 18 -18 18 -9 L13 -10.4 L9 -7 L5 -10.4 L-5 -9.6 Z', '#5f636b', { ow: 3.2, dx: 3.4, dy: 2.6, in: q => stain(q, 6, -15, 5, 4) }); spike(g, 1, -22, 0, 11, 3); } }), box: null });
+  /* Whoever is thrown out of the saddle: only ever seen falling */
+  const FALLEN = { idle: 1, walk: 1, attack: 1, special: 1, own: 1, fidget: 1, die2: 1 };
+  F.raider = person({ ...GOBLIN, frames: FALLEN, box: { x: -66, y: -104, w: 146, h: 118 }, rest: BOARGOB.rest, cap: BOARGOB.cap, torso: (c, p) => gobBody(c, p), face: BOARGOB.face });
   F.boar = beast({
     box: { x: -80, y: -124, w: 204, h: 138 }, step: 48, stride: 20, lift: 10, bounce: 6, hip: 27, len: 22, lw: 9.4, hock: 9, belly: 17, leg: BR, tailAt: [-34, -42], headAt: [34, -38], gaze: gaze({ x: 9, y: -7, gap: 5, col: RED, glow: 7, a: .7 }),
     hoof: (c, far) => piece(c, 'M-4.6 -6 L4.6 -6 L7.4 4.6 L1.4 4.6 L.8 0 L-.2 4.6 L-6 4.6 Z', far ? '#171214' : '#1f1819', { ow: 3.4, dx: 1.8, dy: 1.4, w: 1.1 }),
@@ -281,7 +284,7 @@
       piece(c, 'M12 9 C12 1 18 -8 28 -12 C24 -6 22 2 21 9 Z', BONE, { ow: 3, dx: 1.6, dy: 1.4 }); piece(c, 'M22 9 C24 3 29 -2 36 -4 C32 0 30 5 29 10 Z', dark(BONE, .12), { ow: 2.8, dx: 1.4, dy: 1.2 }); piece(c, 'M-10 -14 L-20 -25 L-11 -24 L-1 -17 Z', BR, { ow: 3, dx: 1.6, dy: 1.6 }); pelt(c, [[-13, 8], [-14, -4], [-9, -15]], 9, BRD, { n: 5, side: 1, lay: -.4, body: 5, seed: 3 });
       line(c, 'M20 3 C8 8 -6 2 -22 -16', INK, 4.4); line(c, 'M20 3 C8 8 -6 2 -22 -16', '#5a4030', 2);
     },
-    rider: (c, p) => { c.save(); c.translate(-2, -46); c.scale(.96, .96); BOARGOB.draw(c, { ...R.pose(p.fall || p.ko ? 'hurt' : p.anim === 'attack' ? 'attack' : 'idle', p.k, { ...BOARGOB, kind: 'thrust' }), sway: p.sway }); c.restore(); },
+    rider: (c, p) => { if (p.fall) return; c.save(); c.translate(-2, -46); c.scale(.96, .96); BOARGOB.draw(c, { ...R.pose(p.ko ? 'hurt' : p.anim === 'attack' ? 'attack' : 'idle', p.k, { ...BOARGOB, kind: 'thrust' }), sway: p.sway }); c.restore(); },
     glow: (c, p) => { if (p.ko || p.fall) return; }
   });
 
@@ -298,6 +301,7 @@
     face: (c, p) => { piece(c, 'M-9 6 C-12 -8 -5 -15 3 -15 C11 -15 15 -8 14 2 L12 9 L7 6 L5 11 L2 6 L-6 9 Z', '#4e545c', { ow: 3.4, dx: 3, dy: 2.6 }); fill(c, 'M-3 -4 L4 -1.4 L13 -4 L12 0 L6 1.6 L5 6 L3 1.6 L-2.6 -.4 Z', '#090507', true); glare(c, p, { x: 5, y: -2, gap: 3.8, w: 2.2, h: 1.2, slant: .8, col: visor, core: '#ffd0a0', hole: false }); for (const [x, r] of [[-3, -.7], [3, -.05], [9, .5]]) spike(c, x, -13 + Math.abs(x - 3) * .3, r, 12, 2.6, '#7a7f86'); },
     item: c => { rod(c, 0, 26, 0, -52, '#4a3a30', 4, { ow: 3.4 }); piece(c, 'M-4 -50 L-7 -56 L-2 -58 L0 -76 L3 -58 L8 -55 L4 -50 Z', STEEL, { ow: 3, dx: 2, dy: 0, w: 1.1 }); G.wrap(c, -44, -36, 2.4, '#8f1f1a'); }
   });
+  F.knight = person({ ...KNIGHT, frames: FALLEN, seated: false, hip: 24, sh: 48, hh: 61, box: { x: -70, y: -112, w: 150, h: 126 }, torso: c => at(c, 0, -14, 0, KNIGHT.torso), item: null });
   F.wyvern = flyer({
     box: { x: -116, y: -138, w: 232, h: 158 }, bob: 8, low: 16,
     draw(c, p) {
@@ -312,7 +316,7 @@
           for (const y of [0, 5]) tube(q, `M-6 ${-8 + y} C-14 ${-14 + y} -22 ${-15 + y} -30 ${-12 + y * 1.6}`, dark(BONE, .3 + y * .03), 4, { ow: 3 }); piece(q, 'M-12 -4 C-12 -12 -3 -15 6 -13 C16 -10 26 -8 32 -2 L31 4 L16 5 C6 8 -6 8 -11 3 Z', WY, { dx: 3, dy: 3 }); for (const x of [13, 18, 23, 28]) fill(q, `M${x - 1.6} 3.4 L${x} ${8.4 + (x === 28 ? 2 : 0)} L${x + 1.6} 3 Z`, '#e8dcbb'); fill(q, oval(28, -3.6, 1.5, 1), INK); line(q, 'M8 -10 L12 -5 M15 -8 L18 -4', dark(WY, .5), 1.3); glare(q, p, { x: 7, y: -5.6, gap: 4.2, w: 3, h: 1.7, slant: 1.4, col: '#ffb325', far: .6 });
         });
         for (const x of [-16, -24]) spike(g, x, -15 + (x < -20 ? 4 : 0), -.5, 10, 3, WYD); piece(g, 'M-15 -20 C-6 -26 6 -26 13 -20 L14 -10 L-15 -10 Z', '#4a2a24', { ow: 3.2, dx: 2, dy: 2 });
-        g.save(); g.translate(-2, -14); g.scale(.92, .92); KNIGHT.draw(g, { ...R.pose(p.ko || p.fall ? 'hurt' : p.anim === 'attack' ? 'attack' : 'idle', p.k, KNIGHT) }); g.restore(); limb2(g, -3, -16, 3, -6, 0, 6, 8, '#33373f'); piece(g, 'M-5 4 L4 4 L10 9 L-6 10 Z', '#2a2d34', { ow: 3, dx: 1.4, dy: 1.2 });
+        if (!p.fall) { g.save(); g.translate(-2, -14); g.scale(.92, .92); KNIGHT.draw(g, { ...R.pose(p.ko ? 'hurt' : p.anim === 'attack' ? 'attack' : 'idle', p.k, KNIGHT) }); g.restore(); limb2(g, -3, -16, 3, -6, 0, 6, 8, '#33373f'); piece(g, 'M-5 4 L4 4 L10 9 L-6 10 Z', '#2a2d34', { ow: 3, dx: 1.4, dy: 1.2 }); }
         g.scale(1 / p.sx, 1 / p.sy); dragonWing(g, 1, p.flap, WY, WEB, { x: 6, y: -8, L: 58, tip: p.tip });
       });
     },

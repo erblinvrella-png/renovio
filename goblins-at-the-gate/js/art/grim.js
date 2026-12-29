@@ -101,6 +101,15 @@
     });
     for (const [u, ph, z] of [[-.2, .1, 1], [.26, .46, .8], [.02, .8, .7]]) { const e = (k + ph) % 1, w = h * .05 * z * (1 - e); if (w < .3) continue; c.fillStyle = e < .5 ? cols[1] : cols[0]; c.beginPath(); lick(c, x + u * h * wide * .6 + sin(e * 7 + ph * 9) * h * .06 + lean * (.8 + e * .5), y - h * (.72 + e * .5), w, w * 3.4, 0, w); c.fill(); }
   }
+  /* Fire that eats something: many thin tongues out of one bed, none as high as the next. o: n, wide, thin */
+  function wild(c, x, y, h, k, cols = FIRE, lean = 0, o = {}) {
+    const t = k * TAU, n = o.n || 7, wide = o.wide ?? 1, thin = o.thin ?? .6, all = Array.from({ length: n }, (_, i) => { const u = lerp(-1, 1, (i + .5) / n) + (odd(i * 5 + 2) - .5) * .16; return [u, (.46 + odd(i * 3 + 1) * .54) * (1 - u * u * .42), (.2 + odd(i + 4) * .1) * thin, odd(i + 9) * TAU]; });
+    [[dark(cols[0], .34), 1, 1.12], [cols[0], .86, .92], [cols[1], .64, .66], [cols[2], .34, .4]].forEach(([col, s, f], i) => {
+      c.fillStyle = col; c.beginPath(); for (const [u, v, w, ph] of all) { const H = h * v * s * (1 + sin(t * 2 + ph) * .13 + sin(t + ph * 2) * .1), q = sin(t + ph) * h * .06; lick(c, x + u * h * .42 * wide, y - i * h * .012, h * w * f, H, q + lean * v * .4, sin(t + ph - 1.1) * h * .12 * s + lean * v); }
+      c.fill(); c.beginPath(); c.ellipse(x, y - h * .03, h * .42 * wide * (1.08 - i * .14), h * (.1 - i * .016), 0, 0, TAU); c.fill();
+    });
+    for (const [u, ph, z] of [[-.3, .1, 1], [.34, .46, .8], [.04, .8, .7]]) { const e = (k + ph) % 1, w = h * .042 * z * (1 - e); if (w < .3) continue; c.fillStyle = e < .5 ? cols[1] : cols[0]; c.beginPath(); lick(c, x + u * h * wide * .6 + sin(e * 7 + ph * 9) * h * .07 + lean * (.8 + e * .5), y - h * (.7 + e * .5), w, w * 4.2, 0, w); c.fill(); }
+  }
   /* A crack with heat in it */
   const crack = (c, d, w = 2, col = '#ff7a1f', core = '#ffe08a') => { line(c, d, '#4a1208', w + 2, 'round', true); line(c, d, col, w, 'round', true); line(c, d, core, w * .38, 'round', true); };
   /* A little lantern of iron */
@@ -137,5 +146,5 @@
     if (o.hood) { c.save(); c.globalAlpha = o.hood === true ? .6 : o.hood; fill(c, `M-17 -20 L17 -20 L17 ${y - 3.4} C11 ${y - 6} 3 ${y - 6} -4 ${y - 1} C-8 ${y + 4} -9 ${y + 10} -7 ${y + 15} L-17 ${y + 15} Z`, INK); c.restore(); }
   }
 
-  LS.grim = { FIRE, flame, crack, lamp, IRON, STEEL, RUST, WOOD, HIDE, BONE, BRASS, BLOOD, PITCH, MAW, odd, glare, gaze, maw, skull, tooth, trophies, spike, chain, rags, shroud, pelt, rings, bolts, scar, belt, nick, stain, wrap, cleaver, axe, oldSword, spear, mace, pauldron, mug };
+  LS.grim = { FIRE, flame, wild, crack, lamp, IRON, STEEL, RUST, WOOD, HIDE, BONE, BRASS, BLOOD, PITCH, MAW, odd, glare, gaze, maw, skull, tooth, trophies, spike, chain, rags, shroud, pelt, rings, bolts, scar, belt, nick, stain, wrap, cleaver, axe, oldSword, spear, mace, pauldron, mug };
 })();

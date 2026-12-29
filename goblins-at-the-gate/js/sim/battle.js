@@ -97,7 +97,7 @@
       if (f.dead) return; const M = LS.foeMind[f.type], worth = f.gold ?? f.D.gold;
       if (f.hen <= 0 && M && M.onDeath && M.onDeath(this, f, o, kind) === 'lives') return;   // whoever dies as a hen is just a dead hen
       f.dead = true; f.hp = 0; this.free(f); this.stats.kills++; let g = this.coin(worth); for (const z of this.zones) if (z.coin && gdist(z.x, z.y, f.x, f.y) < z.r) { g += z.coin; break; } if (g) this.gain(g); this.xp(worth * (f.met ? 1 : .6)); // a hero learns most from the enemies it has fought itself
-      this.emit('die', { foe: f, gold: g, kind: o.kind });
+      this.emit('die', { foe: f, gold: g, kind: o.kind, by: kind, tick: o.tick });
       for (const [src, a] of f.acid) if (a.hop && a.t > 0) for (const g of this.near(f.x, f.y, 120, q => q !== f && !q.acid.has(src)).slice(0, a.hop)) this.shots.push({ kind: 'glob', foe: g, sx: f.x, sy: f.y, sz: 20, tx: g.x, ty: g.y, tz: 20, x: f.x, y: f.y, z: 20, t: 0, T: .16 + Math.hypot(g.x - f.x, g.y - f.y) / 230, arc: 22, splash: 0, acid: { ...a, t: a.T }, wob: 0 });
     }
     gain(n) { this.coins += n; this.stats.earned += n; }
@@ -140,7 +140,7 @@
       if (!f.struck && f.atk >= .5) {
         f.struck = true; const dmg = this.roll(f.D.dmg); if (f.D.reach && !f.blockers.length && (f.thrown = (f.thrown || 0) + 1) >= 6) { f.thrown = 0; f.march = 2.2; } // six throws, then a few steps on: nobody stands there for ever
         if (f.D.reach && (u.fly || Math.hypot(u.x - f.x, u.y - f.y) > 50)) { this.shots.push({ evil: 1, kind: f.D.shot || 'axe', sx: f.x + f.face * 14, sy: f.y, sz: 30, unit: u, tx: u.x, ty: u.y, tz: 16, x: f.x, y: f.y, z: 30, t: 0, T: Math.hypot(u.x - f.x, u.y - f.y) / 330, arc: 12, dmg, wob: 0 }); this.emit('sfx', { k: f.D.shot ? 'arrow' : 'sling', x: f.x }); }
-        else { if (f.D.sweep) { for (const q of this.units) if (!q.dead && gdist(q.x, q.y, f.x, f.y) < f.D.sweep) this.bite(f, q, dmg); this.emit('sweep', { x: f.x, y: f.y, r: f.D.sweep, face: f.face }); } else this.bite(f, u, dmg); this.emit('hit', { x: u.x, y: u.y - 18, kind: 'claw', big: f.big }); }
+        else { if (f.D.sweep) { for (const q of this.units) if (!q.dead && gdist(q.x, q.y, f.x, f.y) < f.D.sweep) this.bite(f, q, dmg); this.emit('sweep', { x: f.x, y: f.y, r: f.D.sweep, face: f.face }); } else this.bite(f, u, dmg); this.emit('hit', { x: u.x, y: u.y - 18, kind: 'claw', big: f.big, unit: u, from: f.x }); }
       }
       if (f.atk >= 1) { f.atk = -1; f.cd = f.D.rate - T; }
     }
@@ -207,9 +207,9 @@
     }
     unitHit(u, f) {
       const dmg = this.roll(u.dmg), by = { tower: u.tower }, c = u.sweep ? this.near(u.x + u.face * 18, u.y, 48, q => !q.fly).slice(0, u.sweep) : [f]; if (!c.includes(f)) c.push(f);
-      for (const g of c) { if (u.chop && !g.boss && g.hp < g.max * u.chop) { this.emit('chop', { x: g.x, y: g.y - g.h * .5 }); this.hurt(g, g.hp + 1, 'true', by); } else this.hurt(g, dmg, 'phys', by); }
+      for (const g of c) { if (u.chop && !g.boss && g.hp < g.max * u.chop) { this.emit('chop', { x: g.x, y: g.y - g.h * .5, foe: g }); this.hurt(g, g.hp + 1, 'true', by); } else this.hurt(g, dmg, 'phys', by); }
       if (u.bash && !f.dead && this.rand() < u.bash) { this.stun(f, 1.5); this.emit('bash', { x: f.x, y: f.y }); }
-      this.emit('hit', { x: (u.x + f.x) / 2, y: f.y - Math.min(24, f.h * .5), kind: 'steel' }); if (f.D.reflect && f.hen <= 0) this.wound(u, dmg * f.D.reflect, null);
+      this.emit('hit', { x: (u.x + f.x) / 2, y: f.y - Math.min(24, f.h * .5), kind: 'steel', foe: f, from: u.x }); if (f.D.reflect && f.hen <= 0) this.wound(u, dmg * f.D.reflect, null);
     }
 
     /* ---- Orders ---- */
