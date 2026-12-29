@@ -90,7 +90,7 @@
     /* One moving part of a prop or of the castle: flags, wheels, flames, smoke */
     part(p, X, Y, U, m, key, S) {
       if (p.smoke) { this.chimney(p, X + p.x * U * m, Y + p.y * U); return; } const q = p.move(S); if (q.a === 0) return; const n = p.frames || 1, k = q.k === undefined ? 0 : q.k - Math.floor(q.k), i = n > 1 ? Math.floor(k * n) % n : 0, s = this.still(`${key}.${p.key || p.id}.${i}`, p.box, U, c => p.draw(c, p.still ? i / (n - 1) : i / n), p.rim), x = X + (p.x + (q.x || 0)) * U * m, y = Y + (p.y + (q.y || 0)) * U;
-      if (p.glow) this.shine(x, y + (p.glow[2] || 0) * U, p.glow[1] * U * (1 + (q.flare || 0) * .9), p.glow[0], .5); this.put(s, x, y, { flip: (q.flipBy < 0) !== (m < 0), r: q.r, sx: q.sx, sy: q.sy });
+      if (p.glow) this.shine(x, y + (p.glow[2] || 0) * U, p.glow[1] * U * (1 + (q.flare || 0) * .9), p.glow[0], .5); this.put(s, x, y, { flip: (q.flipBy < 0) !== (m < 0), r: q.r, sx: q.sx, sy: q.sy, a: q.a });
     }
     chimney(p, x, y) { if (R() < this.dt / (p.smoke.every || .5)) this.add({ k: 'smoke', x: x + rr(-2, 2), y, vz: rr(16, 28), vx: rr(2, 9), T: rr(1.6, 2.6), s: rr(4, 7), col: p.smoke.col, seed: R() * 9 }); }
 
@@ -175,7 +175,7 @@
     }
 
     /* ---- Towers ---- */
-    plot(p, ui) { const D = LS.towerArt.plot, on = ui.hover === p || (ui.sel && ui.sel.plot === p), s = this.still('plot', D.box, TU, g => D.base(g, 1, 0)); if (on || ui.nudge) this.shine(p.x, p.y - 6, 74, '#ffe27a', on ? .6 : .34 + Math.sin(this.t * 4) * .2); this.put(s, p.x, p.y - (ui.nudge && !on ? Math.abs(Math.sin(this.t * 3 + p.i)) * 3 : 0), on ? { flash: .2 } : undefined); }
+    plot(p, ui) { const D = LS.towerArt.plot, on = ui.hover === p || (ui.sel && ui.sel.plot === p), s = this.still('plot', D.box, TU, g => D.base(g, 1, 0)); if (on || ui.nudge) this.shine(p.x, p.y - 6, 74, '#ffe27a', on ? .6 : .34 + Math.sin(this.t * 4) * .2); const y = p.y - (ui.nudge && !on ? Math.abs(Math.sin(this.t * 3 + p.i)) * 3 : 0); this.put(s, p.x, y, on ? { flash: .2 } : undefined); for (const q of D.parts()) this.part(q, p.x, y, TU, 1, 'plot', { t: this.t + p.x * .013, kick: on ? .6 : 0 }); }
     /* Towers are tall. Whoever is behind one still shimmers through, so nobody gets lost there. */
     behind() {
       const b = this.b, list = []; for (const p of b.plots) if (p.tower) list.push(p.tower); if (!list.length) return;
@@ -193,7 +193,7 @@
       c.save(); if (pop !== 1 || j) { c.translate(x, y); c.scale(lerp(1.2, 1, pop) * (1 - j * .6), lerp(.62, 1, pop) * (1 + j)); c.translate(-x, -y); } if (v.jerk > 0) c.translate(Math.sin(this.t * 70) * v.jerk * 4, 0); this.veil = held ? VEIL[t.stopBy] || null : null;
       LS.towerDraw(this.kit, TU, x, y, t.type, t.lv, t.m, {
         t: v.t, kick: ease.out(clamp(t.kick, 0, 1)), open: clamp(Math.min(v.door * 5, (.75 - v.door) * 8), 0, 1), load: t.s.rate ? clamp(t.cd > t.s.rate - .2 ? 1 : 1 - t.cd / t.s.rate, 0, 1) : 1, face: t.face, turn: (v.face = t.face, this.turn(v, held ? 0 : dt)), aim: v.aim, beam: t.beam ? .3 + t.ramp * .7 : 0, away: t.away > 0 ? 1 : 0,
-        crew: (w, i, n) => { const a = n === 1 ? Math.max(t.act[0], t.act[1]) : t.act[i]; if (!solo || !(a >= 0) || held) { const rest = (v.t * .9 + i * 4.3) % (8.6 + i * 1.7), hop = b.state === 'won' && !held ? Math.abs(Math.sin(v.t * 6 + i * 1.3)) * 8 : 0, breath = held ? 0 : Math.sin(v.t * 4.6 + i * 2) * .016; return { anim: rest < 1.6 && !held && !hop ? 'fidget' : 'idle', i: rest < 1.6 && !held && !hop ? Math.floor(rest / 1.6 * FRAMES.fidget) : Math.floor(v.t * 9.6 + i * 3.3) % 12, y: -hop, sx: 1 - breath * .6, sy: 1 + breath + hop * .004, sk: held ? 0 : Math.sin(v.t * 1.6 + i * 2.6) * .018 }; }
+        crew: (w, i, n) => { const a = n === 1 ? Math.max(t.act[0], t.act[1]) : t.act[i]; if (!solo || !(a >= 0) || held) { const rest = (v.t * .9 + i * 4.3) % (8.6 + i * 1.7), hop = b.state === 'won' && !held ? Math.abs(Math.sin(v.t * 6 + i * 1.3)) * 8 : 0, breath = held ? 0 : Math.sin(v.t * 4.6 + i * 2) * .016; return { anim: rest < 1.6 && !held && !hop ? 'fidget' : 'idle', i: rest < 1.6 && !held && !hop ? Math.floor(rest / 1.6 * FRAMES.fidget) : Math.floor(v.t * 9.6 + i * 3.3) % FRAMES.idle, y: -hop, sx: 1 - breath * .6, sy: 1 + breath + hop * .004, sk: held ? 0 : Math.sin(v.t * 1.6 + i * 2.6) * .018 }; }
           const w1 = Math.min(1, a / LET), w2 = clamp((a - LET) / (1 - LET), 0, 1), up = Math.sin(w2 * Math.PI) * (1 - w2 * .4); return { anim: 'attack', i: Math.min(FRAMES.attack - 1, Math.floor(a * FRAMES.attack)), x: w2 > 0 ? up * 3.4 : -w1 * 2.6, y: w2 > 0 ? -up * 8.5 : w1 * 2.4, r: w2 > 0 ? up * .13 : -w1 * .07, sy: w2 > 0 ? 1 + up * .05 : 1 - w1 * .06 }; }
       }); this.veil = null; c.restore();
       if (t.hasteT > 0) { this.shine(x, y - 48, 76, '#ff9a3c', .3 + Math.sin(this.t * 9) * .08); if (R() < dt * 9) this.add({ k: 'spark', x: x + rr(-30, 30), y, z: rr(10, 80), vz: rr(40, 90), T: .5, col: '#ffb24a' }); } else if (t.light > 0 && R() < dt * 3) this.add({ k: 'star', x: x + rr(-30, 30), y, z: rr(4, 70), vz: 26, T: .8, s: rr(2, 4), vr: 3, col: '#cfe0ff' });
