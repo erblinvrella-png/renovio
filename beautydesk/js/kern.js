@@ -78,9 +78,17 @@
   async function bilderWeg() { bildurl.forEach(u => URL.revokeObjectURL(u)); bildurl.clear(); blobs.clear(); await db('readwrite', o => o.clear()).catch(() => {}); }
 
   /* ================= Datei speichern ================= */
-  async function datei(name, inhalt, typ) {
-    try { const c = window.claude?.use ? await window.claude.use('downloads') : null; if (c) { await c.save({ filename: name, data: inhalt }); return; } } catch { /* dann der normale Weg */ }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(inhalt instanceof Blob ? inhalt : new Blob([inhalt], { type: typ })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  /* In der Vorschau auf claude.ai übernimmt die Umgebung das Speichern und fragt vorher nach. Deshalb schon beim Start anklopfen, dann geht es beim Tippen sofort. */
+  const umgebung = () => Promise.race([window.claude.use('downloads'), new Promise(ok => setTimeout(ok, 5000, null))]).catch(() => null);
+  if (window.claude?.use) umgebung();
+  async function datei(was, name, inhalt, typ) {
+    if (window.claude?.use) {
+      const c = await umgebung();
+      try { await c.save({ filename: name, data: inhalt }); return meldung(`${was} gespeichert`); } catch (e) {
+        return meldung(`${was} nicht gespeichert${e?.code === 'declined' ? '' : e?.code === 'rate_limited' ? '. Versuch es gleich noch einmal.' : '. Das geht in dieser Ansicht nicht, öffne BeautyDesk dafür im Browser.'}`);
+      }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(inhalt instanceof Blob ? inhalt : new Blob([inhalt], { type: typ })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); meldung(`${was} wird gespeichert`);
   }
   async function kopieren(text, ok = 'Text kopiert') {
     try { await navigator.clipboard.writeText(text); } catch {

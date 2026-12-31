@@ -80,7 +80,7 @@
     /* Ein langer Gruß wird kleiner geschrieben, damit nichts fehlt */
     const px = [38, 34, 30, 26, 22, 18].find((p, i, l) => umbruch(g.gruss || '', p).length * p * 1.37 <= 220 || i === l.length - 1);
     schreib(S.studio.name, 90, 130, `640 52px ${zier}`); schreib('Gutschein', 90, 330, `690 128px ${zier}`); if (g.fuer) schreib(`für ${g.fuer}`, 94, 405, `540 46px ${text}`); umbruch(g.gruss || '', px).forEach((z, i) => schreib(z, 94, 494 + i * Math.round(px * 1.37), `480 ${px}px ${text}`, '#F4CBD6')); schreib(`Code ${g.code}`, 94, 760, `640 46px ${text}`); schreib(`Gültig bis ${fDatum(g.bis)}${S.studio.tel ? `. Termin: ${S.studio.tel}` : ''}`, 94, 815, `480 32px ${text}`, '#F4CBD6');
-    const wert = geld(g.wert); x.textAlign = 'center'; x.font = `700 140px ${text}`; schreib(wert, 1380, 620, `700 ${Math.floor(Math.min(140, 140 * 366 / x.measureText(wert).width))}px ${text}`, '#FFFFFF'); c.toBlob(b => { BD.datei(`Gutschein-${g.code}.png`, b, 'image/png'); BD.meldung('Bild wird gespeichert'); }, 'image/png');
+    const wert = geld(g.wert); x.textAlign = 'center'; x.font = `700 140px ${text}`; schreib(wert, 1380, 620, `700 ${Math.floor(Math.min(140, 140 * 366 / x.measureText(wert).width))}px ${text}`, '#FFFFFF'); c.toBlob(b => BD.datei('Bild', `Gutschein-${g.code}.png`, b, 'image/png'), 'image/png');
   };
 
   /* ================= Bewertungen ================= */

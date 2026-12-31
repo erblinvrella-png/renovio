@@ -51,7 +51,7 @@
     L.einnahmen(S).filter(e => e.datum.startsWith(m)).forEach(e => { const t = e.tid && L.finde(S, 'termine', e.tid); z.push([fDatum(e.datum), 'Einnahme', t ? `${L.terminText(S, t)}, ${L.voll(L.finde(S, 'kundinnen', t.kid))}` : e.art, e.art, n(e.betrag), '', n(e.trinkgeld)]); });
     S.ausgaben.filter(a => a.datum.startsWith(m)).forEach(a => z.push([fDatum(a.datum), 'Ausgabe', `${a.art}: ${a.text}`, '', '', n(a.betrag), '']));
     const sicher = x => { x = String(x); if (/^[=+@-]/.test(x) && !/^-?[\d,.]+$/.test(x)) x = "'" + x; return /[";\n]/.test(x) ? `"${x.replace(/"/g, '""')}"` : x; };
-    BD.datei(`BeautyDesk-Finanzen-${m}.csv`, '\uFEFF' + z.map(r => r.map(sicher).join(';')).join('\r\n'), 'text/csv;charset=utf-8'); BD.meldung('Tabelle wird gespeichert');
+    BD.datei('Tabelle', `BeautyDesk-Finanzen-${m}.csv`, '\uFEFF' + z.map(r => r.map(sicher).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
   };
 
   /* ---------- Ausgaben ---------- */

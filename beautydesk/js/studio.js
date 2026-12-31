@@ -59,7 +59,7 @@
 
   /* ---------- Sicherung ---------- */
   const alsText = blob => new Promise((ok, nein) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => nein(r.error); r.readAsDataURL(blob); });
-  aktionen.sichern = async () => { const bilder = {}; for (const id of BD.bildurl.keys()) { const b = BD.bildBlob(id); if (b) bilder[id] = await alsText(b); } await BD.datei(`BeautyDesk-Sicherung-${heute()}.json`, JSON.stringify({ app: 'BeautyDesk', v: 1, am: heute(), S: BD.S, bilder }), 'application/json'); BD.meldung('Sicherung wird gespeichert'); };
+  aktionen.sichern = async () => { const bilder = {}; for (const id of BD.bildurl.keys()) { const b = BD.bildBlob(id); if (b) bilder[id] = await alsText(b); } BD.datei('Sicherung', `BeautyDesk-Sicherung-${heute()}.json`, JSON.stringify({ app: 'BeautyDesk', v: 1, am: heute(), S: BD.S, bilder }), 'application/json'); };
   /* Nur Dateien annehmen, die wirklich aus BeautyDesk stammen: Kennungen, Tage und Uhrzeiten müssen stimmen, Zeichen für HTML sind nur in freien Texten erlaubt */
   const FREI = new Set('name slogan text strasse ort tel mail insta notiz gruss fuer titel antwort grund lieferant einheit rolle stornoText termin wieder geburtstag bewertung t hinweis schnitt kleber heim produkt inhaberin vor nach allergien styles antworten code art kat hauttyp zustand farbe von'.split(' '));
   function pruefe(d) {

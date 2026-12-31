@@ -246,4 +246,13 @@ describe('Klicktests', { concurrency: 4 }, () => {
   ablauf('Auch ohne Speicher im Browser läuft die App und warnt', async g => {
     await g.tipp('#tabs a[href="#kundinnen"]'); await g.tipp('[data-akt=kundin-neu]'); await g.fuell('#f-vor', 'Ohne'); await g.tipp('button[form=kf]'); await g.p.waitForSelector('.k-kopf h1'); gleich.equal((await g.S()).kundinnen.at(-1).vor, 'Ohne'); await g.geh('einstellungen'); await g.da(/kein dauerhaftes Speichern/); await g.geh('galerie'); await g.tipp('.oben [data-akt=bild-neu]'); await g.p.locator('input[data-name=bild]').setInputFiles(FOTO); await g.p.waitForSelector('#bf .bildfeld.voll img'); await g.meldung(/behält Bilder nur, solange die App offen ist/); await g.ruhe(); await g.tipp('button[form=bf]'); await g.meldung(/Bild hinzugefügt/);
   }, { vorher: p => p.addInitScript(() => { for (const n of ['localStorage', 'indexedDB']) Object.defineProperty(window, n, { get() { throw new DOMException('gesperrt', 'SecurityError'); } }); }) });
+
+  /* In der Vorschau auf claude.ai speichert die Umgebung die Datei und fragt vorher nach. Eine abgelehnte Sicherung darf nie als gespeichert gelten. */
+  const nachfrage = { vorher: p => p.addInitScript(() => { window.abgelegt = []; window.ablehnen = null; window.claude = { use: async n => n !== 'downloads' || window.ablehnen === 'nichts da' ? null : Object.freeze({ save: async o => { if (window.ablehnen) throw Object.assign(new Error(window.ablehnen), { code: window.ablehnen }); window.abgelegt.push(o.filename); return { status: 'saved' }; } }) }; }) };
+  ablauf('App meldet eine Datei erst als gespeichert, wenn sie angenommen wurde', async g => {
+    let selbst = 0; g.p.on('download', () => { selbst++; }); await g.geh('einstellungen');
+    for (const [grund, muster] of [['declined', /^Sicherung nicht gespeichert/], ['rate_limited', /^Sicherung nicht gespeichert.*gleich noch einmal/], ['host_unavailable', /^Sicherung nicht gespeichert.*im Browser/], ['nichts da', /^Sicherung nicht gespeichert.*im Browser/], [null, /^Sicherung gespeichert/]]) { await g.tu(x => { window.ablehnen = x; }, grund); await g.tipp('[data-akt=sichern]'); await g.meldung(muster); await g.ruhe(); }
+    await g.geh('finanzen'); await g.tipp('[data-akt=f-csv]'); await g.meldung(/^Tabelle gespeichert/); await g.ruhe(); await g.geh('gutscheine'); await g.tu(() => BD.blatt('gutschein', { id: BD.S.gutscheine[0].id })); await g.tipp('[data-akt=gutschein-bild]'); await g.meldung(/^Bild gespeichert/);
+    gleich.deepEqual((await g.tu(() => window.abgelegt)).map(n => n.split('.').at(-1)), ['json', 'csv', 'png']); gleich.equal(selbst, 0, 'kein zweiter Versuch am Nein vorbei');
+  }, nachfrage);
 });
