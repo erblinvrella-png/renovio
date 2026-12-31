@@ -1,15 +1,13 @@
 'use strict';
 /* Hilfen für die Klicktests: eigener kleiner Server, Handy-Fenster mit fester Uhrzeit, Protokoll aller Fehler und Verbindungen */
-const http = require('node:http'), fs = require('node:fs'), path = require('node:path'), gleich = require('node:assert/strict'), { chromium } = require('playwright');
-const ORDNER = path.join(__dirname, '..'), TYP = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json' };
+const fs = require('node:fs'), gleich = require('node:assert/strict'), { chromium } = require('playwright'), dienst = require('./dienst.js');
 const JETZT = '2027-03-09T09:20:00Z';                             // Dienstag, 10:20 Uhr in Berlin
 let server, browser, basis;
 
 exports.auf = async () => {
-  server = http.createServer((q, a) => { const p = path.join(ORDNER, path.normalize(decodeURIComponent(q.url.split(/[?#]/)[0])).replace(/\/$/, '/index.html')); fs.readFile(p, (f, d) => { a.writeHead(f ? 404 : 200, { 'content-type': TYP[path.extname(p)] || 'application/octet-stream' }); a.end(f ? '' : d); }); });
-  await new Promise(ok => server.listen(0, '127.0.0.1', ok)); basis = `http://127.0.0.1:${server.address().port}/`; browser = await chromium.launch();
+  server = await dienst(); basis = server.basis; browser = await chromium.launch();
 };
-exports.zu = async () => { await browser?.close(); server?.close(); };
+exports.zu = async () => { await browser?.close(); server?.zu(); };
 
 /* Ein frisches Gerät. vorher(seite) läuft vor dem ersten Laden, zum Beispiel um den Speicher zu sperren. */
 exports.geraet = async ({ hash = 'heute', zeit = JETZT, breite = 390, hoehe = 844, thema = 'light', vorher, frei = [] } = {}) => {
@@ -22,7 +20,14 @@ exports.geraet = async ({ hash = 'heute', zeit = JETZT, breite = 390, hoehe = 84
     p, kontext, basis, fehler,
     S: () => p.evaluate(() => BD.S),
     tu: (fn, x) => p.evaluate(fn, x),
-    tipp: async (wo, n = 0) => { const l = (typeof wo === 'string' ? p.locator(wo) : wo).nth(n); await l.scrollIntoViewIfNeeded(); await (handy ? l.tap() : l.click()); },
+    /* wartet, bis die Seite nicht mehr rollt */
+    steht: () => p.evaluate(() => new Promise(ok => { let y = scrollY, n = 0; const f = () => { n = scrollY === y ? n + 1 : 0; y = scrollY; if (n > 15) ok(); else requestAnimationFrame(f); }; f(); })).then(() => p.waitForTimeout(150)),
+    /* Liegt gerade eine Meldung über dem Knopf, wird sie zuerst weggetippt, so wie es eine Nutzerin tun würde */
+    tipp: async (wo, n = 0) => {
+      const l = (typeof wo === 'string' ? p.locator(wo) : wo).nth(n); await l.scrollIntoViewIfNeeded();
+      await l.evaluate(e => { const m = document.querySelector('.meldung'); if (!m || m.contains(e)) return; const r = e.getBoundingClientRect(), k = m.getBoundingClientRect(); if (k.left < r.right && k.right > r.left && k.top - 50 < r.bottom && k.bottom + 50 > r.top) m.click(); });
+      await (handy ? l.tap() : l.click());
+    },
     text: t => p.getByText(t),
     fuell: async (wo, wert) => { await p.locator(wo).first().fill(wert); },
     wert: wo => p.locator(wo).first().inputValue(),

@@ -34,17 +34,29 @@
   const neu = art => art + 'x' + (BD.S.nr++).toString(36);
 
   /* ================= Bilder (IndexedDB, sonst nur solange die App offen ist) ================= */
-  const bildurl = new Map(), blobs = new Map(); let lager = null;
-  const db = (art, fn) => new Promise((ok, nein) => { const r = fn(lager.transaction('bilder', art).objectStore('bilder')); r.onsuccess = () => ok(r.result); r.onerror = () => nein(r.error); });
+  const bildurl = new Map(), blobs = new Map(); let lager = null, bildGewarnt = false;
+  const oeffnen = () => new Promise((ok, nein) => { const r = indexedDB.open('beautydesk', 1); r.onupgradeneeded = () => r.result.createObjectStore('bilder'); r.onsuccess = () => ok(r.result); r.onerror = () => nein(r.error); });
+  /* Zwei Versuche, weil das iPhone die Verbindung trennt, wenn die App länger im Hintergrund war */
+  async function db(art, fn) {
+    for (let nochmal = true; ; nochmal = false) try {
+      lager ||= await oeffnen();
+      return await new Promise((ok, nein) => { const t = lager.transaction('bilder', art), r = fn(t.objectStore('bilder')); t.oncomplete = () => ok(r.result); t.onabort = t.onerror = () => nein(t.error || r.error); });
+    } catch (e) { lager = null; if (!nochmal) throw e; }
+  }
   const merke = (id, blob) => { if (bildurl.has(id)) URL.revokeObjectURL(bildurl.get(id)); blobs.set(id, blob); bildurl.set(id, URL.createObjectURL(blob)); };
-  const ablegen = async (id, blob) => { merke(id, blob); if (lager) await db('readwrite', o => o.put(blob, id)).catch(() => {}); };
+  /* Als reine Bytes, denn Safari legt im privaten Modus keine Bilddateien in die Datenbank */
+  async function ablegen(id, blob) {
+    merke(id, blob);
+    try { const daten = await blob.arrayBuffer(); await db('readwrite', o => o.put({ typ: blob.type, daten }, id)); } catch {
+      if (!bildGewarnt) meldung('Dieser Browser behält Bilder nur, solange die App offen ist. Eine Sicherung in den Einstellungen nimmt sie mit.', { lang: true }); bildGewarnt = true;
+    }
+  }
   async function bilderLaden() {
     try {
-      lager = await new Promise((ok, nein) => { const r = indexedDB.open('beautydesk', 1); r.onupgradeneeded = () => r.result.createObjectStore('bilder'); r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => nein(r.error); });
       const ids = await db('readonly', o => o.getAllKeys()), daten = await db('readonly', o => o.getAll()), text = JSON.stringify([BD.S, Object.values(merker).map(m => m.lesen())]);
-      ids.forEach((id, i) => text.includes(`"${id}"`) ? merke(id, daten[i]) : db('readwrite', o => o.delete(id)));
+      ids.forEach((id, i) => text.includes(`"${id}"`) ? merke(id, new Blob([daten[i].daten], { type: daten[i].typ })) : db('readwrite', o => o.delete(id)).catch(() => {}));
       if (bildurl.size) nebenbei();
-    } catch { lager = null; }
+    } catch { /* keine Datenbank: Beim ersten Bild kommt der Hinweis */ }
   }
   /* Verkleinert ein Foto auf dem Gerät und legt es ab. Es verlässt den Browser nicht. */
   async function bildSpeichern(datei, max = 1400) {
@@ -63,7 +75,7 @@
   const bildBlob = id => blobs.get(id) || null;
   /* Bild aus einer Sicherung (data:-Adresse) zurückholen */
   async function bildAblegen(id, adresse) { const [kopf, inhalt] = adresse.split(','), roh = atob(inhalt); await ablegen(id, new Blob([Uint8Array.from(roh, z => z.charCodeAt(0))], { type: kopf.slice(5).split(';')[0] })); }
-  async function bilderWeg() { bildurl.forEach(u => URL.revokeObjectURL(u)); bildurl.clear(); blobs.clear(); if (lager) await db('readwrite', o => o.clear()).catch(() => {}); }
+  async function bilderWeg() { bildurl.forEach(u => URL.revokeObjectURL(u)); bildurl.clear(); blobs.clear(); await db('readwrite', o => o.clear()).catch(() => {}); }
 
   /* ================= Datei speichern ================= */
   async function datei(name, inhalt, typ) {
@@ -124,6 +136,8 @@
   }
   /* In einer Reihe zum Wischen soll der gewählte Knopf zu sehen sein */
   const inSicht = () => $$('.filter').forEach(r => { const a = r.querySelector('[aria-pressed=true]'); if (a && r.scrollWidth > r.clientWidth) r.scrollLeft = a.offsetLeft - r.offsetLeft - (r.clientWidth - a.offsetWidth) / 2; });
+  /* Textfelder wachsen mit ihrem Text, damit nichts verdeckt ist */
+  const strecke = e => { const mehr = e.scrollHeight - e.clientHeight; if (mehr > 0) e.style.height = `${e.offsetHeight + mehr}px`; }, strecken = () => $$('textarea').forEach(strecke);
   function zeichne(nachOben) {
     const [name, ...arg] = weg(), s = sichtbar(name) ? seiten[name] : seiten.heute, S = BD.S, w = document.documentElement;
     const zu = s.funktion && !L.imPaket(S, s.funktion), pur = s.pur && !zu; w.dataset.farbe = S.studio.farbe; w.dataset.seite = s.name; w.classList.toggle('pur', !!pur); w.classList.toggle('gast', !!s.fuerKundin && !zu); thema();
@@ -135,7 +149,7 @@
     $('#kopf').innerHTML = pur ? '' : (s.ohneTitel && !zu ? '' : `<h1 tabindex="-1">${esc(titel)}</h1>`) + (zu ? '' : s.kopf?.(arg) || '');
     $('#inhalt').innerHTML = zu ? gesperrt(s) : s.inhalt(arg);
     $('#leiste').innerHTML = seitenleiste(s.name); $('#tabs').innerHTML = tabs(s);
-    inSicht(); if (!zu) s.nach?.(arg);
+    inSicht(); strecken(); if (!zu) s.nach?.(arg);
     if (offen.length) zeichneBlatt();
     if (nachOben === true) { scrollTo(0, 0); } else if (fokus && !offen.length) { const f = document.getElementById(fokus); if (f && f !== document.activeElement) { f.focus({ preventScroll: true }); try { f.setSelectionRange(auswahl, auswahl); } catch { /* kein Textfeld */ } } }
   }
@@ -173,7 +187,7 @@
     d.className = b.klasse || ''; d.setAttribute('aria-label', b.titel);
     d.innerHTML = `<div class="b-kopf">${offen.length > 1 ? `<button type="button" class="rund" data-akt="blatt-zu" aria-label="Zurück">${ic('arrow-left')}</button>` : ''}<h2>${esc(b.titel)}</h2><button type="button" class="rund" data-akt="blatt-alle-zu" aria-label="Schließen">${ic('x')}</button></div><div class="b-inhalt">${b.inhalt}</div>${b.fuss ? `<div class="b-fuss">${b.fuss}</div>` : ''}`;
     if (!d.open) d.showModal(); if (m) { m.classList.add('steht'); d.append(m); }
-    $('.b-inhalt', d).scrollTop = roll; inSicht(); b.nach?.(d);
+    strecken(); $('.b-inhalt', d).scrollTop = roll; inSicht(); b.nach?.(d);
     if (fokus) document.getElementById(fokus)?.focus({ preventScroll: true }); else if (frisch) { const a = $('[data-fokus]', d); if (a) a.focus(); else $('.b-kopf .rund:last-child', d).blur(); }
   }
   aktionen['blatt-zu'] = () => blattZu();
@@ -217,9 +231,9 @@
       const vorher = angefangen, oben = offen.at(-1); if (el.closest('#blatt') || eingabeSeite()) begonnen(); fn(el.dataset, el, e); if (offen.at(-1) !== oben) angefangen &&= vorher; });
     document.addEventListener('submit', e => { const f = e.target.closest('form[data-form]'); if (!f) return; e.preventDefault(); formulare[f.dataset.form]?.(werte(f), f); });
     ['input', 'change'].forEach(a => document.addEventListener(a, e => { if (e.target.closest('#blatt') || eingabeSeite()) begonnen(); }, true));
-    addEventListener('pagehide', ablegenEntwurf); document.addEventListener('visibilitychange', () => { if (document.hidden) ablegenEntwurf(); });
+    addEventListener('resize', strecken); addEventListener('pagehide', ablegenEntwurf); document.addEventListener('visibilitychange', () => { if (document.hidden) ablegenEntwurf(); });
     document.addEventListener('change', e => { const el = e.target.closest('[data-bei]'); if (el) aktionen[el.dataset.bei]?.({ ...el.dataset, wert: e.target.type === 'checkbox' ? e.target.checked : e.target.value }, e.target, e); });
-    document.addEventListener('input', e => { const el = e.target.closest('[data-live]'); if (el) live[el.dataset.live]?.(e.target.value, e.target); });
+    document.addEventListener('input', e => { if (e.target.matches('textarea')) strecke(e.target); const el = e.target.closest('[data-live]'); if (el) live[el.dataset.live]?.(e.target.value, e.target); });
     const d = $('#blatt'); d.addEventListener('cancel', e => { e.preventDefault(); blattZu(); }); d.addEventListener('close', () => { if (d.open) return; offen = []; const m = $('.meldung', d); if (m) { m.classList.add('steht'); document.body.append(m); } d.innerHTML = ''; });   /* kommt verzögert: vielleicht ist schon das nächste Blatt offen */ let unten = null; d.addEventListener('pointerdown', e => { unten = e.target; }); d.addEventListener('click', e => { if (e.target === d && unten === d) blattZu(true); });
     addEventListener('storage', e => { if (e.key === SCHLUESSEL && e.newValue) { BD.S = JSON.parse(e.newValue); nebenbei(); } });
     /* Kopfzeile bekommt den Titel, sobald die große Überschrift aus dem Bild rollt */

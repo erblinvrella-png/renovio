@@ -26,11 +26,25 @@ describe('Klicktests', { concurrency: 4 }, () => {
   ablauf('Termin mit dem Finger halten und ziehen verschiebt ihn, Wischen scrollt nur', async g => {
     await g.geh('kalender-tag-20270310'); const c = await g.kontext.newCDPSession(g.p), finger = (type, x, y) => c.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] }), termin = id => g.tu(i => BD.S.termine.find(t => t.id === i).von, id);
     const { id, von, neu, mpp } = await g.tu(() => { const L = BD.logik, plus = v => { const [h, m] = v.split(':').map(Number), n = h * 60 + m + 45; return `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`; }, t = BD.S.termine.filter(x => x.datum === '2027-03-10' && x.status === 'bestaetigt').find(x => !L.konflikt(BD.S, { ...x, von: plus(x.von) })); return { id: t.id, von: t.von, neu: plus(t.von), mpp: +getComputedStyle(document.querySelector('.kal-gitter')).getPropertyValue('--mpp') || 1.2 }; });
-    const wo = async () => { const l = g.p.locator('#ka-' + id); await l.evaluate(e => e.scrollIntoView({ block: 'center' })); await g.p.waitForTimeout(80); const b = await l.boundingBox(); return [b.x + b.width / 2, b.y + 16]; };
-    let [x, y] = await wo(); const oben = await g.tu(() => scrollY); await finger('touchStart', x, y); for (let i = 1; i <= 8; i++) await finger('touchMove', x, y - i * 12); await finger('touchEnd'); await g.p.waitForTimeout(150); gleich.equal(await termin(id), von, 'Wischen verschiebt nichts'); gleich.ok(await g.tu(() => scrollY) > oben, 'Wischen scrollt');
-    [x, y] = await wo(); const vorher = await g.tu(() => scrollY); await finger('touchStart', x, y); await g.p.waitForTimeout(450); for (let i = 1; i <= 9; i++) { await finger('touchMove', x, y + 45 * mpp * i / 9); await g.p.waitForTimeout(16); } gleich.equal(await g.tu(() => scrollY), vorher, 'die Seite bleibt stehen'); await finger('touchEnd');
+    const wo = async () => { const l = g.p.locator('#ka-' + id); await l.evaluate(e => e.scrollIntoView({ block: 'center' })); await g.steht(); const b = await l.boundingBox(); return [b.x + b.width / 2, b.y + 16]; };
+    let [x, y] = await wo(); const oben = await g.tu(() => scrollY); await finger('touchStart', x, y); for (let i = 1; i <= 8; i++) await finger('touchMove', x, y - i * 12); await finger('touchEnd'); await g.p.waitForFunction(v => scrollY > v, oben); await g.steht(); gleich.equal(await termin(id), von, 'Wischen verschiebt nichts');
+    [x, y] = await wo(); const vorher = await g.tu(() => scrollY); await finger('touchStart', x, y); await g.p.waitForSelector('.kal-termin.zieht'); for (let i = 1; i <= 9; i++) { await finger('touchMove', x, y + 45 * mpp * i / 9); await g.p.waitForTimeout(16); } gleich.equal(await g.tu(() => scrollY), vorher, 'die Seite bleibt stehen'); await finger('touchEnd');
     await g.meldung(new RegExp(`Auf ${neu} Uhr verschoben`)); gleich.equal(await termin(id), neu); gleich.equal(await g.tu(() => document.querySelector('#blatt').open), false, 'der Termin öffnet sich dabei nicht'); await g.zurueck(); gleich.equal(await termin(id), von);
   }, { vorher: p => p.addInitScript(() => { let da = false; const an = EventTarget.prototype.addEventListener; for (const [a, w] of [['touchstart', true], ['touchend', false], ['touchcancel', false]]) an.call(window, a, () => { da = w; }, { capture: true, passive: true }); EventTarget.prototype.addEventListener = function (a, ...r) { if (a !== 'touchmove' || !da) an.call(this, a, ...r); }; }) });
+
+  /* Rollt die Seite nach dem Wischen noch aus, gehört der Finger dem Browser: touchstart ist dann nicht abbrechbar.
+     Dann darf sich der Termin nicht anheben, denn ziehen ließe er sich nicht. Steht die Seite schon wieder, wird neu gewischt. */
+  ablauf('Termin hebt sich nicht an, solange die Seite noch rollt', async g => {
+    await g.geh('kalender-tag-20270310'); const c = await g.kontext.newCDPSession(g.p), finger = (type, x, y) => c.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+    await g.tu(() => { window.angehoben = 0; addEventListener('touchstart', e => { window.rollt = !e.cancelable && !!e.target.closest('.kal-termin'); }, { capture: true, passive: true }); new MutationObserver(() => { if (document.querySelector('.zieht')) angehoben++; }).observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true }); });
+    const mitte = () => g.tu(() => { const l = [...document.querySelectorAll('.kal-termin:not(.s-fertig, .s-abgesagt, .s-noshow)')].map(e => e.getBoundingClientRect()).filter(r => r.top > 170 && r.bottom < innerHeight - 90).sort((a, b) => b.height - a.height)[0]; return [l.x + l.width / 2, l.y + l.height / 2]; });
+    let rollt = false; for (let n = 0; n < 12 && !rollt; n++) {
+      await g.tu(() => { BD.blattZu(true); scrollTo(0, 0); }); await g.steht(); await finger('touchStart', 200, 600); for (let i = 1; i <= 8; i++) await finger('touchMove', 200, 600 - i * 14); await finger('touchEnd'); await finger('touchStart', ...await mitte());
+      rollt = await g.tu(() => window.rollt); if (rollt) { await g.p.waitForTimeout(500); gleich.equal(await g.tu(() => angehoben), 0, 'der Termin bleibt liegen'); } await finger('touchEnd'); await g.steht(); await g.tu(() => { angehoben = 0; });
+    }
+    gleich.ok(rollt, 'der Finger hat die Seite im Rollen getroffen');
+    await g.tu(() => BD.blattZu(true)); await finger('touchStart', ...await mitte()); await g.p.waitForFunction(() => angehoben > 0); await finger('touchEnd');
+  });
 
   ablauf('Anfrage bestätigen, Termin verschieben, nicht erschienen, wieder eintragen', async g => {
     const id = await g.tu(() => BD.S.termine.filter(t => t.status === 'ausstehend' && !BD.logik.vorbei(t)).sort(BD.logik.nachZeit)[0].id), T = async () => finde((await g.S()).termine, id);
@@ -80,6 +94,17 @@ describe('Klicktests', { concurrency: 4 }, () => {
     await g.neuLaden(); let S = await g.S(); gleich.equal(S.galerie.length, n + 2); const id = S.galerie[0].id; await g.tu(x => BD.blatt('bild', { id: x }), id); await g.p.waitForSelector('.vergleich img'); gleich.ok(await g.tu(() => [...document.querySelectorAll('.vergleich img')].every(i => i.complete && i.naturalWidth > 0)), 'beide Bilder sind geladen');
     await g.p.locator('.vergleich input').evaluate(i => { i.value = 20; i.dispatchEvent(new Event('input', { bubbles: true })); }); gleich.equal(await g.tu(() => document.querySelector('.vergleich').style.getPropertyValue('--x')), '20%'); await g.tipp('[data-akt=bild-fav]'); gleich.equal((await g.S()).galerie[0].fav, true); await g.tipp('[data-akt=bild-bearbeiten]'); await g.tipp('[data-akt=bild-weg]'); gleich.equal((await g.S()).galerie.length, n + 1);
   });
+
+  /* Safari legt im privaten Modus keine Bilddateien in die Datenbank und trennt sie, wenn das iPhone die App in den Hintergrund schickt */
+  ablauf('Bilder bleiben auch in einem strengen Browser und nach einer Unterbrechung', async g => {
+    const hoch = async titel => { await g.ruhe(); await g.geh('galerie'); await g.tipp('.oben [data-akt=bild-neu]'); await g.p.locator('input[data-name=bild]').setInputFiles(FOTO); await g.p.waitForSelector('#bf .bildfeld.voll img'); await g.fuell('#f-titel', titel); await g.tipp('button[form=bf]'); await g.meldung(/Bild hinzugefügt/); };
+    await hoch('Erstes'); await g.tu(() => { window.getrennt = true; }); await hoch('Zweites'); gleich.equal(await g.tu(() => window.getrennt), false, 'die Verbindung war einmal weg');
+    await g.neuLaden(); await g.p.waitForFunction(() => [...document.querySelectorAll('.g-bild img')].filter(i => i.src.startsWith('blob:') && i.naturalWidth > 0).length === 2); gleich.deepEqual((await g.S()).galerie.slice(0, 2).map(b => b.titel), ['Zweites', 'Erstes']);
+  }, { vorher: p => p.addInitScript(() => {
+    const legen = IDBObjectStore.prototype.put, oeffnen = IDBDatabase.prototype.transaction;
+    IDBObjectStore.prototype.put = function (w, ...r) { if (w instanceof Blob) throw new DOMException('Keine Dateien im privaten Modus', 'DataCloneError'); return legen.call(this, w, ...r); };
+    IDBDatabase.prototype.transaction = function (...a) { if (window.getrennt) { window.getrennt = false; throw new DOMException('Verbindung getrennt', 'InvalidStateError'); } return oeffnen.apply(this, a); };
+  }) });
 
   ablauf('Ausgabe eintragen, Rechnung bezahlen, Monat als Tabelle speichern', async g => {
     await g.geh('finanzen'); await g.tipp('.a-kopf [data-akt=ausgabe]'); await g.fuell('#f-betrag', '1.234,50'); await g.tipp('.chip:has(input[value=Miete])'); await g.fuell('#f-text', 'Miete März'); await g.tipp('button[form=af]'); await g.meldung(/1\.234,50\s€ eingetragen/); let S = await g.S(); gleich.ok(S.ausgaben.some(a => a.betrag === 1234.5 && a.text === 'Miete März' && a.art === 'Miete' && a.datum === '2027-03-09'));
@@ -219,6 +244,6 @@ describe('Klicktests', { concurrency: 4 }, () => {
   }, { vorher: p => p.addInitScript(() => { const alt = sessionStorage.getItem('hot'), setzen = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (!k.endsWith('-entwurf')) setzen.call(this, k, v); }; window.claude = { hot: { snapshot: f => { window.merken = f; }, ready: f => { setTimeout(() => f(alt ? JSON.parse(alt) : {})); } } }; }) });
 
   ablauf('Auch ohne Speicher im Browser läuft die App und warnt', async g => {
-    await g.tipp('#tabs a[href="#kundinnen"]'); await g.tipp('[data-akt=kundin-neu]'); await g.fuell('#f-vor', 'Ohne'); await g.tipp('button[form=kf]'); await g.p.waitForSelector('.k-kopf h1'); gleich.equal((await g.S()).kundinnen.at(-1).vor, 'Ohne'); await g.geh('einstellungen'); await g.da(/kein dauerhaftes Speichern/); await g.geh('galerie'); await g.tipp('.oben [data-akt=bild-neu]'); await g.p.locator('input[data-name=bild]').setInputFiles(FOTO); await g.p.waitForSelector('#bf .bildfeld.voll img'); await g.tipp('button[form=bf]'); await g.meldung(/Bild hinzugefügt/);
+    await g.tipp('#tabs a[href="#kundinnen"]'); await g.tipp('[data-akt=kundin-neu]'); await g.fuell('#f-vor', 'Ohne'); await g.tipp('button[form=kf]'); await g.p.waitForSelector('.k-kopf h1'); gleich.equal((await g.S()).kundinnen.at(-1).vor, 'Ohne'); await g.geh('einstellungen'); await g.da(/kein dauerhaftes Speichern/); await g.geh('galerie'); await g.tipp('.oben [data-akt=bild-neu]'); await g.p.locator('input[data-name=bild]').setInputFiles(FOTO); await g.p.waitForSelector('#bf .bildfeld.voll img'); await g.meldung(/behält Bilder nur, solange die App offen ist/); await g.ruhe(); await g.tipp('button[form=bf]'); await g.meldung(/Bild hinzugefügt/);
   }, { vorher: p => p.addInitScript(() => { for (const n of ['localStorage', 'indexedDB']) Object.defineProperty(window, n, { get() { throw new DOMException('gesperrt', 'SecurityError'); } }); }) });
 });

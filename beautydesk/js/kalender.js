@@ -69,14 +69,17 @@
   aktionen['kal-frei'] = (d, el, e) => { if (gezogen) return; const r = el.getBoundingClientRect(), x = +d.ab + (e.clientY - r.top) / minutenJePx(el), z = L.arbeitszeit(BD.S, d.mid, K.datum), davor = L.termineAm(BD.S, K.datum, d.mid).filter(L.belegt).map(L.bis).filter(b => b <= x); aktionen['termin-neu']({ mid: d.mid, datum: K.datum, von: uhr(Math.max(Math.floor(x / 30) * 30, z && x >= z[0] ? z[0] : 0, ...davor)) }); };   /* halbe Stunden, aber nie in den Termin davor */
 
   /* ---------- Verschieben durch Ziehen: mit der Maus sofort, auf dem Handy nach kurzem Halten ---------- */
-  let gezogen = false;
+  let gezogen = false, gerollt = -1e4; addEventListener('scroll', () => { gerollt = performance.now(); }, { passive: true });
   function ziehen() {
     const gitter = BD.$('.kal-gitter'); if (!gitter) return; let haelt = false;
     gitter.addEventListener('touchmove', e => { if (haelt) e.preventDefault(); }, { passive: false });      // von Anfang an, sonst scrollt Safari trotzdem
     gitter.addEventListener('pointerdown', e => {
       const el = e.target.closest('.kal-termin'); if (!el || e.button) return; const t = L.finde(BD.S, 'termine', el.dataset.id); if (!['bestaetigt', 'ausstehend'].includes(t.status)) return;
-      const mpp = minutenJePx(gitter), x0 = e.clientX, y0 = e.clientY, ab = +gitter.querySelector('.kal-spalte').dataset.ab, touch = e.pointerType !== 'mouse'; let an = false, neu = null, uhrwerk = null;
-      const start = () => { an = gezogen = haelt = true; el.classList.add('zieht'); try { el.setPointerCapture(e.pointerId); } catch { /* schon losgelassen */ } navigator.vibrate?.(12); };
+      const mpp = minutenJePx(gitter), x0 = e.clientX, y0 = e.clientY, ab = +gitter.querySelector('.kal-spalte').dataset.ab, touch = e.pointerType !== 'mouse', beginn = performance.now(); let an = false, neu = null, uhrwerk = null;
+      const start = () => {
+        if (touch && gerollt > beginn - 90) return ende();      // die Seite rollte beim Aufsetzen noch, dann gehört der Finger dem Browser
+        an = gezogen = haelt = true; el.classList.add('zieht'); try { el.setPointerCapture(e.pointerId); } catch { /* schon losgelassen */ } navigator.vibrate?.(12);
+      };
       if (touch) uhrwerk = setTimeout(start, 340);
       const bewegt = m => {
         const dx = m.clientX - x0, dy = m.clientY - y0; if (!an) { if (Math.hypot(dx, dy) > 7) { if (touch) return ende(); start(); } else return; }
