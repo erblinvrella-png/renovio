@@ -10,7 +10,7 @@
   /* Öffnungszeiten ergeben sich aus den Arbeitszeiten im Team */
   BD.oeffnung = () => [1, 2, 3, 4, 5, 6, 0].map(n => { const z = BD.S.team.filter(p => p.aktiv && p.zeiten[n]).map(p => p.zeiten[n].map(minuten)); return [['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'][n], z.length ? `${uhr(Math.min(...z.map(x => x[0])))} bis ${uhr(Math.max(...z.map(x => x[1])))}` : 'Geschlossen', n]; });
   /* Bilder von Kundinnen nur mit deren Einwilligung (Formular „Einwilligung Fotos“, zweite Frage) */
-  const erlaubt = g => !g.kid || BD.S.formulare.ausgefuellt.some(f => f.kid === g.kid && f.vid === 'f5' && f.antworten[1] === 'ja');
+  const erlaubt = g => !g.kid || L.angabe(BD.S, g.kid, 'buchungsseite')?.wert === 'ja';
 
   const kopf = klein => { const st = BD.S.studio, b = BD.S.bewertungen.filter(x => x.zeigen), n = BD.S.bewertungen; return `<header class="bp-kopf${klein ? ' klein' : ''}${st.titelbild ? '' : ' ohne-bild'}"><div class="bp-bild">${st.titelbild ? BD.bild(st.titelbild, '') : ''}</div><div class="bp-name">${st.logo || st.profilbild ? `<span class="bp-logo">${BD.bild(st.logo || st.profilbild, '')}</span>` : ''}<h1 tabindex="-1" ${BD.laengstes(st.name)}>${esc(st.name)}</h1>${klein ? '' : `${st.slogan ? `<p>${esc(st.slogan)}</p>` : ''}${b.length && L.imPaket(BD.S, 'bewertungen') ? `<p class="bp-sterne">${sterne(BD.schnitt(n))} ${zahl(BD.schnitt(n), 1)} aus ${wort(n.length, 'Bewertung', 'Bewertungen')}</p>` : ''}`}</div></header>`; };
 

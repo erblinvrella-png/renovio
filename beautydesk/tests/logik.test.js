@@ -93,6 +93,17 @@ test('Stammkundin ist man ab dem fünften Besuch, auf der Karte und in der Stati
   wie(L.statistik(S, '2026-03').stamm, .5); wie(L.statistik(S, '2026-02').stamm, 0, 'im Februar war es erst der vierte Besuch');
 });
 
+test('Der letzte Wunsch aus den Formularen zählt, auch wenn sich die Vorlage später ändert', () => {
+  const S = studio(), f = (id, kid, datum, wunsch, x = {}) => ({ id, vid: 'f1', kid, datum, antworten: ['nein', 'nein', 'nein', 'nein', '', wunsch], unterschrift: 'M0 0', name: 'Clara Muster', ...x }), wunsch = kid => L.angabe(S, kid, 'wunsch'); gleich.equal(wunsch('k1'), null);
+  S.formulare.ausgefuellt.push(f('e1', 'k1', '2026-01-10', 'Kürzer'), f('e2', 'k1', '2026-02-10', 'Natürlich'), f('e3', 'k1', '2026-03-01', ''), f('e4', 'k2', '2026-03-05', 'Glitzer')); wie(wunsch('k1'), { wert: 'Natürlich', datum: '2026-02-10' }); wie(wunsch('k2'), { wert: 'Glitzer', datum: '2026-03-05' });
+  const alt = L.formularStand(S, S.formulare.ausgefuellt[1]); gleich.equal(alt.name, 'Anamnese Wimpern'); gleich.equal(alt.fragen.length, 6); L.festhalten(S, 'f1'); S.formulare.vorlagen = S.formulare.vorlagen.filter(v => v.id !== 'f1'); wie(L.formularStand(S, S.formulare.ausgefuellt[1]), JSON.parse(JSON.stringify({ name: alt.name, text: alt.text, fragen: alt.fragen }))); gleich.equal(wunsch('k1').wert, 'Natürlich');
+});
+test('Die Foto-Erlaubnis hängt an der Frage, nicht an ihrer Reihenfolge, und ein späteres Nein zählt', () => {
+  const S = studio(), f = (id, datum, antworten, x = {}) => S.formulare.ausgefuellt.push({ id, vid: 'f5', kid: 'k1', datum, antworten, unterschrift: 'M0 0', name: 'Clara Muster', ...x }), darf = () => L.angabe(S, 'k1', 'buchungsseite')?.wert === 'ja', v = S.formulare.vorlagen.find(x => x.id === 'f5'); gleich.equal(darf(), false);
+  f('e1', '2026-01-10', ['nein', 'ja', 'nein']); gleich.equal(darf(), true); L.festhalten(S, 'f5'); v.fragen.shift(); gleich.equal(darf(), true, 'Die alte Unterschrift gilt weiter'); S.formulare.ausgefuellt = []; f('e2', '2026-02-01', ['nein', 'ja']); gleich.equal(darf(), false, 'Ja zu Instagram ist kein Ja zur Buchungsseite');
+  f('e3', '2026-02-02', ['ja', 'nein']); gleich.equal(darf(), true); f('e4', '2026-02-02', ['nein', 'nein'], { vid: 'f5' }); gleich.equal(darf(), false, 'Am selben Tag zählt die letzte Unterschrift');
+  const alt = JSON.parse(JSON.stringify(studio())); alt.formulare.vorlagen.forEach(x => x.fragen.forEach(q => { delete q.zweck; })); wie(BD.auffrischen(alt).formulare.vorlagen, JSON.parse(JSON.stringify(studio().formulare.vorlagen)));
+});
 test('Der Assistent beantwortet die wichtigsten Fragen aus den eigenen Daten', () => {
   const S = studio({ termine: [termin('t1', '2026-01-05', '10:00', { status: 'fertig', zahlung: { betrag: 62, trinkgeld: 0, art: 'Bar', am: '2026-01-05' } }), termin('t2', '2026-03-03', '10:00', { kid: 'k2', status: 'fertig', zahlung: { betrag: 62, trinkgeld: 0, art: 'Bar', am: '2026-03-03' } })], lager: [{ id: 'a1', name: 'Kleber', bestand: 1, min: 2, einheit: 'Flasche', preis: 30 }] });
   gleich.match(L.antwort(S, 'Wie viel habe ich diesen Monat verdient?').text, /62/); wie(L.antwort(S, 'Welche Kundinnen waren seit 6 Wochen nicht da?').zeilen.map(z => z.titel), ['Clara Muster']); wie(L.antwort(S, 'Wie viel Material muss ich nachbestellen?').zeilen.map(z => z.titel), ['Kleber']);

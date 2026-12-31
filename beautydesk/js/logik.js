@@ -159,6 +159,11 @@
     if (g.bis < heute()) return { fehler: `Dieser Gutschein ist seit dem ${BD.fDatum(g.bis)} abgelaufen.` };
     return { g };
   }
+  /* Unterschriebenes bleibt, wie es war: Bevor sich eine Vorlage ändert oder verschwindet, schreibt jedes ausgefüllte Formular seine Fragen mit (festhalten). formularStand gibt es so zurück, wie es unterschrieben wurde. */
+  const festhalten = (S, vid) => { const v = finde(S.formulare, 'vorlagen', vid); if (v) S.formulare.ausgefuellt.forEach(a => { if (a.vid === vid && !a.fragen) Object.assign(a, { titel: v.name, text: v.text, fragen: v.fragen.map(f => ({ ...f })) }); }); };
+  const formularStand = (S, a) => a.fragen ? { name: a.titel, text: a.text, fragen: a.fragen } : finde(S.formulare, 'vorlagen', a.vid) || { name: 'Formular', text: '', fragen: [] };
+  /* Die jüngste Antwort einer Kundin auf eine Frage mit festem Zweck: ihr Wunsch oder die Erlaubnis für Bilder. Ein späteres Nein hebt ein früheres Ja auf. */
+  const angabe = (S, kid, zweck) => S.formulare.ausgefuellt.filter(a => a.kid === kid).map(a => ({ wert: a.antworten[formularStand(S, a).fragen.findIndex(f => f.zweck === zweck)] || '', datum: a.datum })).filter(a => a.wert).reverse().sort((a, b) => b.datum.localeCompare(a.datum))[0] || null;
   const fehlendeFormulare = (S, kid, bereich) => S.formulare.vorlagen.filter(v => v.pflicht && (!v.bereich || v.bereich === bereich) && !S.formulare.ausgefuellt.some(a => a.vid === v.id && a.kid === kid));
   function wartelistePlatz(S, w) {
     const d = finde(S, 'dienste', w.did); if (!d) return null;
@@ -296,7 +301,7 @@
     return { unklar: true, text: 'Das kann ich noch nicht beantworten. Ich kenne deine Termine, Kundinnen, Einnahmen, Ausgaben und dein Lager. Versuch es zum Beispiel so:' };
   }
 
-  BD.logik = { STATUS, FUNKTIONEN, RECHTE, FRAGEN, finde, voll, belegt, nachZeit, bis, vorbei, laeuft, bereichVon, terminText, termineAm, abwesenheit, arbeitszeit, freieZeiten, naechsteFreie, konflikt, preisVon, dauerVon, anzahlungFuer,
+  BD.logik = { STATUS, FUNKTIONEN, RECHTE, FRAGEN, festhalten, formularStand, angabe, finde, voll, belegt, nachZeit, bis, vorbei, laeuft, bereichVon, terminText, termineAm, abwesenheit, arbeitszeit, freieZeiten, naechsteFreie, konflikt, preisVon, dauerVon, anzahlungFuer,
     angezahlt, rest, offenerBetrag, zahlstatus, offeneRechnungen, einnahmen, monatswerte, monatsvergleich, beliebteBehandlungen, umsatzProPerson, auslastung, statistik, besuche, letzterBesuch, istStamm, naechsterTermin, rhythmus, wochen, wiederbuchungen,
     langeNichtDa, geburtstage, kundenwerte, nachbestellen, bestellmenge, gutscheinPruefen, fehlendeFormulare, wartelistePlatz, passendeWartende, paket, imPaket, paketFuer, darf, platzFuerKundin, fuelle, nachrichten, aufgaben, antwort };
 }

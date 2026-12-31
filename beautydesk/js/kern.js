@@ -15,7 +15,7 @@
     let S = null; try { S = JSON.parse(lies(SCHLUESSEL)); } catch { S = null; }
     /* Unveränderte Beispiele wandern jeden Tag mit, damit der Kalender nie veraltet aussieht */
     if (!S || S.v !== 1 || (S.beispiel && !S.geaendert && S.erzeugt !== heute())) S = { ...BD.beispielDaten(), darstellung: S?.darstellung || '' };
-    BD.S = S; sichern();
+    BD.S = BD.auffrischen(S); sichern();
   }
   let gewarnt = false;
   function sichern() {
@@ -30,7 +30,7 @@
     if (text) meldung(text, { rueck: () => { BD.S = JSON.parse(alt); sichern(); nebenbei(); } });
     return r;
   }
-  const ersetzen = (S, text) => { BD.S = S; entwurfWeg(); sichern(); blattZu(true); gehe('heute'); zeichne(true); if (text) meldung(text); };
+  const ersetzen = (S, text) => { BD.S = BD.auffrischen(S); entwurfWeg(); sichern(); blattZu(true); gehe('heute'); zeichne(true); if (text) meldung(text); };
   const neu = art => art + 'x' + (BD.S.nr++).toString(36);
 
   /* ================= Bilder (IndexedDB, sonst nur solange die App offen ist) ================= */

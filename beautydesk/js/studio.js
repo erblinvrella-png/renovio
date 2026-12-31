@@ -64,7 +64,7 @@
   const FREI = new Set('name slogan text strasse ort tel mail insta notiz gruss fuer titel antwort grund lieferant einheit rolle stornoText termin wieder geburtstag bewertung t hinweis schnitt kleber heim produkt inhaberin vor nach allergien styles antworten code art kat hauttyp zustand farbe von'.split(' '));
   function pruefe(d) {
     const S = d?.S; if (d?.app !== 'BeautyDesk' || S?.v !== 1 || !S.studio?.name) return null;
-    if (!['team', 'dienste', 'extras', 'kundinnen', 'termine', 'ausgaben', 'lager', 'gutscheine', 'warteliste', 'bewertungen', 'urlaube', 'galerie'].every(k => Array.isArray(S[k])) || !S.team.length || !Array.isArray(S.admin?.pakete)) return null;
+    if (!['team', 'dienste', 'extras', 'kundinnen', 'termine', 'ausgaben', 'lager', 'gutscheine', 'warteliste', 'bewertungen', 'urlaube', 'galerie'].every(k => Array.isArray(S[k])) || !S.team.length || !Array.isArray(S.admin?.pakete) || !Array.isArray(S.formulare?.vorlagen) || !Array.isArray(S.formulare.ausgefuellt)) return null;
     if (!S.termine.every(t => /^\d{4}-\d\d-\d\d$/.test(t.datum) && /^\d\d:\d\d$/.test(t.von) && t.dauer > 0 && L.STATUS[t.status]) || !BD.FARBEN[S.studio.farbe]) return null;
     const gut = (x, k) => typeof x === 'string' ? (/^(id|kid|did|mid|tid|vid|sid)$/.test(k) ? /^[\w-]*$/.test(x) : FREI.has(k) || !/[<>"&]/.test(x)) : Array.isArray(x) ? x.every(y => gut(y, k)) : x && typeof x === 'object' ? Object.entries(x).every(([a, y]) => !/[<>"&]/.test(a) && gut(y, a)) : true;
     return gut(S, '') ? S : null;

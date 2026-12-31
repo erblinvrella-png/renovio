@@ -6,7 +6,7 @@ before(auf); after(zu);
 /* Alle Felder, in denen freier Text stehen darf. Dieselbe Liste prüft auch das Einspielen einer Sicherung (js/studio.js). */
 const FREI = /^(name|slogan|text|strasse|ort|tel|mail|insta|notiz|gruss|fuer|titel|antwort|grund|lieferant|einheit|rolle|stornoText|termin|wieder|geburtstag|bewertung|t|hinweis|schnitt|kleber|heim|produkt|inhaberin|vor|nach|allergien|styles|antworten|code|art|kat|hauttyp|zustand|farbe|von)$/;
 const vergiften = async (g, frei) => g.tu(muster => {
-  const frei = new RegExp(muster), gift = '"\'><img src=x onerror="window.__boese=(window.__boese||0)+1" class=boese></textarea></option><b class=boese>{vorname}', fest = /^(\d\d:\d\d|\d{4}-\d\d-\d\d|support|studio)$/, bleibt = new Set(['studio.farbe', 'galerie.bild.art', 'galerie.vorher.art', 'formulare.vorlagen.fragen.art']);
+  const frei = new RegExp(muster), gift = '"\'><img src=x onerror="window.__boese=(window.__boese||0)+1" class=boese></textarea></option><b class=boese>{vorname}', fest = /^(\d\d:\d\d|\d{4}-\d\d-\d\d|support|studio)$/, bleibt = new Set(['studio.farbe', 'galerie.bild.art', 'galerie.vorher.art', 'formulare.vorlagen.fragen.art', 'formulare.vorlagen.fragen.zweck']);
   let n = 0; const geh = (x, pfad, schl) => { if (typeof x === 'string') { if (!frei.test(schl) || fest.test(x) || bleibt.has(pfad)) return x; n++; return x.slice(0, 6) + gift; } if (Array.isArray(x)) return x.map(y => geh(y, pfad, schl)); if (x && typeof x === 'object') return Object.fromEntries(Object.entries(x).map(([k, y]) => [k, geh(y, pfad ? pfad + '.' + k : k, k)])); return x; };
   BD.ersetzen({ ...geh(BD.S, '', ''), geaendert: true }); return n;
 }, frei.source);
