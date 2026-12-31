@@ -23,7 +23,7 @@ const BD = {};
   const f = (s, o) => tag(s).toLocaleDateString('de-DE', o);
   const fest = t => t.replace(/(\d\.) /, '$1\u00a0'); /* Tag und Monat bleiben in einer Zeile */
   const fKurz = s => fest(f(s, { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\.,/, ',').replace(/\.$/, ''));
-  const fLang = s => fest(f(s, { weekday: 'long', day: 'numeric', month: 'long' }));
+  const fLang = s => fest(f(s, { weekday: 'long', day: 'numeric', month: 'long' })) + (s.slice(0, 4) === heute().slice(0, 4) ? '' : ` ${s.slice(0, 4)}`);
   const fDatum = s => f(s, { day: '2-digit', month: '2-digit', year: 'numeric' });
   const fMonat = m => f(m + '-01', { month: 'long', year: 'numeric' });
   const fMonatKurz = m => f(m + '-01', { month: 'short' }).replace('.', '');
@@ -61,9 +61,8 @@ const BD = {};
   const wort = (n, eins, viele) => `${zahl(n)} ${n === 1 ? eins : viele}`;
   /* Länge des längsten Wortes. Damit werden große Überschriften kleiner, wenn ein Wort sonst nicht in die Zeile passt. */
   const laengstes = t => `style="--wort:${Math.max(6, ...String(t || '').split(/[\s/–-]+/).map(w => w.length))}"`;
-  const EINZAHL = { Boxen: 'Box', Flaschen: 'Flasche', Dosen: 'Dose', Tuben: 'Tube', Kapseln: 'Kapsel', Sachets: 'Sachet', Packungen: 'Packung', Rollen: 'Rolle' };
-  const menge = (n, einheit) => `${zahl(n, 2)} ${n === 1 ? EINZAHL[einheit] || einheit : einheit}`;
-  const initialen = (...t) => t.filter(Boolean).map(x => x.trim()[0] || '').join('').slice(0, 2).toUpperCase();
+  /* „Aylin Demir“ wird AD, „Aylin“ wird A */
+  const initialen = name => { const t = String(name || '').trim().split(/\s+/); return ((t[0]?.[0] || '') + (t.length > 1 ? t.at(-1)[0] : '')).toUpperCase(); };
   const liste = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' und ' + a.at(-1);
   const summe = (a, fn = x => x) => a.reduce((s, x) => s + (+fn(x) || 0), 0);
   const klein = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
@@ -71,15 +70,14 @@ const BD = {};
   /* ---------- Icons (Phosphor, MIT-Lizenz; Pfade in icons.js) ---------- */
   const ic = (name, voll) => `<svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">${BD.ICONS[voll ? name + '!' : name] || BD.ICONS[name] || ''}</svg>`;
 
-  /* Die fünf Bereiche eines Beauty-Studios */
-  const BEREICHE = {
-    lashes: { name: 'Lashes', ic: 'eye-closed', artistin: 'Lash-Artistin' },
-    nails: { name: 'Nails', ic: 'hand', artistin: 'Nageldesignerin' },
-    haare: { name: 'Haare', ic: 'scissors', artistin: 'Friseurin' },
-    brows: { name: 'Brows', ic: 'eye', artistin: 'Brow-Artistin' },
-    kosmetik: { name: 'Kosmetik', ic: 'flower-lotus', artistin: 'Kosmetikerin' }
+  /* Was für ein Laden ist es? Davon hängen Preisliste, Zeichnung, Foto und Farbe ab. */
+  const ARTEN = {
+    lashes: { name: 'Lashes', bild: 'lashes-setzen', zeichnung: 'auge' },
+    nails: { name: 'Nails', bild: 'nails-rosa', zeichnung: 'hand' },
+    haare: { name: 'Friseur', bild: 'haare-wellen', zeichnung: 'haare' },
+    kosmetik: { name: 'Kosmetik', bild: 'kosmetik-pflege', zeichnung: 'gesicht' }
   };
 
   Object.assign(BD, { esc, zwei, iso, tag, minuten, uhr, plusTage, plusMonate, tageZwischen, heute, jetztMin, wochentag, montag, tageImMonat,
-    fKurz, fLang, fDatum, fMonat, fMonatKurz, fRel, fSatz, fDauer, alter, tageBisGeburtstag, feiertag, geld, zahl, wort, laengstes, menge, initialen, liste, summe, klein, ic, BEREICHE });
+    fKurz, fLang, fDatum, fMonat, fMonatKurz, fRel, fSatz, fDauer, alter, tageBisGeburtstag, feiertag, geld, zahl, wort, laengstes, initialen, liste, summe, klein, ic, ARTEN });
 }

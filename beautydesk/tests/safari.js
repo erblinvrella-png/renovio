@@ -11,7 +11,8 @@ const KOPF = `<script>{ const D = Date, jetzt = D.parse('${JETZT}'); window.Date
   for (const a of ['error', 'warn']) { const alt = console[a]; console[a] = (...x) => { fehler.push(x.join(' ')); alt.apply(console, x); }; }
   const ablegen = URL.createObjectURL; URL.createObjectURL = b => { dateien.push(b); return ablegen.call(URL, b); }; }</script>`;
 
-exports.start = async (breite, hoehe, seite = 'heute') => {
+/* arten: was der Laden anbietet, [] heißt noch nicht eingerichtet */
+exports.start = async (breite, hoehe, { arten = ['nails'], beispiele = true, seite = 'termine' } = {}) => {
   const server = await dienst(KOPF), port = await new Promise(ok => { const s = net.createServer().listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => ok(p)); }); });
   const schirm = spawn('Xvfb', ['-displayfd', '1', '-screen', '0', '1700x1500x24', '-nolisten', 'tcp'], { stdio: ['ignore', 'pipe', 'ignore'] }), nr = await new Promise((ok, nein) => { schirm.stdout.once('data', d => ok(String(d).trim())); schirm.once('exit', () => nein(new Error('Kein Bildschirm'))); });
   const fahrer = spawn('WebKitWebDriver', ['--port=' + port], { stdio: 'ignore', env: { ...process.env, DISPLAY: ':' + nr, TZ: 'Europe/Berlin', NO_AT_BRIDGE: '1', LIBGL_ALWAYS_SOFTWARE: '1', WEBKIT_DISABLE_DMABUF_RENDERER: '1', WEBKIT_DISABLE_COMPOSITING_MODE: '1', no_proxy: '127.0.0.1', NO_PROXY: '127.0.0.1' } });
@@ -27,15 +28,17 @@ exports.start = async (breite, hoehe, seite = 'heute') => {
       tu: (text, ...args) => ruf('POST', S + '/execute/sync', { script: text, args }),
       bis: async (text, ms = 5000) => { for (const ab = Date.now(); Date.now() - ab < ms; await warte(50)) if (await w.tu(text)) return; throw new Error('Nicht eingetreten: ' + text); },
       foto: () => ruf('GET', S + '/screenshot'),
-      klick: async wo => { await w.tu(`document.querySelector(arguments[0])?.scrollIntoView({ block: 'center' }); return 1`, wo); await ruf('POST', `${S}/element/${await finde(wo)}/click`, {}); },
+      /* Eine Meldung, die gerade über dem Knopf liegt, wird zuerst weggetippt, so wie es eine Nutzerin tun würde */
+      klick: async wo => { await w.tu(`const e = document.querySelector(arguments[0]), m = document.querySelector('.meldung'); e?.scrollIntoView({ block: 'center' }); if (e && m && !m.contains(e)) { const r = e.getBoundingClientRect(), k = m.getBoundingClientRect(); if (k.top - 50 < r.bottom && k.bottom + 50 > r.top) m.click(); } return 1`, wo); await ruf('POST', `${S}/element/${await finde(wo)}/click`, {}); },
       tippe: async (wo, text) => { await ruf('POST', `${S}/element/${await finde(wo)}/value`, { text }); },
       /* [['bewege', x, y], ['druck'], ['bewege', x, y], ['los']] */
       maus: schritte => ruf('POST', S + '/actions', { actions: [{ type: 'pointer', id: 'maus', parameters: { pointerType: 'mouse' }, actions: schritte.map(([was, x, y]) => was === 'bewege' ? { type: 'pointerMove', duration: 25, x: Math.round(x), y: Math.round(y), origin: 'viewport' } : { type: was === 'druck' ? 'pointerDown' : 'pointerUp', button: 0 }) }] }),
       geh: async h => { await w.tu(`document.querySelectorAll('.meldung').forEach(m => m.click()); location.hash = '${h}'; return 1`); await w.bis(`return document.documentElement.dataset.seite === '${h.split('-')[0]}'`); },
       meldung: text => w.bis(`return (document.querySelector('.meldung')?.textContent || '').includes(${JSON.stringify(text)})`),
-      neuLaden: async () => { await w.tu('window.alt = 1; location.reload(); return 1'); for (let i = 0; i < 60; i++) { await warte(100); if (await w.tu(`return !window.alt && !!document.querySelector('#tabs a')`).catch(() => false)) break; } await warte(150); }
+      neuLaden: async () => { await w.tu('window.alt = 1; location.reload(); return 1'); for (let i = 0; i < 60; i++) { await warte(100); if (await w.tu(`return !window.alt && !!document.documentElement.dataset.seite`).catch(() => false)) break; } await warte(150); }
     });
     await ruf('POST', S + '/window/rect', { x: 0, y: 0, width: Math.max(breite, 500), height: Math.min(1450, hoehe + 450) }); await ruf('POST', S + '/url', { url: `${server.basis}rahmen.html?b=${breite}&h=${hoehe}&s=${seite}` });
-    await ruf('POST', S + '/frame', { id: { 'element-6066-11e4-a52e-4f735466cecf': await finde('iframe') } }); await w.bis(`return !!document.querySelector('#tabs a')`); await warte(300); return w;
+    await ruf('POST', S + '/frame', { id: { 'element-6066-11e4-a52e-4f735466cecf': await finde('iframe') } }); await w.bis(`return !!document.documentElement.dataset.seite`);
+    if (arten.length) await w.tu(`BD.ersetzen(${beispiele ? 'BD.mitBeispielen' : 'BD.neuerLaden'}(${JSON.stringify(arten)}, 'Laden im Test')); return 1`); await warte(300); return w;
   } catch (e) { await w.ende(); throw e; }
 };

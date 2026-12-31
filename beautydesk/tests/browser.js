@@ -9,14 +9,15 @@ exports.auf = async () => {
 };
 exports.zu = async () => { await browser?.close(); server?.zu(); };
 
-/* Ein frisches Gerät. raender: [oben, unten, seitlich], was Dynamic Island, Home-Balken oder eine fremde Leiste verdecken. vorher(seite) läuft vor dem ersten Laden, zum Beispiel um den Speicher zu sperren. */
-exports.geraet = async ({ hash = 'heute', zeit = JETZT, breite = 390, hoehe = 844, thema = 'light', raender, vorher, frei = [] } = {}) => {
+/* Ein Gerät mit eingerichtetem Laden. arten: was der Laden anbietet, [] heißt noch nicht eingerichtet. beispiele: mit Beispielen gefüllt. raender: [oben, unten, seitlich], was Dynamic Island, Home-Balken oder eine fremde Leiste verdecken. vorher(seite) läuft vor dem ersten Laden, zum Beispiel um den Speicher zu sperren. */
+exports.geraet = async ({ hash = 'termine', arten = ['nails'], name = 'Nagelstudio Test', beispiele = false, zeit = JETZT, breite = 390, hoehe = 844, thema = 'light', raender, vorher, frei = [] } = {}) => {
   const handy = breite < 700, kontext = await browser.newContext({ viewport: { width: breite, height: hoehe }, colorScheme: thema, locale: 'de-DE', timezoneId: 'Europe/Berlin', hasTouch: handy, isMobile: handy, acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'] });
   const p = await kontext.newPage(), fehler = []; p.setDefaultTimeout(5000);
   p.on('pageerror', e => fehler.push(`${e.message} ${(e.stack || '').split('\n')[1] || ''}`)); p.on('console', m => { if (['error', 'warning'].includes(m.type())) fehler.push(m.text()); });
   p.on('request', r => { if (!r.url().startsWith(basis) && !/^(data|blob):/.test(r.url())) fehler.push('Verbindung nach außen: ' + r.url()); }); p.on('response', r => { if (r.status() >= 400) fehler.push(`${r.status()} ${r.url()}`); }); p.on('dialog', d => { fehler.push('Browserfenster: ' + d.message()); d.dismiss(); });
   if (raender) { const [o, u, s] = raender, c = await kontext.newCDPSession(p); await c.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: o, topMax: o, bottom: u, bottomMax: u, left: s, leftMax: s, right: s, rightMax: s } }); }
-  await p.clock.setFixedTime(new Date(zeit)); if (vorher) await vorher(p, kontext); await p.goto(basis + 'index.html#' + hash); await p.waitForSelector('#tabs a', { state: 'attached' });
+  await p.clock.setFixedTime(new Date(zeit)); if (vorher) await vorher(p, kontext); await p.goto(basis + 'index.html#' + hash); await p.waitForSelector('html[data-seite]', { state: 'attached' });
+  if (arten.length) await p.evaluate(([a, n, b]) => { const h = location.hash.slice(1); BD.ersetzen(b ? BD.mitBeispielen(a, n) : BD.neuerLaden(a, n)); BD.gehe(h); BD.zeige(true); }, [arten, name, beispiele]).then(() => p.waitForFunction(s => document.documentElement.dataset.seite === s, hash.split('-')[0]));
   const g = {
     p, kontext, basis, fehler,
     S: () => p.evaluate(() => BD.S),
@@ -38,7 +39,7 @@ exports.geraet = async ({ hash = 'heute', zeit = JETZT, breite = 390, hoehe = 84
     auf: async seite => { await p.waitForFunction(x => document.documentElement.dataset.seite === x, seite); },
     geh: async h => { await p.evaluate(x => { location.hash = x; }, h); await g.auf(h.split('-')[0]); },
     ruhe: async () => { if (await p.locator('.meldung').count()) await p.locator('.meldung').click({ position: { x: 12, y: 12 } }); },
-    neuLaden: async () => { await p.reload(); await p.waitForSelector('#tabs a', { state: 'attached' }); await p.waitForTimeout(150); },
+    neuLaden: async () => { await p.reload(); await p.waitForSelector('html[data-seite]', { state: 'attached' }); await p.waitForTimeout(150); },
     meldung: async muster => { await p.locator('.meldung').filter({ hasText: muster }).waitFor({ state: 'attached' }).catch(async () => gleich.match(await p.locator('.meldung').allInnerTexts().then(t => t.join(' | ')), muster)); },
     zurueck: async () => { await p.locator('.meldung button').click(); await g.meldung(/Rückgängig gemacht/); },
     blattZu: async () => { await p.waitForFunction(() => !document.querySelector('#blatt').open); },

@@ -1,0 +1,118 @@
+'use strict';
+/* BeautyDesk – Termine: der Tag mit seiner Woche, Termin eintragen (Wer? Was? Wann?), kassieren und absagen */
+{
+  const { esc, ic, heute, plusTage, montag, wochentag, tageZwischen, uhr, geld, wort, fLang, fRel, fSatz, fDauer, fKurz, fDatum, feiertag, alter, $, $$, seite, aktionen, blaetter, live, knopf, rund, feld, chips, zeile, avatar, num, betrag } = BD, L = BD.logik;
+  const TAGE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'], GANZ = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+  const T = id => L.finde(BD.S, 'termine', id), K = id => L.finde(BD.S, 'kundinnen', id), team = () => BD.S.team.filter(p => p.aktiv), wer = mid => L.finde(BD.S, 'team', mid)?.name || '';
+
+  /* ---------- Der gewählte Tag, gilt bis Mitternacht ---------- */
+  const D = { tag: '', am: '', mid: '' };
+  const tag = () => { if (D.am !== heute()) Object.assign(D, { tag: '', am: heute() }); return D.tag || heute(); };
+  BD.zeigTag = datum => { tag(); D.tag = datum; };
+  /* Eine Woche zum Antippen: sieben Nägel, der gewählte ist lackiert */
+  let gezeigt = '';
+  const woche = (gewaehlt, akt) => { const frisch = gezeigt && gezeigt !== gewaehlt; gezeigt = gewaehlt; return `<div class="woche" role="group" aria-label="Tag wählen">${[0, 1, 2, 3, 4, 5, 6].map(i => { const d = plusTage(montag(gewaehlt), i), n = L.termineAm(BD.S, d).length; return `<button type="button" data-akt="${akt}" data-tag="${d}" aria-pressed="${d === gewaehlt}" class="${d === heute() ? 'heute' : ''}${L.oeffnung(BD.S, d) ? '' : ' zu'}${frisch && d === gewaehlt ? ' frisch' : ''}" aria-label="${fLang(d)}, ${n ? wort(n, 'Termin', 'Termine') : 'kein Termin'}"><small>${TAGE[wochentag(d)]}</small><b>${+d.slice(8)}</b><i>${'<u></u>'.repeat(Math.min(n, 4))}</i></button>`; }).join('')}</div>`; };
+  const pfeile = (gewaehlt, akt) => `<span class="pfeile">${rund('caret-left', 'Eine Woche zurück', akt, { tag: plusTage(gewaehlt, -7) })}${rund('caret-right', 'Eine Woche weiter', akt, { tag: plusTage(gewaehlt, 7) })}</span>`;
+
+  const karte = t => { const k = K(t.kid), jetzt = L.laeuft(t);
+    return `<button type="button" class="termin ist-${t.status}${jetzt ? ' jetzt' : ''}" data-akt="termin" data-id="${t.id}"><span class="t-zeit"><b>${t.von || ''}</b>${t.von ? `<small>${uhr(L.bis(t))}</small>` : ''}</span>
+      <span class="t-text">${jetzt ? '<em>Jetzt dran</em>' : ''}<b>${esc(L.name(BD.S, t.kid))}</b><small>${esc(t.was || 'Behandlung')}${team().length > 1 && !D.mid ? `, bei ${esc(wer(t.mid))}` : ''}</small>${k?.achtung ? `<small class="warn">${ic('warning', 1)}${esc(k.achtung)}</small>` : ''}</span>
+      <span class="t-rechts">${t.status === 'fehlte' ? 'Nicht gekommen' : `${geld(t.zahlung ? t.zahlung.betrag : t.preis)}${t.zahlung ? `<span class="bezahlt">${ic('check')}<span>Bezahlt</span></span>` : ''}`}</span></button>`; };
+  const luecke = l => `<button type="button" class="luecke" data-akt="termin-neu" data-tag="${tag()}" data-von="${l.von}">${ic('plus')}<span>${l.ganz ? 'Den ganzen Tag frei' : `Frei von ${l.von} bis ${l.bis}`}</span></button>`;
+
+  /* Für einen neuen Laden: die ersten drei Schritte. Verschwindet von selbst. */
+  const losgehts = () => { const S = BD.S, l = [[S.laden.preiseGesehen, 'Preise prüfen', 'Übliche Preise stehen schon drin', { hash: 'preise' }], [S.kundinnen.length, 'Erste Kundin eintragen', 'Name genügt', { akt: 'kundin-neu' }], [S.termine.length, 'Ersten Termin eintragen', 'Wer, was und wann', { akt: 'termin-neu' }]]; if (l.every(x => x[0])) return '';
+    return `<section class="karte losgehts"><h2>So geht’s los</h2><div class="liste">${l.map(([da, titel, sub, x], i) => zeile({ vorn: `<span class="nr${da ? ' da' : ''}">${da ? ic('check') : i + 1}</span>`, titel, sub: da ? 'Erledigt' : sub, rechts: ic('caret-right'), ...x })).join('')}</div>${S.kundinnen.length || S.termine.length ? '' : knopf('Erst mit Beispielen ausprobieren', { akt: 'beispiele-rein', art: 'still' })}</section>`; };
+
+  seite('termine', { uhr: true, titel: () => fRel(tag()), taste: ['Termin eintragen', 'termin-neu'],
+    kopf: () => { const d = tag(), n = tageZwischen(heute(), d), titel = Math.abs(n) < 2 || n === 2 ? fRel(d) : GANZ[wochentag(d)];
+      return `<p class="ladenname">${BD.zeichne.logo()}<span>${esc(BD.S.laden.name)}</span></p><div class="tag-kopf"><div><h1 tabindex="-1">${titel}</h1><label class="datum"><span>${fLang(d)}</span>${ic('caret-down')}<input type="date" id="tag-wahl" value="${d}" data-bei="tag-wahl" aria-label="Anderen Tag wählen"></label></div>${n ? knopf('Heute', { akt: 'tag', d: { tag: heute() }, klasse: 'klein' }) : ''}${pfeile(d, 'tag')}</div>${woche(d, 'tag')}`; },
+    inhalt: () => { const S = BD.S, d = tag(), viele = team().length > 1; if (D.mid && !team().some(p => p.id === D.mid)) D.mid = '';
+      const l = L.termineAm(S, d, D.mid), frei = viele && !D.mid ? [] : L.luecken(S, d, D.mid || team()[0].id), alles = [...l.map(t => [t.von || '99', karte(t)]), ...frei.map(x => [x.von, luecke(x)])].sort((a, b) => a[0].localeCompare(b[0]));
+      const zu = L.oeffnung(S, d) ? '' : `${feiertag(d) || GANZ[wochentag(d)]}: geschlossen`;
+      return `${S.beispiel ? `<div class="hinweis"><span>Das sind Beispiele zum Ausprobieren.</span>${knopf('Entfernen', { akt: 'beispiele-weg', klasse: 'klein' })}</div>` : losgehts()}
+        ${viele ? `<div class="wisch" role="group" aria-label="Wessen Termine?">${[['', 'Alle'], ...team().map(p => [p.id, p.name])].map(([v, t]) => `<button type="button" class="chip-knopf" data-akt="tag-wer" data-mid="${v}" aria-pressed="${v === D.mid}">${esc(t)}</button>`).join('')}</div>` : ''}
+        ${L.geburtstage(S, d).map(k => `<a class="geburtstag" href="#kundin-${k.id}">${ic('cake')}<span>${esc(k.name)} wird ${alter(k.geb) + (d > heute() ? 1 : 0)}</span></a>`).join('')}
+        ${zu ? `<p class="leise zu-text">${zu}</p>` : ''}<div class="tagesliste">${alles.map(x => x[1]).join('')}</div>${!alles.length && !zu ? `<p class="leise zu-text">${d < heute() ? 'An diesem Tag war kein Termin.' : 'Noch kein Termin.'}</p>` : ''}`; } });
+  aktionen.tag = d => { BD.zeigTag(d.tag); BD.zeige(); };
+  aktionen['tag-wahl'] = d => { if (d.wert) aktionen.tag({ tag: d.wert }); };
+  aktionen['tag-wer'] = d => { D.mid = d.mid; BD.zeige(); };
+  aktionen['beispiele-weg'] = () => BD.aendern('Beispiele entfernt', S => { S.kundinnen = S.kundinnen.filter(k => !k.b); S.termine = S.termine.filter(t => !t.b && (!t.kid || L.finde(S, 'kundinnen', t.kid))); S.buchungen = S.buchungen.filter(b => !b.b); S.beispiel = ''; if (Object.values(BD.BEISPIELNAME).includes(S.laden.name)) S.laden.name = 'Mein Laden'; });
+  /* Was schon eingestellt ist (Preise, Zeiten, Team), bleibt */
+  aktionen['beispiele-rein'] = () => { const b = BD.mitBeispielen(BD.S.laden.arten, BD.S.laden.name), mid = team()[0].id;
+    if (BD.S.geaendert) BD.aendern('Beispiele eingetragen', S => { S.kundinnen.push(...b.kundinnen); S.termine.push(...b.termine.map(t => ({ ...t, mid }))); S.buchungen.push(...b.buchungen); S.beispiel = b.beispiel; }); else BD.ersetzen(b, 'Beispiele eingetragen');
+    BD.zeigVollenTag(); BD.zeige(); };
+  /* Ist heute geschlossen oder schon Feierabend, zeigt der erste Blick mit Beispielen den nächsten vollen Tag */
+  BD.zeigVollenTag = () => { const n = [0, 1, 2, 3, 4, 5, 6, 7].find(n => L.termineAm(BD.S, plusTage(heute(), n)).some(t => t.status === 'offen')); if (n) BD.zeigTag(plusTage(heute(), n)); };
+
+  /* ---------- Ein Termin ---------- */
+  /* „Heute, Di, 9. März“, weiter weg nur das Datum, in anderen Jahren mit Jahreszahl */
+  const wannText = d => { const nah = fRel(d) !== fKurz(d); return `${nah ? `${fRel(d)}, ` : ''}${fKurz(d)}${d.slice(0, 4) === heute().slice(0, 4) ? '' : ` ${d.slice(0, 4)}`}`; };
+  const behandlung = t => { const k = t.karte; if (!k) return ''; const fotos = [k.vorher, k.nachher].filter(Boolean); return `<button type="button" class="gemacht" data-akt="karte" data-tid="${t.id}">${BD.karteBild(k)}<span class="g-text"><b>${esc(BD.karteKurz(k))}</b>${k.notiz ? `<small>${esc(k.notiz)}</small>` : ''}</span></button>${fotos.length ? BD.fotoReihe(t) : ''}`; };
+  BD.behandlung = behandlung;
+  blaetter.termin = ({ id }) => { const t = T(id); if (!t) return null; const k = K(t.kid), offen = t.status === 'offen', letzte = offen && L.letzteKarte(BD.S, t.kid, t.art), da = t.datum <= heute();
+    return { titel: L.name(BD.S, t.kid), inhalt: `<p class="wann">${wannText(t.datum)}${t.von ? `, ${t.von} bis ${uhr(L.bis(t))}` : ''}</p>
+        <p class="was"><span>${esc(t.was || 'Behandlung')}${team().length > 1 ? `, bei ${esc(wer(t.mid))}` : ''}</span><b>${t.zahlung || t.preis ? geld(t.zahlung ? t.zahlung.betrag : t.preis) : ''}</b></p>
+        ${t.status === 'fehlte' ? `<p class="hinweis"><span>Sie ist nicht gekommen.</span>${knopf('Doch gekommen', { akt: 'doch-da', d: { id }, klasse: 'klein' })}</p>` : ''}
+        ${k?.achtung ? `<p class="achtung">${ic('warning', 1)}<span>${esc(k.achtung)}</span></p>` : ''}${k?.notiz && offen ? `<p class="notiz">${esc(k.notiz)}</p>` : ''}
+        <div class="knoepfe zwei">${k ? knopf('Zur Kundin', { akt: 'gehe', d: { hash: 'kundin-' + k.id }, i: 'user' }) : ''}${k?.tel && offen ? knopf('Anrufen', { link: 'tel:' + k.tel.replace(/[^\d+]/g, ''), d: { nummer: k.tel }, i: 'phone' }) : ''}
+          ${offen ? `${knopf('Ändern', { akt: 'termin-aendern', d: { id }, i: 'pencil-simple' })}${knopf('Absagen', { akt: 'absagen', d: { id }, i: 'x' })}${da ? knopf('Nicht gekommen', { akt: 'fehlte', d: { id }, i: 'prohibit' }) : ''}` : `${k ? knopf('Neuer Termin', { akt: 'termin-neu', d: { kid: k.id, wie: id }, i: 'calendar-blank' }) : ''}${t.status === 'fertig' ? knopf(t.zahlung ? 'Zahlung ändern' : 'Kassieren', { akt: 'kasse', d: { id }, i: 'money' }) : ''}${knopf('Löschen', { akt: 'absagen', d: { id, weg: 1 }, i: 'trash' })}`}</div>
+        ${letzte ? `<h3>Letztes Mal, ${fDatum(letzte.datum)}</h3>${behandlung(letzte)}` : ''}${t.karte ? `<h3>Das hast du gemacht</h3>${behandlung(t)}` : ''}`,
+      fuss: offen && da ? knopf('Fertig, jetzt kassieren', { akt: 'kasse', d: { id }, art: 'haupt' }) : t.status === 'fertig' && !t.karte && k ? knopf('Behandlung merken', { akt: 'karte', d: { tid: id }, art: 'haupt' }) : '' }; };
+  aktionen.termin = d => BD.blatt('termin', { id: d.id });
+  aktionen.absagen = d => { const t = T(d.id); BD.blattZu(true); BD.aendern(d.weg ? 'Gelöscht' : `Termin von ${L.name(BD.S, t.kid)} abgesagt`, S => { S.termine = S.termine.filter(x => x.id !== d.id); }); };
+  aktionen.fehlte = d => { BD.blattZu(true); BD.aendern('Als nicht gekommen eingetragen', () => { T(d.id).status = 'fehlte'; }); };
+  aktionen['doch-da'] = d => BD.aendern('Wieder offen', () => { T(d.id).status = 'offen'; });
+
+  /* ---------- Kassieren: Betrag steht schon da, ein Tipp auf Bar oder Karte genügt ---------- */
+  blaetter.kasse = ({ id }) => { const t = T(id); if (!t) return null; return { titel: 'Kassieren', inhalt: `<p class="was"><span>${esc(L.name(BD.S, t.kid))}, ${esc(t.was || 'Behandlung')}</span></p>${feld('Wie viel bekommst du?', 'betrag', betrag(t.zahlung ? t.zahlung.betrag : t.preis), { einheit: '€', inputmode: 'decimal', klasse: 'gross', id: 'kasse-betrag' })}
+        <div class="bezahlen"><button type="button" data-akt="bezahlt" data-id="${id}" data-womit="bar">${ic('money')}Bar</button><button type="button" data-akt="bezahlt" data-id="${id}" data-womit="karte">${ic('credit-card')}Karte</button></div>${t.zahlung ? knopf('Doch nicht bezahlt', { akt: 'unbezahlt', d: { id }, art: 'still' }) : ''}` }; };
+  aktionen.kasse = d => BD.blatt('kasse', { id: d.id });
+  aktionen.bezahlt = d => { const b = Math.abs(num($('#kasse-betrag').value)); BD.blattZu(); BD.aendern(`${geld(b)} ${d.womit === 'bar' ? 'bar' : 'mit Karte'} kassiert`, () => { const t = T(d.id); t.status = 'fertig'; t.zahlung = { datum: t.zahlung?.datum || t.datum, womit: d.womit, betrag: b }; }); };
+  aktionen.unbezahlt = d => { BD.blattZu(); BD.aendern('Zahlung entfernt', () => { const t = T(d.id); t.zahlung = null; if (t.von) t.status = 'offen'; }); };
+
+  /* ---------- Eintragen: drei Fragen nacheinander ---------- */
+  let N = null, Q = ''; BD.entwurf('termin', () => [N, Q], x => { [N, Q] = x; });
+  /* wie: der Termin, der gerade fertig ist. Dann steht dieselbe Behandlung schon da, in drei Wochen. */
+  aktionen['termin-neu'] = d => { const w = d.wie && T(d.wie); N = { id: '', kid: d.kid || '', dids: w ? w.dids.filter(x => L.finde(BD.S, 'dienste', x)) : [], datum: w ? plusTage(heute(), 21) : d.tag || tag(), von: d.von || '', mid: w && team().some(p => p.id === w.mid) ? w.mid : D.mid || team()[0].id, offen: '', dazu: false, wie: !!w }; Q = ''; BD.blatt('termin-form'); };
+  aktionen['termin-aendern'] = d => { const t = T(d.id); N = { id: t.id, kid: t.kid, dids: [...t.dids], datum: t.datum, von: t.von, mid: t.mid, offen: 'wann', dazu: false, alt: { dids: String(t.dids), was: t.was, art: t.art, dauer: t.dauer, preis: t.preis } }; Q = ''; BD.blatt('termin-form'); };
+  /* Beim Verschieben gilt, was vereinbart war, auch wenn die Preisliste inzwischen anders aussieht */
+  const umfang = () => { const a = N.alt; if (a && a.dids === String(N.dids)) return { was: a.was, art: a.art, dauer: a.dauer, preis: a.preis }; return L.zusammen(BD.S, N.dids); };
+  const treffer = () => { const S = BD.S, l = L.suche(S, Q), zuletzt = {}; if (!Q.trim()) { S.termine.forEach(t => { if (!(zuletzt[t.kid] > t.datum)) zuletzt[t.kid] = t.datum; }); l.sort((a, b) => (zuletzt[b.id] || b.seit).localeCompare(zuletzt[a.id] || a.seit)); }
+    const q = Q.trim(); return `<div class="liste">${zeile({ i: 'user-plus', titel: q ? `„${q}“ neu eintragen` : 'Neue Kundin', akt: 'kundin-neu', d: { name: q, fuer: 'termin' }, klasse: 'neu' })}${l.slice(0, 8).map(k => zeile({ vorn: avatar(k.name), titel: k.name, sub: esc(k.tel), akt: 'n-wer', d: { kid: k.id } })).join('')}</div>${l.length > 8 ? '<p class="leise klein-text">Tipp den Namen ein, um weitere zu finden.</p>' : ''}`; };
+  live['n-suche'] = v => { Q = v; $('#n-treffer').innerHTML = treffer(); };
+  const FRAGEN = {
+    wer: () => `<label class="suche">${ic('magnifying-glass')}<input type="search" id="n-suche" value="${esc(Q)}" data-live="n-suche" placeholder="Name" aria-label="Kundin suchen" autocomplete="off"></label><div id="n-treffer">${treffer()}</div>`,
+    was: () => { const S = BD.S, viele = S.laden.arten.length > 1; return S.dienste.length ? S.laden.arten.map(a => { const l = S.dienste.filter(d => d.art === a); return l.length ? `${viele ? `<h3>${BD.ARTEN[a].name}</h3>` : ''}<div class="liste">${l.map(d => zeile({ titel: d.name, sub: fDauer(d.dauer), rechts: geld(d.preis), akt: 'n-was', d: { did: d.id }, klasse: N.dids.includes(d.id) ? 'gewaehlt' : '' })).join('')}</div>` : ''; }).join('') : `<p class="leise">Deine Preisliste ist noch leer.</p>${knopf('Zur Preisliste', { akt: 'gehe', d: { hash: 'preise' } })}`; },
+    wann: () => { const S = BD.S, z = umfang(), frei = L.freieZeiten(S, { datum: N.datum, dauer: z.dauer || 30, mid: N.mid, ohne: N.id }), name = GANZ[wochentag(N.datum)];
+      return `<div class="wisch">${[[0, 'Heute'], [1, 'Morgen'], [7, 'In 1 Woche'], [14, 'In 2 Wochen'], [21, 'In 3 Wochen'], [28, 'In 4 Wochen']].map(([n, t]) => { const d = plusTage(heute(), n); return `<button type="button" class="chip-knopf" data-akt="n-tag" data-tag="${d}" aria-pressed="${d === N.datum}">${t}</button>`; }).join('')}</div>
+        <div class="tag-kopf"><b>${fLang(N.datum)}</b>${pfeile(N.datum, 'n-tag')}</div>${woche(N.datum, 'n-tag')}
+        ${team().length > 1 ? chips('Bei wem?', 'mid', team().map(p => [p.id, p.name]), N.mid, { bei: 'n-mid' }) : ''}
+        ${frei.length ? `<div class="zeiten" role="group" aria-label="Freie Zeiten">${frei.map(v => `<button type="button" data-akt="n-zeit" data-von="${v}" aria-pressed="${v === N.von}">${v}</button>`).join('')}</div>` : `<p class="leise zu-text">${N.datum < heute() ? 'Der Tag ist schon vorbei.' : feiertag(N.datum) ? `${feiertag(N.datum)}: geschlossen.` : !S.laden.woche[wochentag(N.datum)] ? `${name} ist geschlossen.` : 'An diesem Tag ist nichts mehr frei.'}</p>`}
+        <div class="andere-zeit">${feld(frei.length ? 'Oder eine andere Uhrzeit' : 'Trotzdem eintragen? Dann gib die Uhrzeit ein', 'zeit', frei.includes(N.von) ? '' : N.von, { typ: 'time', id: 'n-zeit', bei: 'n-andere' })}</div>`; }
+  };
+  /* Welche Frage ist gerade dran? */
+  const schritt = () => N.offen || (!K(N.kid) ? 'wer' : !N.dids.length ? 'was' : !N.von ? 'wann' : '');
+  const warnung = () => { const t = N.von && N.dids.length && L.konflikt(BD.S, { ...N, dauer: umfang().dauer }); return t ? `<p class="achtung">${ic('warning', 1)}<span>Um diese Zeit ist schon ${esc(L.name(BD.S, t.kid))} da, von ${t.von} bis ${uhr(L.bis(t))}. Du kannst trotzdem eintragen.</span></p>` : ''; };
+  const fertigKnopf = () => K(N.kid) && N.dids.length && N.von && ['', 'wann'].includes(schritt()) ? knopf(N.id ? 'Speichern' : 'Eintragen', { akt: 'n-fertig', art: 'haupt' }) : '';
+  blaetter['termin-form'] = () => { if (!N) return null; const k = K(N.kid), z = umfang(), jetzt = schritt();
+    const antwort = (schritt, frage, text, sub) => `<button type="button" class="antwort" data-akt="n-offen" data-schritt="${schritt}"><span><small>${frage}</small><b>${esc(text)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>${ic('pencil-simple')}</button>`, frage = (schritt, text) => `<section class="frage"><h3>${text}</h3>${FRAGEN[schritt]()}</section>`;
+    return { titel: N.id ? 'Termin ändern' : 'Neuer Termin', klasse: 'hoch', inhalt: `${jetzt === 'wer' ? frage('wer', 'Wer kommt?') : k ? antwort('wer', 'Wer?', k.name) : ''}
+        ${jetzt === 'was' ? frage('was', N.dazu ? 'Was kommt dazu?' : 'Was machst du?') : N.dids.length ? `${antwort('was', 'Was?', z.was, `${fDauer(z.dauer)}, ${geld(z.preis)}`)}${jetzt === '' || jetzt === 'wann' ? knopf('Noch etwas dazu', { akt: 'n-dazu', art: 'still', i: 'plus' }) : ''}` : ''}
+        ${jetzt === 'wann' ? frage('wann', 'Wann?') : N.von ? antwort('wann', 'Wann?', `${fRel(N.datum)} um ${N.von}`, `${fLang(N.datum)}${team().length > 1 ? `, bei ${wer(N.mid)}` : ''}`) : ''}
+        <div id="n-warnung">${warnung()}</div>`, fuss: fertigKnopf() }; };
+  const neu = oben => { BD.zeigeBlatt(); if (oben) $('#blatt .b-inhalt').scrollTop = 0; };
+  aktionen['n-offen'] = d => { N.offen = d.schritt; N.dazu = false; neu(true); };
+  aktionen['n-wer'] = d => { N.kid = d.kid; N.offen = ''; Q = ''; neu(true); };
+  aktionen['n-was'] = d => { N.dids = N.dids.includes(d.did) ? (N.dazu ? N.dids.filter(x => x !== d.did) : [d.did]) : N.dazu ? [...N.dids, d.did] : [d.did]; N.offen = N.dids.length ? '' : 'was'; N.dazu = false; neu(true); };
+  aktionen['n-dazu'] = () => { N.offen = 'was'; N.dazu = true; neu(true); };
+  aktionen['n-tag'] = d => { N.datum = d.tag; N.offen = 'wann'; if (!N.id) N.von = ''; neu(); };
+  aktionen['n-mid'] = d => { N.mid = d.wert; N.offen = 'wann'; if (!N.id) N.von = ''; neu(); };
+  aktionen['n-zeit'] = d => { N.von = d.von; N.offen = ''; neu(true); };
+  /* Das iPhone meldet jede Drehung am Uhrzeit-Rad, der Computer jede Ziffer. Deshalb bleibt das Feld stehen, und nur der Rest zieht nach. */
+  aktionen['n-andere'] = (d, el) => { N.von = d.wert; $$('#blatt .zeiten button').forEach(b => b.setAttribute('aria-pressed', b.dataset.von === N.von)); $('#n-warnung').innerHTML = warnung(); $('#blatt .b-fuss').innerHTML = fertigKnopf(); el.scrollIntoView({ block: 'nearest' }); };
+  /* Wer auf der Seite „Termine“ einträgt, sieht danach den Tag. Beim nächsten Termin nach dem Kassieren bleibt der heutige Tag stehen. */
+  aktionen['n-fertig'] = () => { const n = N, z = umfang(); N = null; BD.blattZu(true); if (BD.weg()[0] === 'termine' && !n.wie) BD.zeigTag(n.datum);
+    BD.aendern(`${L.name(BD.S, n.kid)}, ${fSatz(n.datum)} um ${n.von} ${n.id ? 'geändert' : 'eingetragen'}`, S => { const alt = n.id && T(n.id), x = { kid: n.kid, dids: n.dids, ...z, datum: n.datum, von: n.von, mid: n.mid }; if (alt) Object.assign(alt, x); else S.termine.push({ id: BD.neu('t'), ...x, status: 'offen', zahlung: null, karte: null }); }); };
+  BD.neueKundinImTermin = kid => { if (!N) return; N.kid = kid; N.offen = ''; Q = ''; };
+}
