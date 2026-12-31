@@ -1,7 +1,7 @@
 'use strict';
 /* BeautyDesk – Finanzen: Einnahmen, Ausgaben, Gewinn, offene Beträge und Auswertungen. Alles aus den eigenen Terminen gerechnet. */
 {
-  const { esc, ic, heute, plusMonate, tageImMonat, fMonat, fMonatKurz, fKurz, fDatum, geld, zahl, summe, wort, seite, zeile, abschnitt, leer, knopf, feld, chips, aktionen, formulare, blaetter, num, komma, zwei, BEREICHE } = BD, L = BD.logik;
+  const { esc, ic, heute, plusMonate, tageImMonat, fMonat, fMonatKurz, fKurz, fDatum, geld, zahl, summe, wort, seite, zeile, abschnitt, leer, knopf, feld, chips, aktionen, formulare, blaetter, num, zwei } = BD, L = BD.logik;
   const F = { monat: null };
   /* In den ersten Tagen eines Monats zeigt die Seite noch den letzten, wenn dort etwas los war */
   const monat = () => { if (F.monat) return F.monat; const m = heute().slice(0, 7), v = plusMonate(m, -1), n = x => L.monatswerte(BD.S, x).termine; return n(m) < 10 && n(v) >= 10 ? v : m; };

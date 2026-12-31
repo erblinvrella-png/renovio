@@ -2,7 +2,7 @@
 /* BeautyDesk – Kern: Speicher auf dem Gerät, Navigation, Blätter (Dialoge), Meldungen und Bausteine.
    Jede Seite meldet sich mit BD.seite(...) an, jedes Blatt mit BD.blaetter.name = ..., jede Aktion mit BD.aktionen.name = ... */
 {
-  const { esc, ic, heute, klein, BEREICHE } = BD, L = BD.logik;
+  const { esc, ic, heute } = BD, L = BD.logik;
   const SCHLUESSEL = 'beautydesk-1';
   const $ = (s, w = document) => w.querySelector(s), $$ = (s, w = document) => [...w.querySelectorAll(s)];
   const seiten = {}, blaetter = {}, aktionen = {}, formulare = {}, live = {};
@@ -26,11 +26,11 @@
   /* Jede Änderung läuft hier durch: ändern, speichern, neu zeichnen, „Rückgängig“ anbieten. fn gibt false zurück, wenn nichts passieren soll. */
   function aendern(text, fn) {
     const alt = JSON.stringify(BD.S), r = fn(BD.S); if (r === false) return false;
-    BD.S.geaendert = true; sichern(); zeichne();
-    if (text) meldung(text, { rueck: () => { BD.S = JSON.parse(alt); sichern(); zeichne(); } });
+    BD.S.geaendert = true; entwurfWeg(); sichern(); zeichne();
+    if (text) meldung(text, { rueck: () => { BD.S = JSON.parse(alt); sichern(); nebenbei(); } });
     return r;
   }
-  const ersetzen = (S, text) => { BD.S = S; sichern(); blattZu(true); gehe('heute'); zeichne(true); if (text) meldung(text); };
+  const ersetzen = (S, text) => { BD.S = S; entwurfWeg(); sichern(); blattZu(true); gehe('heute'); zeichne(true); if (text) meldung(text); };
   const neu = art => art + 'x' + (BD.S.nr++).toString(36);
 
   /* ================= Bilder (IndexedDB, sonst nur solange die App offen ist) ================= */
@@ -41,9 +41,9 @@
   async function bilderLaden() {
     try {
       lager = await new Promise((ok, nein) => { const r = indexedDB.open('beautydesk', 1); r.onupgradeneeded = () => r.result.createObjectStore('bilder'); r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => nein(r.error); });
-      const ids = await db('readonly', o => o.getAllKeys()), daten = await db('readonly', o => o.getAll()), text = JSON.stringify(BD.S);
+      const ids = await db('readonly', o => o.getAllKeys()), daten = await db('readonly', o => o.getAll()), text = JSON.stringify([BD.S, Object.values(merker).map(m => m.lesen())]);
       ids.forEach((id, i) => text.includes(`"${id}"`) ? merke(id, daten[i]) : db('readwrite', o => o.delete(id)));
-      if (bildurl.size) zeichne();
+      if (bildurl.size) nebenbei();
     } catch { lager = null; }
   }
   /* Verkleinert ein Foto auf dem Gerät und legt es ab. Es verlässt den Browser nicht. */
@@ -68,7 +68,7 @@
   /* ================= Datei speichern ================= */
   async function datei(name, inhalt, typ) {
     try { const c = window.claude?.use ? await window.claude.use('downloads') : null; if (c) { await c.save({ filename: name, data: inhalt }); return; } } catch { /* dann der normale Weg */ }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(inhalt instanceof Blob ? inhalt : new Blob([inhalt], { type: typ })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(inhalt instanceof Blob ? inhalt : new Blob([inhalt], { type: typ })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   }
   async function kopieren(text, ok = 'Text kopiert') {
     try { await navigator.clipboard.writeText(text); } catch {
@@ -96,6 +96,15 @@
     ['Studio', [['studio', 'Studio-Profil', 'storefront'], ['buchen', 'Buchungsseite', 'device-mobile'], ['team', 'Team', 'identification-card'], ['urlaub', 'Urlaub', 'airplane-tilt'], ['lager', 'Materiallager', 'package'], ['lexikon', 'Beauty-Lexikon', 'book-open-text']]],
     ['Konto', [['abo', 'Abo', 'crown'], ['einstellungen', 'Einstellungen', 'gear-six'], ['admin', 'App-Verwaltung', 'buildings']]]
   ];
+  /* iPhones vor iOS 17.5 kennen light-dark() nicht: Dann jede Farbe einzeln nachreichen, einmal hell und einmal dunkel */
+  if (!CSS.supports('color', 'light-dark(#000, #fff)')) try {
+    const stil = document.createElement('style');
+    for (const b of document.styleSheets) for (const r of b.cssRules) if (r.selectorText?.startsWith(':root')) {
+      const paare = [...r.style].map(n => [n, r.style.getPropertyValue(n).match(/light-dark\((#\w+), (#\w+)\)/)]).filter(([, m]) => m), satz = i => `{ ${paare.map(([n, m]) => `${n}: ${m[i]}`).join('; ')} }`, w = r.selectorText;
+      if (paare.length) stil.textContent += `${w} ${satz(1)} ${w}[data-theme=dark] ${satz(2)} @media (prefers-color-scheme: dark) { ${w}:not([data-theme=light]) ${satz(2)} } `;
+    }
+    document.head.append(stil);
+  } catch { /* dann bleibt es bei den Farben, die der Browser versteht */ }
   /* Hell oder Dunkel: normalerweise wie am Gerät, in den Einstellungen fest wählbar */
   const wurzel = document.documentElement; let vorgabe = wurzel.dataset.theme || '';
   const setze = t => { if ((wurzel.dataset.theme || '') !== t) { if (t) wurzel.dataset.theme = t; else delete wurzel.dataset.theme; } };
@@ -146,7 +155,7 @@
   seite('mehr', { titel: 'Mehr', haupt: true, inhalt: () => MENUE.map(([t, l], i) => { const p = l.filter(([n]) => sichtbar(n) && !['heute', 'kalender', 'kundinnen'].includes(n)); return p.length ? `<section class="abschnitt"><h2>${t || 'Täglich'}</h2><div class="kacheln">${p.map(([n, x, ico]) => { const z = zaehler(n), zu = seiten[n].funktion && !L.imPaket(BD.S, seiten[n].funktion); return `<a href="#${n}">${ic(ico, i === 0)}<span>${x}</span>${zu ? `<i class="schloss" aria-label="Nicht im Paket">${ic('lock-simple', 1)}</i>` : z ? `<em>${z}</em>` : ''}</a>`; }).join('')}</div></section>` : ''; }).join('') });
 
   addEventListener('hashchange', () => {
-    const hash = location.hash.slice(1); rollen.set(letzter, scrollY);
+    const hash = location.hash.slice(1); if (hash === letzter) return; rollen.set(letzter, scrollY); entwurfWeg();
     const rueck = verlauf.length > 1 && verlauf.at(-2) === hash; if (rueck) verlauf.pop(); else verlauf.push(hash);
     letzter = hash; if (offen.length) blattZu(true); zeichne(true);
     if (rueck) scrollTo(0, rollen.get(hash) || 0); else $('#kopf h1')?.focus({ preventScroll: true });
@@ -157,7 +166,7 @@
   /* ================= Blätter ================= */
   let offen = [];
   const blatt = (name, arg = {}) => { offen.push({ name, arg }); zeichneBlatt(true); };
-  function blattZu(alle) { offen = alle ? [] : offen.slice(0, -1); if (offen.length) zeichneBlatt(true); else if ($('#blatt').open) $('#blatt').close(); }
+  function blattZu(alle) { offen = alle ? [] : offen.slice(0, -1); if (offen.length) return zeichneBlatt(true); if (!eingabeSeite()) entwurfWeg(); if ($('#blatt').open) $('#blatt').close(); }
   function zeichneBlatt(frisch) {
     if (!offen.length) return; const d = $('#blatt'), { name, arg } = offen.at(-1), b = blaetter[name](arg); if (!b) return blattZu();
     const roll = frisch ? 0 : $('.b-inhalt', d)?.scrollTop || 0, fokus = frisch ? '' : document.activeElement?.id, m = frisch ? null : $('.meldung', d);
@@ -173,15 +182,46 @@
   blaetter.frage = a => ({ titel: a.titel, inhalt: `<p class="fliess">${esc(a.text)}</p>`, fuss: `<button type="button" class="knopf still" data-akt="blatt-zu">Abbrechen</button><button type="button" class="knopf gefahr" data-akt="frage-ja">${esc(a.ja)}</button>` });
   aktionen['frage-ja'] = () => { const f = offen.at(-1).arg.fn; blattZu(true); f(); };
 
+  /* ================= Angefangene Eingaben ================= */
+  /* Das Handy lädt die Seite neu, wenn man kurz telefoniert oder eine neue Version erscheint. Was schon eingetippt war, steht am selben Tag wieder da.
+     BD.entwurf(name, lesen, setzen): so meldet jede Datei an, was sie sich neben den Eingabefeldern merkt. */
+  const ENTWURF = SCHLUESSEL + '-entwurf', merker = {}; let angefangen = false;
+  const entwurf = (name, lesen, setzen) => { merker[name] = { lesen, setzen }; };
+  const eingabeSeite = () => !!seiten[weg()[0]]?.eingabe, begonnen = () => { angefangen = true; };
+  const entwurfWeg = () => { if (!angefangen) return; angefangen = false; try { localStorage.removeItem(ENTWURF); } catch { /* kein Speicher, dann liegt auch nichts da */ } };
+  const anKreuz = e => /radio|checkbox/.test(e.type), kennung = e => e.id || e.name + (anKreuz(e) ? `=${e.value}` : '');
+  const felder = () => $$(['#blatt', eingabeSeite() && '#inhalt'].filter(Boolean).map(w => `${w} :is(input, select, textarea)`).join()).filter(e => kennung(e) && e.type !== 'file');
+  const abschrift = () => felder().map(e => [kennung(e), anKreuz(e) ? e.checked : e.value]);
+  /* Zwei Durchgänge, weil manche Auswahl weitere Felder erst einblendet */
+  const fuelle = liste => [1, 2].forEach(() => liste.forEach(([k, w]) => {
+    const e = felder().find(f => kennung(f) === k); if (!e || (anKreuz(e) ? e.checked === w || (e.type === 'radio' && !w) : e.value === w)) return;
+    if (anKreuz(e)) e.checked = w; else e.value = w; ['input', 'change'].forEach(a => e.dispatchEvent(new Event(a, { bubbles: true })));
+  }));
+  const stand = () => ({ tag: heute(), hash: location.hash.slice(1), offen: offen.filter(b => !b.arg.fn), merker: Object.fromEntries(Object.entries(merker).map(([n, m]) => [n, m.lesen()])), felder: abschrift(), roll: [scrollY, $('#blatt .b-inhalt')?.scrollTop || 0] });
+  const ablegenEntwurf = () => { if (angefangen) schreib(ENTWURF, JSON.stringify(stand())); };
+  function weiter(x) {
+    if (!x?.felder || x.tag !== heute()) return;
+    try {
+      Object.entries(x.merker).forEach(([n, w]) => merker[n]?.setzen(w));
+      if (location.hash.slice(1) !== x.hash) { location.hash = letzter = x.hash; verlauf.push(letzter); }
+      zeichne(true); offen = x.offen; zeichneBlatt(true); fuelle(x.felder); scrollTo(0, x.roll[0]); $('#blatt .b-inhalt')?.scrollTo(0, x.roll[1]); begonnen(); meldung('Weiter, wo du aufgehört hast.');
+    } catch { angefangen = false; blattZu(true); zeichne(true); }
+  }
+  /* Neu zeichnen, ohne dass Eingetipptes verschwindet: für alles, was die Nutzerin nicht selbst angestoßen hat */
+  function nebenbei() { const f = angefangen ? abschrift() : []; zeichne(); fuelle(f); }
+
   /* ================= Ereignisse ================= */
   const werte = f => { const o = {}; for (const el of f.elements) { if (!el.name || el.disabled || el.type === 'file') continue; const viele = el.name.endsWith('[]'), n = viele ? el.name.slice(0, -2) : el.name; if (viele) { o[n] ||= []; if (el.type !== 'checkbox' || el.checked) o[n].push(el.value.trim()); } else if (el.type === 'checkbox') o[n] = el.checked; else if (el.type === 'radio') { if (el.checked) o[n] = el.value; else o[n] ??= ''; } else o[n] = el.value.trim(); } return o; };
   function lauschen() {
-    document.addEventListener('click', e => { const el = e.target.closest('[data-akt]'); if (!el || el.disabled) return; const fn = aktionen[el.dataset.akt]; if (!fn) return; if (el.tagName === 'A') e.preventDefault(); fn(el.dataset, el, e); });
+    document.addEventListener('click', e => { const el = e.target.closest('[data-akt]'); if (!el || el.disabled) return; const fn = aktionen[el.dataset.akt]; if (!fn) return; if (el.tagName === 'A') e.preventDefault();
+      const vorher = angefangen, oben = offen.at(-1); if (el.closest('#blatt') || eingabeSeite()) begonnen(); fn(el.dataset, el, e); if (offen.at(-1) !== oben) angefangen &&= vorher; });
     document.addEventListener('submit', e => { const f = e.target.closest('form[data-form]'); if (!f) return; e.preventDefault(); formulare[f.dataset.form]?.(werte(f), f); });
+    ['input', 'change'].forEach(a => document.addEventListener(a, e => { if (e.target.closest('#blatt') || eingabeSeite()) begonnen(); }, true));
+    addEventListener('pagehide', ablegenEntwurf); document.addEventListener('visibilitychange', () => { if (document.hidden) ablegenEntwurf(); });
     document.addEventListener('change', e => { const el = e.target.closest('[data-bei]'); if (el) aktionen[el.dataset.bei]?.({ ...el.dataset, wert: e.target.type === 'checkbox' ? e.target.checked : e.target.value }, e.target, e); });
     document.addEventListener('input', e => { const el = e.target.closest('[data-live]'); if (el) live[el.dataset.live]?.(e.target.value, e.target); });
     const d = $('#blatt'); d.addEventListener('cancel', e => { e.preventDefault(); blattZu(); }); d.addEventListener('close', () => { if (d.open) return; offen = []; const m = $('.meldung', d); if (m) { m.classList.add('steht'); document.body.append(m); } d.innerHTML = ''; });   /* kommt verzögert: vielleicht ist schon das nächste Blatt offen */ let unten = null; d.addEventListener('pointerdown', e => { unten = e.target; }); d.addEventListener('click', e => { if (e.target === d && unten === d) blattZu(true); });
-    addEventListener('storage', e => { if (e.key === SCHLUESSEL && e.newValue) { BD.S = JSON.parse(e.newValue); zeichne(); } });
+    addEventListener('storage', e => { if (e.key === SCHLUESSEL && e.newValue) { BD.S = JSON.parse(e.newValue); nebenbei(); } });
     /* Kopfzeile bekommt den Titel, sobald die große Überschrift aus dem Bild rollt */
     addEventListener('scroll', () => document.documentElement.classList.toggle('gerollt', scrollY > 56), { passive: true });
   }
@@ -215,6 +255,8 @@
   const betrag = n => n == null || n === '' || Number.isInteger(+n) ? komma(n) : (+n).toFixed(2).replace('.', ',');   // 62 oder 14,90
   const sterne = n => `<span class="sterne" role="img" aria-label="${n} von 5 Sternen">${[1, 2, 3, 4, 5].map(i => `<span class="${i <= Math.round(n) ? 'an' : ''}">${ic('star', 1)}</span>`).join('')}</span>`;
 
-  Object.assign(BD, { menue: () => MENUE.flatMap(([, l]) => l).filter(([n]) => sichtbar(n)), $, $$, seite, seiten, blaetter, aktionen, formulare, live, laden, sichern, aendern, ersetzen, neu, zeige: zeichne, zeigeBlatt: zeichneBlatt, gehe, weg, blatt, blattZu, meldung, kopieren, datei, bild, bildurl, bildSpeichern, bilderLaden, bildBlob, bildAblegen, bilderWeg, lauschen,
-    attr, daten, knopf, rund, feld, wahl, chips, schalter, filter, zeile, abschnitt, leer, avatar, hauptbereich, status, zahlung, num, komma, betrag, sterne, SCHLUESSEL, start() { laden(); letzter = location.hash.slice(1) || 'heute'; verlauf.push(letzter); lauschen(); zeichne(true); bilderLaden(); } });
+  Object.assign(BD, { menue: () => MENUE.flatMap(([, l]) => l).filter(([n]) => sichtbar(n)), $, $$, seite, seiten, blaetter, aktionen, formulare, live, laden, sichern, aendern, ersetzen, neu, zeige: zeichne, zeigeBlatt: zeichneBlatt, entwurf, begonnen, gehe, weg, blatt, blattZu, meldung, kopieren, datei, bild, bildurl, bildSpeichern, bilderLaden, bildBlob, bildAblegen, bilderWeg, lauschen,
+    attr, daten, knopf, rund, feld, wahl, chips, schalter, filter, zeile, abschnitt, leer, avatar, hauptbereich, status, zahlung, num, komma, betrag, sterne, SCHLUESSEL, start() { laden(); letzter = location.hash.slice(1) || 'heute'; verlauf.push(letzter); lauschen(); zeichne(true);
+      const alt = lies(ENTWURF); if (alt) { angefangen = true; entwurfWeg(); try { weiter(JSON.parse(alt)); } catch { /* unlesbar: normal starten */ } } bilderLaden();
+      const neueVersion = window.claude?.hot; neueVersion?.snapshot?.(() => angefangen ? JSON.parse(JSON.stringify(stand())) : {}); neueVersion?.ready?.(x => { if (!angefangen) weiter(x); }); } });
 }

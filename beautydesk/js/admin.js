@@ -1,7 +1,7 @@
 'use strict';
 /* BeautyDesk – Bereich der App-Besitzerin: Studios, Abos, Einnahmen, Pakete, Testphase und Support */
 {
-  const { esc, ic, heute, plusTage, plusMonate, tageZwischen, tageImMonat, fDatum, fKurz, fMonatKurz, geld, zahl, summe, wort, klein, seite, zeile, abschnitt, leer, knopf, feld, wahl, schalter, aktionen, formulare, blaetter, live, num, komma } = BD, L = BD.logik;
+  const { esc, ic, heute, plusTage, plusMonate, tageZwischen, tageImMonat, fDatum, fKurz, fMonatKurz, geld, summe, wort, klein, seite, zeile, abschnitt, leer, knopf, feld, wahl, schalter, aktionen, formulare, blaetter, live, num } = BD, L = BD.logik;
   const A = () => BD.S.admin, St = id => A().studios.find(s => s.id === id), Pk = id => A().pakete.find(p => p.id === id), T = id => A().tickets.find(t => t.id === id);
   const STAT = { aktiv: ['Aktiv', 's-fertig', 'seal-check'], test: ['Testphase', 's-ausstehend', 'hourglass-medium'], gekuendigt: ['Gekündigt', 's-abgesagt', 'x'], gesperrt: ['Gesperrt', 's-noshow', 'lock-simple'] }, TST = { offen: 'Offen', bearbeitung: 'In Bearbeitung', erledigt: 'Erledigt' };
   const marke = s => `<span class="status ${STAT[s][1]}">${ic(STAT[s][2])}${STAT[s][0]}</span>`, F = { q: '', s: 'alle' };

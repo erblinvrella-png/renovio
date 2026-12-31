@@ -1,7 +1,7 @@
 'use strict';
 /* BeautyDesk – Kalender: Tag (eine Spalte je Mitarbeiterin), Woche (ein Tag je Zeile, Termine als liegende Nägel) und Monat */
 {
-  const { esc, ic, heute, jetztMin, minuten, uhr, plusTage, plusMonate, montag, tag, tageImMonat, wochentag, fKurz, fLang, fMonat, fDauer, feiertag, wort, seite, aktionen, avatar, BEREICHE } = BD, L = BD.logik;
+  const { esc, ic, heute, jetztMin, minuten, uhr, plusTage, plusMonate, montag, tag, tageImMonat, wochentag, fLang, fMonat, fDauer, feiertag, wort, seite, aktionen, avatar, BEREICHE } = BD, L = BD.logik;
   const K = { sicht: 'tag', datum: heute(), aus: '' };
   const team = () => BD.S.team.filter(p => p.aktiv && (!BD.S.ansicht || L.darf(BD.S, 'alleTermine') || p.id === BD.S.ansicht));
   const am = d => { const ids = new Set(team().map(p => p.id)); return L.termineAm(BD.S, d).filter(t => L.belegt(t) && ids.has(t.mid)); };
@@ -71,18 +71,19 @@
   /* ---------- Verschieben durch Ziehen: mit der Maus sofort, auf dem Handy nach kurzem Halten ---------- */
   let gezogen = false;
   function ziehen() {
-    const gitter = BD.$('.kal-gitter'); if (!gitter) return; const halt = e => e.preventDefault();
+    const gitter = BD.$('.kal-gitter'); if (!gitter) return; let haelt = false;
+    gitter.addEventListener('touchmove', e => { if (haelt) e.preventDefault(); }, { passive: false });      // von Anfang an, sonst scrollt Safari trotzdem
     gitter.addEventListener('pointerdown', e => {
       const el = e.target.closest('.kal-termin'); if (!el || e.button) return; const t = L.finde(BD.S, 'termine', el.dataset.id); if (!['bestaetigt', 'ausstehend'].includes(t.status)) return;
       const mpp = minutenJePx(gitter), x0 = e.clientX, y0 = e.clientY, ab = +gitter.querySelector('.kal-spalte').dataset.ab, touch = e.pointerType !== 'mouse'; let an = false, neu = null, uhrwerk = null;
-      const start = () => { an = gezogen = true; el.classList.add('zieht'); try { el.setPointerCapture(e.pointerId); } catch { /* schon losgelassen */ } gitter.addEventListener('touchmove', halt, { passive: false }); navigator.vibrate?.(12); };
+      const start = () => { an = gezogen = haelt = true; el.classList.add('zieht'); try { el.setPointerCapture(e.pointerId); } catch { /* schon losgelassen */ } navigator.vibrate?.(12); };
       if (touch) uhrwerk = setTimeout(start, 340);
       const bewegt = m => {
         const dx = m.clientX - x0, dy = m.clientY - y0; if (!an) { if (Math.hypot(dx, dy) > 7) { if (touch) return ende(); start(); } else return; }
         const spalten = [...gitter.querySelectorAll('.kal-spalte')], ziel = spalten.find(s => { const r = s.getBoundingClientRect(); return m.clientX >= r.left && m.clientX < r.right; }) || el.parentElement, von = Math.max(ab, Math.round((minuten(t.von) + dy / mpp) / 15) * 15);
         neu = { von: uhr(von), mid: ziel.dataset.mid }; el.style.setProperty('--v', von - ab); el.style.transform = `translateX(${ziel.getBoundingClientRect().left - el.parentElement.getBoundingClientRect().left}px)`; el.querySelector('span').textContent = neu.von;
       };
-      const ende = () => { clearTimeout(uhrwerk); removeEventListener('pointermove', bewegt); removeEventListener('pointerup', los); removeEventListener('pointercancel', abbruch); gitter.removeEventListener('touchmove', halt); };
+      const ende = () => { clearTimeout(uhrwerk); removeEventListener('pointermove', bewegt); removeEventListener('pointerup', los); removeEventListener('pointercancel', abbruch); haelt = false; };
       const abbruch = () => { ende(); if (an) { an = false; setTimeout(() => { gezogen = false; }, 60); BD.zeige(); } };
       const los = () => {
         ende(); if (!an) return; setTimeout(() => { gezogen = false; }, 60);

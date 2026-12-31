@@ -3,7 +3,7 @@
    Anfragen landen als „Ausstehend“ im eigenen Kalender. Von anderen Geräten kommt noch nichts an, dafür braucht es einen Server. */
 {
   const { esc, ic, heute, minuten, uhr, plusTage, fLang, fKurz, fDauer, geld, zahl, wort, klein, liste, seite, knopf, feld, chips, schalter, avatar, sterne, aktionen, formulare, BEREICHE } = BD, L = BD.logik;
-  const frisch = () => ({ schritt: 'start', bereich: '', did: '', extras: [], mid: '', datum: '', von: '', bei: '', w: {}, tid: '' }); let W = frisch();
+  const frisch = () => ({ schritt: 'start', bereich: '', did: '', extras: [], mid: '', datum: '', von: '', bei: '', w: {}, tid: '' }); let W = frisch(); BD.entwurf('buchen', () => W, x => { W = x; });
   const D = () => L.finde(BD.S, 'dienste', W.did), wer = () => BD.S.team.filter(p => p.aktiv && p.bereiche.includes(D()?.bereich));
   const kurzname = k => k ? `${k.vor}${k.nach ? ` ${k.nach[0]}.` : ''}` : 'Kundin';
 
@@ -50,7 +50,7 @@
       <div class="knoepfe">${knopf('In meinen Kalender', { akt: 'bw-ics', i: 'calendar-plus' })}${knopf('Noch einen Termin', { akt: 'bw-neu' })}</div>
       <div class="hinweis ruhig bp-intern">${ic('eye')}<span><b>Nur in der Vorschau</b>So kommt eine Anfrage bei dir an: Sie steht als „Ausstehend“ im Kalender und auf deiner Startseite. <button type="button" class="text-link" data-akt="bw-ansehen">Anfrage ansehen</button></span></div></div>`;
   }
-  seite('buchen', { titel: 'Buchungsseite', haupt: true, pur: true, funktion: 'buchung', wozu: 'Kundinnen buchen rund um die Uhr selbst, auf einer Seite in deinen Farben.',
+  seite('buchen', { titel: 'Buchungsseite', haupt: true, pur: true, eingabe: true, funktion: 'buchung', wozu: 'Kundinnen buchen rund um die Uhr selbst, auf einer Seite in deinen Farben.',
     inhalt: () => { if (W.schritt !== 'start' && !D()) W = frisch(); return `<div class="bp"><div class="bp-leiste"><span>${ic('eye')}Vorschau: So sehen Kundinnen deine Seite</span><button type="button" class="knopf lack klein" data-akt="bw-ende">Zurück zur App</button></div>${{ start, zeit, daten, fertig }[W.schritt]()}</div>`; },
     nach: () => { const a = BD.$('.tagwahl [aria-pressed=true]'); if (a) a.parentElement.scrollLeft = a.offsetLeft - a.parentElement.clientWidth / 2 + 26; } });
   const zu = (s, oben = true) => { W.schritt = s; BD.zeige(oben); if (oben) BD.$('.bp h1')?.focus({ preventScroll: true }); };

@@ -1,7 +1,7 @@
 'use strict';
 /* BeautyDesk – Galerie: Inspiration, eigene Arbeiten, Vorher-Nachher. Bilder bleiben auf dem Gerät. */
 {
-  const { esc, ic, heute, fDatum, wort, seite, knopf, feld, wahl, chips, leer, zeile, aktionen, formulare, blaetter } = BD, L = BD.logik;
+  const { esc, ic, heute, fDatum, seite, knopf, feld, wahl, leer, zeile, aktionen, formulare, blaetter } = BD, L = BD.logik;
   const F = { f: 'alle' }, G = id => BD.S.galerie.find(g => g.id === id), K = id => L.finde(BD.S, 'kundinnen', id);
   const klickbar = g => `<button type="button" class="g-bild${g.vorher ? ' doppelt' : ''}${['foto', 'datei'].includes(g.bild.art) ? '' : ' quer'}" data-akt="bild" data-id="${g.id}" aria-label="${esc(g.titel || g.kat)} ansehen">${g.vorher ? `<span class="g-paar"><span>${BD.bild(g.vorher, 'Vorher')}<small>Vorher</small></span><span>${BD.bild(g.bild, 'Nachher')}<small>Nachher</small></span></span>` : BD.bild(g.bild, g.titel || g.kat)}${g.fav ? `<i class="g-herz">${ic('heart', 1)}</i>` : ''}<span class="g-titel">${esc(g.titel || g.kat)}</span></button>`;
   BD.bildraster = l => `<div class="raster">${l.map(klickbar).join('')}</div>`;
@@ -22,7 +22,7 @@
   BD.live.vergleich = (v, el) => el.parentElement.style.setProperty('--x', v + '%');
 
   /* ---------- Hochladen und bearbeiten ---------- */
-  let B = null;
+  let B = null; BD.entwurf('bild', () => B, x => { B = x; });
   const bildfeld = (name, titel, b) => `<label class="bildfeld${b ? ' voll' : ''}">${b ? BD.bild(b, titel) : ''}<span class="bf-text">${ic('camera')}${b ? 'Ersetzen' : titel}</span><input type="file" accept="image/*" data-bei="bild-datei" data-name="${name}" aria-label="${titel} auswählen"></label>`;
   BD.bildfeld = bildfeld;
   blaetter['bild-form'] = () => ({ titel: B.id ? 'Bild bearbeiten' : B.vn ? 'Vorher und Nachher' : 'Bild hinzufügen', inhalt: `<form id="bf" class="form" data-form="bild">${B.vn ? `<div class="reihe">${bildfeld('vorher', 'Vorher', B.vorher)}${bildfeld('bild', 'Nachher', B.bild)}</div>` : bildfeld('bild', 'Foto auswählen', B.bild)}

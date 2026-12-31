@@ -1,7 +1,7 @@
 'use strict';
 /* BeautyDesk – Digitale Kundenformulare: Vorlagen, Ausfüllen auf dem Studio-Gerät, Unterschrift mit dem Finger */
 {
-  const { esc, ic, heute, fDatum, fKurz, wort, klein, seite, zeile, abschnitt, leer, knopf, feld, wahl, chips, schalter, avatar, aktionen, formulare, blaetter, live, BEREICHE } = BD, L = BD.logik;
+  const { esc, ic, heute, fDatum, fKurz, wort, klein, seite, zeile, abschnitt, leer, knopf, feld, wahl, schalter, avatar, aktionen, formulare, blaetter, live, BEREICHE } = BD, L = BD.logik;
   const V = id => BD.S.formulare.vorlagen.find(v => v.id === id), A = id => BD.S.formulare.ausgefuellt.find(a => a.id === id), K = id => L.finde(BD.S, 'kundinnen', id);
   const unterschrift = d => `<svg class="unterschrift" viewBox="0 0 140 50" role="img" aria-label="Unterschrift"><path d="${esc(d)}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
@@ -23,8 +23,8 @@
   live.formular = (v, el) => { Q = v; BD.$('#fo-wer').innerHTML = wer(el.dataset.vid); };
 
   /* ---------- Ausfüllen ---------- */
-  let F = null;
-  seite('ausfuellen', { titel: ([vid, kid]) => V(vid) && K(kid) ? V(vid).name : null, zurueck: ([, kid]) => K(kid) ? 'kundin-' + kid : 'formulare', gehoertZu: 'formulare', funktion: 'formulare', fuerKundin: true,   // die Kundin hält das Gerät: ohne Menü
+  let F = null; BD.entwurf('formular', () => [Q, F, T], x => { [Q, F, T] = x; });
+  seite('ausfuellen', { titel: ([vid, kid]) => V(vid) && K(kid) ? V(vid).name : null, zurueck: ([, kid]) => K(kid) ? 'kundin-' + kid : 'formulare', gehoertZu: 'formulare', funktion: 'formulare', fuerKundin: true, eingabe: true,   // die Kundin hält das Gerät: ohne Menü
     kopf: ([, kid]) => `<p>${esc(L.voll(K(kid)))}</p>`,
     inhalt: ([vid, kid]) => { const v = V(vid); if (F?.fertig && F.key === vid + kid && A(F.fertig)) return leer('seal-check', `Danke, ${K(kid).vor}`, 'Alles ist gespeichert. Gib das Gerät jetzt bitte zurück.', knopf('Weiter zur Kundenkarte', { akt: 'gehe', d: { hash: 'kundin-' + kid } }));
       if (F?.key !== vid + kid || F.fertig) F = { key: vid + kid, vid, kid, antworten: v.fragen.map(() => ''), strich: '', fehlt: false };
@@ -35,7 +35,7 @@
     nach: () => {
       const p = BD.$('#pad'), s = BD.$('#strich'); if (!p) return; let an = false, letzter = null;
       const punkt = e => { const r = p.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * 3500) / 10, Math.round((e.clientY - r.top) / r.height * 1250) / 10]; };
-      p.onpointerdown = e => { e.preventDefault(); an = true; try { p.setPointerCapture(e.pointerId); } catch { /* Maus ohne Erfassung */ } letzter = punkt(e); F.strich += `M${letzter.join(' ')}l.1 0`; s.setAttribute('d', F.strich); };
+      p.onpointerdown = e => { e.preventDefault(); BD.begonnen(); an = true; try { p.setPointerCapture(e.pointerId); } catch { /* Maus ohne Erfassung */ } letzter = punkt(e); F.strich += `M${letzter.join(' ')}l.1 0`; s.setAttribute('d', F.strich); };
       p.onpointermove = e => { if (!an) return; const n = punkt(e); if (Math.hypot(n[0] - letzter[0], n[1] - letzter[1]) < 2) return; const m = [(letzter[0] + n[0]) / 2, (letzter[1] + n[1]) / 2].map(x => Math.round(x * 10) / 10); F.strich += `Q${letzter.join(' ')} ${m.join(' ')}`; letzter = n; s.setAttribute('d', F.strich); };
       p.onpointerup = p.onpointercancel = () => { an = false; };
     } });

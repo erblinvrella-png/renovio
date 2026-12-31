@@ -81,6 +81,18 @@ test('Nachrichten füllen alle Platzhalter und verschwinden, wenn sie erledigt s
   S.erledigt['t-t1'] = '2026-03-10'; wie(L.nachrichten(S).map(x => x.art), ['geburtstag']);
 });
 
+test('Erinnert wird nur, solange der Termin noch nicht begonnen hat', () => {
+  const S = studio(); S.termine = [termin('t1', '2026-03-10', '09:30'), termin('t2', '2026-03-10', '14:00'), termin('t3', '2026-03-11', '09:00')];
+  wie(L.nachrichten(S).filter(n => n.art === 'termin').map(n => n.tid), ['t2', 't3']);
+});
+
+test('Stammkundin ist man ab dem fünften Besuch, auf der Karte und in der Statistik', () => {
+  const S = studio(), fertig = (kid, tage) => tage.map((d, i) => termin(kid + i, d, '10:00', { status: 'fertig', kid }));
+  S.termine = [...fertig('k1', ['2025-11-04', '2025-12-02', '2026-01-06', '2026-02-03', '2026-03-03']), ...fertig('k2', ['2026-02-10', '2026-03-05'])];
+  wie([L.istStamm(S, 'k1'), L.istStamm(S, 'k2')], [true, false]);
+  wie(L.statistik(S, '2026-03').stamm, .5); wie(L.statistik(S, '2026-02').stamm, 0, 'im Februar war es erst der vierte Besuch');
+});
+
 test('Der Assistent beantwortet die wichtigsten Fragen aus den eigenen Daten', () => {
   const S = studio({ termine: [termin('t1', '2026-01-05', '10:00', { status: 'fertig', zahlung: { betrag: 62, trinkgeld: 0, art: 'Bar', am: '2026-01-05' } }), termin('t2', '2026-03-03', '10:00', { kid: 'k2', status: 'fertig', zahlung: { betrag: 62, trinkgeld: 0, art: 'Bar', am: '2026-03-03' } })], lager: [{ id: 'a1', name: 'Kleber', bestand: 1, min: 2, einheit: 'Flasche', preis: 30 }] });
   gleich.match(L.antwort(S, 'Wie viel habe ich diesen Monat verdient?').text, /62/); wie(L.antwort(S, 'Welche Kundinnen waren seit 6 Wochen nicht da?').zeilen.map(z => z.titel), ['Clara Muster']); wie(L.antwort(S, 'Wie viel Material muss ich nachbestellen?').zeilen.map(z => z.titel), ['Kleber']);

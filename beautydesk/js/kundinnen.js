@@ -1,7 +1,7 @@
 'use strict';
 /* BeautyDesk – Kundinnen: Kartei mit Suche, Kundenkarte mit Mapping, Verlauf, Bildern und Formularen */
 {
-  const { esc, ic, heute, plusTage, tageZwischen, fKurz, fLang, fDatum, fMonat, fRel, alter, tageBisGeburtstag, geld, wort, klein, liste, seite, zeile, abschnitt, leer, knopf, feld, chips, avatar, aktionen, formulare, blaetter, live, BEREICHE } = BD, L = BD.logik;
+  const { esc, ic, heute, plusTage, tageZwischen, fKurz, fDatum, fMonat, fRel, alter, tageBisGeburtstag, geld, wort, klein, liste, seite, zeile, abschnitt, leer, knopf, feld, chips, avatar, aktionen, formulare, blaetter, live, BEREICHE } = BD, L = BD.logik;
   const K = id => L.finde(BD.S, 'kundinnen', id);
   const F = { q: '', f: 'alle' };
   const wannZuletzt = d => { const n = tageZwischen(d, heute()); return n === 0 ? 'heute' : n === 1 ? 'gestern' : n < 14 ? `vor ${n} Tagen` : n < 70 ? `vor ${Math.round(n / 7)} Wochen` : `vor ${Math.round(n / 30)} Monaten`; };
@@ -30,7 +30,7 @@
   /* ================= Kundenkarte ================= */
   const tab = { id: '', wert: 'karte' };
   const TABS = [['karte', 'Karte'], ['mapping', 'Mapping'], ['verlauf', 'Verlauf'], ['bilder', 'Bilder'], ['formulare', 'Formulare']];
-  const art = (k, w) => w.besuche === 0 ? 'Neue Kundin' : w.besuche >= 5 ? `Stammkundin, ${w.besuche} Besuche` : `${wort(w.besuche, 'Besuch', 'Besuche')} bisher`;
+  const art = (k, w) => w.besuche === 0 ? 'Neue Kundin' : L.istStamm(BD.S, k.id) ? `Stammkundin, ${w.besuche} Besuche` : `${wort(w.besuche, 'Besuch', 'Besuche')} bisher`;
 
   /* Zeitstrahl: jeder Besuch der letzten sechs Monate als kleiner Nagel */
   function strahl(k) {
@@ -73,7 +73,7 @@
   BD.kundeTab = (id, v) => { Object.assign(tab, { id, wert: v, alle: false }); };
 
   /* ================= Anlegen und bearbeiten ================= */
-  let B = null;
+  let B = null; BD.entwurf('kundin', () => B, x => { B = x; });
   blaetter['kundin-form'] = () => { const k = B, hautwahl = BD.HAUT.map(([n, f], i) => `<label class="ton" style="--f:${f}"><input type="radio" name="haut" value="${i}"${+k.haut === i ? ' checked' : ''}><span class="nur-vorlesen">${n}</span></label>`).join('');
     return { titel: k.id ? 'Kundin bearbeiten' : 'Neue Kundin', inhalt: `<form id="kf" class="form" data-form="kundin"><div class="reihe">${feld('Vorname', 'vor', k.vor, { required: true })}${feld('Nachname', 'nach', k.nach)}</div>${feld('Telefon', 'tel', k.tel, { typ: 'tel' })}<div class="reihe">${feld('Geburtstag', 'geb', k.geb, { typ: 'date', max: heute() })}${feld('Instagram', 'insta', k.insta, { placeholder: '@name', autocapitalize: 'none' })}</div>${feld('E-Mail', 'mail', k.mail, { typ: 'email' })}
       ${feld('Unverträglichkeiten', 'allergien', (k.allergien || []).join(', '), { hinweis: 'Mehrere mit Komma trennen. Sie erscheinen als Warnung bei jedem Termin.' })}${feld('Lieblingsstyles', 'styles', (k.styles || []).join(', '), { hinweis: 'Zum Beispiel Cat Eye, Mandelform, warme Blondtöne' })}${feld('Notiz', 'notiz', k.notiz, { zeilen: 3 })}

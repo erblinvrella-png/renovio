@@ -2,7 +2,7 @@
 /* BeautyDesk – Behandlungsprofile: Lash-Mapping, Nageldesign, Haarfarbe mit Rezeptur, Brow-Mapping und Hautprofil.
    Die Zeichnung ist das Bedienfeld: Zone oder Finger antippen, Wert ändern, Ergebnis sofort sehen. */
 {
-  const { esc, ic, heute, fDatum, wort, zahl, summe, klon, seite, knopf, feld, wahl, chips, schalter, aktionen, blaetter, num, komma, BEREICHE } = BD, L = BD.logik;
+  const { esc, ic, heute, fDatum, wort, zahl, summe, klon, seite, knopf, feld, wahl, chips, schalter, aktionen, blaetter, num, komma } = BD, L = BD.logik;
   const TITEL = { lashes: 'Lash-Mapping', nails: 'Nageldesign', haare: 'Haarprofil', brows: 'Brow-Mapping', kosmetik: 'Hautprofil' };
   const NEU = {
     lashes: () => ({ stil: 'natural', zonen: BD.stilZonen('natural', 8, 12), curl: 'C', staerke: '0.07', volumen: '2D', farbe: 'Schwarz', unterlid: false, kleber: '' }),
@@ -11,7 +11,7 @@
     brows: () => ({ form: 'weich', fuelle: 'mittel', farbe: 'Mittelbraun', technik: 'tint', mass: { laenge: 50, hoehe: 9, abstand: 30 }, dauer: 8 }),
     kosmetik: () => ({ hauttyp: 'Mischhaut', zonen: {}, ablauf: [{ text: 'Reinigung', min: 10, produkt: '' }, { text: 'Peeling', min: 8, produkt: '' }, { text: 'Maske', min: 15, produkt: '' }, { text: 'Pflege und Sonnenschutz', min: 7, produkt: '' }], heim: '' })
   };
-  let M = null;
+  let M = null; BD.entwurf('mapping', () => M, x => { M = x; });
   const K = () => L.finde(BD.S, 'kundinnen', M.kid), geaendert = () => JSON.stringify(M.p) !== M.alt;
   function oeffne(kid, b) { if (M?.kid === kid && M.b === b) return; const k = L.finde(BD.S, 'kundinnen', kid), p = klon(k.profile[b] || { ...NEU[b](), produkte: [], notiz: '', verlauf: [], datum: '' }); M = { kid, b, p, aktiv: b === 'lashes' ? 3 : b === 'nails' ? 2 : b === 'kosmetik' ? 'stirn' : null, alle: b === 'nails', alt: k.profile[b] ? JSON.stringify(p) : '' }; }
 
@@ -46,7 +46,7 @@
       <div class="ablauf"><div class="a-kopf"><h3>Ablauf</h3><span class="leise">${wort(summe(p.ablauf, s => s.min), 'Minute', 'Minuten')}</span></div><ol>${p.ablauf.map((s, i) => `<li>${feld(`Schritt ${i + 1}`, 'text', s.text, { bei: 'm-ablauf', id: 'at' + i })}${feld('Minuten', 'min', s.min, { inputmode: 'numeric', bei: 'm-ablauf', id: 'am' + i })}${BD.rund('x', `Schritt ${i + 1} entfernen`, 'm-ablauf-weg', { i })}${feld(`Produkt für Schritt ${i + 1}`, 'produkt', s.produkt, { bei: 'm-ablauf', id: 'ap' + i, placeholder: 'Produkt', klasse: 'stumm' })}</li>`).join('')}</ol>${knopf('Schritt hinzufügen', { akt: 'm-ablauf-neu', i: 'plus', klasse: 'klein' })}</div>${text('Pflege für zu Hause', 'heim', p.heim, { zeilen: 2 })}`
   };
 
-  seite('mapping', { titel: ([kid, b]) => L.finde(BD.S, 'kundinnen', kid) && TITEL[b] ? TITEL[b] : null, zurueck: ([kid]) => 'kundin-' + kid, gehoertZu: 'kundinnen', funktion: 'mapping', wozu: 'Halte Längen, Curls, Farben und Rezepturen je Kundin fest.',
+  seite('mapping', { titel: ([kid, b]) => L.finde(BD.S, 'kundinnen', kid) && TITEL[b] ? TITEL[b] : null, zurueck: ([kid]) => 'kundin-' + kid, gehoertZu: 'kundinnen', funktion: 'mapping', eingabe: true, wozu: 'Halte Längen, Curls, Farben und Rezepturen je Kundin fest.',
     aktionen: ([kid, b]) => { oeffne(kid, b); return `<button type="button" class="knopf lack klein" data-akt="m-speichern"${geaendert() ? '' : ' disabled'}>${geaendert() ? 'Speichern' : 'Gespeichert'}</button>`; },
     kopf: () => `<p>${esc(L.voll(K()))}${M.p.datum ? `, Stand ${fDatum(M.p.datum)}` : ''}</p>`,
     inhalt: () => { const k = K(), { b, p } = M, lager = BD.S.lager.filter(l => l.bereich === b);

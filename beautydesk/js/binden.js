@@ -1,7 +1,7 @@
 'use strict';
 /* BeautyDesk – Kundinnen binden: Nachrichten, Warteliste, Gutscheine, Bewertungen */
 {
-  const { esc, ic, heute, plusTage, tageZwischen, fKurz, fDatum, fRel, fDauer, geld, zahl, summe, wort, liste, seite, zeile, abschnitt, leer, knopf, feld, wahl, chips, schalter, avatar, sterne, aktionen, formulare, blaetter, live, num, komma, BEREICHE } = BD, L = BD.logik;
+  const { esc, ic, heute, plusTage, tageZwischen, fKurz, fDatum, fRel, fDauer, geld, zahl, summe, wort, liste, seite, zeile, abschnitt, leer, knopf, feld, wahl, chips, schalter, avatar, sterne, aktionen, formulare, blaetter, live, num } = BD, L = BD.logik;
   const K = id => L.finde(BD.S, 'kundinnen', id), D = id => L.finde(BD.S, 'dienste', id), P = id => L.finde(BD.S, 'team', id);
   const alleKundinnen = () => BD.S.kundinnen.slice().sort((a, b) => L.voll(a).localeCompare(L.voll(b), 'de')).map(k => [k.id, L.voll(k)]);
   const dienstwahl = () => BD.S.dienste.map(d => [d.id, `${d.name}, ${fDauer(d.dauer)}`]);
@@ -17,7 +17,7 @@
         <div class="hinweis ruhig abstand">${ic('paper-plane-tilt')}<span><b>Automatisch verschicken</b>BeautyDesk ist noch mit keinem Versanddienst verbunden. Bis dahin sendest du die Texte selbst und hakst sie ab.${fertig ? ` Heute schon erledigt: ${fertig}.` : ''}</span></div>
         <div class="knoepfe abstand">${knopf('Texte anpassen', { akt: 'texte', i: 'pencil-simple' })}</div>`;
     } });
-  let N = null;
+  let N = null; BD.entwurf('nachricht', () => N, x => { N = x; });
   const vorlage = (k, art) => { const S = BD.S, t = L.naechsterTermin(S, k.id), l = L.letzterBesuch(S, k.id); return L.fuelle(S.studio.texte[art] || '', { vorname: k.vor, datum: t ? BD.fLang(t.datum) : '…', uhrzeit: t?.von || '…', behandlung: t ? D(t.did)?.name || 'Termin' : '…', wochen: l ? wort(L.wochen(tageZwischen(l.datum, heute())), 'Woche', 'Wochen') : 'eine Weile', studio: S.studio.name }); };
   blaetter.nachricht = () => { const k = N.k, w = [[L.naechsterTermin(BD.S, k.id) && 'termin', 'Terminerinnerung'], [L.letzterBesuch(BD.S, k.id) && 'wieder', 'Wieder einladen'], ['geburtstag', 'Geburtstag'], [L.letzterBesuch(BD.S, k.id) && 'bewertung', 'Bewertung'], ['frei', 'Eigener Text']].filter(([v]) => v);
     return { titel: `Nachricht an ${k.vor}`, inhalt: `<div class="form">${N.key ? '' : chips('Worum geht es?', 'nart', w, N.art, { bei: 'n-art', stumm: 1 })}${feld('Text', 'n-text', N.text, { zeilen: 7, live: 'nachricht' })}</div><div class="liste abstand">${k.tel ? zeile({ i: 'phone', titel: k.tel, sub: 'Nummer kopieren', akt: 'n-nummer' }) : ''}${k.insta ? zeile({ i: 'instagram-logo', titel: k.insta, sub: 'Namen kopieren', akt: 'n-insta' }) : ''}</div>`,
@@ -64,7 +64,7 @@
   aktionen['gutschein-kopieren'] = d => BD.kopieren(G(d.id).code, 'Code kopiert');
   aktionen['gutschein-einloesen'] = d => { const g = G(d.id), b = Math.min(g.rest, num(BD.$('#f-gs-betrag').value)); if (b <= 0) return BD.meldung('Trag ein, wie viel eingelöst werden soll.'); BD.aendern(`${geld(b)} eingelöst`, () => { const x = G(d.id); x.rest = Math.round((x.rest - b) * 100) / 100; x.verlauf.push({ am: heute(), betrag: b, tid: '' }); }); };
   aktionen['gutschein-weg'] = d => { BD.blattZu(true); BD.aendern('Gutschein gelöscht', S => { S.gutscheine = S.gutscheine.filter(g => g.id !== d.id); }); };
-  let W = 50;
+  let W = 50; BD.entwurf('gutschein', () => W, x => { W = x; });
   blaetter['gutschein-form'] = () => ({ titel: 'Gutschein verkaufen', inhalt: `<form id="gf" class="form" data-form="gutschein">${chips('Wert', 'wert', [...[25, 50, 75, 100, 150].map(w => [w, geld(w)]), ['frei', 'Anderer Betrag']], W, { bei: 'gs-wert' })}${W === 'frei' ? feld('Betrag', 'betrag', '', { inputmode: 'decimal', einheit: '€', 'data-fokus': true }) : ''}<div class="reihe">${feld('Für', 'fuer', '', { placeholder: 'Beschenkte' })}${feld('Von', 'von', '', { placeholder: 'Käuferin' })}</div>${feld('Persönliche Worte', 'gruss', '', { zeilen: 2, placeholder: 'Alles Gute zum Geburtstag!' })}${feld('Gültig bis', 'bis', `${+heute().slice(0, 4) + 3}-12-31`, { typ: 'date', min: heute(), hinweis: 'Üblich sind drei Jahre bis zum Jahresende.' })}</form>`, fuss: '<button type="submit" form="gf" class="knopf haupt">Bezahlt und erstellen</button>' });
   aktionen['gutschein-neu'] = () => { W = 50; BD.blatt('gutschein-form'); };
   aktionen['gs-wert'] = (d, el) => { const f = BD.$('#gf').elements, alt = ['fuer', 'von', 'gruss', 'bis'].map(n => [n, f[n].value]); W = d.wert === 'frei' ? 'frei' : +d.wert; BD.zeigeBlatt(); alt.forEach(([n, v]) => { BD.$('#gf').elements[n].value = v; }); if (W === 'frei') BD.$('#f-betrag').focus(); };

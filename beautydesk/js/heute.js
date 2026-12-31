@@ -2,7 +2,7 @@
 /* BeautyDesk – Startseite. Jeder Termin des Tages ist ein Nagel: je länger der Termin, desto länger der Nagel.
    Was fertig ist, ist lackiert. Was gerade läuft, wird mit der Zeit voller. */
 {
-  const { esc, ic, heute, jetztMin, minuten, uhr, plusTage, fLang, fRel, fDauer, feiertag, geld, summe, wort, liste, seite, zeile, abschnitt, avatar, knopf, BEREICHE } = BD, L = BD.logik;
+  const { esc, ic, heute, jetztMin, minuten, uhr, fLang, fRel, fDauer, feiertag, geld, summe, wort, liste, seite, zeile, abschnitt, knopf, BEREICHE } = BD, L = BD.logik;
   const FARBE = b => `var(--h-${b})`;
   const meine = t => !BD.S.ansicht || L.darf(BD.S, 'alleTermine') || t.mid === BD.S.ansicht;
   const kundin = t => L.finde(BD.S, 'kundinnen', t.kid), vorname = t => kundin(t)?.vor || 'Kundin';

@@ -2,8 +2,7 @@
 /* BeautyDesk – Rechenlogik. Reine Funktionen auf dem Datenstand S, ohne Oberfläche.
    Termin: { id, kid, did, extras, mid, datum, von, dauer, preis, status, anzahlung, zahlung, notiz, online } */
 {
-  const { heute, jetztMin, minuten, uhr, plusTage, plusMonate, tageZwischen, wochentag, tageImMonat, tageBisGeburtstag, feiertag, summe, klein, geld, wort, menge, liste,
-    fRel, fKurz, fLang, fMonat, fDauer, BEREICHE } = BD;
+  const { heute, jetztMin, minuten, uhr, plusTage, plusMonate, tageZwischen, wochentag, tageImMonat, tageBisGeburtstag, feiertag, summe, klein, geld, wort, menge, liste, fRel, fKurz, fLang, fMonat, BEREICHE } = BD;
 
   const STATUS = { ausstehend: 'Ausstehend', bestaetigt: 'Bestätigt', fertig: 'Abgeschlossen', abgesagt: 'Abgesagt', noshow: 'Nicht erschienen' };
   const FUNKTIONEN = {
@@ -124,8 +123,8 @@
   }
   function statistik(S, monat) {
     const alle = S.termine.filter(t => t.datum.startsWith(monat) && !(t.datum > heute())), fertig = alle.filter(t => t.status === 'fertig'), nos = alle.filter(t => t.status === 'noshow').length;
-    const kids = new Set(fertig.map(t => t.kid)), stamm = [...kids].filter(k => S.termine.filter(t => t.kid === k && t.status === 'fertig' && t.datum < monat).length >= 2).length;
     const ende = monat === heute().slice(0, 7) ? heute() : `${monat}-${tageImMonat(monat)}`;
+    const kids = new Set(fertig.map(t => t.kid)), stamm = [...kids].filter(k => istStamm(S, k, ende)).length;
     const wt = Array(7).fill(0); fertig.forEach(t => { wt[wochentag(t.datum)] += t.preis; });
     return { auslastung: auslastung(S, monat + '-01', ende), kundinnen: kids.size, stamm: kids.size ? stamm / kids.size : 0, noshow: alle.length ? nos / alle.length : 0, wochentage: [1, 2, 3, 4, 5, 6, 0].map(i => wt[i]) };
   }
@@ -133,6 +132,7 @@
   /* ---------- Kundinnen ---------- */
   const besuche = (S, kid) => S.termine.filter(t => t.kid === kid && t.status === 'fertig').sort(nachZeit);
   const letzterBesuch = (S, kid) => besuche(S, kid).at(-1);
+  const istStamm = (S, kid, bisDatum = '9999') => besuche(S, kid).filter(t => t.datum <= bisDatum).length >= 5;   // Stammkundin ab dem fünften Besuch
   const naechsterTermin = (S, kid) => S.termine.filter(t => t.kid === kid && ['bestaetigt', 'ausstehend'].includes(t.status) && !vorbei(t)).sort(nachZeit)[0];
   /* Üblicher Abstand in Tagen: mittlerer Wert der letzten Abstände im häufigsten Bereich */
   function rhythmus(S, kid) {
@@ -297,6 +297,6 @@
   }
 
   BD.logik = { STATUS, FUNKTIONEN, RECHTE, FRAGEN, finde, voll, belegt, nachZeit, bis, vorbei, laeuft, bereichVon, terminText, termineAm, abwesenheit, arbeitszeit, freieZeiten, naechsteFreie, konflikt, preisVon, dauerVon, anzahlungFuer,
-    angezahlt, rest, offenerBetrag, zahlstatus, offeneRechnungen, einnahmen, monatswerte, monatsvergleich, beliebteBehandlungen, umsatzProPerson, auslastung, statistik, besuche, letzterBesuch, naechsterTermin, rhythmus, wochen, wiederbuchungen,
+    angezahlt, rest, offenerBetrag, zahlstatus, offeneRechnungen, einnahmen, monatswerte, monatsvergleich, beliebteBehandlungen, umsatzProPerson, auslastung, statistik, besuche, letzterBesuch, istStamm, naechsterTermin, rhythmus, wochen, wiederbuchungen,
     langeNichtDa, geburtstage, kundenwerte, nachbestellen, bestellmenge, gutscheinPruefen, fehlendeFormulare, wartelistePlatz, passendeWartende, paket, imPaket, paketFuer, darf, platzFuerKundin, fuelle, nachrichten, aufgaben, antwort };
 }

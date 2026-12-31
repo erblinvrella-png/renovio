@@ -1,7 +1,7 @@
 'use strict';
 /* BeautyDesk – Termine: ansehen, eintragen, verschieben, absagen, abschließen und kassieren */
 {
-  const { esc, ic, heute, minuten, uhr, zwei, plusTage, tag, fKurz, fLang, fRel, fDauer, geld, summe, zahl, wort, feiertag, knopf, zeile, feld, wahl, chips, schalter, avatar, blaetter, aktionen, formulare, live, num, komma, BEREICHE } = BD, L = BD.logik;
+  const { esc, ic, heute, minuten, uhr, plusTage, tag, fKurz, fLang, fRel, fDauer, geld, summe, wort, feiertag, knopf, zeile, feld, wahl, chips, schalter, avatar, blaetter, aktionen, formulare, live, num, BEREICHE } = BD, L = BD.logik;
   const T = id => L.finde(BD.S, 'termine', id), K = id => L.finde(BD.S, 'kundinnen', id), D = id => L.finde(BD.S, 'dienste', id), P = id => L.finde(BD.S, 'team', id);
   const amTag = d => { const r = fRel(d); return /,/.test(r) ? r : `${r}, ${fKurz(d)}`; };
   const allergie = k => k?.allergien?.length ? `<p class="allergie">${ic('warning', 1)}<span>${esc(k.allergien.join(', '))}</span></p>` : '';
@@ -133,6 +133,7 @@
 
   /* ================= Abschließen und kassieren ================= */
   let Z = null;
+  BD.entwurf('termin', () => [V, E, Z], x => { [V, E, Z] = x; });
   const materialBuchen = (S, t, faktor) => { if (!t.material) return; Object.entries(t.material).forEach(([l, n]) => { const x = L.finde(S, 'lager', l); if (x) x.bestand = Math.max(0, Math.round((x.bestand + n * faktor) * 100) / 100); }); if (faktor > 0) t.material = null; };
   const gutscheinZurueck = (S, t) => { const g = t.zahlung?.gutschein, x = g && S.gutscheine.find(y => y.id === g.id); if (x) { x.rest += g.betrag; x.verlauf = x.verlauf.filter(v => v.tid !== t.id); } };
   const kasse = () => { const t = T(Z.id), g = Z.gutschein ? Math.min(Z.gutschein.rest, Math.max(0, Z.preis - L.angezahlt(t))) : 0; return { g, zahlen: Math.max(0, Math.round((Z.preis - L.angezahlt(t) - g) * 100) / 100) }; };

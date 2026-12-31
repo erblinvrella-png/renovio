@@ -56,7 +56,7 @@ Ronja|Peters|1990-10-17|0|Blau|h1:50|-83`;
 
   /* Weitere Kundinnen: Geburtstag, Typ und Rhythmus werden dazu gewürfelt */
   const WEITERE = 'Merve Kılıç,Anna Schuster,Lea Baumann,Jasmina Hadžić,Carla Fernández,Helin Yalçın,Miriam Goldmann,Nele Petersen,Fiona Huber,Derya Aslan,Klara Engel,Linh Pham,Stella Karras,Maren Dietrich,Büşra Taş,Linda Osei,Tamara Jovanović,Svenja Kruse,Romy Hartmann,Layla Nasser,Edona Berisha,Judith Arnold,Malin Berg,Gizem Tekin,Teresa Simon,Aleyna Korkmaz,Viktoria Lange,Nadine Graf,Ella Sommerfeld,Yara Hamdan,Britta Thiel,Ceyda Acar,Rebecca Otto,Milena Stanić,Dana Böhm,Ines Carvalho,Shirin Rahimi,Lotta Winter,Ayla Doğan,Merle Voss,Oksana Lysenko,Tara Schmitt'.split(',');
-  const MUSTER = ['l3:21', 'n2:25', 'l3:21 n2:26', 'h1:49 n3:28', 'h2:38 h1:70', 'n2:27 b1:30', 'l3:20 b2:42', 'h3:110 n2:28', 'k1:32 h1:63', 'l3:22 h1:56', 'n2:24 h1:63', 'b2:45 n3:30', 'h4:90 h1:58', 'k2:45 l3:21', 'h2:35'];
+  const MUSTER = ['l3:21 b1:35', 'n2:25 h1:56', 'l3:21 n2:26', 'h1:42 n3:28', 'h2:38 h1:60', 'n2:27 b1:30', 'l3:20 b2:42', 'h3:110 n2:28', 'k1:32 h1:63', 'l3:22 h1:56', 'n2:24 h1:63', 'b2:45 n3:30', 'h4:90 h1:49', 'k2:45 l3:21', 'h2:35 k1:42'];
 
   const EIGEN = {
     Aylin: { allergien: ['Cyanacrylat-Kleber (nur Sensitive verwenden)'], styles: ['Cat Eye', 'Dunkel und dicht'], notiz: 'Trinkt gern Cappuccino mit Hafermilch. Möchte beim Termin am liebsten schlafen.' },
@@ -96,9 +96,9 @@ Ronja|Peters|1990-10-17|0|Blau|h1:50|-83`;
     const wahl = a => a[Math.floor(rnd() * a.length)], H = heute(), W = wochentag(H), tagein = n => plusTage(H, n);
     const zeit = (tage, von, bis, sa) => { const w = Array(7).fill(null); tage.forEach(t => { w[t] = t === 6 ? sa : [von, bis]; }); w[W] = [von, bis]; return w; };
     const team = [
-      { id: 'm1', name: 'Mila Sommer', rolle: 'Inhaberin', bereiche: ['lashes', 'brows', 'kosmetik'], zeiten: zeit([1, 2, 3, 4, 5, 6], '09:00', '18:00', ['09:00', '15:00']), rechte: ['alleTermine', 'kundinnen', 'finanzen', 'preise', 'lager'], chefin: true, aktiv: true },
-      { id: 'm2', name: 'Dilara Aksoy', rolle: 'Nageldesignerin', bereiche: ['nails'], zeiten: zeit([2, 3, 4, 5, 6], '10:00', '19:00', ['09:00', '15:00']), rechte: ['kundinnen', 'lager'], aktiv: true },
-      { id: 'm3', name: 'Jasmin Roth', rolle: 'Friseurin', bereiche: ['haare'], zeiten: zeit([1, 3, 4, 5, 6], '09:00', '18:00', ['09:00', '15:00']), rechte: ['alleTermine', 'kundinnen'], aktiv: true }
+      { id: 'm1', name: 'Mila Sommer', rolle: 'Inhaberin', bereiche: ['lashes', 'brows', 'kosmetik'], zeiten: zeit([2, 3, 4, 5, 6], '09:00', '17:00', ['09:00', '14:00']), rechte: ['alleTermine', 'kundinnen', 'finanzen', 'preise', 'lager'], chefin: true, aktiv: true },
+      { id: 'm2', name: 'Dilara Aksoy', rolle: 'Nageldesignerin', bereiche: ['nails'], zeiten: zeit([3, 5, 6], '10:00', '18:00', ['09:00', '14:00']), rechte: ['kundinnen', 'lager'], aktiv: true },
+      { id: 'm3', name: 'Jasmin Roth', rolle: 'Friseurin', bereiche: ['haare'], zeiten: zeit([4, 6], '09:00', '17:00', ['09:00', '14:00']), rechte: ['alleTermine', 'kundinnen'], aktiv: true }
     ];
     const dienste = klon(DIENSTE), D = id => dienste.find(d => d.id === id), person = d => team.find(p => p.bereiche.includes(D(d).bereich));
 
@@ -106,7 +106,7 @@ Ronja|Peters|1990-10-17|0|Blau|h1:50|-83`;
     const mehr = WEITERE.map((n, i) => { const [vor, ...nach] = n.split(' '); return [vor, nach.join(' '), `${1966 + Math.floor(rnd() * 39)}-${BD.zwei(1 + Math.floor(rnd() * 12))}-${BD.zwei(1 + Math.floor(rnd() * 28))}`, wahl([0, 0, 1, 1, 2, 3]), wahl(['Braun', 'Braun', 'Blau', 'Grün', 'Grau']), MUSTER[i % MUSTER.length]].join('|'); });
     const kundinnen = [...LEUTE.split('\n'), ...mehr].map((zeile, i) => {
       const [vor, nach, geb, haut, auge, abos, besonders] = zeile.split('|'), e = EIGEN[vor] || {};
-      return { id: 'k' + (i + 1), vor, nach, geb, tel: i < 24 ? `0171 39200${BD.zwei(i + 11)}` : `0176 040690${BD.zwei(i - 14)}`, mail: '', insta: i % 4 === 3 ? '' : `@${BD.klein(vor)}.${BD.klein(nach).replace(/ /g, '').slice(0, 5)}.beispiel`.replace(/ı/g, 'i'), seit: plusTage(H, -190 - Math.floor(rnd() * 700)), notiz: e.notiz ?? '', allergien: e.allergien || [], styles: e.styles || [], haut: +haut, auge, profile: {}, _abos: abos.split(' ').map(a => { const [did, t] = a.split(':'); return { did, tage: +t }; }), _x: besonders || '' };
+      return { id: 'k' + (i + 1), vor, nach, geb, tel: i < 24 ? `0171 39200${BD.zwei(i + 11)}` : `0176 040690${BD.zwei(i - 14)}`, mail: '', insta: i % 4 === 3 ? '' : `@${BD.klein(vor)}.${BD.klein(nach).replace(/ /g, '').slice(0, 5)}.beispiel`.replace(/ı/g, 'i'), seit: plusTage(H, -190 - Math.floor(rnd() * 700)), notiz: e.notiz ?? '', allergien: e.allergien || [], styles: e.styles || [], haut: +haut, auge, profile: {}, _abos: abos.split(' ').map(a => { const [did, t] = a.split(':'); return { did, tage: +t }; }), _x: besonders || '', _seit: i >= 48 && i % 6 === 2 ? 5 + Math.floor(rnd() * 38) : 185 };
     });
     const K = vor => kundinnen.find(k => k.vor === vor);
     [['Chiara', 1], ['Marie', 2], ['Rania', 9], ['Olivia', 17]].forEach(([v, n]) => { K(v).geb = K(v).geb.slice(0, 4) + tagein(n).slice(4); if (K(v).geb.endsWith('02-29')) K(v).geb = K(v).geb.slice(0, 4) + '-02-28'; });
@@ -138,18 +138,19 @@ Ronja|Peters|1990-10-17|0|Blau|h1:50|-83`;
       const ende = k._x === 'x' ? -Math.round(tage * (.95 + rnd() * .5)) : +k._x ? +k._x : 36, hatHeute = HEUTE.some(h => h[0] === k.vor && D(h[1]).bereich === D(did).bereich);
       const anker = hatHeute ? 0 : ende > 0 ? Math.floor(rnd() * tage) + 1 : ende;
       if (anker > 0 && anker <= 36) { const s = suche(did, anker); if (s) lege(k.id, did, ...s, { ohneAnzahlung: rnd() < .3 }); }
-      for (let t = hatHeute ? -tage : ende > 0 ? anker - tage : ende; t > -185; t -= tage + Math.floor(rnd() * 5) - 2) {
-        const erst = t - tage < -185 && did === 'l3', wer = erst ? 'l2' : did, extra = rnd() < .16 ? wahl(EXTRAS.filter(x => x.bereich === D(did).bereich)) : null, s = t < 0 ? suche(wer, t, D(wer).dauer + (extra?.dauer || 0)) : null;
+      for (let t = hatHeute ? -tage : ende > 0 ? anker - tage : ende; t > -k._seit; t -= tage + Math.floor(rnd() * 5) - 2) {
+        const erst = t - tage < -k._seit && did === 'l3', wer = erst ? 'l2' : did, extra = rnd() < .16 ? wahl(EXTRAS.filter(x => x.bereich === D(did).bereich)) : null, s = t < 0 ? suche(wer, t, D(wer).dauer + (extra?.dauer || 0)) : null;
         if (s) lege(k.id, wer, ...s, { extras: extra ? [extra.id] : [] });
       }
     }));
     termine.sort(BD.logik.nachZeit);
+    kundinnen.forEach(k => { if (k._seit < 185) k.seit = termine.find(t => t.kid === k.id && t.datum < H)?.datum || H; });
     const arten = ['Karte', 'Karte', 'Bar', 'Bar', 'Karte', 'Überweisung'];
     termine.forEach(t => {
       const vorbei = t.datum < H || (t.datum === H && minuten(t.von) + t.dauer <= jetztMin()); if (!vorbei) return;
       const w = rnd();
-      if (t.datum < H && w < .026) { t.status = 'noshow'; return; }
-      if (t.datum < H && w < .06) { t.status = 'abgesagt'; if (t.anzahlung) t.anzahlung.am = null; return; }
+      if (t.datum < H && w < .035) { t.status = 'noshow'; return; }
+      if (t.datum < H && w < .075) { t.status = 'abgesagt'; if (t.anzahlung) t.anzahlung.am = null; return; }
       t.status = 'fertig';
       t.zahlung = { betrag: BD.logik.rest(t), trinkgeld: rnd() < .38 ? wahl([2, 3, 5, 5, 8, 10]) : 0, art: wahl(arten), am: t.datum };
     });
@@ -203,7 +204,7 @@ Ronja|Peters|1990-10-17|0|Blau|h1:50|-83`;
       ausgefuellt.push({ id: 'e' + en++, vid: v.id, kid: k.id, datum: erster?.datum || tagein(-30), antworten: v.fragen.map(f => f.art === 'text' ? (f.hinweis === 'direkt' ? k.allergien.join(', ') : '') : v.id === 'f5' || /Hauttest/.test(f.t) ? (rnd() < .85 ? 'ja' : 'nein') : f.hinweis && k.allergien.length ? 'ja' : rnd() < .08 ? 'ja' : 'nein'), unterschrift: unterschrift(), name: `${k.vor} ${k.nach}` });
     }); });
 
-    kundinnen.forEach(k => { delete k._abos; delete k._x; });
+    kundinnen.forEach(k => { delete k._abos; delete k._x; delete k._seit; });
 
     /* ---------- Galerie ---------- */
     const foto = src => ({ art: 'foto', src: `bilder/${src}.jpg` }), Gal = (i, kat, titel, bild, x = {}) => ({ id: 'b' + i, kat, titel, bild, vorher: x.vorher || null, kid: x.v ? K(x.v).id : '', did: x.did || '', datum: tagein(x.n ?? -i * 3), fav: !!x.fav });

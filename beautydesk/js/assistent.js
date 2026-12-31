@@ -5,7 +5,7 @@
   const { esc, ic, heute, klein, geld, fRel, fDauer, wort, seite, zeile, knopf, avatar, aktionen, formulare, blaetter, live } = BD, L = BD.logik;
 
   /* ================= Suche über alles ================= */
-  let Q = '';
+  let Q = ''; BD.entwurf('suche', () => Q, x => { Q = x; });
   function treffer() {
     const S = BD.S, q = klein(Q.trim()), ziffern = Q.replace(/\D/g, ''); if (!q) return `<p class="leise fliess">Finde Kundinnen, Termine, Behandlungen und Bereiche der App.</p>`;
     const teile = q.split(/\s+/), passt = t => { const x = klein(t); return teile.every(w => x.includes(w)); }, gruppe = (t, l) => l.length ? `<h3 class="s-titel">${t}</h3><div class="liste">${l.join('')}</div>` : '';
