@@ -195,7 +195,7 @@
     d.className = b.klasse || ''; d.setAttribute('aria-label', b.titel);
     d.innerHTML = `<div class="b-kopf">${offen.length > 1 ? `<button type="button" class="rund" data-akt="blatt-zu" aria-label="Zurück">${ic('arrow-left')}</button>` : ''}<h2>${esc(b.titel)}</h2><button type="button" class="rund" data-akt="blatt-alle-zu" aria-label="Schließen">${ic('x')}</button></div><div class="b-inhalt">${b.inhalt}</div>${b.fuss ? `<div class="b-fuss">${b.fuss}</div>` : ''}`;
     if (!d.open) d.showModal(); if (m) { m.classList.add('steht'); d.append(m); }
-    strecken(); $('.b-inhalt', d).scrollTop = roll; inSicht(); b.nach?.(d);
+    strecken(); $('.b-inhalt', d).scrollTop = roll; inSicht(); b.nach?.(d); vormerken();
     if (fokus) document.getElementById(fokus)?.focus({ preventScroll: true }); else if (frisch) { const a = $('[data-fokus]', d); if (a) a.focus(); else $('.b-kopf .rund:last-child', d).blur(); }
   }
   aktionen['blatt-zu'] = () => blattZu();
@@ -206,10 +206,12 @@
 
   /* ================= Angefangene Eingaben ================= */
   /* Das Handy lädt die Seite neu, wenn man kurz telefoniert oder eine neue Version erscheint. Was schon eingetippt war, steht am selben Tag wieder da.
+     Abgelegt wird schon beim Eintippen und nicht erst beim Verlassen: Eine neue Version startet, bevor die alte Seite geht, und bei einem Absturz geht niemand mehr.
      BD.entwurf(name, lesen, setzen): so meldet jede Datei an, was sie sich neben den Eingabefeldern merkt. */
-  const ENTWURF = SCHLUESSEL + '-entwurf', merker = {}; let angefangen = false;
+  const ENTWURF = SCHLUESSEL + '-entwurf', merker = {}; let angefangen = false, ablage = 0;
   const entwurf = (name, lesen, setzen) => { merker[name] = { lesen, setzen }; };
-  const eingabeSeite = () => !!seiten[weg()[0]]?.eingabe, begonnen = () => { angefangen = true; };
+  const vormerken = () => { ablage ||= setTimeout(() => { ablage = 0; ablegenEntwurf(); }, 150); };
+  const eingabeSeite = () => !!seiten[weg()[0]]?.eingabe, begonnen = () => { angefangen = true; vormerken(); };
   const entwurfWeg = () => { if (!angefangen) return; angefangen = false; try { localStorage.removeItem(ENTWURF); } catch { /* kein Speicher, dann liegt auch nichts da */ } };
   const anKreuz = e => /radio|checkbox/.test(e.type), kennung = e => e.id || e.name + (anKreuz(e) ? `=${e.value}` : '');
   const felder = () => $$(['#blatt', eingabeSeite() && '#inhalt'].filter(Boolean).map(w => `${w} :is(input, select, textarea)`).join()).filter(e => kennung(e) && e.type !== 'file');

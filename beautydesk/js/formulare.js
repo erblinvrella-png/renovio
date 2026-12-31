@@ -37,7 +37,7 @@
       const punkt = e => { const r = p.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * 3500) / 10, Math.round((e.clientY - r.top) / r.height * 1250) / 10]; };
       p.onpointerdown = e => { e.preventDefault(); BD.begonnen(); an = true; try { p.setPointerCapture(e.pointerId); } catch { /* Maus ohne Erfassung */ } letzter = punkt(e); F.strich += `M${letzter.join(' ')}l.1 0`; s.setAttribute('d', F.strich); };
       p.onpointermove = e => { if (!an) return; const n = punkt(e); if (Math.hypot(n[0] - letzter[0], n[1] - letzter[1]) < 2) return; const m = [(letzter[0] + n[0]) / 2, (letzter[1] + n[1]) / 2].map(x => Math.round(x * 10) / 10); F.strich += `Q${letzter.join(' ')} ${m.join(' ')}`; letzter = n; s.setAttribute('d', F.strich); };
-      p.onpointerup = p.onpointercancel = () => { an = false; };
+      p.onpointerup = p.onpointercancel = () => { if (an) BD.begonnen(); an = false; };
     } });
   aktionen['af-wert'] = (d, el) => { F.antworten[+d.i] = el.value; el.closest('fieldset').classList.remove('offen'); };
   live.ausfuellen = (v, el) => { F.antworten[+el.dataset.i] = v; };
