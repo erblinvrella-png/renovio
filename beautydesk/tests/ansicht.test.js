@@ -1,14 +1,14 @@
 'use strict';
 /* Misst jede Seite und jedes Blatt auf kleinem Handy, Handy und Desktop: Nichts ragt heraus, nichts ist zu klein, keine kaputten Werte.
-   Dasselbe mit sehr langen Namen und mit einem neuen, leeren Studio.
+   Dasselbe mit sehr langen Namen, mit einem neuen, leeren Studio und mit Rändern, die das Gerät verdeckt.
    Start: node --test beautydesk/tests/ansicht.test.js */
-const { describe, test, before, after } = require('node:test'), gleich = require('node:assert/strict'), { auf, zu, geraet } = require('./browser.js'), { ANSICHTEN, LEER, messen, abgeschnitten, still, langeNamen, mitzaehlen, fehlende } = require('./messen.js');
+const { describe, test, before, after } = require('node:test'), gleich = require('node:assert/strict'), { auf, zu, geraet } = require('./browser.js'), { ANSICHTEN, LEER, messen, abgeschnitten, verdeckt, vorbereiten, langeNamen, mitzaehlen, fehlende } = require('./messen.js');
 
 const pruefe = async (g, ansichten) => {
-  const fehler = []; await g.tu(still);
+  const fehler = []; await g.tu(vorbereiten);
   for (const [name, adresse, aktion] of ansichten) {
     await g.tu(() => BD.blattZu(true)); await g.geh(adresse); if (aktion) await g.tu(aktion); await g.p.waitForTimeout(25); gleich.equal(await g.tu(() => document.querySelector('#blatt').open), name.startsWith('b-'), `${name}: Blatt offen?`);
-    [...await g.tu(messen), ...await g.tu(abgeschnitten)].forEach(f => fehler.push(`${name}: ${f}`));
+    [...await g.tu(messen), ...await g.tu(abgeschnitten), ...await g.tu(verdeckt)].forEach(f => fehler.push(`${name}: ${f}`));
   }
   gleich.deepEqual([...new Set(fehler)], []);
 };
@@ -24,6 +24,10 @@ describe('Layout', { concurrency: 4 }, () => {
   for (const breite of [360, 1300]) test(`Auch ein neues, leeres Studio passt bei ${breite} Pixel Breite`, async () => {
     const g = await geraet({ breite, hoehe: breite < 700 ? 800 : 900 }); await g.geh('einstellungen'); await g.tipp('[data-akt=eigenes]'); await g.fuell('#f-name', 'Haarwerk und Wimpernliebe Oberschöneweide'); await g.fuell('#f-inhaberin', 'Annegret Schmidt-Überlinger'); await g.tipp('.chip:has(input[value=haare])'); await g.tipp('button[form=ef]'); await g.meldung(/Willkommen/); await g.ruhe();
     gleich.deepEqual(await g.tu(() => [BD.S.kundinnen.length, BD.S.termine.length]), [0, 0]); await pruefe(g, LEER); await g.schluss();
+  });
+
+  for (const [was, breite, hoehe, raender] of [['iPhone mit Dynamic Island', 393, 852, [59, 34, 0]], ['in einer App mit eigener Leiste oben', 390, 844, [103, 34, 0]], ['iPhone quer', 852, 393, [0, 21, 59]], ['großes iPhone quer', 932, 430, [0, 21, 62]]]) test(`Nichts liegt unter verdeckten Rändern: ${was}`, async () => {
+    const g = await geraet({ breite, hoehe, raender }); gleich.deepEqual(await g.tu(() => { const e = document.body.appendChild(document.createElement('i')); e.style.cssText = 'position: fixed; top: env(safe-area-inset-top); bottom: env(safe-area-inset-bottom); left: env(safe-area-inset-left)'; const r = e.getBoundingClientRect(); e.remove(); return [r.top, innerHeight - r.bottom, r.left]; }), raender, 'die Ränder wirken'); await pruefe(g, ANSICHTEN); await g.schluss();
   });
 
   /* Die Farbfunktion light-dark() gibt es erst ab iOS 17.5. Hier bekommt der Browser einen Namen, den er nicht kennt, so wie ein älteres iPhone. */

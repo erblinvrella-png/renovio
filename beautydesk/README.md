@@ -51,7 +51,7 @@ Nötig sind Node 22 und Playwright mit Chromium. `logik.test.js` läuft auch ohn
 
 - `logik.test.js`: Berechnungen und Regeln
 - `klick.test.js`: Abläufe wie von Hand getippt, vom Termin bis zur Sicherung
-- `ansicht.test.js`: jede Seite und jedes Blatt in drei Breiten, dazu lange Namen und ein leeres Studio
+- `ansicht.test.js`: jede Seite und jedes Blatt in drei Breiten, dazu lange Namen, ein leeres Studio und Ränder, die das Gerät verdeckt (Dynamic Island, Home-Balken, Querformat)
 - `sicher.test.js`: präparierter Text in allen Feldern richtet nichts an
 - `safari.test.js`: dasselbe Layout und die wichtigsten Abläufe in WebKit, der Technik von Safari. Unter Ubuntu einrichten mit `apt-get install webkit2gtk-driver xvfb`, sonst werden diese Tests übersprungen
 

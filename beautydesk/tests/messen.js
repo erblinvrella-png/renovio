@@ -31,13 +31,27 @@ const ANSICHTEN = [
 /* Ein frisch angelegtes Studio: Überall steht noch nichts, und die Seiten sagen, wie es losgeht. */
 const LEER = ['heute', 'kundinnen', 'galerie', 'finanzen', 'preise', 'assistent', 'nachrichten', 'warteliste', 'gutscheine', 'bewertungen', 'formulare', 'studio', 'buchen', 'team', 'urlaub', 'lager', 'lexikon', 'abo', 'einstellungen', 'mehr', 'kalender-tag-20270309', 'kalender-woche-20270309', 'kalender-monat-20270309'].map(n => [n, n]);
 
+/* läuft im Browser, einmal vor dem Messen: schaltet Bewegungen aus, damit nichts mitten im Hereingleiten gemessen wird, und legt die Messhilfen ab */
+function vorbereiten() {
+  document.head.appendChild(document.createElement('style')).textContent = '*, *::before, *::after, ::backdrop { animation: none !important; transition: none !important; }';
+  const da = e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && +s.opacity > .05; }, name = e => `${e.tagName.toLowerCase()}.${typeof e.className === 'string' ? e.className.trim().replace(/\s+/g, '.') : ''} „${e.textContent.trim().slice(0, 24)}“`;
+  /* Welcher Ausschnitt ist zu sehen? rollt: steckt in einer Reihe, die man zur Seite schieben kann */
+  const ausschnitt = p => { let k = { left: -1e5, right: 1e5, top: -1e5, bottom: 1e5 }, rollt = false; for (let q = p; q && q !== document.documentElement; q = q.parentElement) { const o = getComputedStyle(q).overflowX; if (o === 'visible') continue; if (/auto|scroll/.test(o) && q.scrollWidth > q.clientWidth + 1) rollt = true; const r = q.getBoundingClientRect(); k = { left: Math.max(k.left, r.left), right: Math.min(k.right, r.right), top: Math.max(k.top, r.top), bottom: Math.min(k.bottom, r.bottom) }; } return { ...k, rollt }; };
+  const teil = (r, k, p) => ({ left: Math.max(r.left, k.left), right: Math.min(r.right, k.right), top: Math.max(r.top, k.top), bottom: Math.min(r.bottom, k.bottom), rollt: k.rollt, p }), sichtbar = z => z.right > z.left && z.bottom > z.top;
+  /* Der sichtbare Teil jeder Textzeile */
+  const zeilen = e => { const l = [], t = document.createRange(); for (const x = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); x.nextNode();) { const n = x.currentNode, p = n.parentElement; if (!n.textContent.trim() || p.closest('svg, .nur-vorlesen, .sprung, script, style') || !da(p)) continue; const k = ausschnitt(p); t.selectNodeContents(n); for (const r of t.getClientRects()) l.push(teil(r, k, p)); } return l.filter(sichtbar); };
+  /* Symbole in Knöpfen und Eingabefelder */
+  const felder = e => [...e.querySelectorAll('button svg.ic, a svg.ic, input:not([type=hidden], [type=file]), select, textarea')].filter(da).map(x => teil(x.getBoundingClientRect(), ausschnitt(x), x)).filter(sichtbar);
+  /* Was Dynamic Island, Home-Balken oder eine fremde Leiste verdecken */
+  const frei = () => { const e = document.body.appendChild(document.createElement('i')); e.style.cssText = 'position: fixed; inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'; const r = e.getBoundingClientRect(); e.remove(); return r; };
+  window.M = { da, name, zeilen, felder, frei };
+}
+
 /* läuft im Browser und meldet, was nicht stimmt */
 function messen() {
-  const o = [], blatt = document.querySelector('#blatt'), w = blatt.open ? blatt : document.body, W = document.documentElement.clientWidth, breite = document.documentElement.scrollWidth;      // nicht innerWidth: Das wächst auf dem Handy mit, wenn etwas herausragt
-
-  const name = e => `${e.tagName.toLowerCase()}.${typeof e.className === 'string' ? e.className.trim().replace(/\s+/g, '.') : ''} „${e.textContent.trim().slice(0, 24)}“`, da = e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && +s.opacity > .05; };
+  const { da, name, zeilen, frei } = window.M, o = [], blatt = document.querySelector('#blatt'), w = blatt.open ? blatt : document.body, W = document.documentElement.clientWidth, breite = document.documentElement.scrollWidth;      // nicht innerWidth: Das wächst auf dem Handy mit, wenn etwas herausragt
   if (breite > W) o.push(`Seite ${breite - W}px zu breit`);
-  const i = blatt.open && blatt.querySelector('.b-inhalt'); if (i && i.scrollWidth > i.clientWidth + 1) o.push('Blatt zu breit'); if (i && i.scrollHeight > i.clientHeight + 2 && blatt.offsetHeight < Math.min(innerHeight * .92, 860) - 2) o.push(`Blatt nur ${blatt.offsetHeight}px hoch, obwohl der Inhalt nicht passt`);
+  const i = blatt.open && blatt.querySelector('.b-inhalt'); if (i && i.scrollWidth > i.clientWidth + 1) o.push('Blatt zu breit'); if (i && i.scrollHeight > i.clientHeight + 2 && blatt.offsetHeight < Math.min(innerHeight * .92, 860, innerHeight - frei().top - 10) - 2) o.push(`Blatt nur ${blatt.offsetHeight}px hoch, obwohl der Inhalt nicht passt`);
   for (const e of w.querySelectorAll('*')) {
     if (blatt.contains(e) !== blatt.open || e.closest('svg, .nur-vorlesen') || !da(e)) continue; const s = getComputedStyle(e);
     if ([...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(s.fontSize) < 12.99) o.push('Schrift zu klein: ' + name(e));
@@ -49,14 +63,6 @@ function messen() {
     for (let n; (n = lauf.nextNode());) { const p = n.parentElement; if (!n.textContent.trim() || p.closest('.nur-vorlesen') || !da(p)) continue; let gekuerzt = false; for (let q = p; q !== e; q = q.parentElement) if (getComputedStyle(q).overflowX !== 'visible') gekuerzt = true; if (gekuerzt) continue;
       const t = document.createRange(); t.selectNodeContents(n); if ([...t.getClientRects()].some(c => c.width > 1 && (c.right > r.right + .6 || c.left < r.left - .6))) o.push('Text ragt heraus: ' + name(e)); }
   }
-  /* Der sichtbare Teil jeder Textzeile. rollt: steckt in einer Reihe, die man zur Seite schieben kann */
-  const zeilen = (e, l = []) => {
-    const t = document.createRange(); for (const x = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); x.nextNode();) {
-      const n = x.currentNode, p = n.parentElement; if (!n.textContent.trim() || p.closest('svg, .nur-vorlesen, script, style') || !da(p)) continue; let k = { left: -1e5, right: 1e5, top: -1e5, bottom: 1e5 }, rollt = false;
-      for (let q = p; q && q !== document.documentElement; q = q.parentElement) { const o = getComputedStyle(q).overflowX; if (o === 'visible') continue; if (/auto|scroll/.test(o) && q.scrollWidth > q.clientWidth + 1) rollt = true; const r = q.getBoundingClientRect(); k = { left: Math.max(k.left, r.left), right: Math.min(k.right, r.right), top: Math.max(k.top, r.top), bottom: Math.min(k.bottom, r.bottom) }; }
-      t.selectNodeContents(n); for (const r of t.getClientRects()) { const z = { left: Math.max(r.left, k.left), right: Math.min(r.right, k.right), top: Math.max(r.top, k.top), bottom: Math.min(r.bottom, k.bottom), ganz: r.right, rollt, p }; if (z.right > z.left && z.bottom > z.top) l.push(z); }
-    } return l;
-  };
   /* Texte nebeneinander dürfen sich nicht überdecken */
   for (const e of w.querySelectorAll('*')) if (blatt.contains(e) === blatt.open && e.children.length > 1 && /flex|grid/.test(getComputedStyle(e).display)) { const k = [...e.children].map(x => zeilen(x)); k.slice(1).forEach((b, i) => { if (b.some(y => k[i].some(x => Math.min(x.right, y.right) - Math.max(x.left, y.left) > 1 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 5))) o.push(`Texte überlappen: ${name(e.children[i])} und ${name(e.children[i + 1])}`); }); }
   /* Text klebt nicht am Bildschirmrand */
@@ -64,6 +70,24 @@ function messen() {
   const kaputt = w.innerText.match(/.{0,20}(NaN|undefined|Infinity|Invalid|\[object).{0,20}/); if (kaputt) o.push('Kaputter Wert: ' + kaputt[0]);
   const ids = [...document.querySelectorAll('[id]')].map(e => e.id), doppelt = ids.filter((x, n) => ids.indexOf(x) !== n); if (doppelt.length) o.push('Doppelte Kennung: ' + doppelt[0]);
   return o;
+}
+
+/* läuft im Browser: Dynamic Island, Home-Balken oder die Leiste einer umgebenden App verdecken einen Rand. Dort darf nichts liegen, was man lesen oder antippen muss.
+   Gemessen wird ganz oben und ganz unten gerollt, denn dazwischen läuft der Inhalt von selbst unter den Leisten durch.
+   Seitlich sind 8 Pixel erlaubt: Der gemeldete Rand reicht gut 10 Pixel weiter als die Aussparung selbst. */
+function verdeckt() {
+  const { name, zeilen, felder, frei } = window.M, f = frei(), o = new Set(), blatt = document.querySelector('#blatt'), offen = blatt.open, w = offen ? blatt : document.body, tabs = document.querySelector('#tabs'), leiste = document.querySelector('#leiste');
+  const rolle = offen ? blatt.querySelector('.b-inhalt') : document.scrollingElement, fest = e => offen || e.closest('.oben, .tabs, .leiste, .bp-leiste');
+  for (const ende of [false, true]) {
+    rolle.scrollTop = leiste.scrollTop = ende ? 1e6 : 0; const inhalt = !offen && tabs.offsetHeight ? tabs.getBoundingClientRect().top : f.bottom;
+    for (const z of [...zeilen(w), ...felder(w)]) {
+      if (blatt.contains(z.p) !== offen) continue; const was = name(z.p.closest('button, a') || z.p) + (z.p.name ? ` ${z.p.name}` : '');
+      if (!z.rollt && (z.left < f.left - 8 || z.right > f.right + 8)) o.add('seitlich verdeckt: ' + was);
+      if (z.top < f.top - .5 && (!ende || z.p.closest('.oben, .bp-leiste, .b-kopf'))) o.add('oben verdeckt: ' + was);
+      if (ende && z.bottom > (fest(z.p) ? f.bottom : inhalt) + .5) o.add('unten verdeckt: ' + was);
+    }
+  }
+  rolle.scrollTop = leiste.scrollTop = 0; return [...o];
 }
 
 /* läuft im Browser: Hätte ein g oder Ä an dieser Stelle Platz? Gemessen wird mit den höchsten und tiefsten Buchstaben, egal was gerade dasteht. */
@@ -82,9 +106,6 @@ function abgeschnitten() {
   return [...o];
 }
 
-/* läuft im Browser: schaltet Bewegungen aus, damit nichts mitten im Hereingleiten gemessen wird */
-function still() { document.head.appendChild(document.createElement('style')).textContent = '*, *::before, *::after, ::backdrop { animation: none !important; transition: none !important; }'; }
-
 /* läuft im Browser: setzt überall lange deutsche Namen und hohe Preise ein */
 function langeNamen() {
   const S = BD.S, je = (l, x) => l.forEach((o, i) => Object.assign(o, typeof x === 'function' ? x(o, i) : x)), satz = 'Bitte beim nächsten Mal unbedingt an die Unverträglichkeit gegenüber Duftstoffmischungen denken und genügend Zeit einplanen.';
@@ -102,4 +123,4 @@ function langeNamen() {
 function mitzaehlen() { const da = window.gezeigt = new Set(); for (const [art, l] of [['Seite', BD.seiten], ['Blatt', BD.blaetter]]) for (const n of Object.keys(l)) { const o = l[n], f = typeof o === 'function' ? o : o.inhalt, neu = function (...x) { da.add(`${art} ${n}`); return f.apply(this, x); }; if (o === f) l[n] = neu; else o.inhalt = neu; } }
 function fehlende() { return [...Object.keys(BD.seiten).map(n => 'Seite ' + n), ...Object.keys(BD.blaetter).map(n => 'Blatt ' + n)].filter(n => !window.gezeigt.has(n)); }
 
-module.exports = { ANSICHTEN, LEER, messen, abgeschnitten, still, langeNamen, mitzaehlen, fehlende };
+module.exports = { ANSICHTEN, LEER, messen, abgeschnitten, verdeckt, vorbereiten, langeNamen, mitzaehlen, fehlende };

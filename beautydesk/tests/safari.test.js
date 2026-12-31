@@ -1,7 +1,7 @@
 'use strict';
 /* Prüft die App in WebKit, damit sie auch auf dem iPhone läuft: alle Ansichten messen und die wichtigsten Abläufe mit echten Klicks.
    Einrichten steht in safari.js. Start: node --test beautydesk/tests/safari.test.js */
-const { describe, test, before, after } = require('node:test'), gleich = require('node:assert/strict'), path = require('node:path'), { vorhanden, start } = require('./safari.js'), { ANSICHTEN, messen, abgeschnitten, still, langeNamen } = require('./messen.js');
+const { describe, test, before, after } = require('node:test'), gleich = require('node:assert/strict'), path = require('node:path'), { vorhanden, start } = require('./safari.js'), { ANSICHTEN, messen, abgeschnitten, vorbereiten, langeNamen } = require('./messen.js');
 const FOTO = path.join(__dirname, '../bilder/icon-512.png'), zu = 'BD.blattZu(true); return 1', kante = wo => `const e = document.querySelector('${wo}'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }`;
 const gruppe = (name, tests) => describe(name, { concurrency: 1 }, () => { let w; before(async () => { w = await start(390, 844); }); after(async () => { let f; try { f = await w.tu('return fehler'); } finally { await w.ende(); } gleich.deepEqual(f, []); }); for (const [n, fn] of Object.entries(tests)) test(n, () => fn(w)); });
 
@@ -9,7 +9,7 @@ describe('Safari', { concurrency: 3, skip: !vorhanden && 'WebKit ist nicht insta
   for (const [b, h, lang] of [[360, 800], [390, 700], [1300, 900], [375, 667, 1]]) test(`Alle Seiten und Blätter passen bei ${b} Pixel Breite${lang ? ' mit langen Namen' : ''}`, async () => {
     const w = await start(b, h), fehler = [], messung = `${messen} ${abgeschnitten} return [...messen(), ...abgeschnitten(), ...window.fehler.splice(0)]`;
     try {
-      await w.tu(`(${still})(); ${lang ? `(${langeNamen})();` : ''} return 1`);
+      await w.tu(`(${vorbereiten})(); ${lang ? `(${langeNamen})();` : ''} return 1`);
       for (const [name, adresse, aktion] of ANSICHTEN) {
         await w.tu(zu); await w.geh(adresse); if (aktion) await w.tu(`${aktion}; return 1`); await w.warte(25); gleich.equal(await w.tu(`return document.querySelector('#blatt').open`), name.startsWith('b-'), `${name}: Blatt offen?`);
         (await w.tu(messung)).forEach(f => fehler.push(`${name}: ${f}`));

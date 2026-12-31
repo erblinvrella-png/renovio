@@ -9,12 +9,13 @@ exports.auf = async () => {
 };
 exports.zu = async () => { await browser?.close(); server?.zu(); };
 
-/* Ein frisches Gerät. vorher(seite) läuft vor dem ersten Laden, zum Beispiel um den Speicher zu sperren. */
-exports.geraet = async ({ hash = 'heute', zeit = JETZT, breite = 390, hoehe = 844, thema = 'light', vorher, frei = [] } = {}) => {
+/* Ein frisches Gerät. raender: [oben, unten, seitlich], was Dynamic Island, Home-Balken oder eine fremde Leiste verdecken. vorher(seite) läuft vor dem ersten Laden, zum Beispiel um den Speicher zu sperren. */
+exports.geraet = async ({ hash = 'heute', zeit = JETZT, breite = 390, hoehe = 844, thema = 'light', raender, vorher, frei = [] } = {}) => {
   const handy = breite < 700, kontext = await browser.newContext({ viewport: { width: breite, height: hoehe }, colorScheme: thema, locale: 'de-DE', timezoneId: 'Europe/Berlin', hasTouch: handy, isMobile: handy, acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'] });
   const p = await kontext.newPage(), fehler = []; p.setDefaultTimeout(5000);
   p.on('pageerror', e => fehler.push(`${e.message} ${(e.stack || '').split('\n')[1] || ''}`)); p.on('console', m => { if (['error', 'warning'].includes(m.type())) fehler.push(m.text()); });
   p.on('request', r => { if (!r.url().startsWith(basis) && !/^(data|blob):/.test(r.url())) fehler.push('Verbindung nach außen: ' + r.url()); }); p.on('response', r => { if (r.status() >= 400) fehler.push(`${r.status()} ${r.url()}`); }); p.on('dialog', d => { fehler.push('Browserfenster: ' + d.message()); d.dismiss(); });
+  if (raender) { const [o, u, s] = raender, c = await kontext.newCDPSession(p); await c.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: o, topMax: o, bottom: u, bottomMax: u, left: s, leftMax: s, right: s, rightMax: s } }); }
   await p.clock.setFixedTime(new Date(zeit)); if (vorher) await vorher(p, kontext); await p.goto(basis + 'index.html#' + hash); await p.waitForSelector('#tabs a', { state: 'attached' });
   const g = {
     p, kontext, basis, fehler,
