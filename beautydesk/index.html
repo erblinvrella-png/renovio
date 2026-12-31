@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="de" data-farbe="cherry">
+<head>
+<meta charset="utf-8">
+<title>BeautyDesk</title>
+<meta name="claude:search" content="BeautyDesk ist eine Studio-App für Beauty-Läden: Lashes, Nails, Haare, Brows und Kosmetik. Sie verwaltet Termine, Kundenkartei, Lash-Mapping und Behandlungsprofile, Galerie, Finanzen, Preisliste, Team, Lager, Gutscheine, Formulare, Buchungsseite und Abo-Pakete. Enthält ein erfundenes Beispielstudio, alle Daten bleiben auf dem Gerät.">
+<meta name="description" content="BeautyDesk: Termine, Kundinnen, Lash-Mapping, Galerie und Finanzen für Beauty-Studios.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4B0A1D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BeautyDesk">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="bilder/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="bilder/icon-180.png">
+<link rel="stylesheet" href="css/schrift.css">
+<link rel="stylesheet" href="css/stil.css">
+</head>
+<body>
+<a class="sprung" href="#inhalt" onclick="event.preventDefault();document.getElementById('inhalt').focus()">Zum Inhalt springen</a>
+<nav class="leiste" id="leiste" aria-label="Hauptmenü"></nav>
+<div class="app">
+  <div class="oben" id="oben"></div>
+  <header class="kopf" id="kopf"></header>
+  <main class="blatt" id="inhalt" tabindex="-1"></main>
+</div>
+<nav class="tabs" id="tabs" aria-label="Schnellmenü"></nav>
+<dialog id="blatt"></dialog>
+<noscript><p style="padding:40px;font:18px sans-serif">BeautyDesk braucht JavaScript. Bitte schalte es im Browser ein.</p></noscript>
+<script src="js/grund.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/zeichnen.js"></script>
+<script src="js/logik.js"></script>
+<script src="js/vorlagen.js"></script>
+<script src="js/beispiel.js"></script>
+<script src="js/kern.js"></script>
+<script src="js/heute.js"></script>
+<script src="js/termin.js"></script>
+<script src="js/kalender.js"></script>
+<script src="js/kundinnen.js"></script>
+<script src="js/mapping.js"></script>
+<script src="js/galerie.js"></script>
+<script src="js/finanzen.js"></script>
+<script src="js/preise.js"></script>
+<script src="js/assistent.js"></script>
+<script src="js/binden.js"></script>
+<script src="js/formulare.js"></script>
+<script src="js/betrieb.js"></script>
+<script src="js/lexikon.js"></script>
+<script src="js/buchen.js"></script>
+<script src="js/studio.js"></script>
+<script src="js/admin.js"></script>
+<script>BD.start();</script>
+</body>
+</html>
