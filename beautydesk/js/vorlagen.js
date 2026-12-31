@@ -78,5 +78,7 @@
       warteliste: [], bewertungen: [], urlaube: [], galerie: [], erledigt: {}, admin: { testtage: 7, pakete: klon(PAKETE), studios: [], tickets: [] }
     };
   };
-  Object.assign(BD, { DIENSTE, EXTRAS, FORMULARE, TEXTE, PAKETE, AUSGABENARTEN, GALERIEARTEN, FARBEN, grundstudio, klon });
+  /* Seitenverhältnis der mitgelieferten Fotos, damit beim Laden nichts springt */
+  const FOTOS = { 'auge-natur': '760/676', 'haare-blond': '680/960', 'haare-braut': '680/919', 'haare-karamell': '800/711', 'haare-wellen': '740/731', 'kosmetik-pflege': '680/850', 'kosmetik-roller': '760/608', lacke: '720/706', 'lashes-setzen': '800/680', lippenstifte: '760/490', 'nails-bunt': '680/850', 'nails-dunkel': '720/694', 'nails-glitzer': '760/633', 'nails-milky': '720/720', 'nails-nude': '800/450', 'nails-rosa': '800/632', 'nails-rot': '800/688', studio: '1200/740' };
+  Object.assign(BD, { FOTOS, DIENSTE, EXTRAS, FORMULARE, TEXTE, PAKETE, AUSGABENARTEN, GALERIEARTEN, FARBEN, grundstudio, klon });
 }

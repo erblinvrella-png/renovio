@@ -56,7 +56,7 @@
     await ablegen(id, blob); return { art: 'datei', id };
   }
   const bild = (b, alt = '', x = {}) => {
-    if (!b) return ''; if (b.art === 'foto') return `<img src="${esc(b.src)}" alt="${esc(alt)}" loading="lazy" decoding="async" draggable="false">`;
+    if (!b) return ''; if (b.art === 'foto') return `<img src="${esc(b.src)}" alt="${esc(alt)}" style="--ar:${BD.FOTOS[b.src.slice(7, -4)] || 'auto'}" loading="lazy" decoding="async" draggable="false">`;
     if (b.art === 'datei') return bildurl.has(b.id) ? `<img src="${bildurl.get(b.id)}" alt="${esc(alt)}" draggable="false">` : `<span class="kein-bild">${ic('image')}Bild wird geladen</span>`;
     return BD.zeichne[b.art] ? BD.zeichne[b.art](b.p, { natur: b.natur, titel: alt || undefined, ...x }) : '';
   };
@@ -113,9 +113,11 @@
     const p = L.paketFuer(BD.S, s.funktion);
     return `<div class="sperre"><div class="sperre-bild">${ic('lock-simple', 1)}</div><h2>${esc(L.FUNKTIONEN[s.funktion])}</h2><p>${esc(s.wozu || '')} Das gehört zum Paket ${esc(p?.name || 'Premium')}, du nutzt gerade ${esc(L.paket(BD.S).name)}.</p><a class="knopf haupt" href="#abo">Pakete vergleichen</a></div>`;
   }
+  /* In einer Reihe zum Wischen soll der gewählte Knopf zu sehen sein */
+  const inSicht = () => $$('.filter').forEach(r => { const a = r.querySelector('[aria-pressed=true]'); if (a && r.scrollWidth > r.clientWidth) r.scrollLeft = a.offsetLeft - r.offsetLeft - (r.clientWidth - a.offsetWidth) / 2; });
   function zeichne(nachOben) {
     const [name, ...arg] = weg(), s = sichtbar(name) ? seiten[name] : seiten.heute, S = BD.S, w = document.documentElement;
-    const zu = s.funktion && !L.imPaket(S, s.funktion), pur = s.pur && !zu; w.dataset.farbe = S.studio.farbe; w.dataset.seite = s.name; w.classList.toggle('pur', !!pur); thema();
+    const zu = s.funktion && !L.imPaket(S, s.funktion), pur = s.pur && !zu; w.dataset.farbe = S.studio.farbe; w.dataset.seite = s.name; w.classList.toggle('pur', !!pur); w.classList.toggle('gast', !!s.fuerKundin && !zu); thema();
     const fokus = document.activeElement?.id, auswahl = (() => { try { return document.activeElement.selectionStart; } catch { return null; } })();
     const titel = typeof s.titel === 'function' ? s.titel(arg) : s.titel;
     if (titel === null) return gehe(typeof s.zurueck === 'function' ? s.zurueck(arg) : s.zurueck || 'heute');
@@ -124,7 +126,7 @@
     $('#kopf').innerHTML = pur ? '' : (s.ohneTitel && !zu ? '' : `<h1 tabindex="-1">${esc(titel)}</h1>`) + (zu ? '' : s.kopf?.(arg) || '');
     $('#inhalt').innerHTML = zu ? gesperrt(s) : s.inhalt(arg);
     $('#leiste').innerHTML = seitenleiste(s.name); $('#tabs').innerHTML = tabs(s);
-    if (!zu) s.nach?.(arg);
+    inSicht(); if (!zu) s.nach?.(arg);
     if (offen.length) zeichneBlatt();
     if (nachOben === true) { scrollTo(0, 0); } else if (fokus && !offen.length) { const f = document.getElementById(fokus); if (f && f !== document.activeElement) { f.focus({ preventScroll: true }); try { f.setSelectionRange(auswahl, auswahl); } catch { /* kein Textfeld */ } } }
   }
@@ -132,7 +134,7 @@
     const S = BD.S, p = S.ansicht && L.finde(S, 'team', S.ansicht), ich = p || S.team[0];
     return `<div class="oben-zeile">${s.haupt ? `<a class="marke" href="#heute" aria-label="BeautyDesk, zur Startseite">${S.studio.logo ? `<span class="studiologo">${bild(S.studio.logo, '')}</span>` : BD.zeichne.logo()}<b>${esc(S.studio.name)}</b></a>`
       : `<button type="button" class="rund" data-akt="zurueck" data-ziel="${esc(typeof s.zurueck === 'function' ? s.zurueck(arg) : s.zurueck || 'mehr')}" aria-label="Zurück">${ic('arrow-left')}</button><b class="oben-titel" aria-hidden="true">${esc(titel)}</b>`}
-      <span class="oben-rechts">${s.aktionen?.(arg) || ''}${s.haupt ? `<button type="button" class="rund" data-akt="suche" aria-label="Suchen">${ic('magnifying-glass')}</button><button type="button" class="ich" data-akt="ansicht" aria-label="Angemeldet als ${esc(ich.name)}. Ansicht wechseln">${BD.initialen(...ich.name.split(' '))}</button>` : ''}</span></div>
+      <span class="oben-rechts">${s.aktionen?.(arg) || ''}${s.haupt ? `<button type="button" class="rund" data-akt="suche" aria-label="Suchen">${ic('magnifying-glass')}</button><button type="button" class="ich" data-akt="ansicht" aria-label="Angemeldet als ${esc(ich.name)}. Ansicht wechseln">${esc(BD.initialen(...ich.name.split(' ')))}</button>` : ''}</span></div>
       ${p ? `<div class="ansicht"><span>Ansicht von ${esc(p.name)}</span><button type="button" data-akt="ansicht-setzen" data-id="">Zurück zur Inhaberin</button></div>` : ''}`;
   }
   const punkt = (name, text, i, aktiv) => { const n = zaehler(name); return `<a href="#${name}" ${aktiv ? 'aria-current="page"' : ''}>${ic(i, aktiv)}<span>${text}</span>${n ? `<em>${n}</em>` : ''}</a>`; };
@@ -162,7 +164,7 @@
     d.className = b.klasse || ''; d.setAttribute('aria-label', b.titel);
     d.innerHTML = `<div class="b-kopf">${offen.length > 1 ? `<button type="button" class="rund" data-akt="blatt-zu" aria-label="Zurück">${ic('arrow-left')}</button>` : ''}<h2>${esc(b.titel)}</h2><button type="button" class="rund" data-akt="blatt-alle-zu" aria-label="Schließen">${ic('x')}</button></div><div class="b-inhalt">${b.inhalt}</div>${b.fuss ? `<div class="b-fuss">${b.fuss}</div>` : ''}`;
     if (!d.open) d.showModal(); if (m) { m.classList.add('steht'); d.append(m); }
-    $('.b-inhalt', d).scrollTop = roll; b.nach?.(d);
+    $('.b-inhalt', d).scrollTop = roll; inSicht(); b.nach?.(d);
     if (fokus) document.getElementById(fokus)?.focus({ preventScroll: true }); else if (frisch) { const a = $('[data-fokus]', d); if (a) a.focus(); else $('.b-kopf .rund:last-child', d).blur(); }
   }
   aktionen['blatt-zu'] = () => blattZu();
@@ -210,8 +212,9 @@
   const zahlung = t => { const [text, art] = L.zahlstatus(t); return `<span class="zahl z-${art || 'neutral'}">${esc(text)}</span>`; };
   const num = s => { s = String(s ?? '').replace(/[^\d.,-]/g, ''); if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); else if (/\.\d{3}$/.test(s) && !/^0\./.test(s)) s = s.replace(/\./g, ''); return +s || 0; };
   const komma = n => n == null || n === '' ? '' : String(n).replace('.', ',');
+  const betrag = n => n == null || n === '' || Number.isInteger(+n) ? komma(n) : (+n).toFixed(2).replace('.', ',');   // 62 oder 14,90
   const sterne = n => `<span class="sterne" role="img" aria-label="${n} von 5 Sternen">${[1, 2, 3, 4, 5].map(i => `<span class="${i <= Math.round(n) ? 'an' : ''}">${ic('star', 1)}</span>`).join('')}</span>`;
 
   Object.assign(BD, { menue: () => MENUE.flatMap(([, l]) => l).filter(([n]) => sichtbar(n)), $, $$, seite, seiten, blaetter, aktionen, formulare, live, laden, sichern, aendern, ersetzen, neu, zeige: zeichne, zeigeBlatt: zeichneBlatt, gehe, weg, blatt, blattZu, meldung, kopieren, datei, bild, bildurl, bildSpeichern, bilderLaden, bildBlob, bildAblegen, bilderWeg, lauschen,
-    attr, daten, knopf, rund, feld, wahl, chips, schalter, filter, zeile, abschnitt, leer, avatar, hauptbereich, status, zahlung, num, komma, sterne, SCHLUESSEL, start() { laden(); letzter = location.hash.slice(1) || 'heute'; verlauf.push(letzter); lauschen(); zeichne(true); bilderLaden(); } });
+    attr, daten, knopf, rund, feld, wahl, chips, schalter, filter, zeile, abschnitt, leer, avatar, hauptbereich, status, zahlung, num, komma, betrag, sterne, SCHLUESSEL, start() { laden(); letzter = location.hash.slice(1) || 'heute'; verlauf.push(letzter); lauschen(); zeichne(true); bilderLaden(); } });
 }

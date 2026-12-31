@@ -149,7 +149,7 @@
     const l = Math.max(len, 5), unten = `C${h} 47 ${-h} 47 ${-h} 27`;
     const r = { eckig: 2.5, squoval: 8 }[form];
     if (r) return `M${-h} 27L${-h} ${R(-l + r)}Q${-h} ${-l} ${-h + r} ${-l}L${h - r} ${-l}Q${h} ${-l} ${h} ${R(-l + r)}L${h} 27${unten}Z`;
-    if (form === 'oval') return `M${-h} 27L${-h} ${R(-l + 15)}C${-h} ${R(-l - 4)} ${h} ${R(-l - 4)} ${h} ${R(-l + 15)}L${h} 27${unten}Z`;
+    if (form === 'oval') return `M${-h} 27L${-h} ${R(-l + 21)}C${-h} ${R(-l + 8)} ${R(-h * .58)} ${-l} 0 ${-l}C${R(h * .58)} ${-l} ${h} ${R(-l + 8)} ${h} ${R(-l + 21)}L${h} 27${unten}Z`;
     if (form === 'ballerina') { const s = h * misch(.86, .5, l / 60); return `M${-h} 27L${-h} 8L${R(-s)} ${R(-l + 3)}Q${R(-s + .5)} ${-l} ${R(-s + 4)} ${-l}L${R(s - 4)} ${-l}Q${R(s - .5)} ${-l} ${R(s)} ${R(-l + 3)}L${h} 8L${h} 27${unten}Z`; }
     if (form === 'stiletto') return `M${-h} 27L${-h} 9C${R(-h * .94)} ${R(-l * .3)} ${R(-h * .3)} ${R(-l * .8)} 0 ${R(-l - 5)}C${R(h * .3)} ${R(-l * .8)} ${R(h * .94)} ${R(-l * .3)} ${h} 9L${h} 27${unten}Z`;
     return `M${-h} 27L${-h} 8C${-h} ${R(-l * .55)} ${R(-h * .55)} ${-l} 0 ${-l}C${R(h * .55)} ${-l} ${h} ${R(-l * .55)} ${h} 8L${h} 27${unten}Z`;

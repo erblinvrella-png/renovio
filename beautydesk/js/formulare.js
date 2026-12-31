@@ -24,9 +24,10 @@
 
   /* ---------- Ausfüllen ---------- */
   let F = null;
-  seite('ausfuellen', { titel: ([vid, kid]) => V(vid) && K(kid) ? V(vid).name : null, zurueck: ([, kid]) => K(kid) ? 'kundin-' + kid : 'formulare', gehoertZu: 'formulare', funktion: 'formulare',
+  seite('ausfuellen', { titel: ([vid, kid]) => V(vid) && K(kid) ? V(vid).name : null, zurueck: ([, kid]) => K(kid) ? 'kundin-' + kid : 'formulare', gehoertZu: 'formulare', funktion: 'formulare', fuerKundin: true,   // die Kundin hält das Gerät: ohne Menü
     kopf: ([, kid]) => `<p>${esc(L.voll(K(kid)))}</p>`,
-    inhalt: ([vid, kid]) => { const v = V(vid); if (F?.key !== vid + kid) F = { key: vid + kid, vid, kid, antworten: v.fragen.map(() => ''), strich: '', fehlt: false };
+    inhalt: ([vid, kid]) => { const v = V(vid); if (F?.fertig && F.key === vid + kid && A(F.fertig)) return leer('seal-check', `Danke, ${K(kid).vor}`, 'Alles ist gespeichert. Gib das Gerät jetzt bitte zurück.', knopf('Weiter zur Kundenkarte', { akt: 'gehe', d: { hash: 'kundin-' + kid } }));
+      if (F?.key !== vid + kid || F.fertig) F = { key: vid + kid, vid, kid, antworten: v.fragen.map(() => ''), strich: '', fehlt: false };
       return `<form class="ausfuellen" data-form="ausfuellen">${v.fragen.map((f, i) => f.art === 'janein' ? `<fieldset class="ja-nein${F.fehlt && !F.antworten[i] ? ' offen' : ''}" data-bei="af-wert" data-i="${i}"><legend>${esc(f.t)}</legend><div>${['Nein', 'Ja'].map(a => `<label class="chip"><input type="radio" name="q${i}" value="${a.toLowerCase()}"${F.antworten[i] === a.toLowerCase() ? ' checked' : ''}><span>${a}</span></label>`).join('')}</div></fieldset>` : feld(esc(f.t), 'q' + i, F.antworten[i], { zeilen: 2, live: 'ausfuellen', 'data-i': i, placeholder: 'Leer lassen, wenn nichts bekannt ist' })).join('')}
         <div class="erklaerung"><p>${esc(v.text)}</p></div>
         <div class="unterschrift-feld${F.fehlt && !F.strich ? ' offen' : ''}"><div class="a-kopf"><h2>Unterschrift</h2><button type="button" class="text-knopf" data-akt="strich-weg">Noch einmal</button></div><svg id="pad" viewBox="0 0 350 125" role="img" aria-label="Feld für die Unterschrift, mit dem Finger schreiben"><path class="linie" d="M24 98H326"/><path id="strich" d="${F.strich}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><small>${esc(L.voll(K(kid)))}, ${fDatum(heute())}</small></div>
@@ -44,14 +45,15 @@
   formulare.ausfuellen = () => {
     const v = V(F.vid), offen = v.fragen.some((f, i) => f.art === 'janein' && !F.antworten[i]), kurz = F.strich.length < 60;
     if (offen || kurz) { F.fehlt = true; const ps = F.strich; BD.zeige(); F.strich = ps; BD.$('.ausfuellen .offen')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); return BD.meldung(offen ? 'Bitte beantworte noch die markierten Fragen.' : 'Bitte unterschreib noch im Feld.'); }
-    const f = F, faktor = f.strich.replace(/-?[\d.]+/g, n => Math.round(n * 4) / 10); F = null;
+    const f = F, faktor = f.strich.replace(/-?[\d.]+/g, n => Math.round(n * 4) / 10); F = { key: f.key, fertig: BD.neu('e') };
     BD.aendern('Formular ist unterschrieben', S => {
       const k = K(f.kid), neu = v.fragen.map((q, i) => !q.hinweis ? '' : q.hinweis === 'direkt' ? (/^(keine?|nein|nichts|-)\.?$/i.test(f.antworten[i].trim()) ? '' : f.antworten[i].trim()) : f.antworten[i] === 'ja' ? q.hinweis : '').filter(Boolean);
-      S.formulare.ausgefuellt = S.formulare.ausgefuellt.filter(a => !(a.vid === f.vid && a.kid === f.kid)); S.formulare.ausgefuellt.push({ id: BD.neu('e'), vid: f.vid, kid: f.kid, datum: heute(), antworten: f.antworten, unterschrift: faktor, name: L.voll(k) });
+      S.formulare.ausgefuellt = S.formulare.ausgefuellt.filter(a => !(a.vid === f.vid && a.kid === f.kid)); S.formulare.ausgefuellt.push({ id: F.fertig, vid: f.vid, kid: f.kid, datum: heute(), antworten: f.antworten, unterschrift: faktor, name: L.voll(k) });
       k.allergien ||= []; neu.forEach(n => { if (!k.allergien.includes(n)) k.allergien.push(n); });
     });
-    BD.kundeTab(f.kid, 'formulare'); BD.gehe('kundin-' + f.kid);
+    BD.kundeTab(f.kid, 'formulare'); scrollTo(0, 0);
   };
+  addEventListener('hashchange', () => { if (F?.fertig && BD.weg()[0] !== 'ausfuellen') F = null; });
 
   /* ---------- Ansehen ---------- */
   blaetter['formular-fertig'] = ({ id }) => { const a = A(id); if (!a) return null; const v = V(a.vid); return { titel: v?.name || 'Formular', inhalt: `<p class="fliess">${esc(a.name)}, unterschrieben am ${fDatum(a.datum)}</p><dl class="antworten-liste">${(v?.fragen || []).map((f, i) => `<div><dt>${esc(f.t)}</dt><dd>${a.antworten[i] === 'ja' ? 'Ja' : a.antworten[i] === 'nein' ? 'Nein' : esc(a.antworten[i] || 'Keine Angabe')}</dd></div>`).join('')}</dl><p class="leise">${esc(v?.text || '')}</p><div class="unterschrieben">${unterschrift(a.unterschrift)}</div>`, fuss: `${knopf('Löschen', { akt: 'formular-weg', d: { id }, art: 'gefahr', i: 'trash' })}${v ? knopf('Neu ausfüllen', { akt: 'gehe', d: { hash: `ausfuellen-${a.vid}-${a.kid}` } }) : ''}` }; };

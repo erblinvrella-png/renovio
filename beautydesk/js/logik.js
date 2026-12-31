@@ -178,7 +178,7 @@
   const fuelle = (text, w) => text.replace(/\{(\w+)\}/g, (a, k) => w[k] ?? a);
   function nachrichten(S) {
     const out = [], neu = (key, art, k, text, faellig, tid) => { if (!S.erledigt[key]) out.push({ key, art, k, text, faellig, tid }); }, vl = S.studio.texte, st = S.studio.name;
-    if (imPaket(S, 'erinnerung')) for (const t of S.termine) if (t.status === 'bestaetigt' && !vorbei(t) && t.datum <= plusTage(heute(), S.studio.erinnerungTage)) {
+    if (imPaket(S, 'erinnerung')) for (const t of S.termine) if (t.status === 'bestaetigt' && (t.datum > heute() || (t.datum === heute() && minuten(t.von) > jetztMin())) && t.datum <= plusTage(heute(), S.studio.erinnerungTage)) {
       const k = finde(S, 'kundinnen', t.kid); if (!k) continue;
       neu('t-' + t.id, 'termin', k, fuelle(vl.termin, { vorname: k.vor, datum: fLang(t.datum), uhrzeit: t.von, behandlung: finde(S, 'dienste', t.did)?.name || 'Termin', studio: st }), t.datum, t.id);
     }

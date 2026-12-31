@@ -4,7 +4,7 @@
   const { esc, ic, seite, abschnitt, BEREICHE } = BD, z = BD.zeichne;
   let F = 'lashes';
   const karten = (l, art = '') => `<div class="lx ${art}">${l.map(([bild, titel, text]) => `<article>${bild}<div><h3>${esc(titel)}</h3><p>${esc(text)}</p></div></article>`).join('')}</div>`;
-  const regeln = l => `<ul class="lx-regeln">${l.map(([t, x]) => `<li>${ic('check')}<span><b>${esc(t)}</b>${esc(x)}</span></li>`).join('')}</ul>`;
+  const regeln = (l, warnen) => `<ul class="lx-regeln">${l.map(([t, x]) => `<li>${warnen ? ic('warning') : '<i></i>'}<span><b>${esc(t)}</b>${esc(x)}</span></li>`).join('')}</ul>`;
   const achtung = (t, x) => `<div class="hinweis abstand">${ic('warning', 1)}<span><b>${esc(t)}</b>${esc(x)}</span></div>`;
 
   /* Wimpernlängen im gleichen Maßstab nebeneinander */
@@ -36,7 +36,7 @@
     kosmetik: () => `${abschnitt('Hauttypen erkennen', regeln([['Normale Haut', 'Feine Poren, weder fettig noch gespannt'], ['Trockene Haut', 'Spannt nach der Reinigung, matt, feine Schüppchen'], ['Fettige Haut', 'Glänzt am ganzen Gesicht, größere Poren'], ['Mischhaut', 'Glänzt an Stirn, Nase und Kinn, Wangen eher trocken'], ['Empfindliche Haut', 'Rötet sich schnell, reagiert auf neue Produkte']]))}
       ${abschnitt('Zustände im Hautprofil', `<div class="lx-zustand">${Object.values(BD.HAUTZUSTAND).filter(([, f]) => f).map(([n, f]) => `<span><i class="tupfen" style="--f:${f}"></i>${esc(n)}</span>`).join('')}</div>`)}
       ${abschnitt('Ablauf einer Behandlung', `<ol class="lx-schritte"><li><b>Reinigen</b>Make-up und Sonnenschutz entfernen, Haut beurteilen.</li><li><b>Peelen</b>Mechanisch, mit Enzymen oder Säure, je nach Hauttyp.</li><li><b>Ausreinigen</b>Nur auf vorbereiteter Haut und mit sauberem Werkzeug.</li><li><b>Wirkstoff und Maske</b>Beruhigen, durchfeuchten oder klären.</li><li><b>Pflegen und schützen</b>Zum Abschluss immer Sonnenschutz.</li></ol>`)}
-      ${abschnitt('Was sich nicht verträgt', `${regeln([['Retinol und Fruchtsäure', 'Nicht am selben Tag. Retinol etwa eine Woche vor dem Peeling absetzen'], ['Schwangerschaft', 'Kein Retinol, starke Säuren nur nach ärztlicher Rücksprache'], ['Frischer Sonnenbrand', 'Behandlung verschieben, bis die Haut ruhig ist'], ['Nach dem Peeling', 'Vier Wochen lang täglich Lichtschutzfaktor 50']])}${achtung('Im Zweifel zur Ärztin', 'Bei entzündeter Akne, offenen Stellen oder auffälligen Muttermalen behandelst du nicht, sondern empfiehlst einen Termin in der Hautarztpraxis.')}`)}`
+      ${abschnitt('Was sich nicht verträgt', `${regeln([['Retinol und Fruchtsäure', 'Nicht am selben Tag. Retinol etwa eine Woche vor dem Peeling absetzen'], ['Schwangerschaft', 'Kein Retinol, starke Säuren nur nach ärztlicher Rücksprache'], ['Frischer Sonnenbrand', 'Behandlung verschieben, bis die Haut ruhig ist'], ['Nach dem Peeling', 'Vier Wochen lang täglich Lichtschutzfaktor 50']], true)}${achtung('Im Zweifel zur Ärztin', 'Bei entzündeter Akne, offenen Stellen oder auffälligen Muttermalen behandelst du nicht, sondern empfiehlst einen Termin in der Hautarztpraxis.')}`)}`
   };
   seite('lexikon', { titel: 'Beauty-Lexikon', haupt: true, kopf: () => `<p>Zum schnellen Nachschlagen zwischen zwei Terminen.</p><div class="kopf-filter">${BD.filter('lx', Object.entries(BEREICHE).map(([b, x]) => [b, x.name]), F, 'Bereich')}</div>`, inhalt: () => `<div class="lexikon">${SEITEN[F]()}</div>` });
   BD.aktionen.lx = d => { F = d.wert; BD.zeige(); };
