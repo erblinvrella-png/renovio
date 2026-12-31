@@ -146,7 +146,7 @@
     if (titel === null) return gehe(typeof s.zurueck === 'function' ? s.zurueck(arg) : s.zurueck || 'heute');
     document.title = s.name === 'heute' ? 'BeautyDesk' : `${titel} – BeautyDesk`;
     $('#oben').innerHTML = pur ? '' : oben(s, titel, arg);
-    $('#kopf').innerHTML = pur ? '' : (s.ohneTitel && !zu ? '' : `<h1 tabindex="-1">${esc(titel)}</h1>`) + (zu ? '' : s.kopf?.(arg) || '');
+    $('#kopf').innerHTML = pur ? '' : (s.ohneTitel && !zu ? '' : `<h1 tabindex="-1" ${BD.laengstes(titel)}>${esc(titel)}</h1>`) + (zu ? '' : s.kopf?.(arg) || '');
     $('#inhalt').innerHTML = zu ? gesperrt(s) : s.inhalt(arg);
     $('#leiste').innerHTML = seitenleiste(s.name); $('#tabs').innerHTML = tabs(s);
     inSicht(); strecken(); if (!zu) s.nach?.(arg);

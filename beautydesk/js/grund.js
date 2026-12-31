@@ -59,6 +59,8 @@ const BD = {};
   const geld = n => (Math.round((+n || 0) * 100) / 100 + 0).toLocaleString('de-DE', { style: 'currency', currency: 'EUR', minimumFractionDigits: Math.round(n * 100) % 100 ? 2 : 0, maximumFractionDigits: 2 }).replace('-', '−');
   const zahl = (n, k = 0) => (+n || 0).toLocaleString('de-DE', { maximumFractionDigits: k });
   const wort = (n, eins, viele) => `${zahl(n)} ${n === 1 ? eins : viele}`;
+  /* Länge des längsten Wortes. Damit werden große Überschriften kleiner, wenn ein Wort sonst nicht in die Zeile passt. */
+  const laengstes = t => `style="--wort:${Math.max(6, ...String(t || '').split(/[\s/–-]+/).map(w => w.length))}"`;
   const EINZAHL = { Boxen: 'Box', Flaschen: 'Flasche', Dosen: 'Dose', Tuben: 'Tube', Kapseln: 'Kapsel', Sachets: 'Sachet', Packungen: 'Packung', Rollen: 'Rolle' };
   const menge = (n, einheit) => `${zahl(n, 2)} ${n === 1 ? EINZAHL[einheit] || einheit : einheit}`;
   const initialen = (...t) => t.filter(Boolean).map(x => x.trim()[0] || '').join('').slice(0, 2).toUpperCase();
@@ -79,5 +81,5 @@ const BD = {};
   };
 
   Object.assign(BD, { esc, zwei, iso, tag, minuten, uhr, plusTage, plusMonate, tageZwischen, heute, jetztMin, wochentag, montag, tageImMonat,
-    fKurz, fLang, fDatum, fMonat, fMonatKurz, fRel, fSatz, fDauer, alter, tageBisGeburtstag, feiertag, geld, zahl, wort, menge, initialen, liste, summe, klein, ic, BEREICHE });
+    fKurz, fLang, fDatum, fMonat, fMonatKurz, fRel, fSatz, fDauer, alter, tageBisGeburtstag, feiertag, geld, zahl, wort, laengstes, menge, initialen, liste, summe, klein, ic, BEREICHE });
 }

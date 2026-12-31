@@ -26,6 +26,7 @@ exports.start = async (breite, hoehe, seite = 'heute') => {
     Object.assign(w, {
       tu: (text, ...args) => ruf('POST', S + '/execute/sync', { script: text, args }),
       bis: async (text, ms = 5000) => { for (const ab = Date.now(); Date.now() - ab < ms; await warte(50)) if (await w.tu(text)) return; throw new Error('Nicht eingetreten: ' + text); },
+      foto: () => ruf('GET', S + '/screenshot'),
       klick: async wo => { await w.tu(`document.querySelector(arguments[0])?.scrollIntoView({ block: 'center' }); return 1`, wo); await ruf('POST', `${S}/element/${await finde(wo)}/click`, {}); },
       tippe: async (wo, text) => { await ruf('POST', `${S}/element/${await finde(wo)}/value`, { text }); },
       /* [['bewege', x, y], ['druck'], ['bewege', x, y], ['los']] */

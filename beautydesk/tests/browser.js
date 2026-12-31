@@ -42,7 +42,7 @@ exports.geraet = async ({ hash = 'heute', zeit = JETZT, breite = 390, hoehe = 84
     zurueck: async () => { await p.locator('.meldung button').click(); await g.meldung(/Rückgängig gemacht/); },
     blattZu: async () => { await p.waitForFunction(() => !document.querySelector('#blatt').open); },
     datei: async fn => { const [d] = await Promise.all([p.waitForEvent('download'), fn()]); return { name: d.suggestedFilename(), inhalt: fs.readFileSync(await d.path()) }; },
-    breit: () => p.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+    breit: () => p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
     schluss: async () => { const uebrig = fehler.filter(f => !frei.some(x => x.test(f))), b = await g.breit(); await kontext.close(); gleich.deepEqual(uebrig, []); gleich.ok(b <= 0, `Seite ist ${b} px zu breit`); }
   };
   return g;

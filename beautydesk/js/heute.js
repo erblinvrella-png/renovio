@@ -45,7 +45,7 @@
       ${k?.allergien?.length ? `<p class="allergie">${ic('warning', 1)}<span>${esc(k.allergien.join(', '))}</span></p>` : ''}
       <div class="knoepfe">${knopf(jetzt ? 'Abschließen' : 'Termin öffnen', { akt: jetzt ? 'kasse' : 'termin', d: { id: t.id }, art: jetzt ? 'haupt' : 'neben' })}<a class="knopf still" href="#kundin-${t.kid}">Kundenkarte</a></div></div></article>`;
   }
-  const reihe = t => zeile({ vorn: `<span class="z-zeit">${t.von}<i class="farbe" data-b="${L.bereichVon(BD.S, t)}"></i></span>`, titel: L.voll(kundin(t)), sub: esc(L.terminText(BD.S, t)), rechts: BD.S.team.length > 1 ? `<small>${esc(L.finde(BD.S, 'team', t.mid)?.name.split(' ')[0] || '')}</small>` : null, akt: 'termin', d: { id: t.id }, klasse: t.status === 'ausstehend' ? 'offen' : '' });
+  const reihe = t => zeile({ vorn: `<span class="z-zeit">${t.von}<i class="farbe" data-b="${L.bereichVon(BD.S, t)}"></i></span>`, titel: L.voll(kundin(t)), sub: esc(L.terminText(BD.S, t)), rechts: BD.S.team.length > 1 ? `<small class="wer">${esc(L.finde(BD.S, 'team', t.mid)?.name.split(' ')[0] || '')}</small>` : null, akt: 'termin', d: { id: t.id }, klasse: t.status === 'ausstehend' ? 'offen' : '' });
 
   /* Erste Schritte in einem neuen, eigenen Studio */
   const schritte = S => S.beispiel || S.ansicht ? [] : [

@@ -1,12 +1,40 @@
 'use strict';
 /* Was gemessen wird, gemeinsam für ansicht.test.js (Chromium) und safari.test.js (WebKit) */
-const SEITEN = ['heute', 'kalender-tag-20270309', 'kalender-woche-20270309', 'kalender-monat-20270309', 'kundinnen', 'kundin-k1', ...['lashes', 'nails', 'haare', 'brows', 'kosmetik'].map(b => 'mapping-k1-' + b), 'galerie', 'finanzen', 'preise', 'assistent', 'nachrichten', 'warteliste', 'gutscheine', 'bewertungen', 'formulare', 'ausfuellen-f1-k1', 'studio', 'buchen', 'team', 'urlaub', 'lager', 'lexikon', 'abo', 'einstellungen', 'admin', 'mehr'];
-const BLAETTER = [['neu'], ['ansicht'], ['voll'], ['ausgabe'], ['texte'], ['warte'], ['urlaub'], ['bestellliste'], ['gutschein', { id: 'g2' }], ['bewertung', { id: 'r1' }], ['formular', { id: 'f1' }], ['produkt', { id: 'a1' }], ['bild', { id: 'b1' }], ['paket', { id: 'starter' }], ['ad-studio', { id: 's4' }], ['ad-paket', { id: 'pro' }],
-  ['termin', 'ausstehend'], ['termin', 'bestaetigt'], ['termin', 'fertig'], ['kasse', 'bestaetigt'], ['absagen', 'bestaetigt'], ['verschieben', 'bestaetigt'], ['platzfrei', 'abgesagt']];
+/* Alle Ansichten der App: [Name, Adresse, Aktion]. Die Aktion läuft im Browser. Namen mit b- sind Blätter, die sich über der Seite öffnen. */
+const akt = (n, d = {}) => `BD.aktionen[${JSON.stringify(n)}](${JSON.stringify(d)})`, bl = (n, d = '{}') => `BD.blatt(${JSON.stringify(n)}, ${d})`;
+const T = s => `BD.S.termine.filter(t => t.status === '${s}').sort(BD.logik.nachZeit)`;
+const ANSICHTEN = [
+  ...['heute', 'kundinnen', 'galerie', 'finanzen', 'preise', 'assistent', 'nachrichten', 'warteliste', 'gutscheine', 'bewertungen', 'formulare', 'studio', 'buchen', 'team', 'urlaub', 'lager', 'lexikon', 'abo', 'einstellungen', 'admin', 'mehr'].map(n => [n, n]),
+  ['kal-tag', 'kalender-tag-20270309'], ['kal-woche', 'kalender-woche-20270309'], ['kal-monat', 'kalender-monat-20270309'],
+  ...['karte', 'mapping', 'verlauf', 'bilder', 'formulare'].map(t => ['kundin-' + t, 'kundin-k1', akt('k-tab', { wert: t })]),
+  ...['lashes', 'nails', 'haare', 'brows', 'kosmetik'].flatMap(b => [['map-' + b, 'mapping-k1-' + b], ['lex-' + b, 'lexikon', akt('lx', { wert: b })]]),
+  ...['f1', 'f3', 'f5'].map(f => ['ausf-' + f, `ausfuellen-${f}-k1`]),
+  ['ass-antwort', 'assistent', akt('fragen', { frage: 'Wer war lange nicht da?' })],
+  ['b-neu', 'heute', bl('neu')], ['b-suche', 'heute', akt('suche')], ['b-suche-t', 'heute', akt('suche') + `; document.querySelector('#s-q').value = 'a'; document.querySelector('#s-q').dispatchEvent(new Event('input', { bubbles: true }))`], ['b-ansicht', 'heute', bl('ansicht')],
+  ['b-termin-anfrage', 'kalender', bl('termin', `{ id: ${T('ausstehend')}.at(-1).id }`)], ['b-termin-ok', 'heute', bl('termin', `{ id: ${T('bestaetigt')}.find(t => t.datum === BD.heute()).id }`)], ['b-termin-fertig', 'heute', bl('termin', `{ id: ${T('fertig')}.at(-1).id }`)], ['b-termin-abgesagt', 'heute', bl('termin', `{ id: ${T('abgesagt')}.at(-1).id }`)],
+  ['b-absagen', 'heute', bl('absagen', `{ id: ${T('bestaetigt')}.find(t => t.anzahlung?.am).id }`)], ['b-platzfrei', 'heute', bl('platzfrei', `{ id: ${T('abgesagt')}.at(-1).id }`)], ['b-verschieben', 'heute', bl('verschieben', `{ id: ${T('bestaetigt')}.at(-1).id }`)], ['b-kasse', 'heute', bl('kasse', `{ id: ${T('bestaetigt')}.find(t => t.datum === BD.heute()).id }`)], ['b-danach', 'heute', bl('danach', `{ id: ${T('fertig')}.at(-1).id, text: '77 € eingetragen' }`)], ['b-voll', 'heute', bl('voll')],
+  ['b-termin-neu', 'heute', akt('termin-neu')], ['b-termin-form', 'heute', `BD.aktionen['termin-bearbeiten']({ id: ${T('bestaetigt')}.at(-1).id })`],
+  ['b-kundin-neu', 'kundinnen', akt('kundin-neu')], ['b-kundin', 'kundinnen', akt('kundin-bearbeiten', { id: 'k1' })],
+  ['b-version', 'mapping-k1-lashes', `document.querySelector('[data-akt=m-version]').click()`],
+  ['b-bild', 'galerie', bl('bild', `{ id: 'b1' }`)], ['b-bild-foto', 'galerie', bl('bild', `{ id: 'b2' }`)], ['b-bild-neu', 'galerie', akt('bild-neu')], ['b-bild-vn', 'galerie', akt('bild-neu', { vn: 1 })],
+  ['b-ausgabe', 'finanzen', bl('ausgabe')], ['b-dienst', 'preise', akt('dienst', { id: 'l3' })], ['b-extra', 'preise', akt('extra', { id: 'x1' })], ['b-anpassen', 'preise', akt('preise-anpassen')],
+  ['b-nachricht', 'nachrichten', `document.querySelector('.mit-haken [data-akt=nachricht]').click()`], ['b-texte', 'nachrichten', bl('texte')], ['b-warte', 'warteliste', bl('warte')],
+  ['b-gutschein', 'gutscheine', bl('gutschein', `{ id: 'g2' }`)], ['b-gutschein-neu', 'gutscheine', akt('gutschein-neu')], ['b-bewertung', 'bewertungen', bl('bewertung', `{ id: 'r1' }`)],
+  ['b-formular', 'formulare', bl('formular', `{ id: 'f1' }`)], ['b-vorlage', 'formulare', akt('vorlage', { id: 'f1' })], ['b-fertig', 'formulare', bl('formular-fertig', `{ id: 'e1' }`)],
+  ['b-st-text', 'studio', akt('studio-text')], ['b-st-kontakt', 'studio', akt('studio-kontakt')], ['b-st-regeln', 'studio', akt('studio-regeln')], ['b-paket', 'abo', bl('paket', `{ id: 'starter' }`)], ['b-eigenes', 'einstellungen', akt('eigenes')], ['b-frage', 'einstellungen', akt('alles-weg')],
+  ['b-person', 'team', akt('person', { id: 'm2' })], ['b-urlaub', 'urlaub', bl('urlaub')], ['b-produkt', 'lager', bl('produkt', `{ id: 'a1' }`)], ['b-liste', 'lager', bl('bestellliste')],
+  ['b-ad-studio', 'admin', bl('ad-studio', `{ id: 's4' }`)], ['b-ad-ticket', 'admin', bl('ad-ticket', `{ id: 'q3' }`)], ['b-ad-paket', 'admin', bl('ad-paket', `{ id: 'pro' }`)], ['b-ad-erledigt', 'admin', bl('ad-erledigte')],
+  ['buchen-2', 'buchen', akt('bw-dienst', { id: 'l2' })], ['buchen-3', 'buchen', akt('bw-dienst', { id: 'l2' }) + `; document.querySelector('[data-akt=bw-zeit]').click()`],
+  ['ansicht-dilara', 'heute', akt('ansicht-setzen', { id: 'm2' })]
+];
+
+/* Ein frisch angelegtes Studio: Überall steht noch nichts, und die Seiten sagen, wie es losgeht. */
+const LEER = ['heute', 'kundinnen', 'galerie', 'finanzen', 'preise', 'assistent', 'nachrichten', 'warteliste', 'gutscheine', 'bewertungen', 'formulare', 'studio', 'buchen', 'team', 'urlaub', 'lager', 'lexikon', 'abo', 'einstellungen', 'mehr', 'kalender-tag-20270309', 'kalender-woche-20270309', 'kalender-monat-20270309'].map(n => [n, n]);
 
 /* läuft im Browser und meldet, was nicht stimmt */
 function messen() {
-  const o = [], blatt = document.querySelector('#blatt'), w = blatt.open ? blatt : document.body, W = innerWidth, breite = document.documentElement.scrollWidth;
+  const o = [], blatt = document.querySelector('#blatt'), w = blatt.open ? blatt : document.body, W = document.documentElement.clientWidth, breite = document.documentElement.scrollWidth;      // nicht innerWidth: Das wächst auf dem Handy mit, wenn etwas herausragt
+
   const name = e => `${e.tagName.toLowerCase()}.${typeof e.className === 'string' ? e.className.trim().replace(/\s+/g, '.') : ''} „${e.textContent.trim().slice(0, 24)}“`, da = e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && +s.opacity > .05; };
   if (breite > W) o.push(`Seite ${breite - W}px zu breit`);
   const i = blatt.open && blatt.querySelector('.b-inhalt'); if (i && i.scrollWidth > i.clientWidth + 1) o.push('Blatt zu breit'); if (i && i.scrollHeight > i.clientHeight + 2 && blatt.offsetHeight < Math.min(innerHeight * .92, 860) - 2) o.push(`Blatt nur ${blatt.offsetHeight}px hoch, obwohl der Inhalt nicht passt`);
@@ -21,9 +49,18 @@ function messen() {
     for (let n; (n = lauf.nextNode());) { const p = n.parentElement; if (!n.textContent.trim() || p.closest('.nur-vorlesen') || !da(p)) continue; let gekuerzt = false; for (let q = p; q !== e; q = q.parentElement) if (getComputedStyle(q).overflowX !== 'visible') gekuerzt = true; if (gekuerzt) continue;
       const t = document.createRange(); t.selectNodeContents(n); if ([...t.getClientRects()].some(c => c.width > 1 && (c.right > r.right + .6 || c.left < r.left - .6))) o.push('Text ragt heraus: ' + name(e)); }
   }
+  /* Der sichtbare Teil jeder Textzeile. rollt: steckt in einer Reihe, die man zur Seite schieben kann */
+  const zeilen = (e, l = []) => {
+    const t = document.createRange(); for (const x = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); x.nextNode();) {
+      const n = x.currentNode, p = n.parentElement; if (!n.textContent.trim() || p.closest('svg, .nur-vorlesen, script, style') || !da(p)) continue; let k = { left: -1e5, right: 1e5, top: -1e5, bottom: 1e5 }, rollt = false;
+      for (let q = p; q && q !== document.documentElement; q = q.parentElement) { const o = getComputedStyle(q).overflowX; if (o === 'visible') continue; if (/auto|scroll/.test(o) && q.scrollWidth > q.clientWidth + 1) rollt = true; const r = q.getBoundingClientRect(); k = { left: Math.max(k.left, r.left), right: Math.min(k.right, r.right), top: Math.max(k.top, r.top), bottom: Math.min(k.bottom, r.bottom) }; }
+      t.selectNodeContents(n); for (const r of t.getClientRects()) { const z = { left: Math.max(r.left, k.left), right: Math.min(r.right, k.right), top: Math.max(r.top, k.top), bottom: Math.min(r.bottom, k.bottom), ganz: r.right, rollt, p }; if (z.right > z.left && z.bottom > z.top) l.push(z); }
+    } return l;
+  };
   /* Texte nebeneinander dürfen sich nicht überdecken */
-  const texte = e => { const l = [], t = document.createRange(); for (const x = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); x.nextNode();) { const n = x.currentNode, p = n.parentElement; if (!n.textContent.trim() || p.closest('svg, .nur-vorlesen') || !da(p)) continue; t.selectNodeContents(n); l.push(...t.getClientRects()); } return l; };
-  for (const e of w.querySelectorAll('*')) if (blatt.contains(e) === blatt.open && e.children.length > 1 && /flex|grid/.test(getComputedStyle(e).display)) { const k = [...e.children].map(texte); k.slice(1).forEach((b, i) => { if (b.some(y => k[i].some(x => Math.min(x.right, y.right) - Math.max(x.left, y.left) > 1 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 5))) o.push(`Texte überlappen: ${name(e.children[i])} und ${name(e.children[i + 1])}`); }); }
+  for (const e of w.querySelectorAll('*')) if (blatt.contains(e) === blatt.open && e.children.length > 1 && /flex|grid/.test(getComputedStyle(e).display)) { const k = [...e.children].map(x => zeilen(x)); k.slice(1).forEach((b, i) => { if (b.some(y => k[i].some(x => Math.min(x.right, y.right) - Math.max(x.left, y.left) > 1 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 5))) o.push(`Texte überlappen: ${name(e.children[i])} und ${name(e.children[i + 1])}`); }); }
+  /* Text klebt nicht am Bildschirmrand */
+  for (const z of zeilen(w)) if (!z.rollt && blatt.contains(z.p) === blatt.open && (z.left < 7 || z.right > W - 7)) o.push('Text am Rand: ' + name(z.p));
   const kaputt = w.innerText.match(/.{0,20}(NaN|undefined|Infinity|Invalid|\[object).{0,20}/); if (kaputt) o.push('Kaputter Wert: ' + kaputt[0]);
   const ids = [...document.querySelectorAll('[id]')].map(e => e.id), doppelt = ids.filter((x, n) => ids.indexOf(x) !== n); if (doppelt.length) o.push('Doppelte Kennung: ' + doppelt[0]);
   return o;
@@ -45,7 +82,24 @@ function abgeschnitten() {
   return [...o];
 }
 
-/* läuft im Browser: öffnet ein Blatt, bei Terminen den letzten mit diesem Stand */
-function oeffnen([n, d]) { const S = BD.S, t = typeof d === 'string' && S.termine.filter(x => x.status === d && (n !== 'absagen' || x.anzahlung?.am)).sort(BD.logik.nachZeit).at(-1); BD.blattZu(true); BD.blatt(n, t ? { id: t.id } : d || {}); return document.querySelector('#blatt').open; }
+/* läuft im Browser: schaltet Bewegungen aus, damit nichts mitten im Hereingleiten gemessen wird */
+function still() { document.head.appendChild(document.createElement('style')).textContent = '*, *::before, *::after, ::backdrop { animation: none !important; transition: none !important; }'; }
 
-module.exports = { SEITEN, BLAETTER, messen, abgeschnitten, oeffnen };
+/* läuft im Browser: setzt überall lange deutsche Namen und hohe Preise ein */
+function langeNamen() {
+  const S = BD.S, je = (l, x) => l.forEach((o, i) => Object.assign(o, typeof x === 'function' ? x(o, i) : x)), satz = 'Bitte beim nächsten Mal unbedingt an die Unverträglichkeit gegenüber Duftstoffmischungen denken und genügend Zeit einplanen.';
+  Object.assign(S.studio, { name: 'Wimpernverlängerung und Nagelmanufaktur Oberschöneweide', slogan: 'Wimpernverlängerungen, Nagelmodellage und Brautfrisuren in Berlin-Oberschöneweide', strasse: 'Wilhelminenhofstraße 128 a, Seitenflügel rechts', ort: '12459 Berlin-Oberschöneweide', tel: '+49 (0) 30 2312 5118 99', mail: 'terminvereinbarung@wimpernverlaengerung-oberschoeneweide.example', insta: '@wimpernverlaengerung.oberschoeneweide.beispiel' });
+  je(S.team, (o, i) => ({ name: ['Annegret-Sophie Schmidt-Überlinger', 'Wilhelmine Papadopoulos-Oberhäuser', 'Maximiliane Freifrau von Hohenlohe'][i % 3], rolle: 'Nageldesignerin und Wimpernstylistin' }));
+  je(S.dienste, { name: 'Wimpernverlängerung Megavolumen mit Farbakzenten, Neuauflage', text: satz, preis: 1249.5 }); je(S.extras, { name: 'Nagelhautentfernung mit Handmassage und Paraffinbad', preis: 119.5 });
+  je(S.kundinnen, (o, i) => ({ vor: i % 2 ? 'Maximiliane-Alexandra' : 'Bartholomäa', nach: i % 3 ? 'Freifrau von Hohenlohe-Langenburg' : 'Leutheusser-Schnarrenberger', notiz: satz, mail: 'maximiliane-alexandra.hohenlohe-langenburg@beispielanbieter.example', insta: '@maximiliane.alexandra.hohenlohe.beispiel', allergien: i % 4 ? [] : ['Cyanacrylat-Kleber (nur Sensitive verwenden)', 'Duftstoffmischung und Konservierungsmittel'] }));
+  je(S.termine, o => ({ preis: 1249.5, notiz: o.notiz && satz })); je(S.lager, { name: 'Nagelhautentferner-Konzentrat Professional, Nachfüllflasche 1000 ml', lieferant: 'Friseurbedarf Süddeutschland', einheit: 'Nachfüllflaschen' });
+  je(S.gutscheine, { fuer: 'Maximiliane-Alexandra von Hohenlohe', von: 'Wilhelmine und Hans-Joachim Oberhäuser', gruss: satz, wert: 1249.5, rest: 1249.5 }); je(S.urlaube, { grund: 'Fortbildung Wimpernverlängerung für Fortgeschrittene' }); je(S.warteliste, { notiz: satz }); je(S.ausgaben, { text: 'Nagelhautentferner-Konzentrat und Desinfektionsmittel', betrag: 11249.5 });
+  je(S.galerie, { titel: 'Hochzeitsfrisur, halb offen mit Haarschmuck und Blumenkranz' }); je(S.formulare.vorlagen, { name: 'Einverständniserklärung Wimpernverlängerung' }); je(S.formulare.ausgefuellt, { name: 'Maximiliane-Alexandra Freifrau von Hohenlohe-Langenburg' });
+  je(S.admin.studios, { name: 'Wimpernverlängerung und Nagelmanufaktur Oberschöneweide', ort: 'Garmisch-Partenkirchen', inhaberin: 'Annegret-Sophie Schmidt-Überlinger' }); je(S.admin.tickets, { titel: 'Mehrere Wimpernverlängerungskleber gleichzeitig speichern' }); BD.zeige();
+}
+
+/* läuft im Browser: merkt sich, welche Seiten und Blätter gezeichnet wurden, und sagt am Ende, welche fehlen */
+function mitzaehlen() { const da = window.gezeigt = new Set(); for (const [art, l] of [['Seite', BD.seiten], ['Blatt', BD.blaetter]]) for (const n of Object.keys(l)) { const o = l[n], f = typeof o === 'function' ? o : o.inhalt, neu = function (...x) { da.add(`${art} ${n}`); return f.apply(this, x); }; if (o === f) l[n] = neu; else o.inhalt = neu; } }
+function fehlende() { return [...Object.keys(BD.seiten).map(n => 'Seite ' + n), ...Object.keys(BD.blaetter).map(n => 'Blatt ' + n)].filter(n => !window.gezeigt.has(n)); }
+
+module.exports = { ANSICHTEN, LEER, messen, abgeschnitten, still, langeNamen, mitzaehlen, fehlende };

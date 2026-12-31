@@ -7,7 +7,7 @@
   const farbwahl = (name, wert, bei) => `<fieldset class="studiofarben"${bei ? ` data-bei="${bei}"` : ''}><legend class="nur-vorlesen">Studiofarbe</legend>${Object.entries(BD.FARBEN).map(([k, [n, lack, akzent, grund]]) => `<label style="--l:${lack};--a:${akzent};--g:${grund}"><input type="radio" name="${name}" value="${k}"${k === wert ? ' checked' : ''}><i></i><span>${n}</span></label>`).join('')}</fieldset>`;
   const oberteil = s => s ? BD.bild(s, '') : BD.zeichne.logo();
   seite('studio', { titel: 'Studio-Profil', haupt: true, nurChefin: true, ohneTitel: true,
-    kopf: () => { const s = BD.S.studio; return `<div class="st-kopf"><span class="st-logo">${oberteil(s.logo)}</span><div><h1 tabindex="-1">${esc(s.name)}</h1>${s.slogan ? `<p>${esc(s.slogan)}</p>` : ''}</div></div><div class="knoepfe abstand"><a class="knopf lack" href="#buchen">${ic('eye')}Buchungsseite ansehen</a></div>`; },
+    kopf: () => { const s = BD.S.studio; return `<div class="st-kopf"><span class="st-logo">${oberteil(s.logo)}</span><div><h1 tabindex="-1" ${BD.laengstes(s.name)}>${esc(s.name)}</h1>${s.slogan ? `<p>${esc(s.slogan)}</p>` : ''}</div></div><div class="knoepfe abstand"><a class="knopf lack" href="#buchen">${ic('eye')}Buchungsseite ansehen</a></div>`; },
     inhalt: () => {
       const S = BD.S, s = S.studio, eigen = L.imPaket(S, 'branding'), sperre = `<div class="hinweis ruhig">${ic('lock-simple', 1)}<span>Eigenes Logo und Farben gehören zum Paket ${esc(L.paketFuer(S, 'branding')?.name || 'Premium')}. <a class="text-link" href="#abo">Pakete vergleichen</a></span></div>`;
       return `<div class="zwei-spalten"><div>${abschnitt('Farbe', eigen ? farbwahl('farbe', s.farbe, 'studio-farbe') : sperre)}
