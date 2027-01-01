@@ -128,4 +128,6 @@ node tests/listen.js tunes           records the music and measures it (also: fx
 
 `hands.js`, `sizes.js`, `monkey.js` and `saves.js pages` also play in Firefox and in
 WebKit, the engine inside Safari: see the top of `tests/browser.js`. With `CALM=1`
-in front they play as somebody who has asked the device for little movement.
+in front they play as somebody who has asked the device for little movement. All of
+them also report whatever the game tries to draw or place at "not a number", which a
+browser would silently leave out.

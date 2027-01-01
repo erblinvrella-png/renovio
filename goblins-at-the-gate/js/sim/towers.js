@@ -145,7 +145,7 @@
     this.shots.push(Object.assign({ sx: t.x + ox, sy: t.y, sz: z, tx: f.x, ty: f.y, tz: o.low ? 2 : f.h * .5 + (f.fly ? SKY : 0), x: t.x + ox, y: t.y, z, t: 0, T: Math.max(.09, d / SPEED[o.kind]) + (o.slowT || 0), arc: ARC[o.kind] ? ARC[o.kind](d) : 4, tower: t.type ? t : null, hero: t.hero ? 1 : 0, wob: this.rand() * 6 }, o)); this.emit('sfx', { k: o.kind, x: t.x, d: o.delay || 0 });
   };
   B.lob = function (t, o, f, delay) {
-    const m = t.type ? muzzle(t) : [0, 30], d = Math.hypot(f.x - t.x, f.y - t.y), T = .5 + d / 430, q = this.lead(f, T + delay), gun = t.type === 'powder' ? BARREL[t.m ? 2 + t.m : t.lv - 1] : 0, sx = t.x + m[0] + t.face * Math.sin(lean(t.tilt)) * gun, sz = m[1] + Math.cos(lean(t.tilt)) * gun; // from the mouth of the barrel
+    const m = t.type ? muzzle(t) : [0, 30], d = Math.hypot(f.x - t.x, f.y - t.y), T = .5 + d / 430, q = this.lead(f, T + delay), gun = t.type === 'powder' ? BARREL[t.m ? 2 + t.m : t.lv - 1] : 0, sx = t.x + m[0] + (gun && t.face * Math.sin(lean(t.tilt)) * gun), sz = m[1] + (gun && Math.cos(lean(t.tilt)) * gun); // from the mouth of the barrel; heroes throw by hand
     this.shots.push(Object.assign({ sx, sy: t.y, sz, tx: q.x, ty: q.y, tz: 0, x: sx, y: t.y, z: sz, t: 0, T, arc: 62 + d * .22, delay, tower: t.type ? t : null, hero: t.hero ? 1 : 0, wob: 0 }, o)); this.emit('sfx', { k: o.kind === 'jug' ? 'flask' : 'lob', x: t.x, d: delay });
   };
   B.shotStep = function (s, dt) {

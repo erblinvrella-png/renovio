@@ -9,6 +9,18 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 /* Runs before the game does: remembers whatever goes wrong */
 const LISTEN = `window.__errs=[];addEventListener('error',e=>{if(e.message)__errs.push('ERROR '+((e.error&&e.error.stack?e.message+' | '+e.error.stack:e.message+' '+e.filename+':'+e.lineno)).slice(0,600))});addEventListener('unhandledrejection',e=>__errs.push('ERROR promise: '+String(e.reason&&(e.reason.message+' | '+e.reason.stack)||e.reason).slice(0,600)));{const c=console.error;console.error=function(...a){__errs.push('CONSOLE '+a.join(' ').slice(0,400));c.apply(console,a)}}`;
 
+/* A canvas says nothing when it is told to draw at "not a number": the thing is simply not there. A style with such a number is dropped just as quietly. This goes into every page before the game does, looks at each stroke, style and attribute, and reports such a place once, with its file and line */
+const INK = () => {
+  const told = new Set(), tell = (k, v) => { const at = (Error().stack || '').split('\n').map(l => (l.match(/([\w-]+\.js):(\d+)/) || []).slice(1).join(':')).filter(Boolean)[0] || '?', t = `${k} at ${at} does nothing`; if (!told.has(t)) { told.add(t); console.error(`${t}, it was given ${v}`); } }, odd = v => v === undefined || typeof v === 'number' && !Number.isFinite(v), broken = v => odd(v) || typeof v === 'string' && /\b(NaN|undefined|Infinity)|\[object/.test(v), D = Object.getOwnPropertyDescriptor;
+  const setter = (P, k, name) => { const d = D(P, k); if (d && d.set) Object.defineProperty(P, k, { ...d, set(v) { if (broken(v)) tell(name + k, String(v)); d.set.call(this, v); } }); };
+  for (const P of [CanvasRenderingContext2D.prototype, Path2D.prototype]) {
+    for (const k of ['moveTo', 'lineTo', 'arc', 'arcTo', 'ellipse', 'rect', 'roundRect', 'bezierCurveTo', 'quadraticCurveTo', 'translate', 'scale', 'rotate', 'transform', 'setTransform', 'fillRect', 'clearRect', 'strokeRect', 'fillText', 'strokeText', 'drawImage']) { const f = P[k]; if (f) P[k] = function (...a) { if (a.some(odd)) tell(k, a.map(v => typeof v === 'object' ? 'a picture' : String(v)).join(', ')); return f.apply(this, a); }; }
+    for (const k of ['globalAlpha', 'lineWidth', 'shadowBlur', 'lineDashOffset', 'fillStyle', 'strokeStyle', 'shadowColor', 'font', 'filter']) setter(P, k, '');
+  }
+  for (let P = Object.getPrototypeOf(document.createElement('i').style); P && P !== Object.prototype; P = Object.getPrototypeOf(P)) for (const k of ['left', 'top', 'width', 'height', 'transform', 'margin', 'marginTop', 'marginLeft', 'fontSize', 'opacity', 'cssText']) setter(P, k, 'style.');
+  for (const [P, k] of [[CSSStyleDeclaration.prototype, 'setProperty'], [Element.prototype, 'setAttribute']]) { const f = P[k]; P[k] = function (n, v, ...a) { if (broken(v)) tell(k, n + ' = ' + v); return f.call(this, n, v, ...a); }; }
+};
+
 /* What a touch screen tells a page, for WebKit's driver, which has only a mouse: down, move, up, and a click if the finger stayed where it was */
 const TOUCH = `(type,pts)=>{const F=window.__fingers||(window.__fingers=[]),say=(f,t,n)=>f.e.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,composed:true,pointerId:50+n,pointerType:'touch',isPrimary:n===0,clientX:f.x,clientY:f.y,button:t==='pointermove'?-1:0,buttons:t==='pointerup'||t==='pointercancel'?0:1}));
   if(type==='touchStart')pts.forEach(([x,y],i)=>{F[i]={x,y,x0:x,y0:y,e:document.elementFromPoint(x,y)||document.body};say(F[i],'pointerdown',i)});else if(type==='touchMove')pts.forEach(([x,y],i)=>{F[i].x=x;F[i].y=y;say(F[i],'pointermove',i)});
@@ -17,7 +29,7 @@ const TOUCH = `(type,pts)=>{const F=window.__fingers||(window.__fingers=[]),say=
 /* ---- Chromium: Playwright as it is, plus fingers ---- */
 async function chromium() {
   const b = await require('playwright').chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] }), open = b.newContext.bind(b); b.kind = 'chromium'; // a computer shows its scroll bars, and they take up room
-  b.newContext = async o => { const cx = await open(process.env.CALM ? { reducedMotion: 'reduce', ...o } : o), page = cx.newPage.bind(cx); cx.newPage = async () => { const p = await page(); let c = null; p.fingers = async (type, points) => { c = c || await cx.newCDPSession(p); await c.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], i) => ({ x, y, id: i })) }); }; p.home = 'file://' + path.join(ROOT, 'index.html'); return p; }; return cx; }; return b;
+  b.newContext = async o => { const cx = await open(process.env.CALM ? { reducedMotion: 'reduce', ...o } : o), page = cx.newPage.bind(cx); await cx.addInitScript(INK); cx.newPage = async () => { const p = await page(); let c = null; p.fingers = async (type, points) => { c = c || await cx.newCDPSession(p); await c.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], i) => ({ x, y, id: i })) }); }; p.home = 'file://' + path.join(ROOT, 'index.html'); return p; }; return cx; }; return b;
 }
 
 /* ---- The other two: the W3C driver protocol, spoken by hand ----
@@ -60,6 +72,6 @@ async function other() {
     }; return p;
   };
   // one window at a time is all these drivers can do: close a context before the next one is opened
-  return { kind: which, version: () => which, newContext: async o => { head.length = 0; return { addInitScript: async (f, a) => { head.push(`(${f})(${JSON.stringify(a)})`); }, newPage: () => page(o), close: async () => { for (const S of boxes) await ask('DELETE', S).catch(() => {}); boxes.clear(); } }; }, close: async () => { for (const S of boxes) await ask('DELETE', S).catch(() => {}); kill(); } };
+  return { kind: which, version: () => which, newContext: async o => { head = [`(${INK})()`]; return { addInitScript: async (f, a) => { head.push(`(${f})(${JSON.stringify(a)})`); }, newPage: () => page(o), close: async () => { for (const S of boxes) await ask('DELETE', S).catch(() => {}); boxes.clear(); } }; }, close: async () => { for (const S of boxes) await ask('DELETE', S).catch(() => {}); kill(); } };
 }
-module.exports = { which, launch: () => which === 'chromium' ? chromium() : other() };
+module.exports = { which, INK, launch: () => which === 'chromium' ? chromium() : other() };

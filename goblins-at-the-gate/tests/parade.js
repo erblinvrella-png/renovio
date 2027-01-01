@@ -5,11 +5,11 @@
    node tests/parade.js talks 1 3 5       the talks of whole levels: before the first wave, when the boss has come, when it has fallen; every line, face, name and camera trip, and that
                                           neither the boss nor a hero at the entrance is lost in the darkness there, nor a building spot
    SHOTS=folder also saves pictures, PHONE=1 plays on the screen of a phone, CALM=1 as somebody who has asked the device for little movement */
-const { chromium } = require('playwright'), path = require('path'), [what = 'levels', ...args] = process.argv.slice(2), nums = args.map(Number), shots = process.env.SHOTS, phone = !!process.env.PHONE, calm = !!process.env.CALM;
+const { chromium } = require('playwright'), { INK } = require('./browser.js'), path = require('path'), [what = 'levels', ...args] = process.argv.slice(2), nums = args.map(Number), shots = process.env.SHOTS, phone = !!process.env.PHONE, calm = !!process.env.CALM;
 (async () => {
   const browser = await chromium.launch(), p = await browser.newPage({ reducedMotion: calm ? 'reduce' : 'no-preference', ...(phone ? { viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 720 } }) }), errs = new Map(); p.setDefaultTimeout(60000);
   const note = t => errs.set(t, (errs.get(t) || 0) + 1); p.on('console', m => { if (m.type() === 'error') note(m.text()); }); p.on('pageerror', e => note((e.stack || e.message).slice(0, 420)));
-  await p.addInitScript(() => localStorage.setItem('goblins-at-the-gate-v1', JSON.stringify({ all: true, stars: {}, perks: {}, tales: Object.fromEntries(['harvest', 'barrel', 'washing', 'lid', 'silk', 'oath', 'warm', ...[...'sbf'].flatMap(k => Array.from({ length: 15 }, (_, i) => k + i))].map(k => [k, 1])) })));
+  await p.addInitScript(INK); await p.addInitScript(() => localStorage.setItem('goblins-at-the-gate-v1', JSON.stringify({ all: true, stars: {}, perks: {}, tales: Object.fromEntries(['harvest', 'barrel', 'washing', 'lid', 'silk', 'oath', 'warm', ...[...'sbf'].flatMap(k => Array.from({ length: 15 }, (_, i) => k + i))].map(k => [k, 1])) })));
   await p.goto('file://' + path.join(__dirname, '..', 'index.html')); const ready = () => p.waitForFunction(() => window.LS && LS.app && LS.app.node && !LS.app.busy && !document.getElementById('gate').classList.contains('shut')); await ready(); await p.mouse.click(700, 300);
   await p.evaluate(() => {
     window.news = new Set(); window.mark = ''; window.go = true; const app = LS.app, hear = app.hear; app.hear = function (e) { news.add(e.t); if (e.t === 'sfx') news.add('sound ' + e.k); return hear.call(app, e); };
