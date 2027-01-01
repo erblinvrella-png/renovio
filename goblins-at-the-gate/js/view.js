@@ -88,8 +88,9 @@
 
     /* One moving part of a prop or of the castle: flags, wheels, flames, smoke */
     part(p, X, Y, U, m, key, S) {
-      if (p.smoke) { this.chimney(p, X + p.x * U * m, Y + p.y * U); return; } const q = p.move(S); if (q.a === 0) return; const n = p.frames || 1, k = q.k === undefined ? 0 : q.k - Math.floor(q.k), i = n > 1 ? Math.floor(k * n) % n : 0, s = this.still(`${key}.${p.key || p.id}.${i}`, p.box, U, c => p.draw(c, p.still ? i / (n - 1) : i / n), p.rim), x = X + (p.x + (q.x || 0)) * U * m, y = Y + (p.y + (q.y || 0)) * U;
-      if (p.glow) this.shine(x, y + (p.glow[2] || 0) * U, p.glow[1] * U * (1 + (q.flare || 0) * .9), p.glow[0], .5); this.put(s, x, y, { flip: (q.flipBy < 0) !== (m < 0), r: q.r, sx: q.sx, sy: q.sy, a: q.a });
+      if (p.smoke) { this.chimney(p, X + p.x * U * m, Y + p.y * U); return; } const q = p.move(S); if (q.a === 0) return; const x = X + (p.x + (q.x || 0)) * U * m, y = Y + (p.y + (q.y || 0)) * U, f = q.flare || 0;
+      if (p.glow) this.shine(x, y + (p.glow[2] || 0) * U, p.glow[1] * U * (1 + f * .9), p.glow[0], p.lit ? clamp(.4 + f * .5, 0, 1) : .5); if (p.lit) return; // nothing but light
+      const n = p.frames || 1, k = q.k === undefined ? 0 : q.k - Math.floor(q.k), i = n > 1 ? Math.floor(k * n) % n : 0; this.put(this.still(`${key}.${p.key || p.id}.${i}`, p.box, U, c => p.draw(c, p.still ? i / (n - 1) : i / n), p.rim), x, y, { flip: (q.flipBy < 0) !== (m < 0), r: q.r, sx: q.sx, sy: q.sy, a: q.a });
     }
     chimney(p, x, y) { if (R() < this.dt / (p.smoke.every || .5)) this.add({ k: 'smoke', x: x + rr(-2, 2), y, vz: rr(16, 28), vx: rr(2, 9), T: rr(1.6, 2.6), s: rr(4, 7), col: p.smoke.col, seed: R() * 9 }); }
 

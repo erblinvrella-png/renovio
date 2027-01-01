@@ -36,5 +36,7 @@
   const TILT = 1.35;
   const gdist = (ax, ay, bx, by) => Math.hypot(ax - bx, (ay - by) * TILT);
 
-  LS.util = { TAU, clamp, lerp, ease, rng, gdist, TILT };
+  /* How far the barrel of a mortar leans over (from upright, in radians) when it aims at angle a */
+  const lean = a => .1 + a * .8;
+  LS.util = { TAU, clamp, lerp, ease, rng, gdist, lean, TILT };
 })(typeof window !== 'undefined' ? window : globalThis);

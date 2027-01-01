@@ -4,7 +4,7 @@
    S: { t seconds, kick 1..0 after a shot, open 0..1 door, load 0..1 reloaded, face 1|-1, turn -1..1, aim angle, beam 0..1, away } */
 (function () {
   'use strict';
-  const { TAU, rng, lerp, clamp } = LS.util, A = LS.paint, G = LS.grim, P = LS.pic, { INK, fill, line, dot, oval, dark, light, alpha, at } = A;
+  const { TAU, rng, clamp, lean } = LS.util, A = LS.paint, G = LS.grim, P = LS.pic, { moving: loose, light: lit } = P, { INK, fill, line, dot, oval, dark, light, alpha, at } = A;
   const { STAR, piece, disc, slab, rod, gem, pennant, flame, smoke, raven } = LS.stone, sin = Math.sin, cos = Math.cos, PI = Math.PI;
   const BLUE = '#2a62dc', RED = '#d8281f', GOLD = '#ffc53a', ARC = '#b45cff', CYAN = '#5ff2ff', SUN = '#ffc93c', BOLT = '#62c8ff', SLIME = '#b4f02a', AMBER = '#ffa21f', HOT = '#ff8a1f';
   LS.TU = .8; LS.CREW = .52; // board pixels per drawing unit: towers, and the people on them
@@ -26,12 +26,6 @@
 
 
   /* ==== Parts that come out of the pictures ==== */
-  /* Banners hang from their upper edge and the wind runs down through them. Flames and vapour stand on their lower edge. */
-  const loose = q => P.loose(q.n).map(([n, u, v, k, kind]) => {
-    const w = k * q.w, [pw, ph] = P.size(n), h = w * ph / pw, [x, y] = q.at(u, v);
-    if (!kind) return { id: n, z: 0, x, y, frames: 14, rim: 0, box: { x: -8, y: -4, w: w + 16, h: h + 10 }, draw: (c, k) => P.wave(c, n, w, t => [sin((k - t * .62) * TAU) * 5.2 * t, -t * (1 + sin((k - .2) * TAU)) * 1.4, 1 - Math.abs(sin((k - t * .6) * TAU)) * .05 * t], P.folds(h, k)), move: S => ({ k: S.t * .78 + x * .013 }) };
-    const hot = kind === 1, col = hot ? '#ffa23c' : SLIME; return { id: n, z: 0, x: x + w / 2, y: y + h, frames: 14, rim: 0, glow: [col, (hot ? 1.5 : 1.1) * Math.max(w, h * .6), -h * .4], box: { x: -w / 2 - 7, y: -h * 1.16 - 4, w: w + 14, h: h * 1.16 + 7 }, draw(c, k) { c.translate(-w / 2, -h); P.wave(c, n, w, t => { const u = 1 - t; return [(sin((k * 2 + t * .9) * TAU) * 1.5 + sin((k + t * .6) * TAU) * 2.2) * u * (hot ? w / 17 : 1.5), -u * sin(k * TAU * 2) * h * .07, 1 + sin((k * 2 + t * 1.3) * TAU) * .12 * u]; }); }, move: S => ({ k: S.t * (hot ? 1.5 : .5) + x * .03, sy: hot ? 1 + sin(S.t * 8.6 + x) * .07 + (S.open || 0) * .2 + S.kick * .12 : 1, flare: sin(S.t * 13 + x) * .14 + sin(S.t * 7.3 + x * 2) * .1 }) };
-  });
   /* A piece of the picture itself that swells or shakes for a moment. d: its outline around the point (u, v) */
   const bit = (id, q, u, v, r, d, move) => { const [x, y] = q.at(u, v); return { id, z: 1, x, y, frames: 1, rim: 0, box: { x: -r, y: -r, w: r * 2, h: r * 2 }, draw(c) { c.save(); c.clip(A.P(d)); P.put(c, q.n, -q.w / 2 - x, q.low - q.h - y, q.w); c.restore(); }, move }; };
   const heater = (w, h) => `M${-w} ${-h * .8} L0 ${-h} L${w} ${-h * .8} C${w * 1.04} ${h * .1} ${w * .7} ${h * .6} 0 ${h} C${-w * .7} ${h * .6} ${-w * 1.04} ${h * .1} ${-w} ${-h * .8} Z`;
@@ -50,8 +44,6 @@
 
 
   /* ==== Lights ==== */
-  /* nothing but light: a window, a crystal, a sign on the wall. wake: how much it flares up with a shot */
-  const lit = (id, x, y, r, col = '#ffb13c', o = {}) => ({ id, z: o.z ?? 1, x, y, lit: true, glow: [col, r, 0], move: S => ({ flare: sin(S.t * (o.v || 8) + x) * (o.beat || .14) + sin(S.t * (o.v || 8) * 1.6 + y) * .08 + (S.kick || 0) * (o.wake ?? .4) + (o.charge ? (S.load || 0) * o.charge - o.charge * .5 : 0) + (S.beam || 0) * .5 }) });
   /* A ring of light on the floor. It breathes, and blazes up with every spell. */
   const halo = (x, y, rx, ry, col) => ({ id: 'halo', z: 0, x, y, frames: 1, rim: 0, box: { x: -rx * 1.5, y: -ry * 1.5, w: rx * 3, h: ry * 3 }, draw(c) { c.scale(1, ry / rx); const g = c.createRadialGradient(0, 0, rx * .3, 0, 0, rx * 1.45); g.addColorStop(0, alpha(col, .12)); g.addColorStop(.42, alpha(col, .5)); g.addColorStop(.58, alpha(light(col, .6), .85)); g.addColorStop(.74, alpha(col, .5)); g.addColorStop(1, alpha(col, 0)); c.fillStyle = g; c.fillRect(-rx * 1.5, -rx * 1.5, rx * 3, rx * 3); }, move: S => ({ a: clamp(.24 + sin(S.t * 2.4) * .16 + S.kick * .8 + (S.beam || 0) * .5, 0, 1), sx: 1 + S.kick * .16, sy: 1 + S.kick * .16 }) });
   /* The light that the mages call: something turns in there that would like to get out */
@@ -119,12 +111,17 @@
 
 
   /* ==== Gunpowder ==== */
-  /* The barrel is a picture of its own: [name, width, where it turns, the angle it is painted at]. It follows its target and jumps back with every shot. */
-  const GUN = { powder10: ['gun1', 74, .3, .7], powder20: ['gun2', 80, .3, .7], powder30: ['gun3', 92, .32, .66], powder32: ['mortar5', 92, .42, .6] };
-  const gun = (q, v) => { const [n, w, pu, pv] = GUN[q.n], [pw, ph] = P.size(n), h = w * ph / pw, [x, y] = q.at(.5, v), R = Math.hypot(w, h); return { id: 'gun', z: 0, x, y, frames: 1, box: { x: -R, y: -R, w: R * 2, h: R * 2 }, draw: c => P.put(c, n, -pu * w, -pv * h, w), move: S => { const a = S.aim ?? .5, k = S.kick > .5 ? (1 - S.kick) * 2 : S.kick * 2; return { r: (a - .785) * .8, flipBy: S.face, x: -sin(a) * k * 15 * S.face, y: cos(a) * k * 15, sx: 1 + k * .16, sy: 1 - k * .16 }; } }; };
+  /* The hole in the middle of the platform: its centre, half its width and height, as parts of the picture */
+  const PIT = { powder10: [.5, .415, .115, .115], powder20: [.5, .41, .115, .105], powder30: [.5, .39, .125, .105], powder32: [.5, .37, .15, .12] };
+  /* The barrel is a picture of its own: [name, width, where it turns (as parts of the picture), how far it leans there, from that point to its mouth, how deep it stands in the pit].
+     It follows its target and jumps back with every shot. */
+  const GUN = { powder10: ['gun1', 68, .11, .87, .73, 58, 13], powder20: ['gun2', 74, .11, .87, .73, 63, 13], powder30: ['gun3', 94, .12, .86, .96, 84, 14], powder32: ['mortar5', 94, .42, .6, .89, 52, -2] };
+  const pit = q => q.at(PIT[q.n][0], PIT[q.n][1]);
+  const gun = q => { const [n, w, pu, pv, way, , deep] = GUN[q.n], [pw, ph] = P.size(n), h = w * ph / pw, [x, y] = pit(q), R = Math.hypot(w, h) * .9; return { id: 'gun', z: 0, x, y: y + deep, frames: 1, box: { x: -R * .66, y: -R * 1.16, w: R * 1.32, h: R * 1.66 }, draw: c => { c.rotate(-way); P.put(c, n, -pu * w, -pv * h, w); }, move: S => { const r = lean(S.aim ?? .5), k = S.kick > .5 ? (1 - S.kick) * 2 : S.kick * 2; return { r, flipBy: S.face, x: -sin(r) * k * 11 * S.face, y: cos(r) * k * 11, sx: 1 + k * .2, sy: 1 - k * .2 }; } }; };
+  /* Where the barrel turns and how long it is, in board pixels; js/sim/towers.js has the same numbers, and tests/edges.js compares them */
+  LS.towerGun = (l, m) => { const q = look('powder', l, m), g = GUN[q.n]; if (!g) return null; const [x, y] = pit(q); return [x, -y - g[6], g[5]].map(v => Math.round(v * LS.TU)); };
   /* the near half of the pit, in front of the barrel */
   const lip = (c, q, u, v, ru, rv) => { const [x, y] = q.at(u, v), rx = ru * q.w, ry = rv * q.h, d = `M${x - rx} ${y} A${rx} ${ry} 0 0 0 ${x + rx} ${y} L${x + rx * 1.9} ${y} L${x + rx * 1.9} ${y + ry * 2.6} L${x - rx * 1.9} ${y + ry * 2.6} L${x - rx * 1.9} ${y} Z`; c.save(); c.clip(A.P(d)); P.put(c, q.n, -q.w / 2, q.low - q.h, q.w); c.restore(); };
-  const PIT = { powder10: [.5, .415, .115, .115], powder20: [.5, .41, .115, .105], powder30: [.5, .39, .125, .105], powder32: [.5, .37, .15, .12] };
   T.powder = {
     /* The gunner stands beside the barrel. When it swings over he hops to the other side. */
     crew: (l, m, q) => { const [x, y] = q.at(m === 1 ? .27 : .76, [.66, .62, .62, .64, .68][m ? 2 + m : l - 1]); return [{ art: m === 1 ? 'rocketeer' : m === 2 ? 'pyro' : 'gunner', x, y, over: true, hop: m !== 1 }]; },
@@ -132,10 +129,10 @@
     parts(l, m, q) {
       const p = q.at, flag = (id, u, v, L, col, left) => pennant(id, ...p(u, v), L, col, { raw: true, w: 30, h: 19, m: left ? -1 : 1, z: 0 });
       if (m === 1) return [...[[.38, .075], [.53, .1], [.465, .165], [.665, .195], [.59, .265]].map(([u, v], i) => { const [x, y] = p(u, v); return { id: 'rk' + i, key: 'rk', z: 0, x, y, frames: 1, box: { x: -17, y: -62, w: 34, h: 66 }, draw: c => P.put(c, 'rocket', -14, -56, 28), move: S => { const n = clamp((S.load - .35 - i * .11) / .1, 0, 1); return { y: (1 - n) * 20 + 6 + sin(S.t * 21 + i * 2) * (S.load > .94 ? .6 : 0), a: n > .02 ? 1 : 0, sy: .4 + n * .6, r: .06 + sin(S.t * 2 + i) * .02 }; } }; }), flag('fl', .1, .3, 52, RED, true), flag('fr', .93, .36, 52, RED)];
-      if (m === 2) return [...loose(q).map(z => ({ ...z, glow: ['#ff8a2a', 46, -10] })), gun(q, .4), ...[[.16, .36], [.31, .62], [.46, .8], [.62, .7], [.76, .5], [.72, .16], [.35, .1]].map(([u, v], i) => lit('m' + i, ...p(u, v), 24, '#ff7a1a', { z: 0, v: 1.6 + i * .3, beat: .4, wake: 1 })), smoke(...p(.5, .1), '#4a4442', .35)];
-      if (l === 1) return [gun(q, .43), flag('fl', .1, .3, 50, BLUE, true)];
-      if (l === 2) return [gun(q, .42), flag('fl', .07, .3, 52, BLUE, true), flag('fr', .93, .36, 48, BLUE)];
-      return [gun(q, .4), flag('fl', .1, .26, 54, RED, true), flag('fr', .9, .26, 54, RED), lit('f1', ...p(.165, .77), 26, HOT, { v: 7, wake: 1 }), smoke(...p(.9, .2), '#8f8984', .5)];
+      if (m === 2) return [...loose(q).map(z => ({ ...z, glow: ['#ff8a2a', 46, -10] })), gun(q), ...[[.16, .36], [.31, .62], [.46, .8], [.62, .7], [.76, .5], [.72, .16], [.35, .1]].map(([u, v], i) => lit('m' + i, ...p(u, v), 24, '#ff7a1a', { v: 1.6 + i * .3, beat: .4, wake: 1 })), smoke(...p(.5, .1), '#4a4442', .35)];
+      if (l === 1) return [flag('fl', .1, .3, 50, BLUE, true), gun(q)];
+      if (l === 2) return [flag('fl', .07, .3, 52, BLUE, true), flag('fr', .93, .36, 48, BLUE), gun(q)];
+      return [flag('fl', .1, .26, 54, RED, true), flag('fr', .9, .26, 54, RED), gun(q), lit('f1', ...p(.165, .77), 26, HOT, { v: 7, wake: 1 }), smoke(...p(.9, .2), '#8f8984', .5)];
     }
   };
 

@@ -1,7 +1,7 @@
 /* What towers do, and everything that flies through the air. */
 (function () {
   'use strict';
-  const { clamp, lerp, gdist } = LS.util;
+  const { clamp, lerp, gdist, lean } = LS.util;
   const B = LS.Battle.prototype, SKY = LS.SKY;
   const ACT = .46;                                               // seconds one attack of the crew takes
   const LOOSE = .24;                                             // from the start of the move until the shot leaves
@@ -10,12 +10,12 @@
   const MUZZLE = {
     archer: [[[0, 84]], [[-15, 111], [15, 109]], [[-16, 118], [16, 116]], [[4, 120]], [[-29, 96], [29, 96], [0, 84]]],
     magic: [[[0, 126]], [[0, 142]], [[0, 148]], [[0, 159]], [[0, 164]]],
-    powder: [[[0, 66]], [[0, 85]], [[0, 106]], [[0, 98]], [[0, 99]]],
+    powder: [[[0, 12]], [[0, 20]], [[0, 24]], [[6, 84]], [[0, 35]]],
     alch: [[[20, 82]], [[21, 88]], [[20, 114]], [[23, 116]], [[22, 97]]]
   };
-  const BARREL = [30, 35, 42, 0, 40];                            // how long the barrel is that a cannon ball leaves through
+  const BARREL = [46, 50, 67, 0, 42];                            // the length of the barrel a ball leaves through; above stands where it turns
   const muzzle = (t, i = 0) => { const q = MUZZLE[t.type][t.m ? 2 + t.m : t.lv - 1]; return q[i % q.length]; };
-  LS.muzzle = muzzle;
+  LS.muzzle = muzzle; LS.barrel = (l, m) => BARREL[m ? 2 + m : l - 1];
 
   /* Numbers for a tower as it stands, star upgrades included. s.sk holds the learned abilities, each with its rank r (0-2).
      gifts: treasures from the dungeon. What they add to the damage is only noted here (s.k); hurt() puts it on every blow. */
@@ -146,7 +146,7 @@
     this.shots.push(Object.assign({ sx: t.x + ox, sy: t.y, sz: z, tx: f.x, ty: f.y, tz: o.low ? 2 : f.h * .5 + (f.fly ? SKY : 0), x: t.x + ox, y: t.y, z, t: 0, T: Math.max(.09, d / SPEED[o.kind]) + (o.slowT || 0), arc: ARC[o.kind] ? ARC[o.kind](d) : 4, tower: t.type ? t : null, hero: t.hero ? 1 : 0, wob: this.rand() * 6 }, o)); this.emit('sfx', { k: o.kind, x: t.x, d: o.delay || 0 });
   };
   B.lob = function (t, o, f, delay) {
-    const m = t.type ? muzzle(t) : [0, 30], d = Math.hypot(f.x - t.x, f.y - t.y), T = .5 + d / 430, q = this.lead(f, T + delay), gun = t.type === 'powder' ? BARREL[t.m ? 2 + t.m : t.lv - 1] : 0, sx = t.x + m[0] + (gun ? t.face * Math.sin(t.tilt) * gun : 0), sz = m[1] + (gun ? (Math.cos(t.tilt) - .88) * gun : 0); // from the tip of the barrel
+    const m = t.type ? muzzle(t) : [0, 30], d = Math.hypot(f.x - t.x, f.y - t.y), T = .5 + d / 430, q = this.lead(f, T + delay), gun = t.type === 'powder' ? BARREL[t.m ? 2 + t.m : t.lv - 1] : 0, sx = t.x + m[0] + t.face * Math.sin(lean(t.tilt)) * gun, sz = m[1] + Math.cos(lean(t.tilt)) * gun; // from the mouth of the barrel
     this.shots.push(Object.assign({ sx, sy: t.y, sz, tx: q.x, ty: q.y, tz: 0, x: sx, y: t.y, z: sz, t: 0, T, arc: 62 + d * .22, delay, tower: t.type ? t : null, hero: t.hero ? 1 : 0, wob: 0 }, o)); this.emit('sfx', { k: o.kind === 'jug' ? 'flask' : 'lob', x: t.x, d: delay });
   };
   B.shotStep = function (s, dt) {

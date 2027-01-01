@@ -72,7 +72,7 @@
     c.save(); c.translate(0, -2.4); line(c, d, alpha(light(b.base, .4), .8), 4); c.restore(); c.restore();
   };
   /* The light of fires on the ground. It lies under whatever stands there */
-  F.glow = (c, lights) => { c.save(); const warm = l => { const q = A.rgb(l.c); return q[0] > q[2] + 40 ? blend(l.c, '#e0481a', .42) : l.c; }; for (const [mode, R, k, a] of [['overlay', 1.9, 1, .46], ['lighter', 1.3, .8, .15]]) { c.globalCompositeOperation = mode; for (const l of lights) { c.save(); c.translate(l.x, l.y + l.r * .5); c.scale(1.5, .8 * k + .1); soft(c, 0, 0, l.r * R, warm(l), Math.min(.6, l.a * a * 1.3)); c.restore(); } } c.restore(); };
+  F.glow = (c, lights, dim = 1) => { c.save(); const warm = l => { const q = A.rgb(l.c); return q[0] > q[2] + 40 ? blend(l.c, '#e0481a', .42) : l.c; }; for (const [mode, R, k, a] of [['overlay', 1.9, 1, .46], ['lighter', 1.3, .8, .15]]) { c.globalCompositeOperation = mode; for (const l of lights) { c.save(); c.translate(l.x, l.y + l.r * .5); c.scale(1.5, .8 * k + .1); soft(c, 0, 0, l.r * R, warm(l), Math.min(.6, l.a * a * 1.3 * dim)); c.restore(); } } c.restore(); };
   /* Dark everywhere except where the way is and where something shines; it lies in drifts, like smoke */
   F.gloom = (c, W, b, roads, lights, map) => {
     const q = .2, k = canvas(W.w * q, W.h * q), g = k.getContext('2d'), w = k.width, h = k.height, n = LS.board.noise(LS.util.rng(map.seed + 3), w, h, [[52, 1], [19, .6], [7, .25]]), col = A.rgb(b.gloom[0]), d = g.createImageData(w, h); for (let i = 0; i < n.length; i++) { d.data[i * 4] = col[0]; d.data[i * 4 + 1] = col[1]; d.data[i * 4 + 2] = col[2]; d.data[i * 4 + 3] = 255 * clamp(.62 + (n[i] - .5) * 1.7, .3, 1); } g.putImageData(d, 0, 0);

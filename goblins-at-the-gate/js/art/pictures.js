@@ -6,10 +6,14 @@
   const { TAU } = LS.util, { canvas, free } = LS.paint, store = {}, all = LS.pics || {}, names = Object.keys(all);
   /* Every picture is unpacked once before the game starts, so that it can be drawn at any time after that */
   const ready = Promise.all(names.map(n => new Promise(done => { const i = new Image(); i.onload = () => { store[n] = i; const p = i.decode ? i.decode() : null; p ? p.then(done, done) : done(); }; i.onerror = () => done(); i.src = 'data:image/webp;base64,' + all[n][2]; })));
-  const size = n => all[n] ? all[n].slice(0, 2) : [1, 1], loose = n => { const l = []; for (let i = 1; all[n + '_' + i]; i++) l.push([n + '_' + i, ...all[n + '_' + i].slice(3)]); return l; };
-  /* x, y: its upper left corner, w: how wide. Browsers blur or break up a picture that is made much smaller in one go, so it is halved until it nearly fits. */
-  function put(c, n, x, y, w) {
-    const i = store[n]; if (!i) return; const m = c.getTransform(), need = w * Math.hypot(m.a, m.b), h = w * i.naturalHeight / i.naturalWidth; let k = i, kw = i.naturalWidth, kh = i.naturalHeight;
+  /* The same picture in other colours, made when it is first needed. steps: [how, colour, strength, from, to]; how: a blend mode of the canvas,
+     from, to: only between these heights of the picture, 0 above .. 1 below (the leaves, but not the trunk) */
+  const dyes = {}, dye = (n, from, steps) => { dyes[n] = [from, steps]; };
+  const get = n => { if (store[n] || !dyes[n]) return store[n]; const [from, steps] = dyes[n], i = get(from); if (!i) return null; const [w, h] = size(from), k = canvas(w, h), g = k.getContext('2d'); g.drawImage(i, 0, 0, w, h); for (const [how, col, a = 1, v0 = 0, v1 = 1] of steps) { g.globalCompositeOperation = how; g.globalAlpha = a; g.fillStyle = col; g.fillRect(0, v0 * h, w, (v1 - v0) * h); } g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(i, 0, 0, w, h); return store[n] = k; };
+  const size = n => dyes[n] ? size(dyes[n][0]) : all[n] ? all[n].slice(0, 2) : [1, 1], loose = n => { const l = []; for (let i = 1; all[n + '_' + i]; i++) l.push([n + '_' + i, ...all[n + '_' + i].slice(3)]); return l; };
+  /* x, y: its upper left corner, w: how wide, h: how high, if it is to be squashed. Browsers blur or break up a picture that is made much smaller in one go, so it is halved until it nearly fits. */
+  function put(c, n, x, y, w, h) {
+    const i = get(n); if (!i) return; const m = c.getTransform(), need = w * Math.hypot(m.a, m.b); let k = i, kw = i.naturalWidth || i.width, kh = i.naturalHeight || i.height; h = h || w * kh / kw;
     while (kw * .5 >= need && kw > 8) { const nw = Math.round(kw / 2), nh = Math.round(kh / 2), q = canvas(nw, nh), g = q.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(k, 0, 0, nw, nh); if (k !== i) free(k); k = q; kw = nw; kh = nh; }
     c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(k, x, y, w, h); if (k !== i) free(k);
   }
@@ -19,5 +23,14 @@
   function wave(c, n, w, move, over) { const [q, s] = sheet(c, n, w, over), H = q.height, W = q.width; for (let j = 0; j < H; j++) { const [dx, dy = 0, k = 1] = move((j + .5) / H); c.drawImage(q, 0, j, W, 1, dx + w * (1 - k) / 2, j / s + dy, W / s * k, 1.7 / s); } free(q); }
   /* light and shade that run down a piece of cloth with its folds */
   const folds = (h, k, col = '12,8,26') => g => { const q = g.createLinearGradient(0, 0, 0, h); for (let i = 0; i <= 12; i++) { const t = i / 12, a = Math.sin((k - t * .9) * TAU) * (.3 + t * .7); q.addColorStop(t, a > 0 ? `rgba(${col},${.34 * a})` : `rgba(255,250,235,${-.24 * a})`); } g.fillStyle = q; g.fillRect(-9, -9, 999, h + 18); };
-  LS.pic = { ready, size, loose, put, sheet, wave, folds, names };
+  /* The loose pieces of a picture as moving parts, as towers and scenery have them. q: { n: its name, w: how wide it is drawn, at(u, v): a point of it }.
+     Banners hang from their upper edge and the wind runs down through them. Flames (kind 1) and vapour (kind 2) stand on their lower edge. */
+  const moving = q => loose(q.n).map(([n, u, v, k, kind]) => {
+    const w = k * q.w, [pw, ph] = size(n), h = w * ph / pw, [x, y] = q.at(u, v), sin = Math.sin;
+    if (!kind) return { id: n, z: 0, x, y, frames: 14, rim: 0, box: { x: -8, y: -4, w: w + 16, h: h + 10 }, draw: (c, k) => wave(c, n, w, t => [sin((k - t * .62) * TAU) * 5.2 * t, -t * (1 + sin((k - .2) * TAU)) * 1.4, 1 - Math.abs(sin((k - t * .6) * TAU)) * .05 * t], folds(h, k)), move: S => ({ k: S.t * .78 + x * .013 }) };
+    const hot = kind === 1; return { id: n, z: 0, x: x + w / 2, y: y + h, frames: 14, rim: 0, glow: [hot ? '#ffa23c' : '#b4f02a', (hot ? 1.5 : 1.1) * Math.max(w, h * .6), -h * .4], box: { x: -w / 2 - 7, y: -h * 1.16 - 4, w: w + 14, h: h * 1.16 + 7 }, draw(c, k) { c.translate(-w / 2, -h); wave(c, n, w, t => { const u = 1 - t; return [(sin((k * 2 + t * .9) * TAU) * 1.5 + sin((k + t * .6) * TAU) * 2.2) * u * (hot ? w / 17 : 1.5), -u * sin(k * TAU * 2) * h * .07, 1 + sin((k * 2 + t * 1.3) * TAU) * .12 * u]; }); }, move: S => ({ k: S.t * (hot ? 1.5 : .5) + x * .03, sy: hot ? 1 + sin(S.t * 8.6 + x) * .07 + (S.open || 0) * .2 + (S.kick || 0) * .12 : 1, flare: sin(S.t * 13 + x) * .14 + sin(S.t * 7.3 + x * 2) * .1 }) };
+  });
+  /* Nothing but light: a window, a lantern, a crystal. It is never quite still. */
+  const light = (id, x, y, r, col = '#ffb13c', o = {}) => ({ id, z: o.z ?? 1, x, y, lit: true, glow: [col, r, 0], move: S => ({ flare: Math.sin(S.t * (o.v || 8) + x) * (o.beat || .14) + Math.sin(S.t * (o.v || 8) * 1.6 + y) * .08 + (S.kick || 0) * (o.wake ?? .4) + (o.charge ? ((S.load ?? 1) - .5) * o.charge : 0) + (S.beam || 0) * .5 }) });
+  LS.pic = { ready, size, loose, dye, put, sheet, wave, folds, moving, light, names };
 })();
