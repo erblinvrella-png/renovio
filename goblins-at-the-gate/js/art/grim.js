@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const { TAU, lerp } = LS.util, A = LS.paint, R = LS.rig, { INK, P, piece, fill, line, disc, dot, slab, rod, oval, dark, light, at, halo } = A, { wave } = R, sin = Math.sin, cos = Math.cos, PI = Math.PI;
-  const IRON = '#7b8088', STEEL = '#a9b0b6', RUST = '#8a4b2a', WOOD = '#6d4a2e', HIDE = '#5d4430', BONE = '#d9ccaa', BRASS = '#b08a3e', BLOOD = '#8f1f1a', PITCH = '#211a1e', MAW = '#2a0a0c';
+  const IRON = '#7b8088', STEEL = '#a9b0b6', RUST = '#8a4b2a', WOOD = '#6d4a2e', HIDE = '#5d4430', BONE = '#d9ccaa', BRASS = '#b08a3e', MAW = '#2a0a0c';
   /* always the same accidents: the i-th number between 0 and 1 */
   const odd = i => { const v = sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 
@@ -119,7 +119,7 @@
      A hard face, three quarters to the right: the brow throws a shadow, the cheekbones stand out, the eyes are narrow.
      o: skin, eye, white, brow, browCol, browW, jaw 0..1, lash, lips, mouth, ear, y, nose, stubble (colour), scar (path), old (wrinkles), gaunt, hood (shadow from above), lit (eyes that glow) */
   function mug(c, p, o = {}) {
-    const sk = o.skin || '#e2b591', ink = dark(sk, .62), j = o.jaw ?? .5, w = 13.4 + j, ch = 14.6 + j * 2, y = o.y ?? -.4, sh = dark(sk, .3), dp = dark(sk, .48);
+    const sk = o.skin || '#e2b591', j = o.jaw ?? .5, w = 13.4 + j, ch = 14.6 + j * 2, y = o.y ?? -.4, sh = dark(sk, .3), dp = dark(sk, .48);
     piece(c, `M${-w} -4 C${-w} -14 -7 -17.4 1 -17.4 C10 -17.4 ${w + .6} -12 ${w + .8} -4 L${w - .1} 2.4 L${11 + j * 1.5} ${9 + j} L7.6 ${ch} L-.6 ${ch - .5} C-7 ${ch - 3.6} ${-w + .4} ${6 + j * 2} ${-w} -4 Z`, sk, { dx: 4.6, dy: 3.6, w: 1.6 });
     fill(c, `M-6 ${y + 5.4} C-3 ${y + 8} -1.4 ${y + 9.4} .4 ${y + 14} L-.6 ${ch - 1} C-6 ${ch - 4} -10.6 ${7 + j} -11.4 1 C-9.6 4 -8 5 -6 ${y + 5.4} Z`, sh); if (o.gaunt) fill(c, `M-4.6 ${y + 6.4} C-1 ${y + 6.4} 2.4 ${y + 7} 3.4 ${y + 9} C2.6 ${y + 11.4} .4 ${y + 12.6} -1.6 ${y + 11.6} C-3.6 ${y + 10} -4.6 ${y + 8} -4.6 ${y + 6.4} Z`, dp);
     if (o.stubble) { c.save(); c.globalAlpha = .55; fill(c, `M-9 ${y + 6.4} C-4 ${y + 9} 0 ${y + 7.6} 4 ${y + 7.4} L13 ${y + 6.6} L${10.6 + j} ${9.6 + j} L7.6 ${ch - .6} L-.6 ${ch - 1} C-5 ${ch - 3} -8 ${ch - 6} -9 ${y + 6.4} Z`, o.stubble); c.restore(); }
@@ -146,5 +146,5 @@
     if (o.hood) { c.save(); c.globalAlpha = o.hood === true ? .6 : o.hood; fill(c, `M-17 -20 L17 -20 L17 ${y - 3.4} C11 ${y - 6} 3 ${y - 6} -4 ${y - 1} C-8 ${y + 4} -9 ${y + 10} -7 ${y + 15} L-17 ${y + 15} Z`, INK); c.restore(); }
   }
 
-  LS.grim = { FIRE, flame, wild, crack, lamp, IRON, STEEL, RUST, WOOD, HIDE, BONE, BRASS, BLOOD, PITCH, MAW, odd, glare, gaze, maw, skull, tooth, trophies, spike, chain, rags, shroud, pelt, rings, bolts, scar, belt, nick, stain, wrap, cleaver, axe, oldSword, spear, mace, pauldron, mug };
+  LS.grim = { FIRE, flame, wild, crack, lamp, IRON, STEEL, RUST, WOOD, HIDE, BONE, BRASS, odd, glare, gaze, maw, skull, tooth, trophies, spike, chain, rags, shroud, pelt, rings, bolts, scar, belt, nick, stain, wrap, cleaver, axe, oldSword, spear, mace, pauldron, mug };
 })();

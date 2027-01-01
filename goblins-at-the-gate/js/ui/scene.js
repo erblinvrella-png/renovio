@@ -1,20 +1,9 @@
 /* The two painted scenes outside a battle: the fight for the gate on the title page, and the map of the kingdom. */
 (function () {
   'use strict';
-  const { TAU, rng, clamp, lerp, ease } = LS.util, N = LS.night, A = LS.paint, { put: paste, size } = LS.pic, { INK, light, dark, alpha, canvas, cutout, piece, fill, line, disc, poly } = A, B = LS.board, W = B.W, BIO = B.BIOME;
+  const { TAU, rng, clamp, lerp, ease } = LS.util, N = LS.night, A = LS.paint, { put: paste, size } = LS.pic, { INK, light, dark, alpha, canvas, cutout, fill, line, disc, poly } = A, B = LS.board, W = B.W, BIO = B.BIOME;
   const R = Math.random, rr = (a, b) => a + (b - a) * R(), pick = a => a[(R() * a.length) | 0], shuffle = a => a.map(v => [R(), v]).sort((p, q) => p[0] - q[0]).map(q => q[1]);
 
-  /* A mountain with a sunny side, a shady side and, if you like, snow. x,y: middle of its foot */
-  function peak(c, r, x, y, w, h, rock, snow, ink = INK, ow = 5) {
-    const j = () => (r() - .5) * .07, L = [[-.5, 0], [-.4, .2 + j()], [-.29, .36 + j()], [-.2, .62 + j()], [-.1, .78 + j()], [.01, 1]], Q = [[.11, .8 + j()], [.18, .6 + j()], [.29, .42 + j()], [.38, .17 + j()], [.5, 0]], pt = q => [x + q[0] * w, y - q[1] * h], all = [...L, ...Q].map(pt), d = poly(all);
-    c.save(); c.lineJoin = 'round'; c.strokeStyle = ink; c.lineWidth = ow; c.stroke(d); c.fillStyle = rock; c.fill(d); c.clip(d);
-    fill(c, poly([pt([.01, 1.02]), pt([.06, .74]), pt([-.02, .55]), pt([.08, .34]), pt([.01, .16]), pt([.07, -.02]), pt([.6, -.02]), pt([.6, 1])]), dark(rock, .24)); fill(c, poly([pt([-.5, 0]), pt([-.29, .36]), pt([-.24, .3]), pt([-.33, .12]), pt([-.3, 0])]), light(rock, .24));
-    for (let i = 0; i < 3; i++) { const q = -.3 + r() * .24, k = .12 + r() * .3; line(c, poly([pt([q, k]), pt([q + .05, k + .13]), pt([q + .03, k + .03])]), dark(rock, .3), ow * .4); }
-    if (snow) { fill(c, poly([pt([-.6, 1.1]), pt([-.25, .6]), pt([-.16, .5]), pt([-.12, .62]), pt([-.06, .46]), pt([0, .6]), pt([.05, .44]), pt([.1, .58]), pt([.15, .5]), pt([.24, .62]), pt([.6, 1.1])]), snow); fill(c, poly([pt([.01, 1.02]), pt([.05, .8]), pt([.01, .68]), pt([.05, .44]), pt([.1, .58]), pt([.15, .5]), pt([.24, .62]), pt([.6, 1.1])]), dark(snow, .14)); }
-    c.restore();
-  }
-  const cloudDraw = (c, seed, col = '#ffffff', shade = '#cfe4f5') => { const r = rng(seed), n = 5, puffs = Array.from({ length: n }, (_, i) => [-62 + i * 31 + (r() - .5) * 12, -12 - Math.sin((i + .5) / n * Math.PI) * 25 - r() * 9, 21 + Math.sin((i + .5) / n * Math.PI) * 15 + r() * 5]); const draw = (dy, k, q) => { c.fillStyle = q; c.beginPath(); for (const [x, y, s] of puffs) { c.moveTo(x + s, y + dy); c.arc(x, y + dy, s * k, 0, TAU); } c.rect(-66, -14 + dy, 130, 16); c.fill(); }; c.save(); c.beginPath(); c.rect(-120, -90, 240, 92); c.clip(); draw(0, 1, shade); draw(-6, .97, col); c.restore(); };
-  const CLOUD = { x: -104, y: -78, w: 208, h: 82 };
   const propPic = (id, s, res, seed, v = 0) => { const D = LS.props[id]; return cutout(D.box, .5 * s, res, g => D.draw(g, rng(seed), v), { rim: Math.max(.8, s) }); };
   /* A prop that moves: the view knows how to draw these */
   const alive = (id, x, y, s, m, res, seed) => { const D = LS.props[id]; return { id, x, y, s, m, spr: propPic(id, s, res, seed), sway: D.sway || 0, ph: (seed * 7 % 97) / 97 * TAU, parts: D.parts }; };
@@ -29,7 +18,7 @@
   };
   /* The way over a map: a small fire for every step as far as the road is open, cold stones beyond. at: where along it the battles are, far: how far it goes, d0: where it begins, up: how high the lights float */
   const trail = (v, t, way, at, far, d0 = 0, up = 0) => { const c = v.c, dots = (d0, d1, lit) => { let i = 0; for (let d = d0; d < d1; d += 13, i++) { if (at.some(q => Math.abs(q - d) < 17)) continue; const q = way.at(d), y = q.y - up, f = lit ? .82 + Math.sin(t * 6 + i * 1.7) * .18 : 0; if (lit) v.shine(q.x, y, 11, '#ff8a34', .5 * f); c.fillStyle = INK; c.globalAlpha = lit ? 1 : .7; c.beginPath(); c.moveTo(q.x - 5, y + .6); c.lineTo(q.x, y - 4); c.lineTo(q.x + 5, y + .6); c.lineTo(q.x, y + 4.6); c.fill(); c.fillStyle = lit ? '#ffc06a' : '#5a5058'; c.beginPath(); c.moveTo(q.x - 3, y + .3); c.lineTo(q.x, y - 2.3); c.lineTo(q.x + 3, y + .3); c.lineTo(q.x, y + 2.5); c.fill(); } c.globalAlpha = 1; }; dots(d0, far, true); dots(far + 13, way.len, false); };
-  LS.sceneKit = { peak, cloudDraw, CLOUD, propPic, alive, walker, trail };
+  LS.sceneKit = { propPic, alive, walker, trail };
 
   /* ---- Title: the fight for the gate. A real battle runs here, only twice as large, and nobody ever wins it. ---- */
   const GY = 632, Z = 2, X = 40, MIX = ['goblin', 'goblin', 'goblin', 'goblin', 'goblin', 'orc', 'orc', 'wolf', 'wolf', 'bat', 'bat', 'bat', 'barrel'], CLOSE = ['goran', 'bruna', 'tock', 'pip', 'barley', 'sable', 'alder'], FAR = ['wren', 'ottoline', 'isolde', 'vesna', 'granny', 'piper', 'cinder'];

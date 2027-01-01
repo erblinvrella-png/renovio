@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const { TAU, clamp, lerp, ease, rng } = LS.util, A = LS.paint, G = LS.grim, { INK, piece, fill, line, disc, dot, slab, rod, oval, at, dark, light, alpha, poly, halo } = A, sin = Math.sin, cos = Math.cos, PI = Math.PI;
-  const IRON = '#666d75', STEEL = '#b9c0c6', WOOD = '#76563a', BONE = '#d9ccaa', RED = '#a03029', PITCH = '#2b2630';
+  const IRON = '#666d75', STEEL = '#b9c0c6', WOOD = '#76563a', BONE = '#d9ccaa', RED = '#a03029';
   /* From the outside to the heart */
   const FIRE = ['#8e1a10', '#e4541a', '#ffab36', '#fff1b8'], SOUL = ['#0f4a48', '#2aa596', '#9df5dd', '#f4fffb'], VIOLET = ['#3b1d80', '#7d47e6', '#caa6ff', '#fcf6ff'], ICE = ['#1c4870', '#4c9cd0', '#b3e5fa', '#ffffff'], BILE = ['#2a4a12', '#5f9a1e', '#b4e64a', '#f4ffcf'];
   const S = LS.shotArt = {}, B = LS.burstArt = {}, odd = G.odd;
@@ -208,5 +208,5 @@
       piece(c, 'M9 -45 L8 -55 L13 -51 L16 -60 L19 -52 L25 -55 L23 -44 Z', RED, { ow: 2.6, dx: 1.4, dy: 1.4, w: 1 }); piece(c, 'M22 -42 L36 -36 L23 -33 Z', '#b08a45', { ow: 2.6, dx: 1, dy: 1.4, w: 1 }); piece(c, 'M21 -33 L27 -30 L23 -22 L19 -28 Z', RED, { ow: 2.4, dx: 1, dy: 1, w: 1 }); fill(c, 'M13 -43 L22 -40 L15 -37 Z', INK); fill(c, 'M15 -41.4 L20 -39.8 L16 -38.4 Z', '#ff5a2a', true); c.restore();
     } }
   };
-  LS.burstKit = { tail, teeth, jag, puffy, spiky, waste, icicle, raptor, FIRE, SOUL, VIOLET, ICE, BILE };
+
 })();

@@ -1,7 +1,7 @@
 /* What lives under the kingdom: bones, spiders, mushrooms, stone, and a dragon that has only just hatched. */
 (function () {
   'use strict';
-  const { TAU, lerp, ease } = LS.util, A = LS.paint, R = LS.rig, G = LS.grim, K = LS.foeKit, F = LS.foeArt, { INK, piece, fill, line, disc, dot, slab, tube, rod, oval, box, dark, light, at, halo } = A, { person, beast, flyer, seg, FRAMES } = R, { glare, gaze, maw, skull, tooth, trophies, spike, chain, rags, shroud, pelt, bolts, scar, belt, stain, pauldron, flame, crack, odd, oldSword, STEEL, IRON, WOOD, HIDE, BONE, BRASS, RUST, INKY = '#0c0709' } = G, { batWing, dragonWing, limb2, staff, slabs, RED } = K, sin = Math.sin, cos = Math.cos, PI = Math.PI;
+  const { TAU, lerp, ease } = LS.util, A = LS.paint, R = LS.rig, G = LS.grim, K = LS.foeKit, F = LS.foeArt, { INK, piece, fill, line, disc, dot, slab, tube, rod, oval, dark, light, at, halo } = A, { person, beast, flyer, seg, FRAMES } = R, { glare, gaze, maw, skull, trophies, spike, chain, rags, shroud, bolts, belt, pauldron, flame, odd, oldSword, IRON, BRASS, RUST, INKY = '#0c0709' } = G, { batWing, dragonWing, limb2, staff, slabs, RED } = K, sin = Math.sin, cos = Math.cos, PI = Math.PI;
 
   /* ================ Bones ================ */
   const BN = '#cdc19c', BND = '#a3967a', GHOST = '#7dffb0';

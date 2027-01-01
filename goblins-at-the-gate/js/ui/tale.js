@@ -69,5 +69,5 @@
     ui.live.push({ k: root, tick(dt) { if (left || turning || !pics.length || app.busy) return; dt = Math.min(dt, .1); if (shown < pics.length) { if ((wait -= dt) <= 0) show(); } else if (!more.classList.contains('ready') && (wait -= dt) <= 0) more.classList.add('ready'); beat += dt; if (beat < clamp(cost * .0025, .03, .14)) return; const t0 = performance.now(); for (const q of pics) if (q.t >= 0) { q.t += beat; q.draw(); } beat = 0; cost += (performance.now() - t0 - cost) * .2; } });
     return root;
   };
-  P.tale.cover = cover; LS.Picture = Picture;
+  P.tale.cover = cover;
 })();

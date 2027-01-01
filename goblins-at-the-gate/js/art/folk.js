@@ -1,14 +1,14 @@
 /* The people of the story who do not fight: Nib with his mother's pot on his head, his mother, and goblins with their whole household on their backs. */
 (function () {
   'use strict';
-  const { TAU } = LS.util, A = LS.paint, R = LS.rig, G = LS.grim, { INK, piece, fill, line, disc, dot, slab, rod, oval, dark, light, at, halo } = A, { person } = R, { STEEL, IRON, RUST, WOOD, HIDE, BRASS, maw, belt, rags, stain, bolts, wrap, nick } = G, sin = Math.sin, cos = Math.cos, PI = Math.PI;
+  const { TAU } = LS.util, A = LS.paint, R = LS.rig, G = LS.grim, { INK, piece, fill, line, disc, dot, slab, rod, oval, dark, light, at, halo } = A, { person } = R, { STEEL, IRON, WOOD, HIDE, BRASS, maw, belt, rags, bolts, wrap } = G, sin = Math.sin, cos = Math.cos, PI = Math.PI;
   const X = LS.folk = {}, NIB = '#8f9c55', EAR = '#8c4a38', LINEN = '#b9ad93';
 
   /* A goblin who has never hurt anybody, and has seen a lot. o.mood: how the brows sit, below 0 is worried; o.r: size of the eyes; o.grin; o.lid: how tired */
   function face(c, p, o = {}) {
     const g = o.skin || NIB, f = (p.anim === 'walk' ? (p.c || 0) * 2.4 : (p.sway || 0) * 1.8) + (o.droop || 0), m = p.open || 0, r0 = (o.r || 6.2) * .74, mood = o.mood ?? -1.6;
     piece(c, `M10 -6 C17 -12 26 ${-13 + f} 34 ${-9 + f * 1.5} L28 ${-6 + f * 1.3} L30 ${-1 + f * 1.3} C24 ${2 + f} 16 5 10 4 Z`, dark(g, .24), { ow: 3, dx: 1.6, dy: 1.6 }); fill(c, `M14 -4 C19 -8 24 ${-9 + f} 29 ${-7 + f * 1.4} C24 ${-2 + f} 19 1 14 1 Z`, dark(EAR, .3));
-    piece(c, `M-9 -7 C-18 -14 -31 ${-13 - f * .6} -42 ${-6 + f * 1.5} L-35 ${-4 + f * 1.3} L-38 ${2 + f * 1.4} L-30 ${3 + f} C-23 ${7 + f * .6} -15 8 -8 6 Z`, g, { ow: 3.2, dx: 2.2, dy: 2.4 }); fill(c, `M-12 -4 C-20 -9 -28 ${-9 + f * .4} -36 ${-4 + f * 1.4} C-30 ${1 + f} -21 5 -12 3 Z`, EAR); 
+    piece(c, `M-9 -7 C-18 -14 -31 ${-13 - f * .6} -42 ${-6 + f * 1.5} L-35 ${-4 + f * 1.3} L-38 ${2 + f * 1.4} L-30 ${3 + f} C-23 ${7 + f * .6} -15 8 -8 6 Z`, g, { ow: 3.2, dx: 2.2, dy: 2.4 }); fill(c, `M-12 -4 C-20 -9 -28 ${-9 + f * .4} -36 ${-4 + f * 1.4} C-30 ${1 + f} -21 5 -12 3 Z`, EAR);
     piece(c, `M-16 -5 C-17 -15 -8 -19 2 -19 C13 -19 20 -15 20 -6 C21 0 19 5 15 ${9 + m * 4} C12 ${14 + m * 6} 6 ${16.6 + m * 7} 2 ${16 + m * 7} C-4 ${14 + m * 5} -11 10 -13 5 C-15 2 -16 -1 -16 -5 Z`, g, { dx: 4.4, dy: 3.6, w: 1.8 }); if (o.hat) o.hat(c, p);
     line(c, `M-10 6 C-9 9.6 -6 12 -3 13`, dark(g, .4), 1.3); fill(c, 'M-12 1 C-10 6 -6 8 -3 8 L-8 11 C-11 8 -13 5 -12 1 Z', dark(g, .16));
     for (const [ex, k, s] of [[1, 1, 1], [13.4, .86, -1]]) {

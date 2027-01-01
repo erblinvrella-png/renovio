@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const { TAU, rng, clamp, lean } = LS.util, A = LS.paint, G = LS.grim, P = LS.pic, { moving: loose, light: lit } = P, { INK, fill, line, dot, oval, dark, light, alpha, at } = A;
-  const { STAR, piece, disc, slab, rod, gem, pennant, flame, smoke, raven } = LS.stone, sin = Math.sin, cos = Math.cos, PI = Math.PI;
+  const { STAR, piece, slab, rod, gem, pennant, smoke, raven } = LS.stone, sin = Math.sin, cos = Math.cos, PI = Math.PI;
   const BLUE = '#2a62dc', RED = '#d8281f', GOLD = '#ffc53a', ARC = '#b45cff', CYAN = '#5ff2ff', SUN = '#ffc93c', BOLT = '#62c8ff', SLIME = '#b4f02a', AMBER = '#ffa21f', HOT = '#ff8a1f';
   LS.TU = .8; LS.CREW = .52; // board pixels per drawing unit: towers, and the people on them
   const T = LS.towerArt = {};
@@ -24,7 +24,6 @@
   /* How high it stands above the middle of the building spot, in board pixels */
   LS.towerTall = (type, l, m) => { const q = look(type, l, m); return (q.h - q.low) * LS.TU; };
 
-
   /* ==== Parts that come out of the pictures ==== */
   /* A piece of the picture itself that swells or shakes for a moment. d: its outline around the point (u, v) */
   const bit = (id, q, u, v, r, d, move) => { const [x, y] = q.at(u, v); return { id, z: 1, x, y, frames: 1, rim: 0, box: { x: -r, y: -r, w: r * 2, h: r * 2 }, draw(c) { c.save(); c.clip(A.P(d)); P.put(c, q.n, -q.w / 2 - x, q.low - q.h - y, q.w); c.restore(); }, move }; };
@@ -42,7 +41,6 @@
     }, move: S => ({ k: clamp(S.open, 0, 1), a: S.open > 0 ? 1 : 0, flare: S.open * 1.3 - .9 }) };
   };
 
-
   /* ==== Lights ==== */
   /* A ring of light on the floor. It breathes, and blazes up with every spell. */
   const halo = (x, y, rx, ry, col) => ({ id: 'halo', z: 0, x, y, frames: 1, rim: 0, box: { x: -rx * 1.5, y: -ry * 1.5, w: rx * 3, h: ry * 3 }, draw(c) { c.scale(1, ry / rx); const g = c.createRadialGradient(0, 0, rx * .3, 0, 0, rx * 1.45); g.addColorStop(0, alpha(col, .12)); g.addColorStop(.42, alpha(col, .5)); g.addColorStop(.58, alpha(light(col, .6), .85)); g.addColorStop(.74, alpha(col, .5)); g.addColorStop(1, alpha(col, 0)); c.fillStyle = g; c.fillRect(-rx * 1.5, -rx * 1.5, rx * 3, rx * 3); }, move: S => ({ a: clamp(.24 + sin(S.t * 2.4) * .16 + S.kick * .8 + (S.beam || 0) * .5, 0, 1), sx: 1 + S.kick * .16, sy: 1 + S.kick * .16 }) });
@@ -52,10 +50,9 @@
   /* What circles around a point: half of the way it is behind it */
   const circling = (id, i, n, x, y, rx, ry, box, draw, o = {}) => ({ id, x, y, z: 2, frames: o.frames || 1, orbit: true, box, draw, key: o.key, glow: o.glow, rim: o.rim, move: S => { const a = S.t * (o.v || 1.3) + i / n * TAU + S.kick * .8, d = .88 + sin(a) * .14, f = 1 + S.kick * .22; return { k: S.t, x: cos(a) * rx * f, y: sin(a) * ry * f + sin(S.t * 3 + i * 2) * 1.6, r: o.turn ? S.t * o.turn + i : sin(a) * .14, behind: sin(a) < 0, sx: d, sy: d }; } });
   const shard = (i, n, x, y, rx, ry, col, s) => circling('sh' + i, i, n, x, y, rx, ry, { x: -13 * s, y: -22 * s, w: 26 * s, h: 42 * s }, c => gem(c, 0, 13 * s, s, col), { key: 'sh', glow: [col, 17 * s, 0] });
-  const star = (i, n, x, y, rx, ry, col, s) => circling('st' + i, i, n, x, y, rx, ry, { x: -12 * s, y: -12 * s, w: 24 * s, h: 24 * s }, c => { c.scale(s * 1.5, s * 1.5); line(c, STAR, INK, 4); fill(c, STAR, col, true); dot(c, -1.6, -1.8, 1.2, '#fff6d8'); }, { key: 'st', turn: 2.2, glow: [col, 15 * s, 0] });
+  const star = (i, n, x, y, rx, ry, col, s) => circling('st' + i, i, n, x, y, rx, ry, { x: -18 * s, y: -18 * s, w: 36 * s, h: 36 * s }, c => { c.scale(s * 1.5, s * 1.5); line(c, STAR, INK, 4); fill(c, STAR, col, true); dot(c, -1.6, -1.8, 1.2, '#fff6d8'); }, { key: 'st', turn: 2.2, glow: [col, 15 * s, 0] });
   /* Lightning between two points; other at every moment */
   const arc = (id, x0, y0, x1, y1, col, when, wild = 9) => { const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), n = Math.max(3, Math.round(L / 11)); return { id, z: 2, x: x0, y: y0, frames: 7, rim: 0, box: { x: Math.min(0, dx) - wild - 6, y: Math.min(0, dy) - wild - 6, w: Math.abs(dx) + wild * 2 + 12, h: Math.abs(dy) + wild * 2 + 12 }, draw(c, k) { const r = rng(Math.round(k * 7) * 13 + id.length * 5 + 3); let d = 'M0 0'; for (let i = 1; i < n; i++) { const t = i / n, q = (r() - .5) * 2 * wild; d += ` L${dx * t - dy / L * q} ${dy * t + dx / L * q}`; } d += ` L${dx} ${dy}`; line(c, d, alpha(col, .45), 7, 'round', true); line(c, d, col, 3.6, 'round', true); line(c, d, '#f6fcff', 1.5, 'round', true); }, move: S => ({ k: S.t * 2.3 + x0 * .01, a: when(S) ? 1 : 0 }) }; };
-
 
   /* ==== Archers ==== */
   /* The hawk: it looks for something to kill, and now and then it says so */
@@ -81,7 +78,6 @@
     }
   };
 
-
   /* ==== Swordsmen ==== */
   T.sword = {
     crew: () => [],
@@ -95,7 +91,6 @@
     }
   };
 
-
   /* ==== Magic ==== */
   T.magic = {
     crew: (l, m, q) => { const [x, y] = q.at(.5, [.4, .395, .385, .36, .365][m ? 2 + m : l - 1]); return [{ art: m === 1 ? 'starmage' : m === 2 ? 'stormmage' : 'mage', x, y }]; },
@@ -108,7 +103,6 @@
       const L = p(.185, .012), R = p(.84, .02); return [halo(...p(.495, .355), .235 * q.w, .1 * q.h, CYAN), ...gems([[.13, .15, 34], [.87, .16, 34], [.5, .17, 16]]), ...signs([[.245, .605], [.485, .655, 17], [.75, .605], [.245, .79], [.715, .81]]), orb(0, top, 15.4, ARC), ...[0, 1, 2].map(i => shard(i, 3, 0, top + 2, 35, 10, ARC, .6)), arc('al', ...L, -14, top, '#c77bff', S => S.kick > .08 || S.load > .85 && sin(S.t * 3.3) > .1, 7), arc('ar', ...R, 14, top, '#c77bff', S => S.kick > .08 || S.load > .85 && sin(S.t * 2.9 + 2) > .1, 7)];
     }
   };
-
 
   /* ==== Gunpowder ==== */
   /* The hole in the middle of the platform: its centre, half its width and height, as parts of the picture */
@@ -136,7 +130,6 @@
     }
   };
 
-
   /* ==== Alchemist ==== */
   /* Bubbles in a liquid: they rise, grow and burst at its surface. rx, h: half the width and the depth of what can be seen of it */
   const bubbles = (id, x, y, rx, h, col, n = 7) => ({ id, z: 0, x, y, frames: 20, rim: 0, glow: [col, rx * 2, 0], box: { x: -rx - 7, y: -h - 16, w: rx * 2 + 14, h: h + 24 }, draw(c, k) { for (let i = 0; i < n; i++) { const t = (k * (1 + i % 2) + i / n) % 1, bx = sin(i * 2.6 + 1) * rx * .74, by = -t * (h + 7), r = (2.2 + i % 3 * 1.3) * Math.min(1, t * 3); if (t > .9) { for (const s of [-1, 1]) line(c, `M${bx + s * r} ${by} l${s * 3} ${-3}`, light(col, .6), 1.8, 'round', true); continue; } const b = bx + sin(t * 8 + i) * 2; dot(c, b, by, r + 1.5, dark(col, .55)); dot(c, b, by, r, light(col, .22)); dot(c, b - r * .3, by - r * .35, r * .38, '#ffffff'); } }, move: S => ({ k: S.t * .5 + x * .01, sy: 1 + S.kick * .5, sx: 1 + S.kick * .1, flare: S.kick * .8 + sin(S.t * 4.4) * .1 }) });
@@ -154,7 +147,6 @@
       return [bubbles('g1', ...p(.225, .275), .11 * w, h * .11, SLIME, 8), lit('g', ...p(.22, .21), 40, SLIME, { z: 0, v: 2.2, beat: .25, wake: 1 }), win(1, .265, .52, 24, SLIME), win(2, .71, .52, 24, SLIME), smoke(...p(.21, 0), '#9cc04a', .4), pennant('fl', ...p(.95, .16), 46, '#6a9a1e', { raw: true, w: 30, h: 19, z: 0 })];
     }
   };
-
 
   /* ==== A place to build, and a building site ==== */
   T.plot = { box: { x: -62, y: -50, w: 124, h: 90 }, base: c => P.put(c, 'plot', -59, -45, 118, 76), parts: () => [] };

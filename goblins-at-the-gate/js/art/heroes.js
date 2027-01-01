@@ -2,8 +2,8 @@
    heroArt.maren is a beginner, heroArt.maren1 a veteran, heroArt.maren2 a legend. */
 (function () {
   'use strict';
-  const { TAU, lerp } = LS.util, A = LS.paint, R = LS.rig, G = LS.grim, HK = LS.heroKit, { INK, P, piece, fill, line, disc, dot, slab, tube, rod, oval, box, dark, light, at, halo } = A, { person, beast } = R;
-  const { T, GOLD, STEEL, IRON, SKIN, wave, wind, flow, cape, chain, lock, braid, mug, plate, boots, sabaton, blade, oak, star, fire, jewel, neck, strap, buckle, shine, BODY } = HK, sin = Math.sin, cos = Math.cos, PI = Math.PI, H = LS.heroArt = {}, make = {};
+  const { TAU, lerp } = LS.util, A = LS.paint, R = LS.rig, G = LS.grim, HK = LS.heroKit, { INK, P, piece, fill, line, disc, dot, slab, tube, rod, oval, dark, light, at, halo } = A, { person, beast } = R;
+  const { T, GOLD, STEEL, SKIN, wind, flow, cape, chain, lock, braid, mug, plate, boots, sabaton, blade, oak, star, fire, jewel, neck, strap, buckle, shine, BODY } = HK, sin = Math.sin, cos = Math.cos, PI = Math.PI, H = LS.heroArt = {}, make = {};
 
   /* Maren Oakhand: guardian. Mail and a wooden shield, then steel, then the golden oak */
   make.maren = t => {
@@ -274,7 +274,7 @@
 
   /* Granny Thistle: the hat has opinions, the cat has more */
   make.granny = t => {
-    const RB = T(t, '#554566', '#4b3b5f', '#3c3057'), RD = dark(RB, .3), HT = T(t, '#453553', '#3c2d4b', '#30243f'), AP = '#5d5a3c', LQ = T(t, '#9b5fc0', '#8fce3c', '#5fe08a'), HAIR = '#b9b3a2', SK = T(t, '#a99a78', '#9ea07a', '#96a583'), TR = T(t, '#77803e', '#b08a3e', '#7fae84'), WD = T(t, '#5e4634', '#514034', '#3b3238'), EY = T(t, '#c8e04a', '#b8f04a', '#7dffb0');
+    const RB = T(t, '#554566', '#4b3b5f', '#3c3057'), HT = T(t, '#453553', '#3c2d4b', '#30243f'), AP = '#5d5a3c', LQ = T(t, '#9b5fc0', '#8fce3c', '#5fe08a'), HAIR = '#b9b3a2', SK = T(t, '#a99a78', '#9ea07a', '#96a583'), TR = T(t, '#77803e', '#b08a3e', '#7fae84'), WD = T(t, '#5e4634', '#514034', '#3b3238'), EY = T(t, '#c8e04a', '#b8f04a', '#7dffb0');
     const cat = (c, p) => { const F = '#2b2430', w = p.sway * 4; tube(c, `M-7 3 C-20 5 ${-27 + w} -6 ${-19 + w} -17 C${-17 + w} -21 ${-21 + w} -24 ${-24 + w} -22`, F, 3.4, { ow: 3 }); piece(c, 'M-11 5 C-13 -4 -10 -10 -5 -14 L-3 -11 L0 -15 C6 -13 10 -4 9 5 L5 3 L2 6 L-3 3 L-7 6 Z', F, { ow: 3.2, dx: 2.4, dy: 2, w: 1.2 }); piece(c, 'M-6 -13 L-9 -28 L0 -21 L6 -21 L14 -28 L12 -13 C10 -7 -4 -7 -6 -13 Z', F, { ow: 3.2, dx: 2.4, dy: 2, w: 1.2 }); if (p.blink || p.ko) line(c, 'M-3 -15 l5 1 M6 -14 l5 -1', '#d8b040', 1.6); else for (const [x, m] of [[-.6, 1], [8, -1]]) { fill(c, `M${x - 3.2} ${-16 - m} Q${x} -18.6 ${x + 3.2} ${-16 + m} Q${x} -12.4 ${x - 3.2} ${-16 - m} Z`, '#ffcc33', true); fill(c, oval(x, -15.4, .7, 2.1), INK); } line(c, 'M1 -10.6 l3 1.4 l3 -1.4', '#6b5a66', 1.2); };
     /* a little bottle on a string, or something worse */
     const vial = (c, x, y, col, s = 1) => { slab(c, x - 1.8 * s, y - 6 * s, 3.6 * s, 4 * s, '#8a7a5c', .8, { ow: 2, dx: .8, dy: 0, w: .8 }); piece(c, `M${x - 2 * s} ${y - 2.4 * s} L${x + 2 * s} ${y - 2.4 * s} L${x + 4 * s} ${y + 2 * s} C${x + 4 * s} ${y + 5 * s} ${x - 4 * s} ${y + 5 * s} ${x - 4 * s} ${y + 2 * s} Z`, col, { ow: 2.4, raw: true, dx: 1, dy: 1, w: .9, l: .6 }); };
@@ -377,7 +377,7 @@
 
   /* Tock: a clock that got up and left the tower. He has been adding parts ever since */
   make.tock = t => {
-    const BR = T(t, '#8d7148', '#8b7046', '#b9ad92'), IRN = T(t, '#6a717c', '#59657a', '#3e4f72'), TE = T(t, '#4c6166', '#3f5678', '#2c446f'), GD = T(t, '#8d6b3c', '#b08a3e', '#c09a45'), DK = '#37343f', EY = T(t, '#9fd8e6', '#8fd4ee', '#7ff0ff'), RD = '#a72c25', SP = T(t, '#8b939c', '#b08a3e', '#d9ccaa');
+    const IRN = T(t, '#6a717c', '#59657a', '#3e4f72'), TE = T(t, '#4c6166', '#3f5678', '#2c446f'), GD = T(t, '#8d6b3c', '#b08a3e', '#c09a45'), DK = '#37343f', EY = T(t, '#9fd8e6', '#8fd4ee', '#7ff0ff'), RD = '#a72c25', SP = T(t, '#8b939c', '#b08a3e', '#d9ccaa');
     const gear = (c, x, y, r, a, col, n = 8) => at(c, x, y, a, g => { let d = ''; for (let i = 0; i < n * 2; i++) { const q0 = i / (n * 2) * TAU - .12, q1 = (i + 1) / (n * 2) * TAU - .12, R1 = i % 2 ? r : r * 1.3; d += `${i ? 'L' : 'M'}${cos(q0) * R1} ${sin(q0) * R1} L${cos(q1) * R1} ${sin(q1) * R1} `; } piece(g, d + 'Z', col, { ow: 3.4, dx: 2, dy: 2, w: 1.2 }); disc(g, 0, 0, r * .5, r * .5, dark(col, .5), { ow: 2.8, s: 0, l: 0 }); for (let i = 0; i < 4; i++) line(g, `M0 0 L${cos(i * TAU / 4) * r * .8} ${sin(i * TAU / 4) * r * .8}`, dark(col, .4), 2.2); disc(g, 0, 0, r * .22, r * .22, col, { ow: 2, dx: .6, dy: .6 }); });
     const turn = p => (p.k || 0) * (p.anim === 'idle' || p.anim === 'walk' ? TAU / 8 * 2 : TAU), beat = p => p.anim === 'walk' ? sin((p.k || 0) * TAU * 2) : p.ko ? 0 : sin((p.k || 0) * TAU);
     return person({

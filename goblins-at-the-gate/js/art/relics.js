@@ -1,7 +1,7 @@
 /* The treasures of the Endless Stair, drawn like the other icons: around (0,0), about 60 units wide. Their names begin with r. */
 (function () {
   'use strict';
-  const A = LS.paint, { TAU } = LS.util, S = LS.shotArt, I = LS.icons, { INK, piece, fill, line, disc, dot, rod, light, dark, oval, box, at, alpha } = A, star = LS.starShape, { flame, forged } = LS.iconKit;
+  const A = LS.paint, { TAU } = LS.util, I = LS.icons, { INK, piece, fill, line, disc, dot, rod, light, dark, oval, box, at, alpha } = A, star = LS.starShape, { flame, forged } = LS.iconKit;
   const GOLD = '#d8a640', RED = '#b8302a', STEEL = '#bcc4ca', IRON = '#5a636d', WOOD = '#83582f', WOOD2 = '#a87c4a', BLUE = '#47689a', CREAM = '#e4d8b8';
   /* One feather, tip up: vane, notches, quill */
   const feather = (c, x, y, a, k, col, tip, o = {}) => at(c, x, y, a, g => {

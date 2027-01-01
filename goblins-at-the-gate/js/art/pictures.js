@@ -36,5 +36,5 @@
   });
   /* Nothing but light: a window, a lantern, a crystal. It is never quite still. */
   const light = (id, x, y, r, col = '#ffb13c', o = {}) => ({ id, z: o.z ?? 1, x, y, lit: true, glow: [col, r, 0], move: S => ({ flare: Math.sin(S.t * (o.v || 8) + x) * (o.beat || .14) + Math.sin(S.t * (o.v || 8) * 1.6 + y) * .08 + (S.kick || 0) * (o.wake ?? .4) + (o.charge ? ((S.load ?? 1) - .5) * o.charge : 0) + (S.beam || 0) * .5 }) });
-  LS.pic = { ready, size, loose, dye, put, sheet, wave, fly, folds, moving, light, names };
+  LS.pic = { ready, size, loose, dye, put, sheet, wave, fly, moving, light, names };
 })();

@@ -18,7 +18,7 @@
   LS.stops.push(...STOPS); LS.doors = { down: [208, 236], up: [706, 50], stair: [612, 366], stair2: [1182, 664] };
 
   const TOP = x => 50 + Math.sin(x / 131 + 1) * 9 + Math.sin(x / 47) * 4;
-  const wave = (x0, x1, y, amp, len, p) => { const q = []; for (let x = x0; x <= x1; x += 24) q.push([x, y + Math.sin(x / len + p) * amp + Math.sin(x / (len * .37) + p * 2) * amp * .4]); return q; };
+
   const open = q => { const d = new Path2D(); q.forEach((p, i) => i ? d.lineTo(p[0], p[1]) : d.moveTo(p[0], p[1])); return d; };
   /* The outline of a cave: a broken vault, a floor that sags a little. The first n points are the vault, from left to right. */
   const cave = ({ x, y, w, h }, r) => { const p = [], n = Math.round(w / 8); for (let i = 0; i <= n; i++) { const a = Math.PI * (1 - i / n), k = Math.sin(a) ** .6; p.push([x + Math.cos(a) * (w + 4) + (r() - .5) * 7, y - 6 - (h - 10) * k - (r() - .5) * (6 + 15 * k)]); } p.vault = n + 1; const m = Math.round(w / 16); for (let i = 1; i < m; i++) p.push([x + w - w * 2 * i / m, y + 13 + Math.sin(i / m * Math.PI) * 9 + (r() - .5) * 5]); return p; };

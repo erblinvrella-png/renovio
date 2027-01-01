@@ -136,7 +136,6 @@
       t.cd = s.rate; swing(t, 0, f); b.lob(t, { kind: 'jug', dmg: 0, type: 'true', splash: 0, puddle: { r: s.splash, T: s.time, slow: s.slow, dps: s.dps, heal: q ? q.v[q.r] : 0, coin: k ? k.coin[k.r] : 0 } }, f, LOOSE);
     }
   };
-  LS.towerFire = FIRE;
 
   /* ---- Things in the air ---- */
   const SPEED = { arrow: 560, bolt: 1150, orb: 380, rocket: 330, big: 260, flask: 330, glob: 230, flame: 360, note: 300, brew: 420, slug: 950, wisp: 250, shield: 480, knife: 620, frost: 520, rat: 215, spit: 420, fireball: 340 };

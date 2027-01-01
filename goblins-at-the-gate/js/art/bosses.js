@@ -1,7 +1,7 @@
 /* One for the end of every level. Whoever meets them hears them first. */
 (function () {
   'use strict';
-  const { TAU, lerp } = LS.util, A = LS.paint, R = LS.rig, G = LS.grim, K = LS.foeKit, F = LS.foeArt, { INK, piece, fill, line, disc, dot, slab, tube, rod, oval, dark, light, at, halo } = A, { person, beast, flyer, seg, wave } = R, { STEEL, RUST, WOOD, BONE, BRASS, FIRE, glare, gaze, maw, skull, trophies, spike, chain, rags, shroud, pelt, bolts, scar, belt, stain, pauldron, flame, crack, odd } = G, { gobFace, orcFace, ORCISH, GOBLIN, AMBER, EMBER, batWing, limb2, slabs } = K, sin = Math.sin, cos = Math.cos, PI = Math.PI;
+  const { TAU, lerp } = LS.util, A = LS.paint, R = LS.rig, G = LS.grim, K = LS.foeKit, F = LS.foeArt, { INK, piece, fill, line, disc, dot, slab, tube, rod, oval, dark, light, at, halo } = A, { person, beast, flyer, seg, wave } = R, { STEEL, WOOD, BONE, BRASS, glare, gaze, maw, skull, trophies, spike, chain, rags, shroud, pelt, bolts, scar, belt, pauldron, flame, crack, odd } = G, { gobFace, orcFace, ORCISH, GOBLIN, AMBER, EMBER, batWing, limb2, slabs } = K, sin = Math.sin, cos = Math.cos, PI = Math.PI;
 
   /* A crown somebody was killed for. teeth: [place, height, lean] */
   const TEETH = [[-.84, 13, -.24], [-.44, 18, -.1], [0, 23, 0], [.44, 17, .1], [.84, 13, .24]];
@@ -200,7 +200,7 @@
 
   /* ---- 8: The siege mammoth: fur, iron and a war on its back ---- */
   const EYE = '#ff3b1c', MA = '#584334', MAD = '#382a24', MASK = '#4b5057', CREW = person({ ...GOBLIN, seated: true, rest: { an: [.9, .7, 2.4], af: [.3, .9, 1.4], lean: .1 }, torso: (c, p) => K.gobBody(c, p), face: gobFace, item: c => G.cleaver(c, { s: .9 }), cap: c => pauldron(c, 0, -1, '#5c5148', .62, { spikes: [[-5, -8, -.5], [3, -10, .1]] }) }), CREW2 = person({ ...GOBLIN, seated: true, rest: { an: [1, .7, 2.6], af: [.3, .9, 1.4], lean: .1 }, torso: (c, p) => K.gobBody(c, p, { cloth: '#3a2a24', seed: 6 }), face: (c, p) => gobFace(c, p, { hat: g => { piece(g, 'M-15 -7 C-16 -17 -7 -22 2 -22 C11 -22 18 -17 18 -8 L12 -9.6 L9 -6.6 L5 -9.6 L-4 -8.6 Z', '#6b6f76', { ow: 3.2, dx: 3.4, dy: 2.6 }); spike(g, 1, -21, 0, 10, 2.8); } }), item: c => G.spear(c, { len: 44 }) });
-  const HOW = [[-34, -104], [-30, -152], [26, -152], [30, -104]];
+
   F.mammoth = beast({
     unit: .8, box: { x: -112, y: -216, w: 246, h: 232 }, special: 'roar', step: 66, stride: 20, lift: 11, bounce: 5, trot: true, hip: 36, len: 32, lw: 20, belly: 27, leg: MAD, shape: [1.5, 1.35, 1.1, 1.05, 1], headAt: [50, -74], tailAt: [-54, -68], gaze: gaze({ x: 11, y: -11, gap: 7, col: EYE, glow: 11, a: .75 }),
     hoof: (c, far) => { const f = far ? MAD : MA; pelt(c, [[-12, -14], [0, -15], [12, -14]], 13, dark(f, .1), { n: 7, side: 1, lay: 0, body: 7, seed: 4 }); piece(c, 'M-12 -8 L10 -8 L14 5 L-13 5 Z', dark(f, .3), { dx: 3, dy: 2 }); for (const x of [-7, 0, 7]) piece(c, `M${x - 2.6} 5 C${x - 2} 0 ${x + 3} 0 ${x + 4} 5 Z`, '#a99c7c', { ow: 2, dx: .8, dy: .8, w: .8 }); },
@@ -228,12 +228,12 @@
       pelt(c, [[-18, -28], [-4, -40], [12, -42], [26, -36]], 15, '#2a201c', { n: 9, side: -1, lay: -.3, body: 6, seed: 8 });
       // a mask of iron, so that it does not see what it does
       piece(c, 'M-10 -30 C2 -40 24 -40 35 -28 L41 -8 L36 8 L27 14 L20 6 L6 4 L-6 -6 Z', MASK, { dx: 6, dy: 5, w: 2.4, in: g => { line(g, 'M18 -39 L24 10', INK, 1.8); line(g, 'M-4 -26 L14 -33', '#8a9098', 1.4); } }); bolts(c, [[-3, -20], [4, -1], [33, -22], [35, 2], [12, -34]], '#9aa1a8', 1.8); for (const [x, y, r, l] of [[-2, -31, -.4, 19], [12, -38, -.05, 24], [27, -35, .4, 19]]) spike(c, x, y, r, l, 5); glare(c, p, { x: 11, y: -11, gap: 7, w: 4, h: 2.6, slant: 1.8, col: EYE, core: '#ffd8a0', hole: '#080507', far: .8 });
-      piece(c, 'M4 14 C6 44 24 60 44 55 C58 50 62 38 59 24 C71 44 64 66 43 69 C16 71 -6 48 -8 16 Z', BONE, { dx: 5, dy: 5 }); for (const [a, b] of [['M-6 24 L8 24', 5], ['M2 44 L14 36', 5], ['M22 63 L28 50', 5]]) { line(c, a, INK, b + 4); line(c, a, '#6b7078', b); } for (const [x, y, r] of [[36, 57, .2], [50, 53, .7], [59, 42, 1.2]]) spike(c, x, y + 8, PI + r - 1, 13, 3.6, '#8b9197'); 
+      piece(c, 'M4 14 C6 44 24 60 44 55 C58 50 62 38 59 24 C71 44 64 66 43 69 C16 71 -6 48 -8 16 Z', BONE, { dx: 5, dy: 5 }); for (const [a, b] of [['M-6 24 L8 24', 5], ['M2 44 L14 36', 5], ['M22 63 L28 50', 5]]) { line(c, a, INK, b + 4); line(c, a, '#6b7078', b); } for (const [x, y, r] of [[36, 57, .2], [50, 53, .7], [59, 42, 1.2]]) spike(c, x, y + 8, PI + r - 1, 13, 3.6, '#8b9197');
     }
   });
 
   /* ---- 9: Hrimgar, who brought the winter ---- */
-  const ICE = '#7fb9d4', ICEL = '#cfefff', HR = '#6f889c', COLD = '#9fe8ff', FROST = ['#2a6a9c', '#6fd0ff', '#eafaff'];
+  const ICE = '#7fb9d4', ICEL = '#cfefff', HR = '#6f889c', COLD = '#9fe8ff';
   const icicle = (c, x, y, r, h, w = 6, col = ICE) => at(c, x, y, r, g => piece(g, `M${-w} 4 L${-w * .5} ${-h * .5} L${w * .1} ${-h} L${w * .5} ${-h * .55} L${w} 4 Z`, col, { ow: 3.2, dx: w * .5, dy: 0, w: 1.4, l: .9, in: q => line(q, `M${w * .1} ${-h} L${-w * .15} 0`, ICEL, 1.5) }));
   F.giant = person({
     adult: true, unit: .82, box: { x: -122, y: -200, w: 262, h: 222 }, gait: 'lumber', kind: 'swing', special: 'slam', nerve: .5, step: 60, stride: 20, lift: 10, bounce: 6, hip: 34, sh: 86, sw: 29, al: [25, 23], aw: 18, lw: 18, gap: 14, thick: 22, hx: 15, hh: 106, hand: 10, hw: 11, sweep: 52, armN: .18, rest: { an: [.32, .6, 1.24], af: [.2, .75, 1.4], lean: .12, tilt: -.08, fn: [-5, 0, 0], ff: [7, 0, 0] }, skin: HR, pants: '#3a3c44', boot: '#33302f', claw: null, smear: '#a9d8ee', gaze: gaze({ x: 8, y: -6, gap: 7, col: COLD, glow: 14, a: .8 }),
@@ -264,7 +264,7 @@
   /* ---- 10: The hollow king, twice ---- */
   const PLATEK = '#3b3f48', BNK = '#cdc19c', GHOST = '#7dffb0';
   const king = burning => {
-    const cloak = burning ? '#4a1512' : '#352a4a', cloakD = burning ? '#260c0b' : '#1d1729', eye = burning ? '#ffb02a' : GHOST, core = burning ? '#fff3c0' : '#f0fff4', plate = burning ? '#40332f' : PLATEK, F2 = burning ? FIRE : ['#1c7a56', '#5cf0a8', '#eafff2'], blade = burning ? '#d8551c' : '#8c949c';
+    const cloak = burning ? '#4a1512' : '#352a4a', cloakD = burning ? '#260c0b' : '#1d1729', eye = burning ? '#ffb02a' : GHOST, core = burning ? '#fff3c0' : '#f0fff4', plate = burning ? '#40332f' : PLATEK, blade = burning ? '#d8551c' : '#8c949c';
     return person({
       adult: true, unit: .84, box: { x: -146, y: -220, w: 312, h: 262 }, gait: burning ? 'lumber' : 'march', kind: 'swing', special: 'roar', nerve: .4, step: 56, stride: 18, lift: 9, bounce: 5, hip: 42, sh: 91, sw: 24, al: [24, 23], aw: 9.4, lw: 10, gap: 11, thick: 17, hx: 12, hh: 119, hand: 7.8, hw: 8, sweep: 74, two: 14, armN: .1, rest: { an: [.72, .6, 2.35], af: [.8, .5, 2], lean: .08, tilt: -.05, fn: [-6, 0, 0], ff: [7, 0, 0] }, skin: BNK, sleeve: '#2b2d34', glove: plate, pants: '#2b2d34', boot: plate, smear: burning ? '#ff8a24' : '#8fe8c0', core, gaze: gaze({ x: 7, y: -4, gap: 6.6, col: eye, glow: 11, a: .55 }),
       back(c, p) {
@@ -300,5 +300,5 @@
     });
   };
   F.king = king(false); F.king2 = king(true); F.king.eyes = [[12.4, -123], [25.6, -123]]; /* where they glow on the title page */ F.king.special = 'cast'; F.king2.special = 'slam';
-  LS.lordKit = { crown, helm, icicle, shard };
+
 })();

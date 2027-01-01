@@ -147,7 +147,6 @@
     c.save(); c.clip(all, 'nonzero'); for (const [dy, col, a] of list) { if (col !== ink) { g.fillStyle = ink = col; g.fillRect(0, 0, W.w, W.h); } c.globalAlpha = a; c.drawImage(k, W.x0, W.y0 + dy); } c.restore(); free(k);
   }
 
-
   /* The road: an army has walked on it for days. It is the lightest thing on the board, so that whoever walks there can be seen */
   function paintRoad(c, r, map, roads, b, res) {
     const half = 30, [gx, gy] = map.goal, land = map.finale ? [116, 74] : [92, 40], rib = roads.map((q, i) => ribbon(q, half, map.seed + i * 5)); rib.push(splotch(rng(4), gx, gy + (map.finale ? 0 : 7), ...land, 16, .08)); c.lineJoin = c.lineCap = 'round'; // the road ends in a little square in front of the gate
@@ -177,7 +176,6 @@
     const col = light(b.cliff || '#8d8794', .1); c.save(); c.translate(s.x, s.y); c.rotate(Math.atan2(s.dy, s.dx)); for (const [x, w] of [[2, 12], [-11, 13]]) for (let y = -35, i = 0; y < 30; y += 17.5, i++) A.slab(c, x - r() * 5, y + (r() - .5) * 2, w + r() * 3, 16, r() < .5 ? light(col, .16) : dark(col, .08), 3, { ow: 3.4, dx: 2.4, dy: 2.4 }); c.restore();
   }
 
-
   /* A bridge of old timber with ropes, sharpened posts and a gap or two */
   function bridge(c, x, y, w, b) {
     if (b.marble || b.lava) return span(c, x, y, w, b);
@@ -193,20 +191,18 @@
     for (const s of [-1, 1]) { const yy = y + s * (h / 2 - 1); A.slab(c, x0 - 5, yy - 15, w + 10, 15, dark(col, .08), 2, { ow: 3.4, dx: 0, dy: 5 }); line(c, `M${x0} ${yy - 8} L${x0 + w} ${yy - 8}`, hot, 2.6); for (let px = x0 + 4; px <= x0 + w; px += (w - 8) / 3) { A.slab(c, px - 7, yy - 26, 14, 30, col, 2, { ow: 3.4, dx: 4, dy: 1 }); A.slab(c, px - 9, yy - 30, 18, 6, light(col, .2), 2, { ow: 3.2, dx: 3, dy: 2 }); } }
   }
 
-
   /* An old city wall from above: courses of stone in front, a paved walk on top, battlements on both sides, ivy, and a round tower at every bend where there is room */
   function rampart(c, r, pts, free, col = '#a79f93') {
     const one = pts.length < 2 || (pts[0][0] === pts[1][0] && pts[0][1] === pts[1][1]), road = LS.path.build(one ? [[pts[0][0] - 13, pts[0][1]], [pts[0][0] + 13, pts[0][1]]] : pts, 10), H = 31, w = 29, flat = s => Math.abs(s.dy) < .3;
     const lay = (dy, wd, k, cap = 'square') => { c.strokeStyle = k; c.lineWidth = wd; c.lineCap = cap; c.lineJoin = 'miter'; c.beginPath(); road.p.forEach((p, i) => i ? c.lineTo(p[0], p[1] + dy) : c.moveTo(p[0], p[1] + dy)); c.stroke(); };
     c.save(); c.globalAlpha = .4; c.translate(5, 0); lay(11, w + 9, '#07070f'); c.restore(); lay(1, w + 5.4, INK); lay(-H, w + 5.4, INK); for (let k = 0; k <= H; k += 1.5) lay(-k, w, dark(col, k < 5 ? .44 : .3 - k / H * .1));
     const bh = H / 4; for (let d = 2; d < road.len; d += 15.5) { const s = road.at(d, 0); if (!flat(s) || (road.at(d + 12, 0).y - s.y) > 3) continue; for (let j = 0; j < 4; j++) { const y = s.y + w / 2 - H + j * bh + .6, x = s.x - 7 + (j % 2 ? 7.7 : 0), q = r(), tone = dark(col, .1 + j * .07 + (q < .3 ? -.09 : q < .6 ? .07 : 0)); fill(c, A.box(x, y, 14, bh - 1.5, 1.6), tone); line(c, `M${x + 1.4} ${y + 1.1} l10.4 0`, light(tone, .24), 1.2, 'butt'); } }
-    const top = light(col, .16); lay(-H, w, dark(col, .1)); lay(-H, w - 13, light(col, .06)); for (let d = 5; d < road.len; d += 9) { const s = road.at(d, 0); line(c, `M${s.x - s.dy * 7} ${s.y - H + s.dx * 7} L${s.x + s.dy * 7} ${s.y - H - s.dx * 7}`, dark(col, .16), 1.3, 'butt'); } lay(-H, 1.3, dark(col, .16), 'butt');
+     lay(-H, w, dark(col, .1)); lay(-H, w - 13, light(col, .06)); for (let d = 5; d < road.len; d += 9) { const s = road.at(d, 0); line(c, `M${s.x - s.dy * 7} ${s.y - H + s.dx * 7} L${s.x + s.dy * 7} ${s.y - H - s.dx * 7}`, dark(col, .16), 1.3, 'butt'); } lay(-H, 1.3, dark(col, .16), 'butt');
     const list = []; for (let d = 9; d < road.len - 4; d += 21) for (const m of [-1, 1]) if (r() > .2) { const s = road.at(d, m * (w / 2 - 3)); list.push([s.x, s.y - H]); } list.sort((p, q) => p[1] - q[1]);
     for (const [x, y] of list) { fill(c, A.box(x - 7.6, y - 12, 15.2, 16.6, 2), INK); fill(c, A.box(x - 5.9, y - 10.4, 11.8, 13.4, 1.2), dark(col, .2)); fill(c, A.box(x - 5.9, y - 5, 5.4, 8, .8), dark(col, .07)); fill(c, A.box(x - 5.9, y - 10.4, 11.8, 5.6, 1.2), light(col, .4)); }
     for (let d = 14 + r() * 40; d < road.len; d += 60 + r() * 90) { const s = road.at(d, 0); if (!flat(s)) continue; const x = s.x, y = s.y + w / 2; if (r() < .6) { const n = 4 + (r() * 3 | 0); for (let i = 0; i < n; i++) { const px = x + (i - n / 2) * 7, L = 10 + r() * 17; for (let k = 0; k < L; k += 4) { const e = 4.8 - k / L * 2.2; A.dot(c, px + (r() - .5) * 4, y - H + k + 1, e + 1.5, INK); } } for (let i = 0; i < n * 7; i++) { const px = x + (r() - .5) * n * 7, k = r() * r() * 24; A.dot(c, px, y - H + k, 2.4 + r() * 1.6, r() < .5 ? '#2f5a26' : r() < .6 ? '#43802f' : '#63a63c'); } } else { fill(c, splotch(r, x, y - 5, 10 + r() * 6, 6, 8), '#2f5a26'); fill(c, splotch(r, x - 2, y - 7, 6, 3.4, 7), '#43802f'); } }
     const S = LS.stone, bends = one ? [] : pts.filter((p, i) => p[0] > W.x0 + 30 && p[0] < W.x0 + W.w - 30 && free(p[0], p[1])); for (const [x, y] of bends) { c.save(); c.translate(x, y + 5); c.fillStyle = 'rgba(7,7,16,.42)'; c.beginPath(); c.ellipse(6, 9, 31, 13, 0, 0, TAU); c.fill(); c.scale(.62, .62); const q = (x * 3 + y) | 0; S.round(c, 0, 8, 40, 35, 74, col, { seed: q, n: 8 }); S.slit(c, -11, -18, 5.4, 16); S.slit(c, 15, -30, 5, 14); S.corbels(c, 0, -62, 35, 8, col, 10); S.deck(c, 0, -72, 41, light(col, .1), { tiles: true }); S.teeth(c, 0, -72, 41, { back: true, n: 6, th: 12 }); S.teeth(c, 0, -72, 41, { n: 6, th: 13, spike: 1 }); S.ivy(c, [[-34, 14], [-32, -4], [-27, -22], [-29, -40]], q); c.restore(); }
   }
-
 
   /* A cliff: a torn edge, and under it the bare rock in facets and layers */
   function terrace(c, r, t, b) {
@@ -242,7 +238,6 @@
     c.save(); c.translate(0, -1); c.strokeStyle = b.bank ? '#7f93a8' : dark(b.rim, .3); c.lineWidth = 6; c.stroke(lipLine); c.translate(0, -2.6); c.strokeStyle = b.bank ? '#d3dfea' : light(b.sun, .1); c.lineWidth = 2.8; c.stroke(lipLine); c.restore();
     if (!b.bank && !b.lava) for (let i = 0; i < t.rx / 4.6; i++) { const q = at(.04 + r() * .92); tuftAt(c, q[0], q[1] + 2.4, .9 + r() * .55, r() < .55 ? dark(b.tuft, .14) : light(b.sun, .06), r); } c.restore();
   }
-
 
   /* Where the land may rise a little: away from roads, building plots, water, fields, walls and whatever has its fixed place */
   function relief(map, roads, b) {

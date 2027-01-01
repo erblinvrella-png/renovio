@@ -2,7 +2,7 @@
    A hero has three looks: 0 for a beginner, 1 for a veteran, 2 for a legend. t picks one of them. */
 (function () {
   'use strict';
-  const { TAU, lerp } = LS.util, A = LS.paint, G = LS.grim, { mug } = G, { INK, piece, fill, line, disc, dot, slab, tube, rod, box, dark, light, at } = A, sin = Math.sin, cos = Math.cos;
+  const { TAU, lerp } = LS.util, A = LS.paint, G = LS.grim, { mug } = G, { INK, piece, fill, line, disc, dot, slab, tube, rod, dark, light, at } = A, sin = Math.sin, cos = Math.cos;
   const T = (t, ...v) => v[Math.min(t, v.length - 1)];
   const GOLD = '#c99a3a', STEEL = '#a9b4bf', IRON = '#737c88', LEATHER = '#4a3121', SKIN = { fair: '#e2b591', rosy: '#d69c78', tan: '#bf8a5e', brown: '#8f5c3a', deep: '#6d4128' };
 

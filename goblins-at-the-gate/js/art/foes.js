@@ -1,7 +1,7 @@
 /* The enemies on the road, small ones first. */
 (function () {
   'use strict';
-  const { TAU, lerp } = LS.util, A = LS.paint, R = LS.rig, G = LS.grim, { INK, piece, fill, line, disc, dot, slab, tube, rod, oval, box, dark, light, at, halo } = A, { person, beast, flyer } = R, { glare, gaze, maw, skull, tooth, trophies, spike, chain, rags, shroud, pelt, bolts, scar, belt, stain, pauldron } = G;
+  const { TAU, lerp } = LS.util, A = LS.paint, R = LS.rig, G = LS.grim, { INK, piece, fill, line, disc, dot, slab, tube, rod, oval, dark, light, at, halo } = A, { person, beast, flyer } = R, { glare, gaze, maw, skull, tooth, trophies, spike, chain, rags, shroud, pelt, bolts, scar, belt, pauldron } = G;
   const F = LS.foeArt = LS.foeArt || {};
   const { STEEL, IRON, WOOD, HIDE, BONE, BRASS } = G;
 
@@ -86,7 +86,7 @@
   });
 
   /* ---- Berserker: a muzzle, a broken chain, and two axes ---- */
-  const BZ = '#8f4a30', HOT = '#ffdf5a';
+  const BZ = '#8f4a30';
   F.berserk = person({
     ...ORCISH, box: { x: -100, y: -146, w: 206, h: 160 }, gait: 'run', kind: 'twin', step: 46, stride: 17, lift: 11, bounce: 5, hip: 32, sh: 65, sw: 18.6, al: [17, 16], aw: 13, lw: 12, hx: 9, hh: 78, hand: 6.8, sweep: 36, rest: { an: [.6, .8, 1.95], af: [.8, .7, 1.95], lean: .16, tilt: -.1, fn: [-5, 0, 0], ff: [6, 0, 0] }, skin: BZ, pants: '#3c302a', boot: '#2a2220', nerve: 1, gaze: gaze({ x: 7.2, y: -3.6, gap: 5.4, col: '#ff3a1a', glow: 9, a: .7 }),
     torso: (c, p) => { brawn(c, p, BZ); fill(c, 'M-15 -62 L-9 -64 L2 -44 L-3 -42 Z M-8 -66 L-3 -67 L8 -47 L3.4 -45 Z', '#c9c2b4'); rags(c, p, -18, 18, -34, 25, '#3e2c26', { n: 5, amp: 4, seed: 12 }); belt(c, -36, 18, '#241a16', null); chain(c, -16, -34, 16, -33, 9, '#7b8088', 5); skull(c, 10, -30, .7, .2); skull(c, -8, -30, .66, -.1); },
@@ -374,7 +374,7 @@
   F.wraith = flyer({
     slow: true, ghost: true, box: { x: -74, y: -140, w: 150, h: 158 }, bob: 5, low: 4,
     draw(c, p) {
-      const m = Math.max(.55, p.open), w = R.wave, q = { ...p, anim: 'walk' }; at(c, p.x || 0, -4 + p.y, p.lean * .8 + p.tilt * 1.4 + .08, g => {
+      const m = Math.max(.55, p.open), q = { ...p, anim: 'walk' }; at(c, p.x || 0, -4 + p.y, p.lean * .8 + p.tilt * 1.4 + .08, g => {
         G.shroud(g, q, '#1d2830', { x: -8, y: -90, len: 88, w0: 12, w1: 15, back: 20, fly: 15, amp: 9, tears: 6 }); G.shroud(g, q, GHD, { x: 1, y: -88, len: 80, w0: 13, w1: 13, back: 14, fly: 13, amp: 8, tears: 5 });
         const r = p.fx, claw = (x0, y0, x1, y1, a, d) => { const mx = (x0 + x1) / 2 - 5, my = (y0 + y1) / 2 + 6; limb2(g, x0, y0, mx, my, x1, y1, 6, dark(GH, d), { shape: [1, .8, .9, .7, .6] }); piece(g, `M${x0 - 5} ${y0 - 5} L${x0 + 6} ${y0 - 4} L${mx + 6} ${my} L${mx + 2} ${my + 9 + p.sway * 2} L${mx - 2} ${my + 3} L${mx - 6} ${my + 12 + p.sway * 3} L${mx - 8} ${my} Z`, dark(GHD, d * .6), { ow: 3, dx: 2, dy: 2 }); R.talon(g, x1, y1, a, 5.4, dark(GH, d), '#e9f6f2', 1 + r * .3); };
         claw(12, -76, 33 + r * 14, -72 - p.sway * 2 - r * 6, 1.35 + r * .3, .22);

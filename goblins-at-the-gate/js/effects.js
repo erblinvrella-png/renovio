@@ -5,7 +5,7 @@
   const R = Math.random, rr = (a, b) => a + (b - a) * R(), pick = a => a[(R() * a.length) | 0];
   const FONT = 'Piedra, "Alegreya Sans", sans-serif';
   /* Few colours, and each of them always says the same: old gold for luck, fire, cold blue, violet for magic, moss for healing, red for what is lost */
-  const GOLD = '#e8bd62', PALE = '#efe4cb', HOT = '#ff8a2c', GLOW = '#ffb257', FROST = '#a9d8ec', VIOLET = '#a673ff', MIND = '#cfb6ff', SPIRIT = '#6fe0cc', MOSS = '#b4d06a', LOST = '#d8432c', SMOKE = '#241d22', DUSTY = '#3a3036';
+  const GOLD = '#e8bd62', PALE = '#efe4cb', HOT = '#ff8a2c', GLOW = '#ffb257', FROST = '#a9d8ec', VIOLET = '#a673ff', MIND = '#cfb6ff', MOSS = '#b4d06a', LOST = '#d8432c', SMOKE = '#241d22', DUSTY = '#3a3036';
   const TIMBER = ['#6b4a31', '#8a6a48', '#50565c'], EMBERS = ['#ffb84a', '#ff7a1c', '#ffe3a0'];
   /* What falls off somebody all the time: how often a second, and what */
   const gnat = f => ({ k: 'gnat', x: f.x, y: f.y + 2, z: f.h * f.scale * rr(.4, 1.05), T: rr(1.2, 2.4), s: f.h * .34, seed: R() * 99 });
