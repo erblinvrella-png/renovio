@@ -110,6 +110,7 @@ node tests/saves.js 6000             thousands of damaged saves (also in the bro
 node tests/balance.js lives          computer players on every level and difficulty (also: heroes, people)
 node tests/depth.js runs             how deep computer players get in the dungeon
 
+node tests/start.js                  does it start without storage, sound, letters or some of the pictures
 node tests/hands.js mouse            plays with real clicks and keys (also: touch, upright)
 node tests/sizes.js                  does everything fit, in 26 windows from a small phone to a wide screen
 node tests/sizes.js sweep            the same for the sheets and maps in 477 window sizes
