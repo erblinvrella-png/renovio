@@ -26,7 +26,7 @@
   F.kite = flyer({
     box: { x: -104, y: -178, w: 206, h: 196 }, bob: 8, low: 6,
     draw(c, p) {
-      const f = p.flap * 5, w = p.sway, gone = p.anim === 'hurt' || p.fall; at(c, 0, -6 + p.y, p.lean * .8 + p.tilt * .8 + .05, g => {
+      const f = p.flap * 5, w = p.sway, gone = p.fall, hit = p.anim === 'hurt'; at(c, 0, -6 + p.y, p.lean * .8 + p.tilt * .8 + .05, g => {
         g.scale(p.sx, p.sy); g.save(); g.translate(0, -24);
         for (const [x, y, L, ph] of [[-70, -76 + f, 24, 0], [-8, -66, 36, .4], [-44, -76 + f * .6, 20, .8]]) { const e = sin(p.k * TAU + ph) * 7; tube(g, `M${x} ${y} C${x - L * .4} ${y + 9 + w * 5} ${x - L * .7} ${y - 6 + e} ${x - L} ${y + 6 + e}`, '#5a2a24', 3.4, { ow: 3 }); }
         for (const [d, col] of [['M4 -136 L-34 -112 L-24 -78 Q-10 -88 4 -80 Z', HIDE1], [`M-34 -112 L-80 ${-88 + f} L-70 ${-76 + f} L-62 ${-80 + f * .8} L-54 ${-70 + f * .7} Q-40 -84 -24 -78 Z`, HIDE2], ['M4 -136 L40 -110 L32 -78 Q18 -88 4 -80 Z', HIDE3], [`M40 -110 L86 ${-88 + f} L76 ${-76 + f} L68 ${-80 + f * .8} L58 ${-70 + f * .7} Q48 -84 32 -78 Z`, HIDE1]]) piece(g, d, col, { dx: 4, dy: 6 });
@@ -34,7 +34,7 @@
         at(g, 5, -104, 0, z => { fill(z, 'M-15 -2 C-17 -17 -6 -21 1 -21 C10 -21 18 -16 16 -1 C15 4 11 5 10 7 L9 15 L-7 15 L-8 7 C-11 5 -14 3 -15 -2 Z', '#d3c7a2'); fill(z, 'M-10 -6 C-8 -11 -2 -9 -1 -5 C-2 1 -9 2 -10 -1 Z M5 -5 C7 -10 13 -9 13 -5 C13 1 7 2 5 -1 Z M1 1 L-1 6 L4 6 Z', '#140d12'); line(z, 'M-4 9 L-4 15 M0 9 L0 15 M4 9 L4 15 M-9 -18 L-5 -12', '#140d12', 1.6); });
         for (const d of ['M4 -140 L4 -76', `M-80 ${-88 + f} L-34 -112 L4 -136 L40 -110 L86 ${-88 + f}`]) tube(g, d, '#c9bb94', 4, { ow: 3.6 }); for (const [x, y] of [[-34, -112], [40, -110], [4, -136]]) { disc(g, x, y, 4.4, 4.4, '#c9bb94', { ow: 3, dx: 1.4, dy: 1.4 }); line(g, `M${x - 4} ${y - 3} L${x + 4} ${y + 3}`, '#5a4030', 1.8); } spike(g, 4, -138, 0, 15, 4, BONE); g.restore();
         if (gone) return; // he has let go, and only the kite comes down
-        line(g, 'M4 -102 L-16 -76 M4 -102 L28 -76', INK, 3.2); line(g, 'M4 -102 L-16 -76 M4 -102 L28 -76', '#8f7a58', 1.4); rod(g, -22, -76, 34, -76, '#c9bb94', 3.6, { ow: 3.4 }); g.save(); g.translate(2, -8); g.scale(.86, .86); const q = { ...R.pose('idle', p.k, PILOT), fn: [-10 + w * 5, -5, .5], ff: [-2 + w * 6, -9, .5], sway: w, open: p.open }; if (p.anim === 'attack' && p.k > .3 && p.k < .8) q.an = [1.4 - p.fx, .3, 2]; PILOT.draw(g, q); PILOT.over(g, q); g.restore();
+        line(g, 'M4 -102 L-16 -76 M4 -102 L28 -76', INK, 3.2); line(g, 'M4 -102 L-16 -76 M4 -102 L28 -76', '#8f7a58', 1.4); rod(g, -22, -76, 34, -76, '#c9bb94', 3.6, { ow: 3.4 }); g.save(); g.translate(2, -8); g.scale(.86, .86); const q = { ...R.pose('idle', p.k, PILOT), fn: [-10 + w * 5, -5, .5], ff: [-2 + w * 6, -9, .5], sway: w, open: hit ? .9 : p.open, tilt: hit ? -.3 : 0 }; if (p.anim === 'attack' && p.k > .3 && p.k < .8) q.an = [1.4 - p.fx, .3, 2]; PILOT.draw(g, q); PILOT.over(g, q); g.restore();
       });
     }
   });
@@ -110,7 +110,7 @@
   F.mimic0 = { ...F.mimic, box: { x: -44, y: -60, w: 98, h: 76 }, dies: false, over: null, draw: (c, p) => { c.save(); if (p.k > .84 && p.anim === 'idle') c.rotate(sin((p.k - .84) / .16 * TAU * 2) * .05); chest(c, p, true); c.restore(); } }; // before it is noticed
 
   /* ---- Troll: grows back faster than it is cut ---- */
-  const TR = '#5b7262', MOSS = '#4f6330', MOSSD = '#384524';
+  const TR = '#5f9072', MOSS = '#6f8f36', MOSSD = '#4c642a';
   const hang = (c, p, x, y, a, L, col, w = 6) => at(c, x, y, a + R.wave(p, .8) * .1, g => { const e = R.wave(p, 1.1) * 5; piece(g, `M${-w * .5} 0 C${-w * .8 + e * .3} ${L * .4} ${-w * .5 + e} ${L * .7} ${e} ${L} C${w * .4 + e} ${L * .7} ${w * .8 + e * .3} ${L * .4} ${w * .5} 0 Z`, col, { ow: 3, dx: 1.8, dy: 1.6, w: 1 }); });
   F.troll = person({
     adult: true, unit: .64, box: { x: -126, y: -208, w: 252, h: 224 }, gait: 'lumber', kind: 'slam', step: 56, stride: 21, lift: 12, bounce: 6, hip: 38, sh: 84, sw: 24, al: [30, 30], aw: 12.6, lw: 14, gap: 11, hx: 25, hh: 88, hand: 9.4, hw: 9, rest: { an: [.25, 2.05, 4.2], af: [.5, .35, 1.2], lean: .34, tilt: -.28, fn: [-6, 0, 0], ff: [7, 0, 0] }, armN: .12, skin: TR, pants: TR, boot: TR, bare: true, claw: '#cfc19a', toe: 1.5, arms: [1.1, 1.1, .8, 1.3, .8], gaze: gaze({ x: 7, y: -6, gap: 5, col: '#d8ff4a', glow: 9, a: .65 }),

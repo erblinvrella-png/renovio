@@ -35,7 +35,7 @@
     const stir = (c, t, q) => {
       for (const p of q.P) {
         const U = q.s, v = U * u; if (p.smoke) { T.smoke(c, K, q.x + p.x * U * q.m, q.y + p.y * U, t + q.ph, { col: q.o.smoke || p.smoke.col, s: U * .62, H: 92 * U, wind: 46 * U, n: 6, a: .4 }); continue; }
-        const S = p.move({ t: t + q.ph }); if (S.a === 0) continue; const n = p.frames || 1, k = S.k === undefined ? 0 : round1(S.k), i = n > 1 ? Math.floor(k * n) % n : 0, x = q.x + (p.x + (S.x || 0)) * U * q.m, y = q.y + (p.y + (S.y || 0)) * U;
+        const S = p.move({ t: t + q.ph }); if (S.a === 0) continue; const n = p.frames || 1, k = S.k === undefined ? 0 : round1(S.k), i = n > 1 ? Math.floor(k * n) % n : 0, x = q.x + (p.x + (S.x || 0)) * U * q.m, y = q.y + (p.y + (S.y || 0)) * U; if (p.lit) { T.glow(c, x, y, p.glow[1] * U * (1 + (S.flare || 0) * .9), p.glow[0], .36); continue; }
         const spr = keep(['part', q.id, p.key || p.id, i, v.toFixed(2), p.glow ? '' : mood(q.o)].join('|'), () => { const z = cutout(p.box, v, 1, g => p.draw(g, p.still ? i / (n - 1) : i / n), { rim: p.rim === 0 ? 0 : Math.max(1, v * 1.7) }); return p.glow ? z : dress(z, q.o, v); });
         if (p.glow) T.glow(c, x, y + (p.glow[2] || 0) * U, p.glow[1] * U * (1 + (S.flare || 0) * .9), p.glow[0], .45); put(c, spr, x, y, { flip: (S.flipBy < 0) !== (q.m < 0), r: S.r, sx: S.sx, sy: S.sy, a: S.a });
       }
@@ -771,17 +771,17 @@
   const HOMEWARD = ['glad_chair', 'glad_hen', 'wave', 'glad_bundle', 'kid', 'glad_wash', 'glad_clock', 'wave', 'kid'];
   X.homeward = {
     sound: 'flag', pan: [1, .2],
-    sky(c, w, h, r) { T.sky(c, w, h, [0, '#3a4450'], [.3, '#6d747a'], [.52, '#b3a88c'], [.64, '#d8be88'], [1, '#d8be88']); T.glow(c, 850, 112, 260, '#ffe2a0', .7); T.beams(c, r, 850, 118, 460, 10, '#ffe6b0', .12, PI * 1.08, PI * 1.9); },
-    clouds: () => [T.sheet(61, -10, 88, 6, { top: '#39424d', mid: '#5f666c', low: '#d0b88a', full: .46, big: 90, w: 720 })],
+    sky(c, w, h, r) { T.sky(c, w, h, [0, '#2f78b4'], [.3, '#62a2d0'], [.52, '#b4cfd4'], [.64, '#f0deac'], [1, '#f0deac']); T.glow(c, 850, 112, 260, '#ffe2a0', .7); T.beams(c, r, 850, 118, 460, 10, '#ffe6b0', .12, PI * 1.08, PI * 1.9); },
+    clouds: () => [T.sheet(61, -10, 88, 6, { top: '#7f9ab4', mid: '#bccbd6', low: '#fbeccb', full: .4, big: 90, w: 720 })],
     still(c, w, h, r, K) {
-      const mist = (y, a) => { c.fillStyle = T.grad(c, 0, y - 34, 0, y + 12, ['rgba(214,196,156,0)', `rgba(214,196,156,${a})`, 'rgba(214,196,156,0)']); c.fillRect(-10, y - 34, w + 20, 46); }; T.crags(c, r, [[70, 146, 260, 96, .1], [230, 146, 230, 74, -.1], [400, 144, 200, 58, .1]], '#59636a', '#b8b09a'); mist(146, .5); T.land(c, r, w, h, 130, [[8, 110, 1]], '#5c6350', { ow: 3 }); for (let i = 0; i < 44; i++) K.prop(c, i % 5 ? 'pine' : 'dead', 4 + i * 23 + r() * 10, 138 + r() * 7, .3 + r() * .14, { seed: i % 7, flat: i % 2 ? '#3c4640' : '#4a5348' });
-      const dawn = { mul: ['#6a6670', .5], edge: [-1, -1, '#ffe2a4', .8] }; K.prop(c, 'keep', 912, 154, .6, { seed: 4, ...dawn }); K.prop(c, 'lodge', 812, 156, .42, { seed: 2, ...dawn }); K.prop(c, 'cottage', 744, 158, .4, { seed: 5, ...dawn }); mist(152, .42); T.land(c, r, w, h, 152, [[4, 130, .3]], '#7d7a50', { tufts: 80, stones: 24, lit: ['#ffe2a0', .3, 16] }); const top = T.top; c.save(); const d = poly([...Array.from({ length: 60 }, (_, i) => [i * 17.4 - 14, top(i * 17.4 - 14, 170, [[4, 130, .3]])]), [w + 20, h + 20], [-20, h + 20]]); c.lineJoin = 'round'; c.strokeStyle = '#3c3224'; c.lineWidth = 4; c.stroke(d); c.clip(d); T.wash(c, r, -20, 160, w + 40, 80, ['#6a5638', '#8a7048', '#a88a5a', '#bfa270'], { size: 34, sq: 3 }); for (let i = 0; i < 16; i++) { const x = r() * w, y = 178 + r() * 40; c.fillStyle = 'rgba(226,206,160,.55)'; c.fill(oval(x, y, 14 + r() * 22, 1.6 + r() * 2.4)); } c.restore();
-      K.prop(c, 'chevaux', 60, 176, .7, { seed: 4, ...dawn }); K.prop(c, 'cart', 566, 176, .7, { seed: 3, ...dawn }); T.tufts(c, r, 60, 0, w, 156, 168, '#54552f', 1.6);
+      const mist = (y, a) => { c.fillStyle = T.grad(c, 0, y - 34, 0, y + 12, ['rgba(214,196,156,0)', `rgba(214,196,156,${a})`, 'rgba(214,196,156,0)']); c.fillRect(-10, y - 34, w + 20, 46); }; T.crags(c, r, [[70, 146, 260, 96, .1], [230, 146, 230, 74, -.1], [400, 144, 200, 58, .1]], '#7690a4', '#c6ccbc'); mist(146, .5); T.land(c, r, w, h, 130, [[8, 110, 1]], '#6f9448', { ow: 3 }); for (let i = 0; i < 44; i++) K.prop(c, i % 5 ? 'pine' : 'dead', 4 + i * 23 + r() * 10, 138 + r() * 7, .3 + r() * .14, { seed: i % 7, flat: i % 2 ? '#3f6a3c' : '#558444' });
+      const dawn = { edge: [-1, -1, '#fff0c4', .5] }; K.prop(c, 'keep', 912, 154, .6, { seed: 4, ...dawn }); K.prop(c, 'lodge', 812, 156, .42, { seed: 2, ...dawn }); K.prop(c, 'cottage', 744, 158, .4, { seed: 5, ...dawn }); mist(152, .42); T.land(c, r, w, h, 152, [[4, 130, .3]], '#86a84a', { tufts: 80, stones: 24, lit: ['#ffe2a0', .3, 16] }); const top = T.top; c.save(); const d = poly([...Array.from({ length: 60 }, (_, i) => [i * 17.4 - 14, top(i * 17.4 - 14, 170, [[4, 130, .3]])]), [w + 20, h + 20], [-20, h + 20]]); c.lineJoin = 'round'; c.strokeStyle = '#5c4426'; c.lineWidth = 4; c.stroke(d); c.clip(d); T.wash(c, r, -20, 160, w + 40, 80, ['#b08a54', '#c49c62', '#d6b070', '#e4c284'], { size: 34, sq: 3 }); for (let i = 0; i < 16; i++) { const x = r() * w, y = 178 + r() * 40; c.fillStyle = 'rgba(226,206,160,.55)'; c.fill(oval(x, y, 14 + r() * 22, 1.6 + r() * 2.4)); } c.restore();
+      K.prop(c, 'chevaux', 60, 176, .7, { seed: 4, ...dawn }); K.prop(c, 'cart', 566, 176, .7, { seed: 3, ...dawn }); T.tufts(c, r, 60, 0, w, 156, 168, '#5c7c30', 1.6);
     },
     live(c, t, w, h, K) {
-      T.crows(c, t, 7, 420, 60, 300, 22, .54, '#2c2f33'); T.fog(c, K, t, 122, 54, '#d8c8a0', .42, 7, 31); const o = { lit: [1, '#ffe2a0', .55], edge: [1.3, -1, '#ffefc4', .9], air: '#8a8078' }; stream(c, t, K, w, [[186, .64, 24, 8, .4], [214, .92, 32, 7, .3]], { back: true, speed: 1.1, who: HOMEWARD, ...o }); T.dust(c, K, t, 9, 0, w, 214, '#c8ae80', 12, .3);
+      T.crows(c, t, 7, 420, 60, 300, 22, .54, '#2c2f33'); T.fog(c, K, t, 122, 54, '#d8c8a0', .42, 7, 31); const o = { lit: [1, '#fff0c4', .3], edge: [1.3, -1, '#ffefc4', .6], air: '#a8b4a8' }; stream(c, t, K, w, [[186, .64, 24, 8, .4], [214, .92, 32, 7, .3]], { back: true, speed: 1.1, who: HOMEWARD, ...o }); T.dust(c, K, t, 9, 0, w, 214, '#c8ae80', 12, .3);
     },
-    front(c, w, h, r) { T.night(c, w, h, w * .62, 110, 360, 860, '#141014', .56, .4); T.tufts(c, r, 34, 0, w, 218, 228, '#1c1a14', 3); }
+    front(c, w, h, r) { T.night(c, w, h, w * .62, 110, 360, 860, '#3a2418', .24, .4); T.tufts(c, r, 34, 0, w, 218, 228, '#3c5a22', 3); }
   };
   X.gatekeeper = {
     sound: 'horn', pan: [-1, -.2],

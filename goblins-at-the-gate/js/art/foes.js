@@ -119,7 +119,7 @@
   });
 
   /* ---- Wolf: starved, and somebody broke his chain ---- */
-  const FUR = '#4b4d58', FURD = '#2b2c36', FURL = '#7a7a80', RED = '#ff3b1c';
+  const FUR = '#727a90', FURD = '#444859', FURL = '#b4b8c2', RED = '#ff3b1c';
   function wolfHead(c, p, o = {}) {
     const f = o.fur || FUR, m = p.open, j = m * .42; piece(c, 'M4 -12 L2 -25 L8 -20 L12 -11 Z', dark(f, .3), { ow: 3, dx: 1.4, dy: 1.4 });
     at(c, 6, 2, j, g => { piece(g, 'M-6 0 L19 -1 L25 0 L23 4 C15 8.6 3 9 -5 5 Z', dark(f, .16), { ow: 3, dx: 2, dy: 1.6 }); fill(g, 'M0 0 L22 -.4 L20 2 L2 3 Z', '#5a1518'); for (const x of [4, 8, 12, 16, 20]) fill(g, `M${x - 1.5} 1.4 L${x - .2} ${-3.6 - (x === 20 ? 2.4 : 0)} L${x + 1.4} 1.4 Z`, '#e2d6b4'); if (m > .5) line(g, 'M9 4 Q10 10 9.4 15', 'rgba(220,230,235,.55)', 1); });
@@ -129,7 +129,7 @@
     piece(c, 'M-7 -11 L-17 -24 L-12 -23 L-13 -27 L-6 -23 L1 -14 Z', f, { ow: 3, dx: 1.8, dy: 1.6 }); fill(c, 'M-6 -13 L-12 -21 L-7 -20 L-2.4 -14.4 Z', '#5a2a28'); if (o.hat) o.hat(c, p);
   }
   F.wolf = beast({
-    box: { x: -76, y: -96, w: 178, h: 110 }, step: 56, stride: 25, lift: 13, bounce: 8, hip: 31, len: 21, lw: 7.6, hock: 11, belly: 14, leg: '#454752', pads: '#34353f', claw: '#cfc4a4', tailAt: [-27, -40], headAt: [31, -50],
+    box: { x: -76, y: -96, w: 178, h: 110 }, step: 56, stride: 25, lift: 13, bounce: 8, hip: 31, len: 21, lw: 7.6, hock: 11, belly: 14, leg: '#687086', pads: '#484c5c', claw: '#cfc4a4', tailAt: [-27, -40], headAt: [31, -50],
     gaze: gaze({ x: 11, y: -8.4, gap: 4.4, col: RED, glow: 8, a: .7 }),
     tailD: (c, p) => piece(c, `M5 -4 C-8 ${-8 + p.tail * 8} -22 ${-4 + p.tail * 14} -34 ${6 + p.tail * 16} L-27 ${5 + p.tail * 12} L-31 ${13 + p.tail * 14} L-21 ${8 + p.tail * 9} L-22 ${15 + p.tail * 9} C-14 ${8 + p.tail * 6} -4 7 3 6 Z`, FURD, { dx: 2, dy: 2.4 }),
     body: (c, p) => {
@@ -145,7 +145,7 @@
   function batWing(c, s, flap, col, web, o = {}) { // s: +1 near, -1 far
     const a = -flap * .95 * s, L = o.L || 40, tip = o.tip === undefined ? flap : o.tip; at(c, (o.x ?? 9) * s, o.y ?? 0, a, g => {
       g.scale(s, 1); const b = (flap - tip) * .5, hx = L * .46, hy = -L * .34, ex = L * 1.24, ey = -L * (.06 - b * .6), f1 = [L * 1.06, L * (.5 + b * .5)], f2 = [L * .68, L * (.7 + b * .3)], f3 = [L * .3, L * .62], q = (a, b, k) => [(a[0] + b[0]) / 2 + (hx - (a[0] + b[0]) / 2) * k, (a[1] + b[1]) / 2 + (hy - (a[1] + b[1]) / 2) * k], m1 = q([ex, ey], f1, .3), m2 = q(f1, f2, .3), m3 = q(f2, f3, .3), m4 = q(f3, [0, L * .3], .16);
-      piece(g, `M0 -5 Q${hx * .5} ${hy * .9} ${hx} ${hy} Q${L * .9} ${hy * 1.1} ${ex} ${ey} Q${m1[0]} ${m1[1]} ${f1[0]} ${f1[1]} L${f1[0] - 4} ${f1[1] - 7} L${f1[0] - 9} ${f1[1] - 2} Q${m2[0]} ${m2[1]} ${f2[0]} ${f2[1]} Q${m3[0]} ${m3[1]} ${f3[0]} ${f3[1]} L${f3[0] - 2} ${f3[1] - 9} L${f3[0] - 7} ${f3[1] - 3} Q${m4[0]} ${m4[1]} 0 ${L * .24} Z`, web, { dx: 3, dy: 4, in: z => { for (const e of [f1, f2, f3]) line(z, `M${hx} ${hy} Q${(hx + e[0]) / 2 + 4} ${(hy + e[1]) / 2 - 3} ${e[0]} ${e[1]}`, dark(web, .5), 2.2); for (const [x, y, r] of [[L * .62, L * .22, 2.6], [L * .36, L * .3, 1.8]]) fill(z, oval(x, y, r * 1.3, r * .8, .5), INK); } });
+      piece(g, `M0 -5 Q${hx * .5} ${hy * .9} ${hx} ${hy} Q${L * .9} ${hy * 1.1} ${ex} ${ey} Q${m1[0]} ${m1[1]} ${f1[0]} ${f1[1]} L${f1[0] - 4} ${f1[1] - 7} L${f1[0] - 9} ${f1[1] - 2} Q${m2[0]} ${m2[1]} ${f2[0]} ${f2[1]} Q${m3[0]} ${m3[1]} ${f3[0]} ${f3[1]} L${f3[0] - 2} ${f3[1] - 9} L${f3[0] - 7} ${f3[1] - 3} Q${m4[0]} ${m4[1]} 0 ${L * .24} Z`, web, { dx: 3, dy: 4, in: z => { for (const e of [f1, f2, f3]) line(z, `M${hx} ${hy} Q${(hx + e[0]) / 2 + 4} ${(hy + e[1]) / 2 - 3} ${e[0]} ${e[1]}`, dark(web, .5), 2.2); } });
       tube(g, `M0 0 Q${hx * .5} ${hy * .8} ${hx} ${hy} Q${L * .9} ${hy * 1.1} ${ex} ${ey}`, col, L * .1, { ow: 3.4 }); at(g, hx, hy, -.5, z => piece(z, 'M-2 1 L.6 -11 L3 1 Z', BONE, { ow: 2.2, dx: 1, dy: 0, w: .8 }));
     });
   }
@@ -289,10 +289,10 @@
   });
 
   /* ---- Wyvern rider: black iron on torn wings ---- */
-  const WY = '#4f5a48', WYD = '#333b34', WEB = '#6b3a34';
+  const WY = '#657d50', WYD = '#43543c', WEB = '#9a4038';
   function dragonWing(c, s, flap, col, web, o = {}) { // bigger, with fingers; s: 1 near, -1 far
     const L = o.L || 62, tip = o.tip === undefined ? flap : o.tip; at(c, o.x || 0, o.y || 0, -flap * .62, g => { const b = flap - tip, hx = -L * .28, hy = -L * .56, e = [-L * 1.02, -L * (.94 - b * .5)], f1 = [-L * 1.22, -L * (.3 - b * .45)], f2 = [-L * .98, L * (.12 + b * .3)], f3 = [-L * .56, L * (.26 + b * .1)], mid = (p, q, k) => [(p[0] + q[0]) / 2 + (hx - (p[0] + q[0]) / 2) * k, (p[1] + q[1]) / 2 + (hy - (p[1] + q[1]) / 2) * k], a = mid(e, f1, .26), d = mid(f1, f2, .26), h = mid(f2, f3, .24), z = mid(f3, [L * .16, L * .2], .1);
-      piece(g, `M${L * .06} -3 L${hx} ${hy} L${e[0]} ${e[1]} Q${a[0]} ${a[1]} ${f1[0]} ${f1[1]} L${f1[0] + 9} ${f1[1] - 1} L${f1[0] + 9} ${f1[1] + 8} Q${d[0]} ${d[1]} ${f2[0]} ${f2[1]} L${f2[0] + 9} ${f2[1] - 5} L${f2[0] + 12} ${f2[1] + 3} Q${h[0]} ${h[1]} ${f3[0]} ${f3[1]} Q${z[0]} ${z[1]} ${L * .16} ${L * .16} Z`, web, { dx: 4, dy: 5, in: q => { for (const f of [f1, f2, f3]) line(q, `M${hx} ${hy} Q${(hx + f[0]) / 2 - 6} ${(hy + f[1]) / 2 - 4} ${f[0]} ${f[1]}`, dark(web, .5), 2.8); fill(q, oval(-L * .72, -L * .14, 5, 3, .5), INK); fill(q, oval(-L * .42, -L * .02, 3, 2, .3), INK); } });
+      piece(g, `M${L * .06} -3 L${hx} ${hy} L${e[0]} ${e[1]} Q${a[0]} ${a[1]} ${f1[0]} ${f1[1]} L${f1[0] + 9} ${f1[1] - 1} L${f1[0] + 9} ${f1[1] + 8} Q${d[0]} ${d[1]} ${f2[0]} ${f2[1]} L${f2[0] + 9} ${f2[1] - 5} L${f2[0] + 12} ${f2[1] + 3} Q${h[0]} ${h[1]} ${f3[0]} ${f3[1]} Q${z[0]} ${z[1]} ${L * .16} ${L * .16} Z`, web, { dx: 4, dy: 5, in: q => { for (const f of [f1, f2, f3]) line(q, `M${hx} ${hy} Q${(hx + f[0]) / 2 - 6} ${(hy + f[1]) / 2 - 4} ${f[0]} ${f[1]}`, dark(web, .5), 2.8); } });
       tube(g, `M${L * .06} -2 L${hx} ${hy} L${e[0]} ${e[1]}`, col, L * .09, { ow: 3.8 }); at(g, hx, hy, -.3, q => piece(q, 'M-3 2 L1 -13 L4 2 Z', BONE, { ow: 2.6, dx: 1.2, dy: 0, w: .9 }));
     });
   }

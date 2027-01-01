@@ -22,15 +22,19 @@
   /* In thin stripes, each pushed aside a little: cloth in the wind, a fire that flickers. move(t) -> [dx, dy, width] for the stripe at t, 0 above .. 1 below */
   function wave(c, n, w, move, over) { const [q, s] = sheet(c, n, w, over), H = q.height, W = q.width; for (let j = 0; j < H; j++) { const [dx, dy = 0, k = 1] = move((j + .5) / H); c.drawImage(q, 0, j, W, 1, dx + w * (1 - k) / 2, j / s + dy, W / s * k, 1.7 / s); } free(q); }
   /* light and shade that run down a piece of cloth with its folds */
-  const folds = (h, k, col = '12,8,26') => g => { const q = g.createLinearGradient(0, 0, 0, h); for (let i = 0; i <= 12; i++) { const t = i / 12, a = Math.sin((k - t * .9) * TAU) * (.3 + t * .7); q.addColorStop(t, a > 0 ? `rgba(${col},${.34 * a})` : `rgba(255,250,235,${-.24 * a})`); } g.fillStyle = q; g.fillRect(-9, -9, 999, h + 18); };
+  /* the same in upright stripes, for a flag on a pole. move(t) -> how far up or down, 0 at the pole .. 1 at the free end */
+  function fly(c, n, w, move, over) { const [q, s] = sheet(c, n, w, over), H = q.height, W = q.width; for (let j = 0; j < W; j++) c.drawImage(q, j, 0, 1, H, j / s, move((j + .5) / W), 1.7 / s, H / s); free(q); }
+  const folds = (h, k, col = '12,8,26', side = false) => g => { const q = side ? g.createLinearGradient(0, 0, h, 0) : g.createLinearGradient(0, 0, 0, h); for (let i = 0; i <= 12; i++) { const t = i / 12, a = Math.sin((k - t * .9) * TAU) * (.3 + t * .7); q.addColorStop(t, a > 0 ? `rgba(${col},${.34 * a})` : `rgba(255,250,235,${-.24 * a})`); } g.fillStyle = q; g.fillRect(-9, -9, 999, 999); };
   /* The loose pieces of a picture as moving parts, as towers and scenery have them. q: { n: its name, w: how wide it is drawn, at(u, v): a point of it }.
-     Banners hang from their upper edge and the wind runs down through them. Flames (kind 1) and vapour (kind 2) stand on their lower edge. */
+     Banners hang from their upper edge and the wind runs down through them. Flames (kind 1) and vapour (kind 2) stand on their lower edge. What is of kind 3 swings on its upper end, and kind 4 is a flag that flies from its left edge. */
   const moving = q => loose(q.n).map(([n, u, v, k, kind]) => {
     const w = k * q.w, [pw, ph] = size(n), h = w * ph / pw, [x, y] = q.at(u, v), sin = Math.sin;
     if (!kind) return { id: n, z: 0, x, y, frames: 14, rim: 0, box: { x: -8, y: -4, w: w + 16, h: h + 10 }, draw: (c, k) => wave(c, n, w, t => [sin((k - t * .62) * TAU) * 5.2 * t, -t * (1 + sin((k - .2) * TAU)) * 1.4, 1 - Math.abs(sin((k - t * .6) * TAU)) * .05 * t], folds(h, k)), move: S => ({ k: S.t * .78 + x * .013 }) };
+    if (kind === 3) return { id: n, z: 1, x: x + w / 2, y, frames: 1, rim: 0, box: { x: -w / 2 - 2, y: -2, w: w + 4, h: h + 4 }, draw: c => put(c, n, -w / 2, 0, w), move: S => ({ r: sin(S.t * 1.5 + x * .4) * .13 + sin(S.t * 2.7 + x) * .04 + (S.kick || 0) * .1 }) };
+    if (kind === 4) return { id: n, z: 1, x, y, frames: 16, rim: 0, box: { x: -4, y: -h * .14 - 4, w: w + 10, h: h * 1.28 + 8 }, draw: (c, k) => fly(c, n, w, t => sin((k - t * 1.05) * TAU) * h * .13 * t * (1.2 - t * .2), folds(w, k, '12,8,26', true)), move: S => ({ k: S.t * 1.05 + x * .013, r: sin(S.t * 1.3 + x) * .03 }) };
     const hot = kind === 1; return { id: n, z: 0, x: x + w / 2, y: y + h, frames: 14, rim: 0, glow: [hot ? '#ffa23c' : '#b4f02a', (hot ? 1.5 : 1.1) * Math.max(w, h * .6), -h * .4], box: { x: -w / 2 - 7, y: -h * 1.16 - 4, w: w + 14, h: h * 1.16 + 7 }, draw(c, k) { c.translate(-w / 2, -h); wave(c, n, w, t => { const u = 1 - t; return [(sin((k * 2 + t * .9) * TAU) * 1.5 + sin((k + t * .6) * TAU) * 2.2) * u * (hot ? w / 17 : 1.5), -u * sin(k * TAU * 2) * h * .07, 1 + sin((k * 2 + t * 1.3) * TAU) * .12 * u]; }); }, move: S => ({ k: S.t * (hot ? 1.5 : .5) + x * .03, sy: hot ? 1 + sin(S.t * 8.6 + x) * .07 + (S.open || 0) * .2 + (S.kick || 0) * .12 : 1, flare: sin(S.t * 13 + x) * .14 + sin(S.t * 7.3 + x * 2) * .1 }) };
   });
   /* Nothing but light: a window, a lantern, a crystal. It is never quite still. */
   const light = (id, x, y, r, col = '#ffb13c', o = {}) => ({ id, z: o.z ?? 1, x, y, lit: true, glow: [col, r, 0], move: S => ({ flare: Math.sin(S.t * (o.v || 8) + x) * (o.beat || .14) + Math.sin(S.t * (o.v || 8) * 1.6 + y) * .08 + (S.kick || 0) * (o.wake ?? .4) + (o.charge ? ((S.load ?? 1) - .5) * o.charge : 0) + (S.beam || 0) * .5 }) });
-  LS.pic = { ready, size, loose, dye, put, sheet, wave, folds, moving, light, names };
+  LS.pic = { ready, size, loose, dye, put, sheet, wave, fly, folds, moving, light, names };
 })();

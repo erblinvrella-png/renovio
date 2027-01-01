@@ -120,18 +120,18 @@
     const E = o.eyes || [[2.6, -1.4, 3.1], [10.6, -1, 2.7], [-3, -5.6, 1.7], [3.2, -7.4, 2], [9.4, -7, 1.8], [14.4, -4.4, 1.4], [-1, 2.6, 1.2], [14, 1.6, 1.1]], w = o.eye || RED; for (const [ex, ey, er] of E) { dot(c, x + ex, y + ey, er + 1.1, INKY); if (p.ko) { dot(c, x + ex, y + ey, er * .8, dark(w, .7)); continue; } dot(c, x + ex, y + ey, er, A.tone(w)); c.fillStyle = w; c.beginPath(); c.arc(x + ex + er * .1, y + ey, er * .78, 0, TAU); c.fill(); dot(c, x + ex - er * .24, y + ey - er * .3, er * .34, '#fff2d8'); }
   };
   const eyeshine = (o = {}) => (c, p) => { const x = o.x ?? 13, y = o.y ?? -24, w = o.col || RED; for (const [ex, ey, r] of [[2.6, -1.4, 8], [10.6, -1, 7], [4, -7, 6]]) halo(c, x + ex, y + ey, r * (o.s || 1), w, .5); };
-  const SP = '#3d3640', bristle = (c, list, col = INK) => { for (const [x, y, a, l = 6] of list) line(c, `M${x} ${y} l${cos(a) * l} ${sin(a) * l}`, col, 1.7); };
+  const SP = '#57486a', bristle = (c, list, col = INK) => { for (const [x, y, a, l = 6] of list) line(c, `M${x} ${y} l${cos(a) * l} ${sin(a) * l}`, col, 1.7); };
   F.spider = spider({
     box: { x: -76, y: -104, w: 172, h: 120 }, unit: .5, step: 44, stride: 13, lift: 12, leg: SP, band: '#8f1f1a', high: 51,
     belly: (c, p) => { bristle(c, [[-48, -34, -2.7], [-46, -44, -2.4, 7], [-37, -51, -1.9, 7], [-26, -51, -1.5, 7], [-51, -24, 3], [-16, -45, -1, 6]]); piece(c, 'M-8 -21 C-5 -38 -18 -51 -34 -49 C-50 -47 -57 -30 -48 -18 C-39 -7 -14 -7 -8 -21 Z', SP, { dx: 5, dy: 5, in: g => { fill(g, 'M-34 -49 C-28 -44 -24 -38 -26 -33 C-22 -28 -24 -20 -30 -14 C-31 -21 -36 -24 -35 -31 C-41 -34 -40 -43 -34 -49 Z', '#a3231b'); fill(g, 'M-32 -43 C-29 -40 -28 -36 -30 -33 C-33 -35 -35 -39 -32 -43 Z', '#d8452e'); line(g, 'M-15 -40 C-12 -34 -11 -28 -12 -22 M-46 -40 C-50 -32 -49 -24 -44 -18', dark(SP, .5), 1.6); } }); },
     head: (c, p) => spiderHead(c, p, SP), glow: eyeshine()
   });
-  const TINY = '#4a3c4c'; F.spiderling = spider({
+  const TINY = '#6a4a74'; F.spiderling = spider({
     box: { x: -74, y: -98, w: 164, h: 114 }, unit: .3, step: 30, stride: 14, lift: 13, lw: 6, knee: 26, leg: TINY, high: 44, belly: c => { piece(c, 'M-6 -20 C-4 -35 -17 -43 -29 -40 C-41 -37 -44 -25 -38 -16 C-31 -8 -11 -8 -6 -20 Z', TINY, { dx: 5, dy: 5, in: g => { fill(g, 'M-28 -40 L-20 -30 L-27 -18 L-34 -28 Z', '#a3231b'); } }); }, head: (c, p) => spiderHead(c, p, TINY, { r: 14, eyes: [[1, -1, 4.6], [11.4, -.6, 4], [-1, -8.6, 2.4], [8, -9, 2.4]], eye: '#ffb325' }), glow: eyeshine({ col: '#ffb325', s: 1.3 })
   });
-  const BR = '#5c3a42';
+  const BR = '#7a4650';
   F.brood = spider({
-    box: { x: -100, y: -122, w: 206, h: 140 }, unit: .62, step: 44, stride: 12, lift: 9, lw: 6, knee: 31, high: 76, feet: [[50, 1], [28, 4], [-16, 4], [-48, 1]], leg: '#4a3038', band: '#c98a4a', rearAt: [48, -66],
+    box: { x: -100, y: -122, w: 206, h: 140 }, unit: .62, step: 44, stride: 12, lift: 9, lw: 6, knee: 31, high: 76, feet: [[50, 1], [28, 4], [-16, 4], [-48, 1]], leg: '#62404c', band: '#c98a4a', rearAt: [48, -66],
     belly: (c, p) => {
       const b = 1 + sin(p.k * TAU) * .045; bristle(c, [[-70, -30, 3, 8], [-72, -42, -2.8, 8], [-68, -54, -2.5, 9], [-13, -50, -.7, 8]]); piece(c, 'M-6 -22 C-2 -46 -20 -66 -44 -62 C-68 -58 -78 -34 -66 -18 C-54 -4 -14 -4 -6 -22 Z', BR, { dx: 7, dy: 7, in: g => { fill(g, 'M-12 -14 C-24 -6 -50 -6 -62 -18 L-58 -6 L-16 -4 Z', '#7a5046'); line(g, 'M-14 -34 C-20 -22 -22 -14 -20 -8 M-30 -32 C-34 -22 -36 -14 -35 -7 M-48 -34 C-52 -26 -53 -18 -51 -9', dark(BR, .5), 1.8); } });
       for (const [i, [x, y, r]] of [[-53, -52, 9.4], [-38, -62, 11], [-21, -53, 10], [-62, -37, 8.4], [-44, -45, 10.6], [-28, -38, 9]].entries()) { disc(c, x, y, r * b, r * b, '#b89a6a', { ow: 3, dx: 2.6, dy: 2.6, s: .3, in: g => { const q = g.createRadialGradient(x, y, 1, x, y, r); q.addColorStop(0, 'rgba(255,190,90,.9)'); q.addColorStop(.6, 'rgba(210,120,50,.45)'); q.addColorStop(1, 'rgba(60,24,20,.6)'); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); line(g, `M${x - r} ${y - r * .3} Q${x} ${y - r * .9} ${x + r} ${y - r * .1}`, 'rgba(120,50,40,.6)', 1); } }); const t = p.k * TAU * (i % 2 ? 2 : 1) + i; at(c, x + sin(t) * .8, y + cos(t) * .8, sin(t) * .3 + i, g => { fill(g, oval(0, 0, r * .3, r * .24), '#1d0f12', true); fill(g, oval(r * .36, 0, r * .17, r * .15), '#1d0f12', true); for (const s of [-1, 1]) for (const a of [.4, 1, 1.7, 2.3]) line(g, `M0 0 Q${cos(a) * r * .34} ${s * r * .5} ${cos(a) * r * .56} ${s * r * .3}`, '#1d0f12', .9, 'round', true); }); }
@@ -184,7 +184,7 @@
     box: { x: -122, y: -142, w: 244, h: 186 }, bob: 7, unit: .54, low: 20,
     draw(c, p) {
       at(c, p.x || 0, -40 + p.y, p.lean * .8 + p.tilt * .6 + .06, g => {
-        batWing(g, 1, p.flap, dark(GSD, .2), dark('#3f434e', .2), { L: 58, x: 9, y: -12, tip: p.tip }); batWing(g, -1, p.flap, GSD, '#4b505c', { L: 60, x: 9, y: -11, tip: p.tip }); g.scale(p.sx, p.sy); const w = p.sway;
+        batWing(g, 1, p.flap, dark(GSD, .2), dark('#4b5670', .2), { L: 58, x: 9, y: -12, tip: p.tip }); batWing(g, -1, p.flap, GSD, '#5b6884', { L: 60, x: 9, y: -11, tip: p.tip }); g.scale(p.sx, p.sy); const w = p.sway;
         tube(g, `M-6 16 C-16 28 -30 ${28 + w * 4} -38 ${16 + w * 7}`, GS, 5, { ow: 3.6 }); at(g, -38, 16 + w * 7, -.5, q => piece(q, 'M-7 3 L-1 -4 L0 -17 L4 -4 L8 4 Z', GSD, { ow: 3, dx: 1.4, dy: 0 })); const fx = p.fx || 0;
         for (const [x, k, q] of [[8, .2, 3], [-5, 0, 0]]) { limb2(g, x, 12, x + 7 + fx * 4, 20, x + 1 + q + fx * 7, 31 + w * 2 - fx * 5, 8, dark(GS, k), { shape: [1.6, 1.4, .9, .9, .7] }); R.talon(g, x + 1 + q + fx * 7, 32 + w * 2 - fx * 5, .2 + fx * .5, 5.4, dark(GS, k), '#cfc4a4'); }
         limb2(g, 13, -10, 22 + fx * 3, 1 - fx * 6, 29 + fx * 13, -5 + fx * 3, 7.4, dark(GS, .2)); R.talon(g, 30 + fx * 14, -5 + fx * 3, 2 - fx * .5, 5.6, dark(GS, .2), '#cfc4a4');

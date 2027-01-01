@@ -8,6 +8,8 @@
      Every layer is painted a little larger than the frame, the near ones most, so that the camera can wander and the picture gets depth.
      The drawings are in js/art/tales.js. ---- */
   const FAR = 1.03, MID = 1.055, NEAR = 1.12;
+  /* More light on a finished picture: black stays black, everything else shines by this much more */
+  const SUN = { fields: .4, bush: .34, stand: .34, camp: .34, cradles: .26, pot: .3, homeward: .06, gatekeeper: .2, table: .32, shadow: .2, mosaic: .2, beacon: .2, breath: .2 };
   class Picture {
     constructor([id, , , w, hh], calm) { this.id = id; this.calm = calm; this.art = LS.panels[id]; this.w = (w - GAP) * 10; this.h = (hh - GAP) * 10; this.k = A.canvas(1, 1); this.k.className = 'pic'; this.k.setAttribute('aria-hidden', 'true'); this.t = -1; this.shelf = new Map(); this.layers = []; }
     /* u: pixels a unit */
@@ -22,7 +24,7 @@
       const c = this.k.getContext('2d'), { u, w, h, art } = this, t = this.shelf.now = Math.max(0, this.t), [X, Y] = this.look(t), off = z => [Math.round((1 - z + X * (z - 1)) * w * u / 2), Math.round((1 - z + Y * (z - 1)) * h * u / 2)], still = q => { c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(q.k, ...off(q.z)); }, live = q => c.setTransform(u * q.z, 0, 0, u * q.z, ...off(q.z));
       this.shelf.purse = 2; if (this.sky) still(this.sky); for (const q of this.sheets) { c.setTransform(u, 0, 0, u, off(FAR)[0], 0); c.globalAlpha = q.a ?? 1; const W = q.w || q.k.width, x = ((t * q.v + (q.x || 0)) % W + W) % W; LS.panelTools.band(c, q, q.k, x, q.y, W, q.h, w); c.globalAlpha = 1; }
       still(this.back); live(this.back); this.back.kit.parts(c, t); if (art.live) art.live(c, t, w, h, this.back.kit);
-      if (this.front) { still(this.front); live(this.front); this.front.kit.parts(c, t); } this.sweep(t);
+      if (this.front) { still(this.front); live(this.front); this.front.kit.parts(c, t); } const k = Math.round(255 * (SUN[this.id] ?? .28)); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'color-dodge'; c.fillStyle = `rgb(${k},${k},${k})`; c.fillRect(0, 0, this.k.width, this.k.height); c.globalCompositeOperation = 'source-over'; this.sweep(t);
     }
     /* what has not been needed for a while is forgotten: a phone allows a page only so much memory for pictures */
     sweep(t) { if (t - (this.swept || 0) < 2) return; this.swept = t; for (const [k, s] of this.shelf) if (s.img && t - s.at > 5) { s.img.width = s.img.height = 0; this.shelf.delete(k); } }
