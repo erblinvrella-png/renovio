@@ -136,10 +136,14 @@
   /* An open hand with claws, reaching along the forearm */
   function talon(c, x, y, ang, r, col, claw, spread = 1) { A.at(c, x, y, -ang, g => { for (const [q, l] of [[-.62, 7.4], [-.16, 9.6], [.3, 9.2], [.74, 7]]) A.at(g, 0, 1, q * spread, h => { piece(h, `M-1.9 0 L-1.7 ${l * .8} L0 ${l} L1.7 ${l * .8} L1.9 0 Z`, col, { ow: 2.8, dx: .9, dy: .4, w: .9 }); piece(h, `M-1.5 ${l * .8} C-1.9 ${l + 2} -.4 ${l + 5} 1.4 ${l + 6.4} C1.7 ${l + 3} 1.8 ${l + 1} 1.4 ${l * .8} Z`, claw, { ow: 1.7, s: .2, l: .3, dx: .6, dy: .4, w: .7 }); }); piece(g, 'M-4.4 -3.4 C-5 1 -4 5 0 5 C4 5 5 1 4.4 -3.4 Z', col, { ow: 3.4, dx: 1.6, dy: 1, w: 1.2 }); }, r / 5.4); }
 
+  /* Everybody in this war is stout: a big head on a broad body, short legs, large hands and larger weapons. That is what makes them readable from far above.
+     head, hand, limb, gear: how much larger these are drawn than a real person's; leg: how much of the real length is left */
+  const STOUT = { head: 1.26, leg: .74, hand: 1.3, limb: 1.22, gear: 1.14 };
+
   /* ---- A person: goblin, knight, giant ----
-     back / torso / front / face are painted in the upper body, item in the near hand, off in the far hand. hs: size of the head (figures from before the war had heads like pumpkins), lg: how much longer the legs are */
+     back / torso / front / face are painted in the upper body, item in the near hand, off in the far hand. hs: size of the head, lg: how much longer the legs are, stout: other measures than STOUT for this figure */
   function person(S) {
-    const lg = S.lg ?? (S.adult ? 0 : 5), hs = S.hs ?? (S.adult ? 1 : .8), hip = S.hip ?? 23, high = hip + lg, sh = S.sh ?? 47, sw = S.sw ?? 10, al = (S.al || [12, 12]).map(v => S.adult ? v : v * 1.08), aw = S.aw ?? 9, lw = S.lw ?? 10, gap = S.gap ?? 7, hx = S.hx ?? 3, hh = (S.hh ?? 66) - (1 - hs) * 15, hw = S.hw ?? 4.4, ll = S.ll || [high * .56, high * .54], hand = S.hand ?? 5.2, legs = S.legs || LEG, arms = S.arms || ARM;
+    const Q = S.adult ? { ...STOUT, ...S.stout } : { head: 1, leg: 1, hand: 1, limb: 1, gear: 1 }, hip = S.hip ?? 23, high = (hip + (S.lg ?? (S.adult ? 0 : 5))) * Q.leg, hs0 = S.hs ?? (S.adult ? 1 : .8), hs = hs0 * Q.head, sh = S.sh ?? 47, sw = S.sw ?? 10, al = (S.al || [12, 12]).map(v => S.adult ? v : v * 1.08), aw = (S.aw ?? 9) * Q.limb, lw = (S.lw ?? 10) * Q.limb, gap = S.gap ?? 7, hx = S.hx ?? 3, hh = (S.hh ?? 66) - (1 - hs0) * 15 + (Q.head - 1) * 13, hw = S.hw ?? 4.4, ll = S.ll || [high * .56, high * .54], hand = (S.hand ?? 5.2) * Q.hand, legs = S.legs || LEG, arms = S.arms || ARM;
     const upper = (c, p, fn) => { c.save(); c.translate(0, p.y - high); c.rotate(p.lean); c.translate(0, hip); fn(c); c.restore(); };
     const arm = (a, x) => { const ex = x + sin(a[0]) * al[0], ey = -sh + cos(a[0]) * al[0]; return [x, -sh, ex, ey, ex + sin(a[0] + a[1]) * al[1], ey + cos(a[0] + a[1]) * al[1], a[2]]; };
     function joints(p) {
@@ -162,14 +166,14 @@
       draw(c, p) {
         const { n, f } = joints(p);
         body(c, p, () => {
-          upper(c, p, g => { if (S.back) S.back(g, p); if (!S.offFront) { if (S.off && !S.offOver) hold(g, f[4], f[5], f[6], q => S.off(q, p)); armD(g, f, true); if (S.off && S.offOver) hold(g, f[4], f[5], f[6], q => S.off(q, p)); palm(g, f, true); } if (S.capF) { g.save(); g.translate(sw, -sh); S.capF(g, p); g.restore(); } });
+          upper(c, p, g => { if (S.back) S.back(g, p); if (!S.offFront) { if (S.off && !S.offOver) hold(g, f[4], f[5], f[6], q => S.off(q, p), Q.gear); armD(g, f, true); if (S.off && S.offOver) hold(g, f[4], f[5], f[6], q => S.off(q, p), Q.gear); palm(g, f, true); } if (S.capF) { g.save(); g.translate(sw, -sh); S.capF(g, p); g.restore(); } });
           if (!S.seated) { leg(c, p, p.ff, gap, true); leg(c, p, p.fn, -gap, false); }
           upper(c, p, g => {
-            S.torso(g, p); if (S.offFront) { armD(g, f, true); hold(g, f[4], f[5], f[6], q => S.off(q, p)); palm(g, f, true); }
+            S.torso(g, p); if (S.offFront) { armD(g, f, true); hold(g, f[4], f[5], f[6], q => S.off(q, p), Q.gear); palm(g, f, true); }
             g.save(); g.translate(hx + (p.nod || 0), -hh); g.rotate(p.tilt); if (hs !== 1) g.scale(hs, hs); S.face(g, p); g.restore(); if (S.front) S.front(g, p);
             const cap = () => { if (S.cap) { g.save(); g.translate(-sw, -sh); S.cap(g, p); g.restore(); } }; // a shoulder plate sits on top of the arm
-            if (S.shield) { armD(g, n); cap(); if (p.gone > .5) palm(g, n); else { g.save(); g.translate(n[4], n[5]); S.shield(g, p); g.restore(); } }
-            else { if (S.item && !S.itemOver) hold(g, n[4], n[5], n[6], q => S.item(q, p)); armD(g, n); cap(); if (S.item && S.itemOver) hold(g, n[4], n[5], n[6], q => S.item(q, p)); palm(g, n); }
+            if (S.shield) { armD(g, n); cap(); if (p.gone > .5) palm(g, n); else { g.save(); g.translate(n[4], n[5]); g.scale(Q.gear, Q.gear); S.shield(g, p); g.restore(); } }
+            else { if (S.item && !S.itemOver) hold(g, n[4], n[5], n[6], q => S.item(q, p), Q.gear); armD(g, n); cap(); if (S.item && S.itemOver) hold(g, n[4], n[5], n[6], q => S.item(q, p), Q.gear); palm(g, n); }
           });
         });
       },

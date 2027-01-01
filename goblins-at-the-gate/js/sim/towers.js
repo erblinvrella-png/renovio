@@ -8,10 +8,10 @@
 
   /* Where shots leave each tower: [sideways, height], per crew member; levels 1-3, then the two masteries */
   const MUZZLE = {
-    archer: [[[0, 75]], [[-13, 78], [13, 77]], [[-14, 87], [14, 86]], [[2, 107]], [[-23, 93], [0, 91], [23, 93]]],
-    magic: [[[0, 110]], [[0, 131]], [[0, 154]], [[0, 141]], [[0, 150]]],
+    archer: [[[0, 84]], [[-15, 111], [15, 109]], [[-16, 118], [16, 116]], [[4, 120]], [[-29, 96], [29, 96], [0, 84]]],
+    magic: [[[0, 126]], [[0, 142]], [[0, 148]], [[0, 159]], [[0, 164]]],
     powder: [[[0, 66]], [[0, 85]], [[0, 106]], [[0, 98]], [[0, 99]]],
-    alch: [[[18, 66]], [[20, 79]], [[20, 90]], [[20, 90]], [[20, 90]]]
+    alch: [[[20, 82]], [[21, 88]], [[20, 114]], [[23, 116]], [[22, 97]]]
   };
   const BARREL = [30, 35, 42, 0, 40];                            // how long the barrel is that a cannon ball leaves through
   const muzzle = (t, i = 0) => { const q = MUZZLE[t.type][t.m ? 2 + t.m : t.lv - 1]; return q[i % q.length]; };
@@ -142,11 +142,11 @@
   const SPEED = { arrow: 560, bolt: 1150, orb: 380, rocket: 330, big: 260, flask: 330, glob: 230, flame: 360, note: 300, brew: 420, slug: 950, wisp: 250, shield: 480, knife: 620, frost: 520, rat: 215, spit: 420, fireball: 340 };
   const ARC = { arrow: d => d * .1, rat: () => 0, shield: () => 0, flask: d => 16 + d * .12, glob: () => 22, brew: () => 26 };
   B.shoot = function (t, o) {
-    const f = o.foe, d = Math.hypot(f.x - t.x, f.y - t.y), m = t.type ? muzzle(t, o.crew) : [0, 40], ox = o.ox ?? m[0] * (t.type === 'alch' ? t.face : 1), z = o.z ?? m[1];
+    const f = o.foe, d = Math.hypot(f.x - t.x, f.y - t.y), m = t.type ? muzzle(t, o.crew) : [0, 40], ox = o.ox ?? m[0], z = o.z ?? m[1];
     this.shots.push(Object.assign({ sx: t.x + ox, sy: t.y, sz: z, tx: f.x, ty: f.y, tz: o.low ? 2 : f.h * .5 + (f.fly ? SKY : 0), x: t.x + ox, y: t.y, z, t: 0, T: Math.max(.09, d / SPEED[o.kind]) + (o.slowT || 0), arc: ARC[o.kind] ? ARC[o.kind](d) : 4, tower: t.type ? t : null, hero: t.hero ? 1 : 0, wob: this.rand() * 6 }, o)); this.emit('sfx', { k: o.kind, x: t.x, d: o.delay || 0 });
   };
   B.lob = function (t, o, f, delay) {
-    const m = t.type ? muzzle(t) : [0, 30], d = Math.hypot(f.x - t.x, f.y - t.y), T = .5 + d / 430, q = this.lead(f, T + delay), gun = t.type === 'powder' ? BARREL[t.m ? 2 + t.m : t.lv - 1] : 0, sx = t.x + m[0] * (t.type === 'alch' ? t.face : 1) + (gun ? t.face * Math.sin(t.tilt) * gun : 0), sz = m[1] + (gun ? (Math.cos(t.tilt) - .88) * gun : 0); // from the tip of the barrel
+    const m = t.type ? muzzle(t) : [0, 30], d = Math.hypot(f.x - t.x, f.y - t.y), T = .5 + d / 430, q = this.lead(f, T + delay), gun = t.type === 'powder' ? BARREL[t.m ? 2 + t.m : t.lv - 1] : 0, sx = t.x + m[0] + (gun ? t.face * Math.sin(t.tilt) * gun : 0), sz = m[1] + (gun ? (Math.cos(t.tilt) - .88) * gun : 0); // from the tip of the barrel
     this.shots.push(Object.assign({ sx, sy: t.y, sz, tx: q.x, ty: q.y, tz: 0, x: sx, y: t.y, z: sz, t: 0, T, arc: 62 + d * .22, delay, tower: t.type ? t : null, hero: t.hero ? 1 : 0, wob: 0 }, o)); this.emit('sfx', { k: o.kind === 'jug' ? 'flask' : 'lob', x: t.x, d: delay });
   };
   B.shotStep = function (s, dt) {

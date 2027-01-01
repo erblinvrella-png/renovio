@@ -24,6 +24,7 @@
       document.addEventListener('visibilitychange', () => { if (document.hidden) { if (this.name === 'battle' && !this.paused && this.battle.state === 'play' && !this.busy) this.pause(true); audio.pause(true); } else { audio.pause(false); this.last = performance.now(); } });
       // the name of the game is painted with this lettering, so it has to be here first
       if (document.fonts && document.fonts.load) await Promise.race([Promise.all(['700 20px Piedra', '500 16px "Alegreya Sans"', '800 16px "Alegreya Sans"'].map(f => document.fonts.load(f))), wait(2500)]).catch(() => {});
+      await LS.pic.ready; // the painted pictures are unpacked before anything is drawn
       this.view.rush = true; this.enter('title'); requestAnimationFrame(t => this.frame(t)); await frame(); await frame(); await this.drawn(900); this.view.rush = false; this.gate.classList.remove('shut'); setTimeout(() => $('turn').classList.remove('show'), 3400);
     }
 

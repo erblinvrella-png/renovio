@@ -72,7 +72,7 @@
     }, u, x, y, type, lv, m, still);
   }
   ui.towerPic = (type, lv, m, rem) => picture('t' + type + lv + m, rem, rem, (c, w, hh) => {
-    const t = measure('t' + type + lv + m, { x: -100, y: -214, w: 200, h: 250 }, 1, g => tower(g, LS.TU, 0, 0, type, lv, m)), k = Math.min(w * .96 / t.w, hh * .96 / t.h);
+    const t = measure('t' + type + lv + m, { x: -110, y: -250, w: 220, h: 300 }, 1, g => tower(g, LS.TU, 0, 0, type, lv, m)), k = Math.min(w * .96 / t.w, hh * .96 / t.h);
     tower(c, LS.TU * k, w / 2 - (t.x + t.w / 2) * k, hh / 2 - (t.y + t.h / 2) * k, type, lv, m);
   });
   /* A small picture of a whole battlefield: a level by its number, or any map */

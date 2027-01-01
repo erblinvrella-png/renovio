@@ -44,7 +44,7 @@
       for (const q of D.looks || []) this.queue('foe', q, q === 'gargoyle2' ? ['idle'] : ['walk', 'attack']); for (const q of D.calls || []) this.family(q, met);
     }
     /* The sprites of a tower that may be built next */
-    readyTower(type, l, m) { for (const [key, box, draw, rim] of LS.towerSprites(type, l, m)) this.warm.push(() => this.still(key, box, TU, draw, rim)); const D = LS.towerArt[type]; for (const id of new Set((D.crew ? D.crew(l, m) : []).map(w => w.art))) for (const n of ['idle', 'attack', 'fidget']) for (let i = 0; i < FRAMES[n]; i++) this.warm.push(['crew', id, n, i]); if (type === 'sword') this.queue('troop', m === 1 ? 'guard' : m === 2 ? 'great' : 'sword' + l, ['idle', 'walk', 'attack', 'hurt', 'die2', 'die']); }
+    readyTower(type, l, m) { for (const [key, box, draw, rim] of LS.towerSprites(type, l, m)) this.warm.push(() => this.still(key, box, TU, draw, rim)); const D = LS.towerArt[type]; for (const id of new Set((D.crew ? LS.towerCrew(type, l, m) : []).map(w => w.art))) for (const n of ['idle', 'attack', 'fidget']) for (let i = 0; i < FRAMES[n]; i++) this.warm.push(['crew', id, n, i]); if (type === 'sword') this.queue('troop', m === 1 ? 'guard' : m === 2 ? 'great' : 'sword' + l, ['idle', 'walk', 'attack', 'hurt', 'die2', 'die']); }
     /* Everything one hero can do, in the clothes it wears now */
     dress(u) { for (const k of [...this.cache.keys()]) if (k.startsWith('hero.') && !k.startsWith('hero.' + u.look + '.')) this.cache.delete(k); this.queue('hero', u.look, ['idle', 'walk', 'attack', 'special', 'hurt', ...(u.up[2] ? ['own'] : []), 'fidget', u.fly ? 'die' : 'die2']); if (u.id0 === 'alder' && u.up[2]) this.queue('troop', 'sapling', ['idle', 'attack', 'walk']); }
     /* Paint the board as sharp as this screen needs; again later if the window has grown */
@@ -181,7 +181,7 @@
       const b = this.b, list = []; for (const p of b.plots) if (p.tower) list.push(p.tower); if (!list.length) return;
       for (const q of b.foes.concat(b.units)) { if (q.dead || !q.ghost || q.hidden || q.dark > 0) continue; let k = 0; for (const t of list) if (q.y < t.y && q.y > t.y - this.loft(t)) k = Math.max(k, clamp((56 - Math.abs(q.x - t.x)) / 18, 0, 1)); if (k > .02) { const [s, x, y, o] = q.ghost; this.put(s, x, y, { ...o, a: (o.a ?? 1) * k * .5 }); } }
     }
-    loft(t) { return t.type === 'sword' ? [84, 108, 124, 124, 112][t.m ? 2 + t.m : t.lv - 1] : t.type === 'archer' ? [104, 140, 156, 160, 156][t.m ? 2 + t.m : t.lv - 1] : LS.muzzle(t)[1] + 20; }
+    loft(t) { return LS.towerTall(t.type, t.lv, t.m) + (t.type === 'powder' ? 34 : t.type === 'sword' ? 0 : 24); } // the building and whoever stands on it
     /* What only the picture needs to know about a tower */
     life(t) { return t.v || (t.v = { t: R() * 9, aim: .5, door: 0 }); }
     tower(t, dt) {
