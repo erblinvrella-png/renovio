@@ -4,8 +4,10 @@
 (function () {
   'use strict';
   const { TAU } = LS.util, { canvas, free } = LS.paint, store = {}, all = LS.pics || {}, names = Object.keys(all);
-  /* Every picture is unpacked once before the game starts, so that it can be drawn at any time after that */
-  const ready = Promise.all(names.map(n => new Promise(done => { const i = new Image(); i.onload = () => { store[n] = i; const p = i.decode ? i.decode() : null; p ? p.then(done, done) : done(); }; i.onerror = () => done(); i.src = 'data:image/webp;base64,' + all[n][2]; })));
+  /* All pictures are read before the game starts, so that they can be drawn at any time after that. They are unpacked ahead as well, but nobody waits
+     forever for that: a browser may put it off as long as the page is out of sight, and then it happens when they are drawn. */
+  const busy = [], read = n => new Promise(done => { const i = new Image(); i.onload = () => { store[n] = i; if (i.decode) busy.push(i.decode().catch(() => {})); done(); }; i.onerror = () => done(); i.src = 'data:image/webp;base64,' + all[n][2]; });
+  const ready = Promise.all(names.map(read)).then(() => Promise.race([Promise.all(busy), new Promise(r => setTimeout(r, 4000))]));
   /* The same picture in other colours, made when it is first needed. steps: [how, colour, strength, from, to]; how: a blend mode of the canvas,
      from, to: only between these heights of the picture, 0 above .. 1 below (the leaves, but not the trunk) */
   const dyes = {}, dye = (n, from, steps) => { dyes[n] = [from, steps]; };
@@ -21,9 +23,9 @@
   function sheet(c, n, w, over) { const [pw, ph] = size(n), m = c.getTransform(), s = Math.hypot(m.a, m.b), q = canvas(Math.max(1, Math.ceil(w * s)), Math.max(1, Math.ceil(w * ph / pw * s))), g = q.getContext('2d'); g.scale(s, s); put(g, n, 0, 0, w); if (over) { g.globalCompositeOperation = 'source-atop'; over(g); } return [q, s]; }
   /* In thin stripes, each pushed aside a little: cloth in the wind, a fire that flickers. move(t) -> [dx, dy, width] for the stripe at t, 0 above .. 1 below */
   function wave(c, n, w, move, over) { const [q, s] = sheet(c, n, w, over), H = q.height, W = q.width; for (let j = 0; j < H; j++) { const [dx, dy = 0, k = 1] = move((j + .5) / H); c.drawImage(q, 0, j, W, 1, dx + w * (1 - k) / 2, j / s + dy, W / s * k, 1.7 / s); } free(q); }
-  /* light and shade that run down a piece of cloth with its folds */
-  /* the same in upright stripes, for a flag on a pole. move(t) -> how far up or down, 0 at the pole .. 1 at the free end */
+  /* The same in upright stripes, for a flag on a pole. move(t) -> how far up or down, 0 at the pole .. 1 at the free end */
   function fly(c, n, w, move, over) { const [q, s] = sheet(c, n, w, over), H = q.height, W = q.width; for (let j = 0; j < W; j++) c.drawImage(q, j, 0, 1, H, j / s, move((j + .5) / W), 1.7 / s, H / s); free(q); }
+  /* Light and shade that run down a piece of cloth with its folds, or along it (side) */
   const folds = (h, k, col = '12,8,26', side = false) => g => { const q = side ? g.createLinearGradient(0, 0, h, 0) : g.createLinearGradient(0, 0, 0, h); for (let i = 0; i <= 12; i++) { const t = i / 12, a = Math.sin((k - t * .9) * TAU) * (.3 + t * .7); q.addColorStop(t, a > 0 ? `rgba(${col},${.34 * a})` : `rgba(255,250,235,${-.24 * a})`); } g.fillStyle = q; g.fillRect(-9, -9, 999, 999); };
   /* The loose pieces of a picture as moving parts, as towers and scenery have them. q: { n: its name, w: how wide it is drawn, at(u, v): a point of it }.
      Banners hang from their upper edge and the wind runs down through them. Flames (kind 1) and vapour (kind 2) stand on their lower edge. What is of kind 3 swings on its upper end, and kind 4 is a flag that flies from its left edge. */
