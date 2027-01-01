@@ -9,8 +9,9 @@ the road, send swordsmen to hold it, and lead a hero from Southfold Road to the
 Ashen Beacon. That is only half of the story: the goblins were running away from
 something, and the road goes on below the ground.
 
-The look is grim fantasy: heavy ink, weathered stone and iron, and light that comes
-only from fire and from eyes in the dark. Every picture is drawn in code.
+The look is a fantasy comic with a dark edge: bold ink, clear colours, towers seen
+from above with their crew on top, and skulls, fires and eyes in the dark where the
+enemy comes from.
 
 The names, characters, maps, pictures, story and music are original.
 
@@ -65,7 +66,7 @@ themselves. The run is kept when you close the game.
 |---|---|
 | `js/data/` | the numbers and texts: towers, heroes, enemies, maps, waves, dungeon, story. Change the game here |
 | `js/sim/` | the rules. Runs without a browser, 60 steps a second |
-| `js/art/` | all pictures, drawn in code |
+| `js/art/` | all pictures. Figures, ground, effects, comics and icons are drawn in code; towers, trees, houses and the castle are painted pictures in `pics-towers.js` and `pics-land.js` |
 | `js/audio.js` | all music and sounds, made in code |
 | `js/view.js`, `js/motion.js`, `js/effects.js`, `js/deaths.js`, `js/weather.js` | drawing the battle: how figures move, hits and magic, how everybody falls, fog, rain and things in the dark |
 | `js/ui/`, `js/main.js`, `css/` | the screens and the main loop |
@@ -84,6 +85,18 @@ Common changes:
 - **What people say:** `js/data/story.js`.
 - After redrawing a figure, run `node tests/edges.js write`. It measures the
   figures again, so that no sword or hat is cut off.
+
+## Where the painted pictures come from
+
+The towers and the scenery were painted with the open picture model FLUX.2 [klein] 4B
+by Black Forest Labs (Apache License 2.0), from descriptions written for this game.
+Afterwards they were cut out, cleaned and taken apart, so that flags, lanterns, fires,
+smoke and gun barrels can move. They sit inside two script files, so that the game
+still runs from a folder without a server.
+
+The figures are not painted: soldiers, heroes, enemies and bosses are drawn in code,
+joint by joint, which is why they can move so much. `js/art/sun.js` says who of them
+gets more light.
 
 ## Tests
 
@@ -107,7 +120,7 @@ node tests/monkey.js 1 60 mouse all  presses whatever it finds for a minute, in 
 node tests/parade.js levels 1 2 3    plays whole levels in the browser and looks for errors
 node tests/parade.js cast 0 5        heroes 1 to 5, every tower and every enemy (also: stair, talks)
 node tests/smooth.js                 do figures move evenly, does the picture stay fast
-node tests/edges.js                  is anything cut off at the edge of its picture
+node tests/edges.js                  is anything cut off at the edge of its picture, do gun barrels and shots meet
 node tests/cover.js                  does scenery hide a road or a building spot
 node tests/listen.js tunes           records the music and measures it (also: fx)
 ```

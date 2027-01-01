@@ -36,12 +36,14 @@
   }
   const light = (col, t = .3) => blend(col, '#fff3d2', t);
   /* The colours in the drawings are written down as pigments; this turns them into what is seen: clear, strong and well lit. What glows (dot, halo) goes past it. */
-  const seen = new Map(), plain = col => typeof col !== 'string' || col[0] !== '#'; // glass, gradients and patterns are left as they are
+  const plain = col => typeof col !== 'string' || col[0] !== '#', shelves = { 1: new Map() }; let sun = 1, seen = shelves[1]; // glass, gradients and patterns are left as they are
   function tone(col) {
     if (plain(col)) return col; let v = seen.get(col); if (v) return v; const c = rgb(col), l = c[0] * .3 + c[1] * .59 + c[2] * .11, hi = Math.max(...c), sat = hi ? (hi - Math.min(...c)) / hi : 0;
-    if (l < 34) v = col; else { const k = sat < .16 ? 1.25 : 1.34, up = l < 90 ? 1.16 : l < 170 ? 1.12 : 1.05; v = toHex(c.map(q => clamp((l + (q - l) * k) * up + 5, 0, 252))); }
+    if (l < 34) v = col; else { const k = sat < .16 ? 1.25 : 1.34, up = (l < 90 ? 1.16 : l < 170 ? 1.12 : 1.05) * (1 + (sun - 1) * Math.max(0, 1.3 - l / 177)); v = toHex(c.map(q => clamp((l + (q - l) * k) * up + 5, 0, 252))); }
     seen.set(col, v); return v;
   }
+  /* Paint something in more sun (1: as always): its dark colours get brighter, its bright ones and the ink stay */
+  function sunlit(k, fn) { const was = sun; sun = k; seen = shelves[k] || (shelves[k] = new Map()); try { return fn(); } finally { sun = was; seen = shelves[was]; } }
 
   const pathCache = new Map();
   function P(d) {
@@ -135,5 +137,5 @@
     return { img: out, ox: pad - box.x * unit, oy: pad - box.y * unit, w: out.width / res, h: out.height / res };
   }
 
-  LS.paint = { INK, MOON, rgb, css, blend, dark, light, tone, alpha, P, oval, box, poly, piece, fill, line, disc, dot, slab, tube, rod, at, halo, canvas, free, Shelf, tint, cutout };
+  LS.paint = { INK, MOON, rgb, css, blend, dark, light, tone, sunlit, alpha, P, oval, box, poly, piece, fill, line, disc, dot, slab, tube, rod, at, halo, canvas, free, Shelf, tint, cutout };
 })();

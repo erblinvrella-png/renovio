@@ -156,7 +156,7 @@
   };
 
   /* Draw one tower. api.still(key, box, unit, draw, rim) gives a cached sprite, api.frame(art, anim, i) a crew frame,
-     api.put(sprite, x, y, how) paints it at a board point; how: { r, sx, sy, a, flip }. */
+     api.put(sprite, x, y, how) paints it at a board point; how: { r, sx, sy, a, flip }. S.hidden paints who is behind the wall, before the crew comes. */
   const keyOf = (type, l, m) => `T.${type}.${m ? 'm' + m : l}`, store = {}, partsOf = (type, l, m) => { const k = keyOf(type, l, m); return store[k] || (store[k] = T[type].parts(l, m, look(type, l, m))); }, crews = {}, crewOf = (type, l, m) => { const k = keyOf(type, l, m); return crews[k] || (crews[k] = T[type].crew(l, m, look(type, l, m))); };
   const room = q => ({ x: -q.w / 2 - 3, y: q.low - q.h - 3, w: q.w + 6, h: q.h + 6 }), base = q => c => P.put(c, q.n, -q.w / 2, q.low - q.h, q.w), RIM = .8;
   LS.towerCrew = crewOf;
@@ -175,7 +175,7 @@
     const crew = crewOf(type, l, m), man = (w, i) => { const a = S.crew ? S.crew(w, i, crew.length) : { anim: 'idle', i: 0 }, s = api.frame(w.art, a.anim, a.i), way = S.turn || S.face, side = way < 0 ? -1 : 1, hop = w.hop ? -way : 1, up = w.hop ? (1 - way * way) * -26 : 0; if (s) api.put(s, x + (w.x * hop + (a.x || 0) * side) * U, y + (w.y + (a.y || 0) + up) * U, { flip: side < 0, r: a.r, sx: (a.sx || 1) * (w.hop ? 1 : Math.abs(way)), sy: a.sy, sk: a.sk }); };
     g.fillStyle = 'rgba(22,16,30,.3)'; g.beginPath(); g.ellipse(x + 8 * U, y + (q.low - q.foot * .46) * U, (q.foot + 9) * U, (q.foot * .5 + 5) * U, 0, 0, TAU); g.fill();
     const back = [], mid = [], top = []; for (const p of parts) { const behind = p.orbit && p.move(S).behind; (p.z === 0 || behind ? back : p.z === 1 ? mid : top).push(p); }
-    api.put(api.still(key + '.b', room(q), U, base(q), RIM), x, y, {}); for (const p of back) part(p); crew.forEach((w, i) => { if (!w.over) man(w, i); });
+    api.put(api.still(key + '.b', room(q), U, base(q), RIM), x, y, {}); if (S.hidden) S.hidden(); for (const p of back) part(p); crew.forEach((w, i) => { if (!w.over) man(w, i); });
     if (D.front) api.put(api.still(key + '.f', room(q), U, c => D.front(c, l, m, q), 0), x, y, {}); for (const p of mid) part(p); crew.forEach((w, i) => { if (w.over) man(w, i); }); for (const p of top) part(p);
   };
 })();

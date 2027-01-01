@@ -109,7 +109,7 @@
       for (const u of b.units) if (!u.dead && !(u.dark > 0)) { this.shade(u.x, u.y + 1, (u.hero ? 17 : 12) * (u.z ? 1 - Math.min(.5, u.z / 130) : 1), u.fly ? .24 : .3); (u.fly ? air : list).push([u.y + (u.hero ? .5 : 0), () => this.unit(u, dt)]); }
       this.among(list); for (const q of this.pets) { this.pet(q, dt); if (q.away < 1) list.push([q.y, () => this.drawPet(q)]); }
       const wdt = b.clock > 0 ? 0 : dt; this.lurkers(wdt, list); this.vermin(wdt, list); if (this.guest) list.push([this.guest.y, () => this.visitor(dt)]); list.push([b.map.goal[1], () => this.gate()]); list.sort((p, q) => p[0] - q[0]); for (const q of list) q[1]();
-      this.behind(); air.sort((p, q) => p[0] - q[0]); for (const q of air) q[1]();
+      air.sort((p, q) => p[0] - q[0]); for (const q of air) q[1]();
       for (const p of b.plots) if (p.tower && p.tower.beam && !(p.tower.stop > 0)) this.beam(p.tower);
       for (const s of b.shots) this.shot(s, dt); for (const z of b.zones) if (z.kind === 'cloud') this.stormCloud(z);
       this.particles(dt); for (const l of this.board.lights) this.shine(l.x, l.y, l.r * (1 + Math.sin(this.t * 7 + l.x) * .06 + Math.sin(this.t * 17 + l.y) * .04), l.c, l.a * (.36 + Math.sin(this.t * 11 + l.x * .7) * .05));
@@ -177,10 +177,9 @@
       if (k) { const c = this.c, ring = (w, col) => { c.lineWidth = w; c.strokeStyle = col; c.beginPath(); c.arc(0, 0, 46, 0, TAU); c.stroke(); }; c.save(); c.translate(p.x, y + 1); c.scale(1, .42); this.shine(0, 0, 66, '#ff6a1c', k); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= k; ring(9, 'rgba(255,96,20,.42)'); ring(3, '#ff9a3c'); ring(1.2, '#ffe2a0'); c.restore(); if (!this.calm && R() < this.dt * (on ? 7 : 1.6)) { const a = R() * TAU; this.sparks(p.x + Math.cos(a) * 46, y + Math.sin(a) * 19, 2, 1, '#ffb04a', 40); } }
       for (const q of D.parts()) this.part(q, p.x, y, TU, 1, 'plot', { t: this.t + p.x * .013, kick: on ? .6 : 0 });
     }
-    /* Towers are tall. Whoever is behind one still shimmers through, so nobody gets lost there. */
-    behind() {
-      const b = this.b, list = []; for (const p of b.plots) if (p.tower) list.push(p.tower); if (!list.length) return;
-      for (const q of b.foes.concat(b.units)) { if (q.dead || !q.ghost || q.hidden || q.dark > 0) continue; let k = 0; for (const t of list) if (q.y < t.y && q.y > t.y - this.loft(t)) k = Math.max(k, clamp((56 - Math.abs(q.x - t.x)) / 18, 0, 1)); if (k > .02) { const [s, x, y, o] = q.ghost; this.put(s, x, y, { ...o, a: (o.a ?? 1) * k * .5 }); } }
+    /* Towers are tall. Whoever is behind one still shimmers through its wall, so nobody gets lost there. Its crew stands in front of that. */
+    behind(t) {
+      const top = t.y - this.loft(t); for (const l of [this.b.foes, this.b.units]) for (const q of l) { if (q.dead || !q.ghost || q.hidden || q.dark > 0 || q.y >= t.y || q.y <= top) continue; const k = clamp((56 - Math.abs(q.x - t.x)) / 18, 0, 1); if (k > .02) { const [s, x, y, o] = q.ghost; this.put(s, x, y, { ...o, a: (o.a ?? 1) * k * .5 }); } }
     }
     loft(t) { return LS.towerTall(t.type, t.lv, t.m) + (t.type === 'powder' ? 34 : t.type === 'sword' ? 0 : 24); } // the building and whoever stands on it
     /* What only the picture needs to know about a tower */
@@ -195,6 +194,7 @@
       c.save(); if (up || squash || j) { c.translate(x, y - up); c.scale(1 + squash * .55 - j * .6, 1 - squash + j); c.translate(-x, -y); if (up) c.globalAlpha = Math.min(1, .25 + q * 9); } if (v.jerk > 0) c.translate(Math.sin(this.t * 70) * v.jerk * 4, 0); this.veil = held ? VEIL[t.stopBy] || null : null;
       LS.towerDraw(this.kit, TU, x, y, t.type, t.lv, t.m, {
         t: v.t, kick: ease.out(clamp(t.kick, 0, 1)), open: clamp(Math.min(v.door * 5, (.75 - v.door) * 8), 0, 1), load: t.s.rate ? clamp(t.cd > t.s.rate - .2 ? 1 : 1 - t.cd / t.s.rate, 0, 1) : 1, face: t.face, turn: (v.face = t.face, this.turn(v, held ? 0 : dt)), aim: v.aim, beam: t.beam ? .3 + t.ramp * .7 : 0, away: t.away > 0 ? 1 : 0,
+        hidden: up ? null : () => this.behind(t),
         crew: (w, i, n) => { const a = n === 1 ? Math.max(t.act[0], t.act[1]) : t.act[i]; if (!solo || !(a >= 0) || held) { const rest = (v.t * .9 + i * 4.3) % (8.6 + i * 1.7), hop = b.state === 'won' && !held ? Math.abs(Math.sin(v.t * 6 + i * 1.3)) * 8 : 0, breath = held ? 0 : Math.sin(v.t * 4.6 + i * 2) * .016; return { anim: rest < 1.6 && !held && !hop ? 'fidget' : 'idle', i: rest < 1.6 && !held && !hop ? Math.floor(rest / 1.6 * FRAMES.fidget) : Math.floor(v.t * 9.6 + i * 3.3) % FRAMES.idle, y: -hop, sx: 1 - breath * .6, sy: 1 + breath + hop * .004, sk: held ? 0 : Math.sin(v.t * 1.6 + i * 2.6) * .018 }; }
           const w1 = Math.min(1, a / LET), w2 = clamp((a - LET) / (1 - LET), 0, 1), up = Math.sin(w2 * Math.PI) * (1 - w2 * .4); return { anim: 'attack', i: Math.min(FRAMES.attack - 1, Math.floor(a * FRAMES.attack)), x: w2 > 0 ? up * 3.4 : -w1 * 2.6, y: w2 > 0 ? -up * 8.5 : w1 * 2.4, r: w2 > 0 ? up * .13 : -w1 * .07, sy: w2 > 0 ? 1 + up * .05 : 1 - w1 * .06 }; }
       }); this.veil = null; c.restore();
