@@ -1,8 +1,8 @@
 /* node tests/cover.js : does any scenery stand in front of a road or a building spot? Looks at the painted pixels of all battlefields and 90 floors of the stair.
    Archways span the road on purpose, and a lamp post may cross its edge. */
-const { chromium } = require('playwright'), path = require('path');
+const { chromium } = require('playwright'), { INK } = require('./browser.js'), path = require('path');
 (async () => {
-  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1280, height: 720 } }), errors = []; p.on('pageerror', e => errors.push((e.stack || e.message).split('\n').slice(0, 3).join(' | ')));
+  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1280, height: 720 } }), errors = []; p.on('pageerror', e => errors.push((e.stack || e.message).split('\n').slice(0, 3).join(' | '))); p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); }); await p.addInitScript(INK);
   await p.goto('file://' + path.join(__dirname, '..', 'index.html')); await p.waitForFunction(() => window.LS && LS.app && LS.app.node, null, { timeout: 60000 });
   const out = await p.evaluate(() => {
     // the game lets go of pictures it has used (their size becomes 0); this test still wants to look at them

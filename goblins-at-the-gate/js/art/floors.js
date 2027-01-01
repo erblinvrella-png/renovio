@@ -35,7 +35,7 @@
     for (let i = 0; i < 30; i++) { const [x, y] = spot(r, W), R = 40 + r() * 80; fill(c, splotch(r, x, y, R * 1.6, R * .55, 14, .4), alpha(i % 3 ? dark(b.shade, .26) : b.sun, .4)); }
     for (let i = 0; i < 100; i++) { const [x, y] = spot(r, W), L = 40 + r() * 100, h = 5 + r() * 9; c.lineCap = 'round'; line(c, `M${x + 5} ${y + 4.6} Q${x + L * .42} ${y - h * 2 + 5.4} ${x + L - 4} ${y + 4}`, alpha(dark(b.shade, .34), .55), 4.6); line(c, `M${x} ${y} Q${x + L * .4} ${y - h * 2} ${x + L} ${y}`, alpha(light(b.sun, .1), .55), 2.6); }
     for (let i = 0; i < 260; i++) { const [x, y] = spot(r, W); pebble(c, x, y, 1.3 + r() * 2, r() < .3 ? '#a89c80' : dark(b.base, .2)); }
-    for (let i = 0; i < 90; i++) LS.board.boneAt(c, r, ...spot(r, W));
+    for (let i = 0; i < 90; i++) { const [x, y] = spot(r, W); LS.board.boneAt(c, x, y, 3.6 + r() * 4, r() * TAU, '#b4a98c'); }
     // ribs of something long that lies just below the ash
     for (let i = 0; i < 9; i++) { const [x, y] = spot(r, W), m = r() < .5 ? -1 : 1, n = 4 + (r() * 4 | 0); for (let k = 0; k < n; k++) { const h = 15 + sin((k + .6) / n * Math.PI) * 24, a = x + k * 13 * m, e = y + sin(k + i) * 3; for (const [w, col] of [[3, INK], [0, '#a89c80']]) fill(c, `M${a - 3 - w * .5} ${e + 3} Q${a - 5 * m - w * .5} ${e - h * .7} ${a + 7 * m} ${e - h - w} Q${a + 2 * m + w} ${e - h * .5} ${a + 3 + w * .5} ${e + 3} Z`, col); } }
     for (let i = 0; i < 8; i++) { const [x, y] = spot(r, W), a = r() * TAU, one = (p, w) => { const d = path(p); line(c, d, INK, w + 4); line(c, d, '#1f7a56', w); line(c, d, '#7fe0b0', w * .34); }, p = crack(r, x, y, 9, 17, a); one(p, 3.6); one(crack(r, ...p[3], 4, 12, a + 1), 2); one(crack(r, ...p[6], 3, 12, a - 1), 1.8); }
