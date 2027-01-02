@@ -7,7 +7,7 @@ const gruppe = (name, wie, tests) => describe(name, { concurrency: 1 }, () => { 
 const auf = (w, seite) => w.bis(`return document.documentElement.dataset.seite === '${seite}'`), waehl = (w, name, wert) => w.klick(`#blatt label:has(input[name="${name}"][value="${wert}"])`), letzter = 'BD.S.termine.at(-1)', text = wo => `return document.querySelector(${JSON.stringify(wo)}).innerText.replace(/\\s+/g, ' ').trim()`;
 
 describe('Safari', { concurrency: 4, skip: !vorhanden && 'WebKit ist nicht installiert' }, () => {
-  for (const [b, h, art, lang] of [[360, 800, 'lashes'], [390, 700, 'nails'], [1300, 900, 'haare'], [375, 667, 'kosmetik', 1]]) test(`Alle Seiten und Blätter passen bei ${b} Pixel Breite${lang ? ' mit langen Namen' : ''}`, async () => {
+  for (const [b, h, art, lang] of [[360, 800, 'lashes'], [390, 700, 'nails'], [1300, 900, 'haare'], [375, 667, 'kosmetik', 1], [390, 844, 'massage']]) test(`Alle Seiten und Blätter passen bei ${b} Pixel Breite${lang ? ' mit langen Namen' : ''}`, async () => {
     const w = await start(b, h, { arten: [art] }), fehler = [], messung = `${messen} ${abgeschnitten} return [...messen(), ...abgeschnitten(), ...window.fehler.splice(0)]`;
     try {
       await w.tu(`(${vorbereiten})(); ${lang ? `window.auffuellen = ${auffuellen}; (${langeNamen})();` : ''} return 1`);
@@ -29,6 +29,17 @@ describe('Safari', { concurrency: 4, skip: !vorhanden && 'WebKit ist nicht insta
     'Kassieren und den nächsten Termin mitnehmen': async w => {
       await w.klick('.termin'); await w.klick('.b-fuss [data-akt=kasse]'); await w.klick('[data-womit=karte]'); await w.bis(`return ${letzter}.status === 'fertig'`); gleich.deepEqual(await w.tu(`return ${letzter}.zahlung`), { datum: '2027-03-09', womit: 'karte', betrag: 62 }); await w.klick('#blatt [data-akt=termin-neu]'); gleich.equal(await w.tu(text('.frage .wisch [aria-pressed=true]')), 'In 3 Wochen');
       await w.tu(`const f = document.querySelector('#n-zeit'); f.value = '19:15'; f.dispatchEvent(new Event('change', { bubbles: true })); return 1`); await w.klick('[data-akt=n-fertig]'); await w.bis('return BD.S.termine.length === 2'); gleich.deepEqual(await w.tu(`const t = ${letzter}; return [t.datum, t.von, t.dids.join()]`), ['2027-03-30', '19:15', 'lashes2']); gleich.equal(await w.tu(text('h1')), 'Heute');
+    }
+  });
+
+  gruppe('Etwas anderes und eigene Angaben', { arten: [] }, {
+    'Eine weitere Art antippen und eine selbst hinschreiben': async w => {
+      await w.klick('.arten-mehr'); await w.klick('#blatt [data-art=massage]'); await w.tippe('#f-sparte', 'Zahnschmuck'); gleich.equal(await w.tu(`return document.querySelector('#blatt [data-art=massage]').getAttribute('aria-pressed')`), 'true'); await w.klick('#blatt [type=submit]'); gleich.equal(await w.tu(text('.arten-mehr b')), 'Massage und Zahnschmuck'); await w.warte(300);
+      await w.klick('[data-akt=st-weiter]'); await w.tippe('#st-name', 'Bei Mira'); await w.klick('form [type=submit]'); await auf(w, 'termine'); gleich.deepEqual(await w.tu('return [BD.S.laden.arten.join(), BD.S.laden.sparte]'), ['massage,eigen', 'Zahnschmuck']);
+    },
+    'Behandlung mit eigener Angabe merken': async w => {
+      await w.klick('.losgehts [data-akt=kundin-neu]'); await w.tippe('#f-name', 'Merle'); await w.klick('#blatt [type=submit]'); await auf(w, 'kundin'); await w.warte(300); await w.klick('#inhalt [data-akt=karte]'); await w.klick('#blatt [data-akt=ka-eigen][data-wert=Fest]'); await w.klick('#blatt [data-akt=felder]');
+      await w.tippe('#f-name', 'Liege'); await w.tippe('#f-wahl', 'Warm, Kalt'); await w.klick('#blatt [type=submit]'); await w.meldung('Liege hinzugefügt'); await w.klick('#blatt [data-akt=ka-eigen][data-wert=Warm]'); await w.klick('[data-akt=ka-fertig]'); await w.meldung('Behandlung gemerkt'); gleich.equal(await w.tu(text('.gemacht')), 'Druck: Fest, Liege: Warm');
     }
   });
 

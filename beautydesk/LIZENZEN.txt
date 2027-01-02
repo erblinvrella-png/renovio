@@ -7,6 +7,8 @@ Alle Fotos stammen von Unsplash und dürfen nach der Unsplash-Lizenz kostenlos g
 https://unsplash.com/license
 
 bilder/auge-natur.jpg         https://images.unsplash.com/photo-1494869042583-f6c911f04b4c
+bilder/braut-haar.jpg         https://images.unsplash.com/photo-1549236177-f9b0031756eb
+bilder/fuss-blumen.jpg        https://images.unsplash.com/photo-1519415510236-718bdfcd89c8
 bilder/haare-blond.jpg        https://images.unsplash.com/photo-1554519934-e32b1629d9ee
 bilder/haare-braut.jpg        https://images.unsplash.com/photo-1549236177-f9b0031756eb
 bilder/haare-karamell.jpg     https://images.unsplash.com/photo-1629397685944-7073f5589754
@@ -19,6 +21,8 @@ bilder/lacke.jpg              https://images.unsplash.com/photo-1636019411401-82
 bilder/lashes-nah.jpg         https://images.unsplash.com/photo-1589710751893-f9a6770ad71b
 bilder/lashes-setzen.jpg      https://images.unsplash.com/photo-1589710751893-f9a6770ad71b
 bilder/lippenstifte.jpg       https://images.unsplash.com/photo-1571646034647-52e6ea84b28c
+bilder/makeup-lippen.jpg      https://images.unsplash.com/photo-1487412947147-5cebf100ffc2
+bilder/massage-oel.jpg        https://images.unsplash.com/photo-1515377905703-c4788e51af15
 bilder/nails-bunt.jpg         https://images.unsplash.com/photo-1571290274554-6a2eaa771e5f
 bilder/nails-dunkel.jpg       https://images.unsplash.com/photo-1604654894610-df63bc536371
 bilder/nails-glitzer.jpg      https://images.unsplash.com/photo-1607779097040-26e80aa78e66
@@ -28,7 +32,9 @@ bilder/nails-rosa.jpg         https://images.unsplash.com/photo-1604902396830-ac
 bilder/nails-rot.jpg          https://images.unsplash.com/photo-1519014816548-bf5fe059798b
 bilder/nails-schwarz.jpg      https://images.unsplash.com/photo-1604654894610-df63bc536371
 bilder/pinsel.jpg             https://images.unsplash.com/photo-1516975080664-ed2fc6a32937
+bilder/pmu-braue.jpg          https://images.unsplash.com/photo-1494869042583-f6c911f04b4c
 bilder/studio.jpg             https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f
+bilder/waxing-tuch.jpg        https://images.unsplash.com/photo-1540555700478-4be289fbecef
 
 
 SCHRIFTEN (css/schrift.css)

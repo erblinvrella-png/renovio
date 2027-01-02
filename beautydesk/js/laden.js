@@ -9,7 +9,7 @@
   /* „Mo bis Fr 9:00 bis 18:00, Sa 9:00 bis 14:00“ */
   const kurz = woche => { const l = []; TAGE.forEach(([t, k]) => { const z = woche[t]?.join(' bis ').replace(/\b0(\d:)/g, '$1'), v = l.at(-1); if (v && v.z === z) v.b = k; else l.push({ a: k, b: k, z }); }); return l.filter(x => x.z).map(x => `${x.a === x.b ? x.a : `${x.a} bis ${x.b}`} ${x.z}`).join(', ') || 'Immer geschlossen'; };
   seite('laden', { titel: 'Laden', buehne: 'gross',
-    kopf: () => { const S = BD.S; return `<div class="laden-kopf"><h1 tabindex="-1" ${laengstes(S.laden.name)}>${esc(S.laden.name)}</h1><p>${liste(S.laden.arten.map(a => ARTEN[a].name))}</p></div>`; },
+    kopf: () => { const S = BD.S; return `<div class="laden-kopf"><h1 tabindex="-1" ${laengstes(S.laden.name)}>${esc(S.laden.name)}</h1><p>${esc(liste(BD.artNamen(S.laden)))}</p></div>`; },
     inhalt: () => { const S = BD.S; return `<div class="liste">
         ${zeile({ i: 'tag', titel: 'Preise', sub: wort(S.dienste.filter(d => S.laden.arten.includes(d.art)).length, 'Behandlung', 'Behandlungen'), rechts: pfeil, hash: 'preise' })}
         ${zeile({ i: 'clock', titel: 'Öffnungszeiten', sub: kurz(S.laden.woche), rechts: pfeil, akt: 'zeiten' })}
@@ -17,17 +17,18 @@
         ${zeile({ i: 'users-three', titel: 'Team', sub: esc(liste(team().map(p => p.name))), rechts: pfeil, akt: 'team' })}
         ${zeile({ i: 'storefront', titel: 'Name, Farbe und Foto', sub: 'Und was du anbietest', rechts: pfeil, akt: 'laden-aendern' })}
         ${zeile({ i: 'sparkle', titel: 'Extras', sub: esc(BD.extrasKurz()), rechts: pfeil, akt: 'extras' })}
+        ${zeile({ i: 'sliders-horizontal', titel: 'Eigene Angaben', sub: esc(liste([...new Set(S.felder.filter(f => S.laden.arten.includes(f.art)).map(f => f.name))])) || 'Noch keine', rechts: pfeil, akt: 'felder' })}
         ${zeile({ i: 'download-simple', titel: 'Sicherung', sub: S.gesichert ? `Zuletzt am ${fDatum(S.gesichert)}` : 'Noch keine gespeichert', rechts: pfeil, akt: 'sicherung' })}</div>
         <p class="leise zu-text">Alles bleibt auf diesem Gerät. BeautyDesk ist mit nichts verbunden.</p>`; } });
 
   /* ---------- Preise ---------- */
   seite('preise', { tab: 'laden', titel: 'Preise', zurueck: 'laden', taste: ['Behandlung hinzufügen', 'dienst-neu'], kopf: () => '<h1 tabindex="-1">Preise</h1><p>Tipp etwas an, um es zu ändern.</p>',
-    inhalt: () => { const S = BD.S; return S.laden.arten.map(a => { const l = S.dienste.filter(d => d.art === a); return `<section class="abschnitt">${S.laden.arten.length > 1 ? `<h2>${ARTEN[a].name}</h2>` : ''}${l.length ? `<div class="liste">${l.map(d => zeile({ titel: d.name, sub: fDauer(d.dauer), rechts: geld(d.preis), akt: 'dienst', d: { id: d.id } })).join('')}</div>` : '<p class="leise">Noch keine Behandlung.</p>'}</section>`; }).join(''); },
+    inhalt: () => { const S = BD.S; return S.laden.arten.map(a => { const l = S.dienste.filter(d => d.art === a); return `<section class="abschnitt">${S.laden.arten.length > 1 ? `<h2>${esc(BD.artName(a))}</h2>` : ''}${l.length ? `<div class="liste">${l.map(d => zeile({ titel: d.name, sub: fDauer(d.dauer), rechts: geld(d.preis), akt: 'dienst', d: { id: d.id } })).join('')}</div>` : '<p class="leise">Noch keine Behandlung.</p>'}</section>`; }).join(''); },
     nach: () => { if (!BD.S.laden.preiseGesehen) { BD.S.laden.preiseGesehen = true; BD.sichern(); } } });
   blaetter.dienst = ({ id }) => { const S = BD.S, d = id ? L.finde(S, 'dienste', id) : { name: '', preis: '', dauer: 60, art: S.laden.arten[0] }; if (!d) return null;
     return { titel: id ? 'Behandlung ändern' : 'Neue Behandlung', inhalt: `<form data-form="dienst" id="df" class="form"><input type="hidden" name="id" value="${esc(id || '')}">${feld('Wie heißt sie?', 'name', d.name, { maxlength: 60, ...(id ? {} : { 'data-fokus': true }) })}${feld('Was kostet sie?', 'preis', betrag(d.preis), { einheit: '€', inputmode: 'decimal', maxlength: 12 })}
         ${BD.dauerWahl('Wie lange dauert sie?', d.dauer)}
-        ${S.laden.arten.length > 1 ? chips('Gehört zu', 'art', S.laden.arten.map(a => [a, ARTEN[a].name]), d.art) : `<input type="hidden" name="art" value="${d.art}">`}</form>`,
+        ${S.laden.arten.length > 1 ? chips('Gehört zu', 'art', S.laden.arten.map(a => [a, BD.artName(a)]), d.art) : `<input type="hidden" name="art" value="${d.art}">`}</form>`,
       fuss: `${id ? knopf('Löschen', { akt: 'dienst-weg', d: { id }, art: 'gefahr', i: 'trash' }) : ''}${knopf(id ? 'Speichern' : 'Hinzufügen', { typ: 'submit', form: 'df', art: 'haupt' })}` }; };
   /* In Viertelstunden, auch für Pausen */
   BD.dauerWahl = (frage, dauer) => `<div class="stufe"><span>${frage}</span>${rund('minus', 'Kürzer', 'd-dauer', { n: -15 })}<b id="d-anzeige">${fDauer(dauer)}</b>${rund('plus', 'Länger', 'd-dauer', { n: 15 })}<input type="hidden" name="dauer" id="d-dauer" value="${dauer}" data-live="d-dauer"></div>`;
@@ -67,17 +68,17 @@
   let X = null; BD.entwurf('laden', () => X, x => { X = x; });
   /* Ohne eigene Wahl richtet sich die Farbe nach dem, was der Laden anbietet */
   const lack = () => X.farbe || ARTEN[X.arten[0]]?.farbe || 'kirsch';
-  blaetter.laden = () => X && { titel: 'Dein Laden', inhalt: `<form data-form="laden" id="lf" class="form">${feld('Name', 'name', X.name, { maxlength: 60, live: 'ld-name' })}<div><h3>Was bietest du an?</h3>${BD.artenWahl(X.arten, 'ld-art')}</div>
+  BD.artenVon('laden', () => X, () => { const r = $(`#blatt [name=farbe][value=${lack()}]`); if (r) r.checked = true; BD.faerben(lack()); });
+  blaetter.laden = () => X && { titel: 'Dein Laden', inhalt: `<form data-form="laden" id="lf" class="form">${feld('Name', 'name', X.name, { maxlength: 60, live: 'ld-name' })}<div><h3>Was bietest du an?</h3>${BD.artenWahl('laden')}</div>
         <fieldset class="lacke" data-bei="ld-farbe"><legend>Farbe der App</legend><div>${Object.entries(APPFARBEN).map(([f, n]) => `<label data-lack="${f}"><input type="radio" name="farbe" value="${f}"${f === lack() ? ' checked' : ''}><i></i><span>${n}</span></label>`).join('')}</div></fieldset>
         <div><h3>Foto von deinem Laden</h3><div class="foto-paar"><div class="foto-platz">${X.foto ? `${BD.bild(X.foto, 'Dein Laden')}${rund('x', 'Foto entfernen', 'ld-foto-weg')}` : `<label>${ic('camera')}<span>Foto wählen</span><input type="file" accept="image/*" data-bei="ld-foto" aria-label="Foto von deinem Laden auswählen"></label>`}</div></div></div></form>`, fuss: knopf('Speichern', { typ: 'submit', form: 'lf', art: 'haupt' }), nach: () => BD.faerben(lack()) };
-  aktionen['laden-aendern'] = () => { X = klon({ name: BD.S.laden.name, arten: BD.S.laden.arten, foto: BD.S.laden.foto || null, farbe: BD.S.laden.farbe || '' }); BD.blatt('laden'); };
+  aktionen['laden-aendern'] = () => { X = klon({ name: BD.S.laden.name, arten: BD.S.laden.arten, sparte: BD.S.laden.sparte, foto: BD.S.laden.foto || null, farbe: BD.S.laden.farbe || '' }); BD.blatt('laden'); };
   live['ld-name'] = v => { X.name = v; };
-  aktionen['ld-art'] = (d, el) => { X.arten = X.arten.includes(d.art) ? X.arten.filter(a => a !== d.art) : [...X.arten, d.art]; el.setAttribute('aria-pressed', X.arten.includes(d.art)); $(`#blatt [name=farbe][value=${lack()}]`).checked = true; BD.faerben(lack()); };
   aktionen['ld-farbe'] = d => { X.farbe = d.wert; BD.faerben(d.wert); };
   aktionen['ld-foto'] = async (d, el) => { const f = el.files[0], x = X; el.value = ''; if (!f) return; try { const b = await BD.bildSpeichern(f); if (X !== x) return; X.foto = b; BD.zeigeBlatt(); } catch { BD.meldung('Dieses Bild lässt sich nicht öffnen. Nimm am besten ein Foto aus deiner Galerie.'); } };
   aktionen['ld-foto-weg'] = () => { X.foto = null; BD.zeigeBlatt(); };
-  /* Kommt eine Art dazu, stehen ihre üblichen Preise, Zeiten und Aufgaben gleich mit in der Liste. Fällt eine weg, bleiben ihre Preise für später gemerkt. */
-  formulare.laden = w => { if (!X.arten.length) return BD.meldung('Tipp mindestens eins an.'); const x = X; X = null; BD.blattZu(); BD.aendern('Gespeichert', S => { Object.assign(S.laden, { name: w.name || S.laden.name, arten: x.arten, foto: x.foto, farbe: x.farbe }); x.arten.forEach(a => BD.dazu(S, a)); }); };
+  /* Kommt eine Art dazu, stehen ihre üblichen Preise, Zeiten, Aufgaben und Angaben gleich mit in der Liste. Was der Laden bei den anderen gelöscht hat, bleibt weg. Fällt eine weg, bleiben ihre Preise für später gemerkt. */
+  formulare.laden = w => { if (!X.arten.length) return BD.meldung('Tipp mindestens eins an.'); const x = X; X = null; BD.blattZu(); BD.aendern('Gespeichert', S => { const neu = x.arten.filter(a => !S.laden.arten.includes(a)); Object.assign(S.laden, { name: w.name || S.laden.name, arten: x.arten, sparte: x.arten.includes('eigen') ? x.sparte : '', foto: x.foto, farbe: x.farbe }); neu.forEach(a => BD.dazu(S, a)); }); };
 
   /* ---------- Sicherung ---------- */
   blaetter.sicherung = () => ({ titel: 'Sicherung', inhalt: `<p class="fliess">Deine Daten liegen nur auf diesem Gerät. Mit einer Sicherung holst du sie zurück, falls das Handy kaputtgeht oder der Browser sie löscht. Du kannst sie auch auf einem anderen Gerät einspielen.</p>
@@ -87,7 +88,7 @@
   aktionen.sichern = async () => { const bilder = {}; for (const id of BD.bildurl.keys()) { const b = BD.bildBlob(id); if (b) bilder[id] = await alsText(b); }
     if (await BD.datei('Sicherung', `BeautyDesk-Sicherung-${heute()}.json`, JSON.stringify({ app: 'BeautyDesk', v: 2, am: heute(), S: BD.S, bilder }), 'application/json')) { BD.S.gesichert = heute(); BD.sichern(); BD.zeige(); } };
   /* Nur annehmen, was wirklich aus BeautyDesk stammt: Der Aufbau muss stimmen, und Zeichen für HTML sind nur in freien Texten erlaubt */
-  const FREI = new Set(['name', 'tel', 'achtung', 'notiz', 'was', 'rezept', 'mittel']), TAG = /^\d{4}-\d\d-\d\d$/, ZEIT = /^\d\d:\d\d$/, istZahl = Number.isFinite, istText = x => typeof x === 'string', hat = (o, k) => Object.hasOwn(o, k);
+  const FREI = new Set(['name', 'tel', 'achtung', 'notiz', 'was', 'rezept', 'mittel', 'sparte', 'text', 'wahl']), TAG = /^\d{4}-\d\d-\d\d$/, ZEIT = /^\d\d:\d\d$/, istZahl = Number.isFinite, istText = x => typeof x === 'string', hat = (o, k) => Object.hasOwn(o, k), ist = x => /^[\w-]+$/.test(x.id), je = (l, fn) => Array.isArray(l) && l.every(x => x != null && fn(x));
   const foto = b => b == null || (b.art === 'datei' && /^[\w-]+$/.test(b.id)) || (b.art === 'foto' && hat(BD.FOTOS, b.src));
   const KARTE = {
     lashes: k => hat(BD.STILE, k.stil) && hat(BD.CURLS, k.curl) && BD.STAERKEN.includes(k.staerke) && BD.VOLUMEN.includes(k.volumen) && k.zonen.length === 7 && k.zonen.every(istZahl),
@@ -96,23 +97,26 @@
     kosmetik: k => istText(k.hauttyp) && istText(k.mittel) && Object.entries(k.zonen).every(([z, v]) => hat(BD.HAUTZONEN, z) && hat(BD.HAUTZUSTAND, v))
   };
   /* Was mit den Extras dazukam */
-  const zusatz = (S, ids) => { const je = (l, fn) => Array.isArray(l) && l.every(x => x != null && fn(x)), ab0 = n => istZahl(n) && n >= 0, mehr0 = n => istZahl(n) && n > 0, name = x => istText(x.name);
+  const zusatz = (S, ids) => { const ab0 = n => istZahl(n) && n >= 0, mehr0 = n => istZahl(n) && n > 0, name = x => istText(x.name);
     return [S.zeiten, S.wecker, S.material, S.aufgaben, S.gutscheine, S.listen, S.farben, S.werke, S.pausen, S.felder, S.laden.urlaub].every(ids) && je(S.extras, x => hat(BD.EXTRAS, x) || S.listen.some(l => x === 'liste-' + l.id))
       && je(S.zeiten, z => name(z) && mehr0(z.min)) && je(S.wecker, w => name(w) && mehr0(w.min) && mehr0(w.ende)) && je(S.material, m => name(m) && ab0(m.menge) && ab0(m.ab)) && je(S.aufgaben, a => name(a) && ['auf', 'zu'].includes(a.wann)) && (S.haken.am === '' || TAG.test(S.haken.am)) && je(S.haken.ids, istText)
       && je(S.gutscheine, g => mehr0(g.nr) && TAG.test(g.am) && mehr0(g.wert) && ab0(g.rest) && g.rest <= g.wert && name(g)) && mehr0(S.stempel.ziel) && istText(S.stempel.was) && TAG.test(S.stempel.seit) && S.kundinnen.every(k => k.belohnt == null || ab0(k.belohnt))
       && je(S.listen, l => name(l) && ids(l.punkte) && je(l.punkte, p => name(p) && typeof p.da === 'boolean')) && je(S.farben, f => hat(ARTEN, f.art) && name(f) && /^#[\da-f]{6}$/i.test(f.f)) && je(S.werke, w => istText(w.was) && TAG.test(w.am) && w.bild && foto(w.bild))
-      && je(S.pausen, p => S.team.some(t => t.id === p.mid) && TAG.test(p.datum) && ZEIT.test(p.von) && mehr0(p.dauer) && istText(p.was)) && je(S.laden.urlaub, u => TAG.test(u.von) && TAG.test(u.bis) && istText(u.was)); };
+      && je(S.pausen, p => S.team.some(t => t.id === p.mid) && TAG.test(p.datum) && ZEIT.test(p.von) && mehr0(p.dauer) && istText(p.was)) && je(S.laden.urlaub, u => TAG.test(u.von) && TAG.test(u.bis) && istText(u.was))
+      && istText(S.laden.sparte) && je(S.felder, f => hat(ARTEN, f.art) && name(f) && je(f.wahl, istText)); };
+  /* Was bei einer Behandlung gemerkt ist. Nur die vier großen Arten haben eine Zeichnung. */
+  const karte = k => !k || (hat(ARTEN, k.art) && (!ARTEN[k.art].zeichnung || KARTE[k.art](k)) && istText(k.notiz) && foto(k.vorher) && foto(k.nachher) && (k.eigen == null || je(k.eigen, e => ist(e) && istText(e.name) && istText(e.text))));
   /* Bar oder mit Karte, dazu vielleicht Trinkgeld und ein Gutschein. Nur mit Gutschein heißt: Der hat für alles gereicht. */
   const zahlung = z => !z || (TAG.test(z.datum) && istZahl(z.betrag) && (z.trinkgeld == null || istZahl(z.trinkgeld)) && (z.gutschein == null || (/^[\w-]+$/.test(z.gutschein.id) && istZahl(z.gutschein.betrag))) && ['bar', 'karte', ...(z.gutschein ? ['gutschein'] : [])].includes(z.womit));
   function pruefe(d) {
     try {
       if (![d.S.team, d.S.dienste, d.S.kundinnen, d.S.termine, d.S.buchungen].every(Array.isArray)) return null;
-      const S = BD.ergaenze(d.S), gut = (x, k) => istText(x) ? FREI.has(k) || !/[<>"&]/.test(x) : Array.isArray(x) ? x.every(y => gut(y, k)) : x && typeof x === 'object' ? Object.entries(x).every(([a, y]) => !/[<>"&]/.test(a) && gut(y, a)) : true, ids = l => l.every(x => /^[\w-]+$/.test(x.id));
+      const S = BD.ergaenze(d.S), gut = (x, k) => istText(x) ? FREI.has(k) || !/[<>"&]/.test(x) : Array.isArray(x) ? x.every(y => gut(y, k)) : x && typeof x === 'object' ? Object.entries(x).every(([a, y]) => !/[<>"&]/.test(a) && gut(y, a)) : true, ids = l => l.every(ist);
       return d.app === 'BeautyDesk' && S.v === 2 && istZahl(S.nr) && istText(S.laden.name) && S.laden.arten.length && S.laden.arten.every(a => hat(ARTEN, a)) && foto(S.laden.foto) && (!S.laden.farbe || hat(APPFARBEN, S.laden.farbe)) && S.laden.woche.length === 7 && S.laden.woche.every(z => z === null || (z.length === 2 && z.every(u => ZEIT.test(u))))
         && S.team.some(p => p.aktiv) && [S.team, S.dienste, S.kundinnen, S.termine, S.buchungen].every(ids) && [...S.team, ...S.dienste, ...S.kundinnen].every(x => istText(x.name)) && S.dienste.every(x => hat(ARTEN, x.art) && x.dauer > 0 && istZahl(x.preis))
         && S.kundinnen.every(k => [k.tel, k.achtung, k.notiz].every(istText) && TAG.test(k.seit) && (k.geb === '' || TAG.test(k.geb))) && S.buchungen.every(b => TAG.test(b.datum) && istText(b.was) && istZahl(b.betrag))
         && S.termine.every(t => TAG.test(t.datum) && (t.von === '' || ZEIT.test(t.von)) && istZahl(t.dauer) && istZahl(t.preis) && istText(t.was) && hat(ARTEN, t.art) && ['offen', 'fertig', 'fehlte'].includes(t.status) && Array.isArray(t.dids) && S.team.some(p => p.id === t.mid)
-          && zahlung(t.zahlung) && (!t.karte || (KARTE[t.karte.art](t.karte) && istText(t.karte.notiz) && foto(t.karte.vorher) && foto(t.karte.nachher))))
+          && zahlung(t.zahlung) && karte(t.karte))
         && zusatz(S, ids) && gut(S, '') ? S : null;
     } catch { return null; }
   }

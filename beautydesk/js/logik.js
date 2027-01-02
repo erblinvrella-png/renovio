@@ -91,5 +91,11 @@
     return l.sort((a, b) => b.datum.localeCompare(a.datum)).filter(x => { const k = x.bild.id || x.bild.src; return !da.has(k) && da.add(k); });
   }
 
-  BD.logik = { finde, name, bis, belegt, nachZeit, vorbei, laeuft, zusammen, termineAm, urlaub, oeffnung, pausenAm, freieZeiten, luecken, konflikt, suche, besuche, naechster, letzteKarte, geburtstage, langeNicht, geburtstagBald, stempel, bezahlt, zahle, umsatz, geldListe, monatswerte, nichtKassiert, beliebt, erledigt, nachkaufen, offeneGutscheine, naechsteNummer, mischung, galerie };
+  /* ---------- Eigene Angaben ---------- */
+  /* Als Text. Der Name steht in der Behandlung selbst, damit auch lesbar bleibt, was der Laden inzwischen gelöscht hat. */
+  const eigenes = k => (k.eigen || []).map(e => `${e.name}: ${e.text}`).join(', ');
+  /* „Normal, Sensitiv“ oder eins je Zeile. Das Komma in 0,07 trennt nicht, die in 10,11,12 schon. */
+  const teile = t => [...new Set(t.replace(/\d+(,\d+){2,}/g, z => z.match(/0,\d+|\d+/g).join('\n')).replace(/(\D),/g, '$1\n').replace(/,(?!\d)/g, '\n').split(/[\n;]/).map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean))];
+
+  BD.logik = { finde, name, bis, belegt, nachZeit, vorbei, laeuft, zusammen, termineAm, urlaub, oeffnung, pausenAm, freieZeiten, luecken, konflikt, suche, besuche, naechster, letzteKarte, geburtstage, langeNicht, geburtstagBald, stempel, bezahlt, zahle, umsatz, geldListe, monatswerte, nichtKassiert, beliebt, erledigt, nachkaufen, offeneGutscheine, naechsteNummer, mischung, galerie, eigenes, teile };
 }

@@ -70,16 +70,24 @@ const BD = {};
   /* ---------- Icons (Phosphor, MIT-Lizenz; Pfade in icons.js) ---------- */
   const ic = (name, voll) => `<svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">${BD.ICONS[voll ? name + '!' : name] || BD.ICONS[name] || ''}</svg>`;
 
-  /* Was für ein Laden ist es? Davon hängen Preisliste, Zeichnung, Foto und Farbe ab. */
+  /* Was für ein Laden ist es? Davon hängen Preisliste, Zeichnung, Foto und Farbe ab. mehr: steht beim ersten Start hinter „Etwas anderes“ und kommt ohne Zeichnung aus. eigen: So heißt, was die Inhaberin selbst hineinschreibt (laden.sparte). */
   const ARTEN = {
     lashes: { name: 'Lashes', bild: 'lashes-nah', zeichnung: 'auge', farbe: 'rose' },
     nails: { name: 'Nails', bild: 'nails-schwarz', zeichnung: 'hand', farbe: 'kirsch' },
     haare: { name: 'Friseur', bild: 'haare-waschen', zeichnung: 'haare', farbe: 'kupfer' },
-    kosmetik: { name: 'Kosmetik', bild: 'kosmetik-maske', zeichnung: 'gesicht', farbe: 'salbei' }
+    kosmetik: { name: 'Kosmetik', bild: 'kosmetik-maske', zeichnung: 'gesicht', farbe: 'salbei' },
+    makeup: { name: 'Make-up', bild: 'makeup-lippen', mitte: '8%', farbe: 'gold', mehr: 1 },
+    waxing: { name: 'Waxing', bild: 'waxing-tuch', mitte: '86%', farbe: 'flieder', mehr: 1 },
+    massage: { name: 'Massage', bild: 'massage-oel', farbe: 'kupfer', mehr: 1 },
+    fuss: { name: 'Fußpflege', bild: 'fuss-blumen', farbe: 'rose', mehr: 1 },
+    pmu: { name: 'Permanent Make-up', bild: 'pmu-braue', farbe: 'eis', mehr: 1 },
+    braut: { name: 'Brautstyling', bild: 'braut-haar', farbe: 'perle', mehr: 1 },
+    eigen: { name: 'Etwas anderes', bild: 'pinsel', farbe: 'gold', mehr: 1 }
   };
+  const artNamen = x => x.arten.map(a => (a === 'eigen' && x.sparte) || ARTEN[a].name), artName = a => artNamen({ arten: [a], sparte: BD.S?.laden?.sparte })[0];
   /* Die acht Lacke, in denen die App glänzen kann. Die Farbwerte stehen in stil.css. */
   const APPFARBEN = { kirsch: 'Kirsche', rose: 'Rosé', flieder: 'Flieder', kupfer: 'Kupfer', gold: 'Gold', salbei: 'Salbei', eis: 'Eisblau', perle: 'Perle' };
 
   Object.assign(BD, { esc, zwei, iso, tag, minuten, uhr, plusTage, plusMonate, tageZwischen, heute, jetztMin, wochentag, montag, tageImMonat,
-    fKurz, fLang, fDatum, fMonat, fMonatKurz, fRel, fSatz, fDauer, alter, tageBisGeburtstag, feiertag, geld, zahl, wort, laengstes, initialen, liste, summe, klein, ic, ARTEN, APPFARBEN });
+    fKurz, fLang, fDatum, fMonat, fMonatKurz, fRel, fSatz, fDauer, alter, tageBisGeburtstag, feiertag, geld, zahl, wort, laengstes, initialen, liste, summe, klein, ic, ARTEN, artNamen, artName, APPFARBEN });
 }

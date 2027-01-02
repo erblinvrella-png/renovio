@@ -82,22 +82,38 @@ const NEUES = ['extras', 'zeiten', 'wecker', 'material', 'aufgaben', 'haken', 'g
 test('Jede Laden-Art bringt vier passende Extras und Startwerte mit', () => {
   for (const art of Object.keys(BD.ARTEN)) {
     const S = BD.neuerLaden([art], 'Neu'); gleich.equal(S.extras.length, 4, art); gleich.equal(new Set(S.extras).size, 4); gleich.ok(S.zeiten.length >= 3 && S.zeiten.every(z => z.name && z.min > 0), `${art}: Zeiten`); gleich.ok(BD.VORRAT[art].length >= 5, `${art}: Vorschläge fürs Material`);
+    gleich.ok(S.felder.length >= 1 && S.felder.every(f => f.art === art && f.name && Array.isArray(f.wahl)), `${art}: eigene Angaben`);
     for (const wann of ['auf', 'zu']) gleich.ok(S.aufgaben.filter(a => a.wann === wann).length >= 2, `${art}: Aufgaben ${wann}`);
     wie([S.wecker, S.material, S.gutscheine, S.listen, S.farben, S.werke, S.pausen, S.laden.urlaub], [[], [], [], [], [], [], [], []], 'nichts ist erfunden'); wie([S.haken, S.stempel], [{ am: '', ids: [] }, { ziel: 10, was: '10 € geschenkt', seit: '2026-03-10' }]);
-    const ids = [...S.zeiten, ...S.aufgaben].map(x => x.id); gleich.equal(new Set(ids).size, ids.length);
+    const ids = [...S.zeiten, ...S.aufgaben, ...S.felder].map(x => x.id); gleich.equal(new Set(ids).size, ids.length);
   }
   const mit = (...a) => BD.neuerLaden(a, '').extras; gleich.ok(mit('haare').includes('mischen') && !mit('nails').includes('mischen')); gleich.ok(mit('nails').includes('farben')); gleich.ok(mit('lashes').includes('timer'));
   wie(mit('nails', 'haare'), [...mit('nails'), 'timer', 'mischen'], 'eine zweite Art bringt nur ihre eigenen Werkzeuge mit'); const S = BD.neuerLaden(['lashes', 'kosmetik'], ''); gleich.equal(new Set(S.aufgaben.map(a => a.name)).size, S.aufgaben.length, 'keine Aufgabe doppelt');
 });
 
+/* Neben den vier großen Arten gibt es kleinere zum Antippen, und was ganz anderes ist, schreibt man selbst hin */
+test('Jede Laden-Art hat Namen, Foto und Farbe, und eine ganz eigene heißt, wie der Laden sie nennt', () => {
+  const fs = require('node:fs'), pfad = require('node:path'), alle = Object.entries(BD.ARTEN), gross = alle.filter(([, a]) => !a.mehr).map(([a]) => a); wie(gross, ['lashes', 'nails', 'haare', 'kosmetik']); gleich.ok(alle.length >= 10, `nur ${alle.length} Arten`); gleich.equal(alle.at(-1)[0], 'eigen');
+  for (const [art, a] of alle) { gleich.ok(a.name && BD.APPFARBEN[a.farbe], art); gleich.ok(fs.existsSync(pfad.join(__dirname, '../bilder', a.bild + '.jpg')) && /^\d+\/\d+$/.test(BD.FOTOS[a.bild]), `${art}: Foto ${a.bild}`); gleich.equal(!!a.zeichnung, gross.includes(art), `${art}: Zeichnung`); gleich.ok(BD.BEISPIELNAME[art], `${art}: Name für die Beispiele`); }
+  for (const a of alle) for (const b of alle) if (a !== b) gleich.ok(!b[0].startsWith(a[0]), 'Kennungen beginnen mit der Art');
+  const S = BD.neuerLaden(['waxing', 'eigen'], 'Probe', 'Zahnschmuck'); gleich.equal(S.laden.sparte, 'Zahnschmuck'); BD.S = S; wie(['nails', 'waxing', 'eigen'].map(BD.artName), ['Nails', 'Waxing', 'Zahnschmuck']); S.laden.sparte = ''; gleich.equal(BD.artName('eigen'), 'Etwas anderes'); BD.S = BD.leer(); gleich.equal(BD.artName('eigen'), 'Etwas anderes');
+});
+
+test('Eigene Angaben lesen sich als Text, auch wenn es sie nicht mehr gibt', () => {
+  wie([{}, { eigen: [] }, { eigen: [{ id: 'f1', name: 'Kleber', text: 'Sensitiv' }] }, { eigen: [{ id: 'f1', name: 'Kleber', text: 'Sensitiv' }, { id: 'weg', name: 'Allergietest', text: 'Gemacht' }] }].map(L.eigenes), ['', '', 'Kleber: Sensitiv', 'Kleber: Sensitiv, Allergietest: Gemacht']);
+});
+test('Was zur Auswahl steht, lässt sich mit Komma oder Zeilen trennen', () => {
+  wie(['Normal, Sensitiv, Schnell', ' Normal ,Sensitiv;  Schnell ', 'Normal\n\nSensitiv\nNormal', '0,07, 0,10', '3 %,6 %', '10,11,12', '0,05,0,07,0,1', '1,5, 2,5', '', ' , ;', 'Nur eins'].map(L.teile), [['Normal', 'Sensitiv', 'Schnell'], ['Normal', 'Sensitiv', 'Schnell'], ['Normal', 'Sensitiv'], ['0,07', '0,10'], ['3 %', '6 %'], ['10', '11', '12'], ['0,05', '0,07', '0,1'], ['1,5', '2,5'], [], [], ['Nur eins']]);
+});
+
 test('Ein Laden von früher bekommt die neuen Listen dazu und behält alles', () => {
   const S = JSON.parse(JSON.stringify(laedchen({ termine: [termin('t1', '2026-03-11', '10:00')], buchungen: [{ id: 'x', datum: '2026-03-05', was: 'Miete', betrag: -480 }] }))); NEUES.forEach(k => { delete S[k]; }); delete S.laden.urlaub; const vorher = JSON.parse(JSON.stringify(S));
-  const E = JSON.parse(JSON.stringify(BD.ergaenze(S))); for (const k of Object.keys(vorher)) if (k !== 'laden') wie(E[k], vorher[k], k); { const { urlaub, ...rest } = E.laden; wie(rest, vorher.laden); } for (const k of NEUES) gleich.ok(k in E, k); wie([E.extras, E.laden.urlaub, E.stempel.seit], [JSON.parse(JSON.stringify(BD.neuerLaden(['lashes', 'nails'], '').extras)), [], '2026-03-10']);
-  E.extras = []; E.material = [{ id: 'm', name: 'Kleber', menge: 1, ab: 1 }]; E.zeiten = []; const nochmal = JSON.stringify(E); gleich.equal(JSON.stringify(BD.ergaenze(JSON.parse(nochmal))), nochmal, 'was schon da ist, bleibt, auch leere Listen'); wie(BD.ergaenze(BD.leer()).laden, null, 'ohne Laden passiert nichts');
+  const E = JSON.parse(JSON.stringify(BD.ergaenze(S))); for (const k of Object.keys(vorher)) if (k !== 'laden') wie(E[k], vorher[k], k); { const { urlaub, ...rest } = E.laden; wie(rest, vorher.laden); } for (const k of NEUES) gleich.ok(k in E, k); wie([E.extras, E.laden.urlaub, E.stempel.seit, E.felder.map(f => f.art)], [JSON.parse(JSON.stringify(BD.neuerLaden(['lashes', 'nails'], '').extras)), [], '2026-03-10', ['lashes', 'nails']]);
+  E.extras = []; E.felder = []; E.material = [{ id: 'm', name: 'Kleber', menge: 1, ab: 1 }]; E.zeiten = []; const nochmal = JSON.stringify(E); gleich.equal(JSON.stringify(BD.ergaenze(JSON.parse(nochmal))), nochmal, 'was schon da ist, bleibt, auch leere Listen'); wie(BD.ergaenze(BD.leer()).laden, null, 'ohne Laden passiert nichts');
 });
 
 test('Kommt eine Laden-Art dazu, kommen ihre Preise, Zeiten und Aufgaben dazu, aber nichts doppelt', () => {
-  const S = BD.neuerLaden(['nails'], ''), n = [S.dienste.length, S.zeiten.length]; BD.dazu(S, 'haare'); gleich.ok(S.dienste.length > n[0] && S.zeiten.length > n[1] && S.extras.includes('mischen')); const nachher = JSON.stringify(S); BD.dazu(S, 'haare'); BD.dazu(S, 'nails'); gleich.equal(JSON.stringify(S), nachher);
+  const S = BD.neuerLaden(['nails'], ''), n = [S.dienste.length, S.zeiten.length]; BD.dazu(S, 'haare'); gleich.ok(S.dienste.length > n[0] && S.zeiten.length > n[1] && S.extras.includes('mischen')); wie(S.felder.map(f => f.art), ['nails', 'haare']); const nachher = JSON.stringify(S); BD.dazu(S, 'haare'); BD.dazu(S, 'nails'); gleich.equal(JSON.stringify(S), nachher);
 });
 
 test('Pausen und Urlaub halten Zeiten frei', () => {
@@ -143,11 +159,11 @@ test('Galerie: neueste zuerst, jedes Bild nur einmal', () => {
 
 for (const jetzt of ['2026-01-01T08:00:00Z', '2026-05-15T11:30:00Z', '2026-10-31T17:45:00Z', '2026-12-31T13:20:00Z', '2028-02-28T10:00:00Z', '2028-02-29T10:00:00Z']) test(`Die Beispiele passen zusammen, geöffnet am ${jetzt.slice(0, 10)}`, () => {
   const B = laden(jetzt), l = B.logik, H = B.heute();
-  for (const arten of [['lashes'], ['nails'], ['haare'], ['kosmetik'], ['haare', 'lashes'], ['kosmetik', 'nails', 'lashes', 'haare']]) {
+  for (const arten of [...Object.keys(B.ARTEN).map(a => [a]), ['haare', 'lashes'], ['kosmetik', 'nails', 'lashes', 'haare'], ['nails', 'fuss', 'eigen']]) {
     const S = B.mitBeispielen(arten, 'Probe'), wo = arten.join(), ids = a => new Set(S[a].map(x => x.id)), K = ids('kundinnen'), D = ids('dienste');
     gleich.doesNotMatch(JSON.stringify(S), /NaN|undefined|Invalid|"_/, wo); gleich.equal(JSON.stringify(B.mitBeispielen(arten, 'Probe')), JSON.stringify(S), 'immer dieselben'); for (const a of ['kundinnen', 'termine', 'buchungen']) { gleich.equal(ids(a).size, S[a].length); gleich.ok(S[a].every(x => x.b === 1), a); }
     gleich.equal(new Set(S.kundinnen.map(k => k.name)).size, 50); gleich.ok(S.termine.length > 150, `${wo}: ${S.termine.length} Termine`); gleich.equal(l.geburtstage(S, B.plusTage(H, 1)).length >= 1, true, 'morgen hat jemand Geburtstag');
-    for (const t of S.termine) { const z = l.oeffnung(S, t.datum); gleich.ok(K.has(t.kid) && t.dids.every(d => D.has(d)) && arten.includes(t.art), t.id); gleich.ok(z && B.minuten(t.von) >= z[0] && l.bis(t) <= z[1], `${wo} ${t.datum} ${t.von} liegt außerhalb der Öffnungszeit`); if (t.karte) gleich.ok(arten.includes(t.karte.art)); if (!l.vorbei(t)) gleich.equal(t.status, 'offen'); }
+    for (const t of S.termine) { const z = l.oeffnung(S, t.datum); gleich.ok(K.has(t.kid) && t.dids.every(d => D.has(d)) && arten.includes(t.art), t.id); gleich.ok(z && B.minuten(t.von) >= z[0] && l.bis(t) <= z[1], `${wo} ${t.datum} ${t.von} liegt außerhalb der Öffnungszeit`); if (t.karte) { gleich.ok(arten.includes(t.karte.art)); gleich.ok(l.eigenes(t.karte) && t.karte.eigen.every(e => S.felder.some(f => f.id === e.id && f.art === t.karte.art && f.name === e.name && (!f.wahl.length || f.wahl.includes(e.text)))), `${wo}: eigene Angaben`); } if (!l.vorbei(t)) gleich.equal(t.status, 'offen'); }
     for (const t of S.termine) for (const u of S.termine) if (t.id < u.id && t.datum === u.datum) gleich.ok(l.bis(t) <= B.minuten(u.von) || l.bis(u) <= B.minuten(t.von), `${wo} ${t.datum}: ${t.von} überschneidet ${u.von}`);
     gleich.ok(S.material.length >= 5 && l.nachkaufen(S).length >= 1 && l.offeneGutscheine(S).length >= 2 && S.material.every(x => x.b) && S.gutscheine.every(x => x.b), 'Extras sind gefüllt'); gleich.ok(S.kundinnen.some(k => l.stempel(S, k.id).n >= 3), 'Stempel sind zu sehen'); gleich.ok(S.gutscheine.every(g => S.buchungen.some(b => b.gutschein === g.id && b.betrag === g.wert)), 'jeder Gutschein steht beim Geld'); gleich.ok(S.termine.some(t => t.zahlung?.trinkgeld > 0)); gleich.ok(l.erledigt(S).length >= 1);
     gleich.ok(l.nichtKassiert(S).length <= 1); gleich.ok(S.termine.filter(t => t.karte).length >= 25, 'genug zum Ansehen'); gleich.ok(l.monatswerte(S, B.plusMonate(H.slice(0, 7), -1)).ein > 1500, 'der letzte Monat sieht nach Betrieb aus');

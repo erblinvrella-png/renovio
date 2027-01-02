@@ -14,7 +14,7 @@
     let S = null; try { S = JSON.parse(lies(SCHLUESSEL)); } catch { S = null; }
     if (S?.v !== 2) S = BD.leer();
     /* Unberührte Beispiele wandern jeden Tag mit, damit der Kalender nie veraltet aussieht */
-    if (S.beispiel && !S.geaendert && (S.beispiel !== heute() || !S.extras)) S = BD.mitBeispielen(S.laden.arten, S.laden.name);
+    if (S.beispiel && !S.geaendert && (S.beispiel !== heute() || !S.extras)) S = BD.mitBeispielen(S.laden.arten, S.laden.name, S.laden.sparte);
     BD.S = BD.ergaenze(S);
   }
   let gewarnt = false;
@@ -27,7 +27,8 @@
   function aendern(text, fn) {
     const alt = JSON.stringify(BD.S), r = fn(BD.S); if (r === false) return false;
     if (!gebeten) { gebeten = true; navigator.storage?.persist?.().catch(() => {}); }        // Bitte an den Browser, die Daten nicht von selbst wegzuräumen
-    BD.S.geaendert = true; entwurfWeg(); sichern(); zeichne();
+    /* Wer mitten im Termin eine Kundin anlegt oder mitten in der Behandlung eine Angabe, ist darunter noch nicht fertig */
+    BD.S.geaendert = true; if (offen.some(b => b.eingabe)) begonnen(); else entwurfWeg(); sichern(); zeichne();
     if (text) meldung(text, { rueck: () => { BD.S = JSON.parse(alt); sichern(); nebenbei(); } });
     return r;
   }
@@ -152,11 +153,12 @@
   aktionen.gehe = d => { blattZu(true); gehe(d.hash); };
 
   /* ================= Blätter ================= */
+  /* blaetter[name](arg) gibt { titel, inhalt, fuss, klasse, eingabe, nach } zurück. eingabe: Hier füllt man etwas aus, und darüber können weitere Blätter liegen, die schon speichern. */
   let offen = [];
   const blatt = (name, arg = {}) => { offen.push({ name, arg }); zeichneBlatt(true); };
   function blattZu(alle) { offen = alle ? [] : offen.slice(0, -1); if (offen.length) return zeichneBlatt(true); faerben(); if (!aktuelle().eingabe) entwurfWeg(); if ($('#blatt').open) $('#blatt').close(); }
   function zeichneBlatt(frisch) {
-    if (!offen.length) return; const d = $('#blatt'), { name, arg } = offen.at(-1), b = blaetter[name](arg); if (!b) return blattZu();
+    if (!offen.length) return; const d = $('#blatt'), o = offen.at(-1), b = blaetter[o.name](o.arg); if (!b) return blattZu(); o.eingabe = b.eingabe;
     const roll = frisch ? 0 : $('.b-inhalt', d)?.scrollTop || 0, fokus = frisch ? '' : merkmal(document.activeElement), m = frisch ? null : $('.meldung', d);
     d.className = b.klasse || ''; d.setAttribute('aria-label', b.titel);
     d.innerHTML = `<div class="b-kopf">${offen.length > 1 ? `<button type="button" class="rund" data-akt="blatt-zu" aria-label="Zurück">${ic('arrow-left')}</button>` : ''}<h2>${esc(b.titel)}</h2><button type="button" class="rund" data-akt="blatt-alle-zu" aria-label="Schließen">${ic('x')}</button></div><div class="b-inhalt">${b.inhalt}</div><div class="b-fuss">${b.fuss || ''}</div>`;
