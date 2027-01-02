@@ -11,7 +11,7 @@
   Object.assign(LOOK, {
     frost: [['frost10', 132, 27, 54], ['frost20', 120, 27, 50], ['frost30', 130, 28, 47], ['frost31', 122, 27, 47], ['frost32', 150, 28, 54]],
     ballista: [['ballista10', 142, 31, 66, 148], ['ballista20', 148, 31, 68, 152], ['ballista30', 152, 32, 70, 158], ['ballista31', 152, 32, 70, 182], ['ballista32', 156, 32, 72, 172]],
-    hammer: [['hammer10', 136, 30, 62, 232], ['hammer20', 122, 24, 50, 240], ['hammer30', 132, 24, 48, 232], ['hammer31', 154, 32, 68, 166], ['hammer32', 146, 32, 68]],
+    hammer: [['hammer10', 136, 30, 62, 212], ['hammer20', 122, 24, 50, 218], ['hammer30', 132, 24, 48, 212], ['hammer31', 154, 32, 68, 166], ['hammer32', 146, 32, 68]],
     flame: [['flame10', 132, 28, 50, 178], ['flame20', 118, 27, 52, 206], ['flame30', 134, 28, 50, 212], ['flame31', 154, 28, 50, 200], ['flame32', 140, 27, 42]],
     thorn: [['thorn10', 150, 29, 44], ['thorn20', 142, 29, 44], ['thorn30', 146, 29, 46], ['thorn31', 148, 29, 44], ['thorn32', 142, 27, 46]],
     crypt: [['crypt10', 138, 30, 58], ['crypt20', 146, 28, 62], ['crypt30', 152, 29, 66], ['crypt31', 152, 31, 62], ['crypt32', 152, 30, 62]],
@@ -93,7 +93,7 @@
   /* ==== Hammer ==== */
   /* How high the weight hangs, 0 on the ground .. 1 at the top: it falls within a moment, jumps once, and goes up again in heaves */
   const lifted = S => { if (S.charge > 0) return 1 - (1 - clamp(S.charge / .26, 0, 1)) ** 2; const s = since(S), b = s < .5 ? Math.abs(sin(s * 15)) * Math.exp(-s * 8) * .1 : 0, n = 6, k = clamp((S.load - .14) / .8, 0, 1) * n, i = Math.floor(k); return Math.max(b, clamp((i + ease(clamp((k - i) * 1.9, 0, 1))) / n, 0, 1)); };
-  const LIFT = { hammer10: { at: [.5, .215], w: 54, pic: 'ham1', high: 40, half: 37, tall: 124, wood: '#c98a3e', cap: '#8b95a3', ring: .1 }, hammer20: { at: [.5, .275], w: 48, pic: 'ham2', high: 44, half: 34, tall: 126, wood: '#8a5a30', cap: '#6f7885', ring: .06 }, hammer30: { at: [.5, .29], w: 50, pic: 'ham3', high: 46, half: 35, tall: 132, wood: '#4c5566', cap: '#ffc53a', ring: .06 } };
+  const LIFT = { hammer10: { at: [.5, .215], w: 54, pic: 'ham1', high: 30, half: 37, tall: 104, wood: '#c98a3e', cap: '#8b95a3', ring: .1 }, hammer20: { at: [.5, .275], w: 48, pic: 'ham2', high: 32, half: 34, tall: 104, wood: '#8a5a30', cap: '#6f7885', ring: .06 }, hammer30: { at: [.5, .29], w: 50, pic: 'ham3', high: 34, half: 35, tall: 112, wood: '#4c5566', cap: '#ffc53a', ring: .06 } };
   const press = q => {
     const D = LIFT[q.n], [x, y] = q.at(...D.at), h = size(D.pic, D.w), top = y - D.tall, ropeY = S => y - h * (1 - D.ring) - lifted(S) * D.high;
     return [

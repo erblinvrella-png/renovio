@@ -13,7 +13,7 @@
     },
     troopArt: {
       militia: 1.1, sapling: 1.25, archer1: 1.35, archer2: 1.45, archer3: 1.4, hawkeye: 1.35, mage: 1.2, starmage: 1.45, stormmage: 1.1, gunner: 1.5,
-      rocketeer: 1.6, pyro: 1.35, alchemist: 1.3, plaguer: 1.55, brewer: 1.4
+      rocketeer: 1.6, pyro: 1.35, gravekeeper: 1.35, stoker: 1.15, bellringer: 1.15, harpooner: 1.1
     },
     heroArt: {
       wren: 1.35, wren1: 1.35, wren2: 1.35, barley: 1.15, barley1: 1.15, barley2: 1.15, ottoline: 1.35, ottoline1: 1.35, ottoline2: 1.35,
