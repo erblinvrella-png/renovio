@@ -206,7 +206,7 @@
     }
   };
   F.griffin = F.riders = () => {};
-  F.king = (b, t, dt, sp) => timed(t, 1, dt * sp, (q, r) => { const k = t.birds && t.birds[0], l = k ? b.near(k.x, k.y, 120, seen) : []; if (!l.length) return false; for (const f of l) b.hold(f, q.v[r]); b.emit('screech', { x: k.x, y: k.y, z: k.z, r: 120 }); return true; });
+  F.king = (b, t, dt, sp) => timed(t, 1, dt * sp, (q, r) => { const k = t.birds && t.birds[0], l = k ? b.near(k.x, k.y, 120, seen) : []; if (!l.length) return false; for (const f of l) b.hold(f, q.v[r]); b.emit('screech', { x: k.x, y: k.y, z: k.z, r: 120, bird: k }); return true; });
   /* The firebird does not fight one enemy: it falls on the thickest of them */
   F.phoenix = (b, t, dt, sp) => {
     const s = t.s, q = t.birds && t.birds[0], [, c] = s.sk; if (!q) return;

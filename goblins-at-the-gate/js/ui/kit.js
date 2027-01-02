@@ -33,7 +33,7 @@
   function picture(key, rem, hr, paint, cls = 'pic', who = null) {
     const d = dpr() * 1.15, w = Math.ceil(rem * ui.rem * d), hh = Math.ceil(hr * ui.rem * d), id = key + '|' + w + 'x' + hh; let src = shelf.get(id);
     if (!src) { if (shelf.size > 260) shelf.clear(); src = A.canvas(w, hh); paint(src.getContext('2d'), w, hh); shelf.set(id, src);
-      if (who && !who.every(LS.coat.has)) { const late = src.late = []; LS.coat.need(who).then(() => { src.late = null; for (const k of [src, ...late]) { const c = k.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, hh); if (k === src) paint(c, w, hh); else c.drawImage(src, 0, 0); } }); } // once more when the paint of those in the picture has come
+      const towers = key[0] === 't' && !LS.pic.full; if (towers || who && !who.every(LS.coat.has)) { const late = src.late = []; Promise.all([towers ? LS.pic.more() : 0, who ? LS.coat.need(who) : 0]).then(() => { src.late = null; if (towers) for (const q of [...tight.keys()]) if (q[0] === 't') tight.delete(q); for (const k of [src, ...late]) { const c = k.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, hh); if (k === src) paint(c, w, hh); else c.drawImage(src, 0, 0); } }); } // once more when the paint of those in the picture, or the picture of the tower, has come
     }
     const k = A.canvas(w, hh); k.getContext('2d').drawImage(src, 0, 0); if (src.late) src.late.push(k); k.className = cls; k.style.width = rem + 'rem'; k.style.height = hr + 'rem'; k.setAttribute('aria-hidden', 'true'); return k;
   }

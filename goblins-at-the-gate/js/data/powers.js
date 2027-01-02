@@ -1,7 +1,7 @@
 /* Eight powers of the king, and three of them come along into a battle. Runes pay for them: some of the powers have to be learned first, and each has five levels.
    The third and the fifth level are a choice between two; it may be changed whenever you like.
    base: the numbers of level one. They grow with the road the hero has come (LS.powerMight): the same call is worth more at the last gate than at the first.
-   aim: road (a place on the road), spot (any place), all (it works everywhere at once). r: how wide it reaches. wait: seconds until it can be used for the first time. */
+   aim: road (a place on the road), spot (any place), all (it works everywhere at once); none: what is said when there is nothing to do. r: how wide it reaches. wait: seconds until it can be used for the first time. */
 (function () {
   'use strict';
   const step = (name, text, fx) => ({ name, text, fx }), soon = name => step(name, 'Ready 20% sooner', { soon: .2 });
@@ -40,7 +40,7 @@
         [step('Shatter', 'Whoever dies frozen bursts, and hurts everyone close', { burst: .35 }), step('Cold Feet', 'When they thaw they walk 40% slower for 5 s', { slow: .4 })]]
     },
     bolts: {
-      name: 'Thunderstorm', aim: 'all', cd: 50, wait: 12, short: 'Strikes the strongest, wherever they are',
+      name: 'Thunderstorm', aim: 'all', cd: 50, wait: 12, none: 'There is nobody to strike yet.', short: 'Strikes the strongest, wherever they are',
       text: 'Lightning strikes the five strongest enemies, wherever they are, for {dmg} damage each.', base: { n: 5, dmg: 105 },
       steps: [
         step('Black Clouds', '25% more damage', { dmg: .25 }),
@@ -49,7 +49,7 @@
         [step('Forked Lightning', 'Every bolt leaps on to two more enemies', { leap: 2 }), step('First Strike', 'The first bolt is four times as strong', { first: 4 })]]
     },
     dawn: {
-      name: 'Light of Dawn', aim: 'all', cd: 40, wait: 6, short: 'Heals everyone who fights for you',
+      name: 'Light of Dawn', aim: 'all', cd: 40, wait: 6, none: 'Nobody is there to heal.', short: 'Heals everyone who fights for you',
       text: 'Hero and soldiers heal by 40%, and hit 30% harder for 8 s.', base: { heal: .4, k: .3, t: 8 },
       steps: [
         step('Clear Morning', 'Heals by 60%', { heal: .2 }),
@@ -67,7 +67,7 @@
         [step('Rockfall', 'When it goes, it goes down on everyone in front of it', { fall: 130 }), step('Twice as Safe', 'A second wall behind the first', { two: 1 })]]
     },
     horn: {
-      name: 'Horn of the King', aim: 'all', cd: 50, wait: 10, short: 'All towers work faster',
+      name: 'Horn of the King', aim: 'all', cd: 50, wait: 10, none: 'There is no tower to hear it yet.', short: 'All towers work faster',
       text: 'All towers work 40% faster for 8 s.', base: { k: .4, t: 8 },
       steps: [
         step('Silver Mouthpiece', '55% faster', { k: .15 }),
@@ -76,7 +76,7 @@
         [step('Strike Hard', 'Towers also hit 20% harder', { brave: .2 }), step('All Together', 'Hero and soldiers fight 60% faster too', { fury: 1 })]]
     },
     gale: {
-      name: 'North Wind', aim: 'spot', r: 150, cd: 40, wait: 10, ask: 'Pick a spot for the wind.', short: 'Blows everyone back down the road',
+      name: 'North Wind', aim: 'spot', r: 150, cd: 40, wait: 10, ask: 'Pick a spot for the wind.', none: 'There is nobody to blow away yet.', short: 'Blows everyone back down the road',
       text: 'Blows everyone in a wide circle far back down the road. Bosses only a little.', base: { r: 150, push: 125 },
       steps: [
         step('Storm Warning', 'Blows them 40% further', { push: .4 }),

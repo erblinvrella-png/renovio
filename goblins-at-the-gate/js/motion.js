@@ -24,7 +24,7 @@
     },
 
     body(q, dt, k) {
-      if (q.dead || q.dark > 0) { q.m = null; return; } let { x, y, z } = q, m = q.m; if (q.px !== undefined && Math.abs(x - q.px) < 24 && Math.abs(y - q.py) < 24) { x = lerp(q.px, x, k); y = lerp(q.py, y, k); if (z !== undefined) z = lerp(q.pz, z, k); }
+      if (q.dead || q.dark > 0 || q.wall) { q.m = null; return; } let { x, y, z } = q, m = q.m; if (q.px !== undefined && Math.abs(x - q.px) < 24 && Math.abs(y - q.py) < 24) { x = lerp(q.px, x, k); y = lerp(q.py, y, k); if (z !== undefined) z = lerp(q.pz, z, k); }
       if (!m || Math.abs(x - m.x) > 44 || Math.abs(y - m.y) > 44) m = q.m = { x, y, v: 0, vs: 0, lean: 0, slim: 1, pace: q.pace || 0, walk: false, half: undefined, p: 0, pv: 0, fl: 0, step: 0, hit: q.hit || 0, hp: q.hp, bar: q.hp / q.max, now: [x, y], gone: 0, at: undefined };
       m.rx = q.x; m.ry = q.y; m.rz = q.z; if (dt > 0) this.sway(q, m, x, y, dt); q.x = m.x + m.p + m.step; q.y = m.y; m.gone = m.at === undefined ? 0 : q.x - m.at; m.at = q.x; if (z !== undefined) q.z = z; m.now[0] = m.x; m.now[1] = m.y;
     },

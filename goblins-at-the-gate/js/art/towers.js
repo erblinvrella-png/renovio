@@ -1,7 +1,8 @@
-/* The five towers. Three levels each, then one of two masteries. The buildings are painted pictures (js/art/pictures.js);
-   everything on them that moves is drawn here: the crew, flags, cloth, fire, doors, barrels, lights.
+/* The towers. Three levels each, then one of two masteries. The buildings are painted pictures (js/art/pictures.js); everything on them that
+   moves is drawn here: the crew, flags, cloth, fire, doors, barrels, lights. Here are archers, swordsmen, magic and gunpowder; the other eight kinds are in towers-more.js.
    Such a part has its own little sprite (or a few frames) and a move(S) that says where it is right now.
-   S: { t seconds, kick 1..0 after a shot, open 0..1 door, load 0..1 reloaded, face 1|-1, turn -1..1, aim angle, beam 0..1, away } */
+   S: { t seconds, kick 1..0 after a shot, since: seconds since then, open 0..1 door, load 0..1 reloaded, face 1|-1, turn -1..1, aim: how far a barrel leans over,
+        way: up or down from straight ahead, beam 0..1, blow 0..1 breathes fire, charge: seconds until a weight comes down, n: shots so far, away } */
 (function () {
   'use strict';
   const { TAU, rng, clamp, lean } = LS.util, A = LS.paint, G = LS.grim, P = LS.pic, { moving: loose, light: lit } = P, { INK, fill, line, dot, oval, dark, light, alpha, at } = A;
@@ -16,13 +17,12 @@
     sword: [['sword10', 134, 21, 58], ['sword20', 146, 23, 64], ['sword30', 156, 23, 69], ['sword31', 160, 24, 70], ['sword32', 162, 25, 70]],
     magic: [['magic10', 126, 27, 55], ['magic20', 120, 27, 47], ['magic30', 130, 29, 48], ['magic31', 136, 28, 48], ['magic32', 150, 28, 46]],
     powder: [['powder10', 142, 34, 68], ['powder20', 146, 35, 70], ['powder30', 154, 37, 72], ['powder31', 156, 36, 74], ['powder32', 156, 36, 73]],
-    alch: [['alch10', 132, 28, 60], ['alch20', 136, 28, 51], ['alch30', 130, 28, 48], ['alch31', 142, 30, 61], ['alch32', 142, 29, 56]],
     site: [['site', 126, 28, 56]]
   }, looks = {};
   /* at(u, v): a point of the picture, given as parts of its width and height, in units from the middle of the building spot */
-  const look = (type, l, m) => { const i = type === 'site' ? 0 : m ? 2 + m : l - 1, key = type + i; if (looks[key]) return looks[key]; const [n, w, low, foot] = LOOK[type][i], [pw, ph] = P.size(n), h = w * ph / pw; return looks[key] = { n, w, h, low, foot, at: (u, v) => [(u - .5) * w, low - (1 - v) * h] }; };
+  const look = (type, l, m) => { const i = type === 'site' ? 0 : m ? 2 + m : l - 1, key = type + i; if (looks[key]) return looks[key]; const [n, w, low, foot, tall] = LOOK[type][i], [pw, ph] = P.size(n), h = w * ph / pw, q = { n, w, h, low, foot, tall: tall || h - low, at: (u, v) => [(u - .5) * w, low - (1 - v) * h] }; if (P.has(n)) looks[key] = q; return q; };
   /* How high it stands above the middle of the building spot, in board pixels */
-  LS.towerTall = (type, l, m) => { const q = look(type, l, m); return (q.h - q.low) * LS.TU; };
+  LS.towerTall = (type, l, m) => look(type, l, m).tall * LS.TU;
 
   /* ==== Parts that come out of the pictures ==== */
   /* A piece of the picture itself that swells or shakes for a moment. d: its outline around the point (u, v) */
@@ -34,7 +34,7 @@
      u0, u1: its sides, v0: the top of the arch, vs: where the arch begins, v1: the threshold */
   const doors = (q, u0, u1, v0, vs, v1) => {
     const [x0, y0] = q.at(u0, v0), [x1, y1] = q.at(u1, v1), s = q.at(0, vs)[1] - y1, w = x1 - x0, h = y1 - y0, X = (x0 + x1) / 2, W = w / 2, d = `M${-W} 0 L${-W} ${s} A${W} ${h + s} 0 0 1 ${W} ${s} L${W} 0 Z`;
-    return { id: 'door', z: 0, x: X, y: y1, frames: 9, still: true, rim: 0, glow: ['#ffa040', w * 1.1, -h * .36], box: { x: -W - 5, y: -h - 7, w: w + 10, h: h * 1.14 + 14 }, draw(c, k) {
+    return { id: 'door', z: 0, x: X, y: y1, frames: 18, still: true, rim: 0, glow: ['#ffa040', w * 1.1, -h * .36], box: { x: -W - 5, y: -h - 7, w: w + 10, h: h * 1.14 + 14 }, draw(c, k) {
       if (k <= 0) return; const a = k * 1.32, m0 = c.getTransform(), z = Math.hypot(m0.a, m0.b); c.save(); c.clip(A.P(d)); c.fillStyle = '#140c12'; c.fillRect(-W, -h - 2, w, h + 3); const g = c.createRadialGradient(0, -h * .1, 1, 0, -h * .2, h * .95); g.addColorStop(0, 'rgba(255,196,90,.95)'); g.addColorStop(.36, 'rgba(255,130,40,.6)'); g.addColorStop(1, 'rgba(120,30,20,0)'); c.fillStyle = g; c.fillRect(-W, -h - 2, w, h + 3); c.restore(); line(c, d, INK, 2.2);
       const B = Math.ceil(W * z), H = Math.ceil((h + 1) * z), leaf = A.canvas(B * 2, H), f = leaf.getContext('2d'); f.scale(z, z); f.translate(W, h); f.clip(A.P(d)); P.put(f, q.n, -q.w / 2 - X, q.low - q.h - y1, q.w); f.fillStyle = `rgba(16,8,20,${.34 * sin(a)})`; f.fillRect(-W, -h - 2, w, h + 4);
       for (const m of [-1, 1]) { const n = Math.max(2, Math.ceil(B * cos(a))); for (let i = 0; i <= n; i++) { const t = i / n, sx = clamp(Math.round(m < 0 ? t * B : B * 2 - 1 - t * B), 0, B * 2 - 1), up = t * sin(a); c.drawImage(leaf, sx, 0, 1, H, m < 0 ? -W + t * W * cos(a) : W - t * W * cos(a) - 1 / z, -h - h * .05 * up, 1.9 / z, h * (1 + .15 * up)); if (i === n) { const e = m < 0 ? -W + W * cos(a) : W - W * cos(a); line(c, `M${e} ${s * (1 + .1 * up)} L${e} ${h * .1 * up}`, INK, 1.9); } } } A.free(leaf);
@@ -119,7 +119,7 @@
   /* Where the barrel turns and how long it is, in board pixels; js/sim/towers.js has the same numbers, and tests/edges.js compares them */
   LS.towerGun = (l, m) => { const q = look('powder', l, m), g = GUN[q.n]; if (!g) return null; const [x, y] = pit(q); return [x, -y - g[6], g[5]].map(v => Math.round(v * LS.TU)); };
   /* the near half of the pit, in front of the barrel */
-  const lip = (c, q, u, v, ru, rv) => { const [x, y] = q.at(u, v), rx = ru * q.w, ry = rv * q.h, d = `M${x - rx} ${y} A${rx} ${ry} 0 0 0 ${x + rx} ${y} L${x + rx * 1.9} ${y} L${x + rx * 1.9} ${y + ry * 2.6} L${x - rx * 1.9} ${y + ry * 2.6} L${x - rx * 1.9} ${y} Z`; c.save(); c.clip(A.P(d)); P.put(c, q.n, -q.w / 2, q.low - q.h, q.w); c.restore(); };
+  const lip = (c, q, u, v, ru, rv, deep = 2.6) => { const [x, y] = q.at(u, v), rx = ru * q.w, ry = rv * q.h, d = `M${x - rx} ${y} A${rx} ${ry} 0 0 0 ${x + rx} ${y} L${x + rx * 1.9} ${y} L${x + rx * 1.9} ${y + ry * deep} L${x - rx * 1.9} ${y + ry * deep} L${x - rx * 1.9} ${y} Z`; c.save(); c.clip(A.P(d)); P.put(c, q.n, -q.w / 2, q.low - q.h, q.w); c.restore(); };
   T.powder = {
     /* The gunner stands beside the barrel. When it swings over he hops to the other side. */
     crew: (l, m, q) => { const [x, y] = q.at(m === 1 ? .27 : .76, [.66, .62, .62, .64, .68][m ? 2 + m : l - 1]); return [{ art: m === 1 ? 'rocketeer' : m === 2 ? 'pyro' : 'gunner', x, y, over: true, hop: m !== 1 }]; },
@@ -134,24 +134,6 @@
     }
   };
 
-  /* ==== Alchemist ==== */
-  /* Bubbles in a liquid: they rise, grow and burst at its surface. rx, h: half the width and the depth of what can be seen of it */
-  const bubbles = (id, x, y, rx, h, col, n = 7) => ({ id, z: 0, x, y, frames: 20, rim: 0, glow: [col, rx * 2, 0], box: { x: -rx - 7, y: -h - 16, w: rx * 2 + 14, h: h + 24 }, draw(c, k) { for (let i = 0; i < n; i++) { const t = (k * (1 + i % 2) + i / n) % 1, bx = sin(i * 2.6 + 1) * rx * .74, by = -t * (h + 7), r = (2.2 + i % 3 * 1.3) * Math.min(1, t * 3); if (t > .9) { for (const s of [-1, 1]) line(c, `M${bx + s * r} ${by} l${s * 3} ${-3}`, light(col, .6), 1.8, 'round', true); continue; } const b = bx + sin(t * 8 + i) * 2; dot(c, b, by, r + 1.5, dark(col, .55)); dot(c, b, by, r, light(col, .22)); dot(c, b - r * .3, by - r * .35, r * .38, '#ffffff'); } }, move: S => ({ k: S.t * .5 + x * .01, sy: 1 + S.kick * .5, sx: 1 + S.kick * .1, flare: S.kick * .8 + sin(S.t * 4.4) * .1 }) });
-  /* slime that lets go and falls */
-  const drip = (i, x, y, L, col, p) => ({ id: 'dr' + i, key: 'dr', z: 1, x, y, frames: 1, rim: 0, box: { x: -6, y: -11, w: 12, h: 18 }, draw: c => piece(c, 'M0 -9 C2 -4 4.4 -1 4.4 2 A4.4 4.4 0 0 1 -4.4 2 C-4.4 -1 -2 -4 0 -9 Z', col, { raw: true, ow: 3, dx: 1.4, dy: 1 }), move: S => { const q = (S.t * .42 + p) % 1, hang = .55, f = q < hang ? 0 : (q - hang) / (1 - hang); return { y: f * f * L, sx: q < hang ? .4 + q : 1, sy: q < hang ? .4 + q * 1.1 : 1.12, a: f < .98 ? 1 : 0 }; } });
-  const fly = (i, x, y) => ({ id: 'fly' + i, key: 'fly', z: 2, x, y, frames: 2, rim: 0, box: { x: -6, y: -6, w: 12, h: 12 }, draw(c, k) { for (const s of [-1, 1]) fill(c, oval(s * 2.8, -1.6 - (k ? 1.6 : 0), 2.6, 1.5, s * .5), 'rgba(235,240,230,.85)'); dot(c, 0, 0, 2.3, INK); }, move: S => ({ k: S.t * 12, x: sin(S.t * (1.9 + i * .4) + i * 2) * 30, y: cos(S.t * (2.7 + i * .3) + i) * 13 }) });
-  T.alch = {
-    crew: (l, m, q) => { const [x, y] = q.at(...[[.69, .44], [.69, .38], [.69, .3], [.7, .255], [.69, .42]][m ? 2 + m : l - 1]); return [{ art: m === 1 ? 'plaguer' : m === 2 ? 'brewer' : 'alchemist', x, y }]; },
-    parts(l, m, q) {
-      const p = q.at, w = q.w, h = q.h, win = (i, u, v, r, col) => lit('w' + i, ...p(u, v), r, col, { v: 2.6 + i, beat: .25, wake: .6 });
-      if (m === 1) return [bubbles('v1', ...p(.31, .175), .15 * w, 9, SLIME, 8), drip(1, ...p(.145, .6), h * .36, '#a8e02a', 0), drip(2, ...p(.085, .56), h * .38, '#a8e02a', .4), drip(3, ...p(.39, .5), h * .44, '#a8e02a', .7), drip(4, ...p(.47, .31), h * .07, '#a8e02a', .2), smoke(...p(.3, .06), '#8fb04a', .3), lit('sk', ...p(.45, .82), 17, SLIME, { v: 2, beat: .5, wake: 1 }), ...[0, 1, 2, 3].map(i => fly(i, ...p(.3, .02)))];
-      if (m === 2) return [bubbles('g1', ...p(.235, .33), .13 * w, h * .16, AMBER, 9), lit('g', ...p(.24, .25), 46, AMBER, { z: 0, v: 2.2, beat: .25, wake: 1 }), smoke(...p(.22, 0), '#e8b878', .5), drip(1, ...p(.3, .68), h * .24, AMBER, 0), pennant('fl', ...p(.96, .2), 46, GOLD, { raw: true, w: 28, h: 18, z: 0 })];
-      if (l === 1) return [...loose(q), bubbles('v1', ...p(.27, .235), .115 * w, 7, SLIME), lit('g', ...p(.28, .2), 34, SLIME, { z: 0, v: 2.2, beat: .25, wake: 1 }), smoke(...p(.3, .02), '#9cc04a', .6)];
-      if (l === 2) return [bubbles('g1', ...p(.27, .36), .1 * w, h * .13, SLIME), lit('g', ...p(.27, .28), 38, SLIME, { z: 0, v: 2.2, beat: .25, wake: 1 }), smoke(...p(.25, .01), '#9cc04a', .45), pennant('fl', ...p(.95, .2), 44, '#6a9a1e', { raw: true, w: 28, h: 18, z: 0 })];
-      return [bubbles('g1', ...p(.225, .275), .11 * w, h * .11, SLIME, 8), lit('g', ...p(.22, .21), 40, SLIME, { z: 0, v: 2.2, beat: .25, wake: 1 }), win(1, .265, .52, 24, SLIME), win(2, .71, .52, 24, SLIME), smoke(...p(.21, 0), '#9cc04a', .4), pennant('fl', ...p(.95, .16), 46, '#6a9a1e', { raw: true, w: 30, h: 19, z: 0 })];
-    }
-  };
-
   /* ==== A place to build, and a building site ==== */
   T.plot = { box: { x: -62, y: -50, w: 124, h: 90 }, base: c => P.put(c, 'plot', -59, -45, 118, 76), parts: () => [] };
   T.site = {
@@ -159,9 +141,11 @@
     parts: (l, m, q) => [{ id: 'hoist', z: 1, x: q.at(.79, .06)[0], y: q.at(.79, -.1)[1], frames: 1, box: { x: -16, y: -5, w: 32, h: 64 }, draw: c => { G.chain(c, 0, 0, 0, 32, 6, '#6a727c'); line(c, 'M0 28 L-9 38 M0 28 L9 38', INK, 3.4); slab(c, -12, 37, 24, 17, '#b9bec8', 1, { raw: true, dx: 3, dy: 3 }); }, move: S => ({ r: sin(S.t * 3.2) * .14, y: -Math.abs(sin(S.t * 2.1)) * 12 }) }, { id: 'hammer', z: 2, x: q.at(.36, .42)[0], y: q.at(.36, .42)[1], frames: 1, box: { x: -12, y: -38, w: 34, h: 46 }, draw: c => { rod(c, 0, 3, 0, -24, '#a86a2c', 4.4, { raw: true }); slab(c, -7, -34, 22, 12, '#9aa4b0', 1, { raw: true, dx: 2, dy: 2 }); }, move: S => { const k = (S.t * 2.6) % 1; return { r: k < .6 ? -.2 - sin(k / .6 * PI * .5) * .9 : -1.1 + (k - .6) / .4 * 2.1 }; } }, pennant('fs', ...q.at(.065, .25), 40, RED, { raw: true, w: 26, h: 16, m: -1, z: 1 })]
   };
 
+  LS.towerKit = { T, LOOK, look, bit, arms, doors, halo, swirl, orb, circling, shard, star, arc, feather, lip, BLUE, RED, GOLD, ARC, CYAN, SUN, BOLT, HOT };
+
   /* Draw one tower. api.still(key, box, unit, draw, rim) gives a cached sprite, api.frame(art, anim, i) a crew frame,
      api.turning(key, n, i, box, unit, draw, rim, line), if there is one, gives picture i of n (still() does it as well), api.put(sprite, x, y, how) paints it at a board point; how: { r, sx, sy, a, flip }. S.hidden paints who is behind the wall, before the crew comes. */
-  const keyOf = (type, l, m) => `T.${type}.${m ? 'm' + m : l}`, store = {}, partsOf = (type, l, m) => { const k = keyOf(type, l, m); return store[k] || (store[k] = T[type].parts(l, m, look(type, l, m)).flat()); }, crews = {}, crewOf = (type, l, m) => { const k = keyOf(type, l, m); return crews[k] || (crews[k] = T[type].crew(l, m, look(type, l, m))); };
+  const keyOf = (type, l, m) => `T.${type}.${m ? 'm' + m : l}`, kept = make => { const store = {}; return (type, l, m) => { const k = keyOf(type, l, m), q = look(type, l, m); return store[k] || (P.has(q.n) ? store[k] = make(T[type], l, m, q) : make(T[type], l, m, q)); }; }, partsOf = kept((D, l, m, q) => D.parts(l, m, q).flat()), crewOf = kept((D, l, m, q) => D.crew(l, m, q));
   const room = q => ({ x: -q.w / 2 - 3, y: q.low - q.h - 3, w: q.w + 6, h: q.h + 6 }), base = q => c => P.put(c, q.n, -q.w / 2, q.low - q.h, q.w), RIM = .8;
   LS.towerCrew = crewOf;
   /* Every sprite one tower needs, as [key, box, draw, rim, fine], so that they can be made before they are needed. fine: one that lies between two others of a movement; it can wait. */
@@ -176,7 +160,7 @@
       if (p.glow && api.glow) api.glow(px, py + (p.glow[2] || 0) * U, p.glow[1] * U * (1 + (q.flare || 0) * .9), p.glow[0], clamp((p.lit ? .4 : .5) + (q.flare || 0) * .5, 0, 1)); if (p.lit) return;
       const n = many(p), k = q.k === undefined ? 0 : p.still ? q.k : q.k - Math.floor(q.k), i = p.still ? Math.round(k * (n - 1)) : n > 1 ? Math.floor(k * n) % n : 0, name = `${key}.${p.key || p.id}`, paint = c => p.draw(c, p.still ? i / (n - 1) : i / n), s = api.turning ? api.turning(name, n, i, p.box, U, paint, p.rim, p.still) : api.still(`${name}.${n}.${i}`, p.box, U, paint, p.rim); api.put(s, px, py, { r: q.r, sx: q.sx, sy: q.sy, a: q.a, flip: q.flipBy < 0 });
     };
-    const crew = crewOf(type, l, m), man = (w, i) => { const a = S.crew ? S.crew(w, i, crew.length) : { anim: 'idle', i: 0 }, s = api.frame(w.art, a.anim, a.i, a), way = S.turn || S.face, side = way < 0 ? -1 : 1, hop = w.hop ? -way : 1, up = w.hop ? (1 - way * way) * -26 : 0; if (s) api.put(s, x + (w.x * hop + (a.x || 0) * side) * U, y + (w.y + (a.y || 0) + up) * U, { flip: side < 0, r: a.r, sx: (a.sx || 1) * (w.hop ? 1 : Math.abs(way)), sy: a.sy, sk: a.sk }); };
+    const crew = crewOf(type, l, m), man = (w, i) => { const a = S.crew ? S.crew(w, i, crew.length) : { anim: 'idle', i: 0 }, s = api.frame(w.art, a.anim, a.i, a), way = w.look || S.turn || S.face, side = way < 0 ? -1 : 1, hop = w.hop ? -way : 1, up = w.hop ? (1 - way * way) * -26 : 0; if (s) api.put(s, x + (w.x * hop + (a.x || 0) * side) * U, y + (w.y + (a.y || 0) + up) * U, { flip: side < 0, r: a.r, sx: (a.sx || 1) * (w.hop ? 1 : Math.abs(way)), sy: a.sy, sk: a.sk }); };
     g.fillStyle = 'rgba(22,16,30,.3)'; g.beginPath(); g.ellipse(x + 8 * U, y + (q.low - q.foot * .46) * U, (q.foot + 9) * U, (q.foot * .5 + 5) * U, 0, 0, TAU); g.fill();
     const back = [], mid = [], top = []; for (const p of parts) { const behind = p.orbit && p.move(S).behind; (p.z === 0 || behind ? back : p.z === 1 ? mid : top).push(p); }
     api.put(api.still(key + '.b', room(q), U, base(q), RIM), x, y, {}); if (S.hidden) S.hidden(); for (const p of back) part(p); crew.forEach((w, i) => { if (!w.over) man(w, i); });

@@ -209,4 +209,6 @@
     } }
   };
 
+  /* The brushes, for js/art/arms.js */
+  LS.shotKit = { FIRE, SOUL, VIOLET, ICE, BILE, tail, teeth, jag, puffy, spiky, icicle, dust, smoke, splash, clash, blast };
 })();

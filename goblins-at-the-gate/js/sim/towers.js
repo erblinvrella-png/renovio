@@ -12,18 +12,18 @@
     sword: [[[0, 20]], [[0, 20]], [[0, 20]], [[0, 20]], [[0, 20]]],
     magic: [[[0, 126]], [[0, 142]], [[0, 148]], [[0, 159]], [[0, 164]]],
     powder: [[[0, 12]], [[0, 20]], [[0, 24]], [[6, 84]], [[0, 35]]],
-    frost: [[[0, 128]], [[0, 142]], [[0, 150]], [[0, 158]], [[-26, 128], [26, 126], [0, 146]]],
-    ballista: [[[0, 84]], [[0, 92]], [[0, 100]], [[0, 102]], [[0, 100], [-20, 96], [20, 96]]],
-    hammer: [[[0, 40]], [[0, 40]], [[0, 40]], [[0, 40]], [[0, 90]]],
-    flame: [[[0, 84]], [[0, 92]], [[0, 100]], [[0, 104]], [[0, 130]]],
-    thorn: [[[0, 60]], [[0, 60]], [[0, 60]], [[0, 60]], [[0, 90]]],
-    crypt: [[[0, 60]], [[0, 60]], [[0, 60]], [[0, 60]], [[0, 76]]],
-    griffin: [[[0, 104]], [[0, 112]], [[0, 120]], [[0, 124]], [[0, 124]]],
-    drum: [[[0, 70]], [[0, 70]], [[0, 70]], [[0, 110]], [[0, 110]]]
+    frost: [[[0, 122]], [[0, 136]], [[0, 144]], [[0, 140]], [[-26, 128], [26, 126], [0, 146]]],
+    ballista: [[[5, 68]], [[3, 75]], [[1, 75]], [[1, 108]], [[0, 94], [0, 97], [0, 91]]],
+    hammer: [[[0, 40]], [[0, 40]], [[0, 40]], [[0, 40]], [[0, 92]]],
+    flame: [[[15, 103]], [[-5, 127]], [[-3, 122]], [[23, 106]], [[0, 96]]],
+    thorn: [[[0, 60]], [[0, 60]], [[0, 60]], [[0, 60]], [[0, 98]]],
+    crypt: [[[0, 60]], [[0, 60]], [[0, 60]], [[0, 60]], [[0, 52]]],
+    griffin: [[[0, 80]], [[0, 76]], [[0, 74]], [[0, 76]], [[0, 78]]],
+    drum: [[[0, 70]], [[0, 70]], [[0, 70]], [[35, 101]], [[0, 138]]]
   };
   const BARREL = [46, 50, 67, 0, 42];                            // the length of the barrel a ball leaves through; above stands where it turns
   const muzzle = (t, i = 0) => { const q = MUZZLE[t.type][t.m ? 2 + t.m : t.lv - 1]; return q[i % q.length]; };
-  LS.muzzle = muzzle; LS.barrel = (l, m) => BARREL[m ? 2 + m : l - 1];
+  LS.muzzle = muzzle; LS.barrel = (l, m) => BARREL[m ? 2 + m : l - 1]; LS.snout = [37, 35, 38, 39]; // how far it is from a dragon's neck to its mouth
 
   /* Numbers for a tower as it stands. s.sk holds the learned abilities, each with its rank r (0-2).
      What its stars add (data/stars.js): a part more of something, so much on top, or something new that only this tower knows what to do with.

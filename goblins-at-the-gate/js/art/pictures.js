@@ -3,11 +3,15 @@
    those are pictures of their own, name_1, name_2 .., and know where they belong: [.., x, y, width], as parts of the size of the big one. */
 (function () {
   'use strict';
-  const { TAU } = LS.util, { canvas, free } = LS.paint, store = {}, all = LS.pics || {}, names = Object.keys(all);
+  const { TAU } = LS.util, { canvas, free } = LS.paint, store = {}, all = LS.pics = LS.pics || {}, names = Object.keys(all), MORE = 'js/art/pics-arsenal.js';
   /* All pictures are read before the game starts, so that they can be drawn at any time after that. They are unpacked ahead as well, but nobody waits
      forever for that: a browser may put it off as long as the page is out of sight, and then it happens when they are drawn. */
-  const busy = [], read = n => new Promise(done => { const i = new Image(); i.onload = () => { store[n] = i; if (i.decode) busy.push(i.decode().catch(() => {})); done(); }; i.onerror = () => done(); i.src = 'data:image/webp;base64,' + all[n][2]; });
-  const ready = Promise.all(names.map(read)).then(() => Promise.race([Promise.all(busy), new Promise(r => setTimeout(r, 4000))]));
+  const unpack = list => { const busy = [], read = n => new Promise(done => { const i = new Image(); i.onload = () => { store[n] = i; if (i.decode) busy.push(i.decode().catch(() => {})); done(); }; i.onerror = () => done(); i.src = 'data:image/webp;base64,' + all[n][2]; }); return Promise.all(list.map(read)).then(() => Promise.race([Promise.all(busy), new Promise(r => setTimeout(r, 4000))])); };
+  const ready = unpack(names);
+  /* The title and the map do without the pictures of most towers. Those come in a file of their own as soon as the game is up, and whoever shows a tower waits for them.
+     more() -> true, once they are there; false, if they could not be had: then it can be asked again. */
+  let coming = null, full = false; const has = n => !!all[n] || !!dyes[n];
+  const more = () => coming || (coming = ready.then(() => new Promise(done => { const s = document.createElement('script'); s.src = MORE; s.onload = () => done(true); s.onerror = () => { s.remove(); done(false); }; document.head.appendChild(s); })).then(ok => { if (!ok) { coming = null; return false; } const had = new Set(names), list = Object.keys(all).filter(n => !had.has(n)); names.push(...list); return unpack(list).then(() => full = true); }));
   /* The same picture in other colours, made when it is first needed. steps: [how, colour, strength, from, to]; how: a blend mode of the canvas,
      from, to: only between these heights of the picture, 0 above .. 1 below (the leaves, but not the trunk) */
   const dyes = {}, dye = (n, from, steps) => { dyes[n] = [from, steps]; };
@@ -38,5 +42,5 @@
   });
   /* Nothing but light: a window, a lantern, a crystal. It is never quite still. */
   const light = (id, x, y, r, col = '#ffb13c', o = {}) => ({ id, z: o.z ?? 1, x, y, lit: true, glow: [col, r, 0], move: S => ({ flare: Math.sin(S.t * (o.v || 8) + x) * (o.beat || .14) + Math.sin(S.t * (o.v || 8) * 1.6 + y) * .08 + (S.kick || 0) * (o.wake ?? .4) + (o.charge ? ((S.load ?? 1) - .5) * o.charge : 0) + (S.beam || 0) * .5 }) });
-  LS.pic = { ready, size, loose, dye, put, sheet, wave, fly, moving, light, names };
+  LS.pic = { ready, more, get full() { return full; }, has, size, loose, dye, put, sheet, wave, fly, moving, light, names };
 })();

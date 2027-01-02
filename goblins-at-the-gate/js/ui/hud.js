@@ -5,18 +5,34 @@
   const { clamp, gdist } = LS.util, ui = LS.ui, h = ui.h, S = LS.save, sfx = k => LS.audio.sfx(k), area = (q, P) => [q.offsetLeft + (P ? P.offsetLeft : 0), q.offsetTop + (P ? P.offsetTop : 0), q.offsetWidth, q.offsetHeight], cut = (a, b) => Math.max(0, Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1])); /* a box on this page as left, top, width, height, and how much two of them share */
   const num = v => String(v >= 10 ? Math.round(v) : Math.round(v * 10) / 10), pair = a => num(a[0]) + '\u2013' + num(a[1]), pct = v => Math.round(v * 100) + '%';
   const BLUE = '#8fe0ff', GREEN = '#b4f57a', ROMAN = ['', 'I', 'II', 'III'];
-  const SOLDIER = { sword1: 'Footman', sword2: 'Swordsman', sword3: 'Knight', guard: 'Royal Shieldguard', great: 'Greatsword', militia: 'Militia', sapling: 'Sapling' };
+  const SOLDIER = { sword1: 'Footman', sword2: 'Swordsman', sword3: 'Knight', guard: 'Royal Shieldguard', great: 'Greatsword', militia: 'Militia', captain: 'Captain of the militia', sapling: 'Sapling', bones1: 'Risen bones', bones2: 'Risen soldier', bones3: 'Risen knight', bonelord: 'The Bone Lord', wall: 'Stone wall' };
   const pace = v => v < 28 ? 'Slow' : v < 48 ? 'Steady' : v < 70 ? 'Fast' : 'Very fast';
 
-  /* A tower's numbers: [label, value, icon] */
+  /* A tower's numbers: [label, value, icon]. Every kind tells what it is good at. */
   const rows = ui.rows = (type, s) => {
-    const r = [], k = s.k || 1, hits = a => pair(a.map(v => v * k));
-    if (type === 'sword') { r.push(['Health', num(s.hp) + ' each', 'heart'], ['Damage', hits(s.dmg), 'sword']); if (s.armour) r.push(['Armour', pct(s.armour), 'shield']); r.push(['Back in', num(s.back) + ' s', 'clock']); return r; }
-    if (Array.isArray(s.dps)) r.push(['Damage', hits(s.dps) + ' a second', 'sword']);
-    else if (type === 'alch') { r.push(['Acid', num(s.dps * k) + ' a second', 'melt'], ['Lasts', num(s.time) + ' s', 'clock'], ['Slows by', pct(s.slow), 'slow']); }
-    else { r.push(['Damage', hits(s.dmg) + (s.salvo ? ' \u00d7 ' + s.salvo : s.fan ? ' \u00d7 ' + s.fan : ''), 'sword'], ['Reload', num(s.rate) + ' s', 'clock']); if (s.splash) r.push(['Blast', num(s.splash / 10) + ' paces', 'blast']); if (s.chain) r.push(['Leaps', s.chain + ' enemies', 'static']); }
-    r.push(['Range', num(s.range / 10) + ' paces', 'ring']); return r;
+    const r = [], k = s.k || 1, hits = a => pair(a.map(v => v * k)), put = (label, value, icon) => r.push([label, value, icon]), id = s.id || type, sec = v => num(v) + ' s', each = v => num(v * k) + ' a second';
+    const blow = (times = 1) => { put('Damage', hits(s.dmg) + (times > 1 ? ' \u00d7 ' + times : ''), 'sword'); put('Reload', sec(s.rate), 'clock'); }, far = () => put('Range', num(s.range / 10) + ' paces', 'ring');
+    if (type === 'sword') { put('Health', num(s.hp) + ' each', 'heart'); put('Damage', hits(s.dmg), 'sword'); if (s.armour) put('Armour', pct(s.armour), 'shield'); put('Back in', sec(s.back), 'clock'); return r; }
+    if (type === 'crypt' && id !== 'souls') {
+      if (s.lord) { put('Bone Lord', num(s.lord.hp), 'heart'); put('His blows', hits(s.lord.dmg), 'sword'); put('His armour', pct(Math.min(.8, s.lord.armour)), 'shield'); } else { put('Health', num(s.hp) + ' each', 'heart'); put('Damage', hits(s.dmg), 'sword'); }
+      put('The dead', s.n + ' at once', 'skull'); put('One every', sec(s.rate), 'clock'); return r;
+    }
+    if (Array.isArray(s.dps)) put('Damage', hits(s.dps) + ' a second', 'sword');
+    else if (id === 'deathcap') { put('Poison', each(s.dps), 'melt'); put('Lasts', sec(s.time), 'clock'); put('Slows by', pct(s.slow), 'slow'); }
+    else if (type === 'flame' && id !== 'phoenix') { put('Fire', each(s.dps), 'meteors'); put('Burns on', each(s.burn), 'tar'); }
+    else {
+      blow(s.salvo || s.fan || (id === 'scorpion' || type === 'griffin' ? s.n : 1)); if (s.splash && type !== 'frost') put('Blast', num(s.splash / 10) + ' paces', 'blast'); if (s.chain) put('Leaps', s.chain + ' enemies', 'static');
+      if (type === 'frost') { put('Slows by', pct(s.slow), 'slow'); if (id !== 'heart') put('Freezes', sec(s.freeze), 'freeze'); }
+      else if (type === 'ballista') { put('Through armour', pct(s.pierce), 'shield'); if (s.pin) put('Flyers down', sec(s.pin), 'wing'); }
+      else if (type === 'hammer') { if (s.stun) put('Stuns', sec(s.stun), 'bash'); if (s.fear) put('Fear', sec(s.fear), 'skull'); }
+      else if (type === 'thorn') { put('Holds', s.n + ' for ' + sec(s.hold), 'grip'); put('Poison', each(s.venom), 'melt'); }
+      else if (type === 'griffin') put('To flyers', '+' + pct(s.sky), 'wing');
+      else if (type === 'drum') { put('Towers', '+' + pct(s.haste), 'up'); put('Soldiers', '+' + pct(s.cheer), 'militia'); if (s.mend) put('Heals', num(s.mend) + ' a second', 'heart'); }
+    }
+    far(); return r;
   };
+  /* Where a power goes: to a place, or everywhere at once */
+  const aims = p => !p.v.all && LS.powers[p.id].aim !== 'all', reachOf = p => p.v.r || LS.powers[p.id].r || 30;
 
   class Hud {
     constructor(app) {
@@ -26,12 +42,12 @@
       this.speed = h('button.token.speed', { type: 'button', 'aria-label': 'Speed', title: 'Speed (F)', onclick: () => { sfx('tap'); app.setSpeed(app.speed % 3 + 1); } }, h('b', app.speed + '\u00d7'));
       this.fit = ui.token('back', 'Show the whole map', () => { this.v.hold(); this.v.glide({ x: 640, y: 360, z: 1 }, this.v.calm ? .01 : .32); }, { cls: 'fit', size: 2 });
       this.heroB = h('button.hero', { type: 'button', 'aria-label': D.name + ': choose, then pick a spot on the road', title: D.name + (ui.touch ? '' : ' (H)'), onclick: () => this.pickHero() }, h('span.face'), h('i.cd'), h('i.hp', h('i')), h('i.xp', h('i')), h('b.lv', '1'));
-      const power = (icon, label, key, fn, cls) => { const t = h('button.power.' + cls, { type: 'button', 'aria-label': label, title: label + (ui.touch ? '' : ' (' + key + ')'), onclick: fn }, ui.icon(icon, 3.6), h('i.cd'), h('em'), !ui.touch && h('kbd', key)); t.sec = t.querySelector('em'); return t; };
-      this.ability = power(b.hero.id0, D.ability.name, 'Q', () => this.cast(), 'ability'); this.meteors = power('meteors', 'Fire Rain: burning rocks on any spot', '1', () => this.aimMode('meteors'), 'fire'); this.militia = power('militia', 'Militia: helpers on the road for 20 s', '2', () => this.aimMode('militia'), 'men');
+      const power = (icon, label, key, fn, cls) => { const t = h('button.power.' + cls, { type: 'button', 'aria-label': label, title: label + (ui.touch ? '' : ' (' + key + ')'), onclick: fn }, ui.icon(icon, 3.6), h('i.cd'), h('em'), !ui.touch && h('kbd', key)); t.sec = t.querySelector('em'); return t; }; this.powers = {};
+      this.ability = power(b.hero.id0, D.ability.name, 'Q', () => this.cast(), 'ability'); Object.values(b.powers).forEach((p, i) => { const P = LS.powers[p.id]; this.powers[p.id] = power(p.id, P.name + ': ' + LS.powerText(P.text, p.v), String(i + 1), () => this.aimMode(p.id), p.id); });
       this.bossBar = h('div.boss', { hidden: true }); this.hint = h('div.hint', { role: 'status', hidden: true }); this.banner = h('div.banner', { 'aria-live': 'polite' }); this.card = h('div.newfoe'); this.spots = h('div.spots'); this.marks = h('div.calls'); this.tip = h('div.tip', { hidden: true }); this.bar = h('div.bar', { hidden: true });
       b.plots.forEach(p => { const s = h('button.spot', { type: 'button', onclick: e => { if (e.detail === 0 && !this.b.tear(p.i)) this.open(p, true); } }); s.p = p; this.spots.append(s); });
       const F = b.floor, O = F && F.omen && LS.dungeon.OMENS[F.omen]; this.greet = F ? 1.7 : 0;
-      this.corner = { tl: h('div.tl', h('div.plaque', this.lives, this.coins, this.wave), O && ui.token(O.icon, O.name + ': ' + O.text, () => this.say(O.name + '. ' + O.text, 4.5), { cls: 'sign', size: 1.8 })), tr: h('div.tr', this.fit, this.speed, ui.token('pause', 'Pause', () => app.pause(true), { size: 2 })), bl: h('div.bl', this.heroB), br: h('div.br', this.ability, this.meteors, this.militia) };
+      this.corner = { tl: h('div.tl', h('div.plaque', this.lives, this.coins, this.wave), O && ui.token(O.icon, O.name + ': ' + O.text, () => this.say(O.name + '. ' + O.text, 4.5), { cls: 'sign', size: 1.8 })), tr: h('div.tr', this.fit, this.speed, ui.token('pause', 'Pause', () => app.pause(true), { size: 2 })), bl: h('div.bl', this.heroB), br: h('div.br', this.ability, Object.values(this.powers)) };
       this.mood = h('div.mood', { 'aria-hidden': 'true' }, h('i'), h('i')); this.root = h('div.page.hud', this.mood, this.spots, this.marks, this.corner.tl, this.corner.tr, this.bossBar, h('div.tc', this.hint, this.banner), this.corner.bl, this.corner.br, this.bar, this.card, this.tip);
       this.signals(); this.bind(); this.nameSpots(); this.lesson = b.n === 0 && !b.run && !S.won(0) ? 0 : -1; this.lessonT = 0; this.tick(0);
     }
@@ -43,7 +59,7 @@
       this.set('lives', b.lives, n => { this.lives.n.textContent = n; this.lives.classList.toggle('low', n < 6); this.mood.classList.toggle('last', n < 6 && n > 0); }); this.set('coins', b.coins, n => { this.coins.n.textContent = n; if (this.ring) for (const o of this.ring.opts) this.afford(o); });
       this.set('wave', b.wave, n => { this.wave.n.textContent = (b.floor ? 'Floor ' + b.floor.n + ' \u00b7 ' : 'Wave ') + n + ' / ' + b.level.waves.length; });
       const cd = (el, key, k, sec) => { this.set(key + 'cd', Math.ceil(k * 90) / 90, x => { el.style.setProperty('--cd', x); el.classList.toggle('ready', x <= 0); }); this.set(key + 't', sec > 0 ? Math.ceil(sec) : '', x => { el.sec.textContent = x; }); };
-      cd(this.ability, 'ab', u.dead ? 1 : u.ab / u.abMax, u.dead ? 0 : u.ab); cd(this.militia, 'mi', b.powers.militia.cd / b.powers.militia.max, b.powers.militia.cd); cd(this.meteors, 'me', b.powers.meteors.cd / b.powers.meteors.max, b.powers.meteors.cd);
+      cd(this.ability, 'ab', u.dead ? 1 : u.ab / u.abMax, u.dead ? 0 : u.ab); for (const k in this.powers) { const p = b.powers[k]; cd(this.powers[k], k, p.cd / p.max, p.cd); }
       this.set('hhp', Math.ceil(u.hp / u.max * 60) / 60, x => this.heroB.style.setProperty('--hp', x)); this.set('hlv', u.lv, x => { const text = u.D.ability.name + ': ' + LS.skillText(u.id0, 'ability', u.up[0], u.k); this.heroB.lastChild.textContent = x; this.heroB.firstChild.replaceChildren(ui.heroPic(u.id0, 5, { lv: x })); this.ability.setAttribute('aria-label', text); this.ability.title = text + (ui.touch ? '' : ' (Q)'); }); this.set('hxp', Math.floor(LS.heroPart(u.xp) * 80) / 80, x => this.heroB.style.setProperty('--xp', x)); this.set('hdead', u.dead ? Math.ceil(u.wait) : 0, x => { this.heroB.classList.toggle('dead', x > 0); this.heroB.querySelector('.cd').textContent = x > 0 ? x : ''; }); this.set('hsel', this.heroSel, x => this.heroB.classList.toggle('on', x));
       this.set('zoom', v.cam.z > 1.04, x => this.fit.classList.toggle('show', x)); this.set('open', this.canCall(), x => { this.marks.classList.toggle('show', x); if (x && b.wave) sfx('ready'); if (!x) this.peek(null); });
       if (b.timer !== null && b.wave < b.level.waves.length) { this.set('timer', Math.ceil(clamp(b.timer / Math.min(b.waveSpan, b.level.rest), 0, 1) * 90) / 90, x => this.marks.style.setProperty('--cd', x)); if (this.early) this.set('bonus', b.bonus(), x => { this.early.textContent = '+' + x + ' coins if you call them now'; }); }
@@ -59,9 +75,9 @@
     /* What the painter should show on the ground */
     view() {
       const b = this.b, o = { rings: [], sel: this.sel, hover: this.hover, heroSel: this.heroSel, nudge: this.lesson === 0 && !this.sel }, m = this.mode; if (this.ring && this.ring.show) o.rings.push(...this.ring.show());
-      if (m) { const at = m.at || this.mouse; if (m.k === 'rally') { const t = b.plots[m.i].tower; if (t) o.rings.push({ x: t.x, y: t.y, r: t.r, col: BLUE }); } if (at) o.target = { at, r: m.k === 'meteors' ? 92 : 30, ok: this.valid(at) }; } return o;
+      if (m) { const at = m.at || this.mouse; if (m.k === 'rally') { const t = b.plots[m.i].tower; if (t) o.rings.push({ x: t.x, y: t.y, r: t.r, col: BLUE }); } if (at) o.target = { at, r: m.k === 'rally' ? 30 : reachOf(b.powers[m.k]), ok: this.valid(at) }; } return o;
     }
-    valid(at) { const m = this.mode, b = this.b; if (m.k === 'meteors') return true; if (m.k === 'militia') return b.closest(at[0], at[1]).dist < 70; const t = b.plots[m.i].tower; return !!t && gdist(t.x, t.y, at[0], at[1]) < t.r && b.closest(at[0], at[1]).dist < 60; }
+    valid(at) { const m = this.mode, b = this.b; if (m.k !== 'rally') return LS.powers[m.k].aim === 'spot' || b.closest(at[0], at[1]).dist < 70; const t = b.plots[m.i].tower; return !!t && gdist(t.x, t.y, at[0], at[1]) < t.r && b.closest(at[0], at[1]).dist < 60; }
 
     /* ---- Skull buttons: one on every road the next wave uses ---- */
     canCall() { const b = this.b; return b.state === 'play' && b.wave < b.level.waves.length && (b.timer === null ? b.wave === 0 : b.timer <= b.level.rest); }
@@ -120,7 +136,7 @@
       if (r.info.hidden) r.box = null; else { const iw = r.info.offsetWidth, ih = r.info.offsetHeight, ix = x + m + iw + .4 * R < v.w ? x + m : Math.max(.4 * R, x - m - iw), iy = clamp(y - ih / 2, .6 * R, v.h - ih - .6 * R); r.box = [ix, iy, iw, ih]; r.info.style.transform = `translate(${ix}px,${iy}px)`; } this.aside();
     }
     reach(t) { return [{ x: t.x, y: t.y, r: t.r, col: BLUE }]; }
-    buildOpts(p) { const b = this.b; return LS.towerOrder.map((type, i) => { const T = LS.towers[type], s = b.statsOf(type, 1, 0); return { a: -90 + i * 72, label: T.name, pic: ui.towerPic(type, 1, 0, 4.4), price: b.price(type), again: 'Tap again to build', info: () => ({ title: T.name, text: T.role, rows: rows(type, s) }), show: () => [{ x: p.x, y: p.y, r: s.range, col: BLUE }], act: () => b.build(p.i, type) }; }); }
+    buildOpts(p) { const b = this.b; return b.five.map((type, i) => { const T = LS.towers[type], s = b.statsOf(type, 1, 0); return { a: -90 + i * 360 / b.five.length, label: T.name, pic: ui.towerPic(type, 1, 0, 4.4), price: b.price(type), again: 'Tap again to build', info: () => ({ title: T.name, text: T.role, rows: rows(type, s) }), show: () => [{ x: p.x, y: p.y, r: s.range, col: BLUE }], act: () => b.build(p.i, type) }; }); }
     towerOpts(p, t) {
       const b = this.b, T = LS.towers[t.type], out = [], now = rows(t.type, t.s), versus = s => rows(t.type, s).map(([k, v, icon]) => { const o = now.find(q => q[0] === k); return o ? [k, o[1], icon, v] : [k, v, icon]; }), two = s => () => [{ x: t.x, y: t.y, r: t.r, col: BLUE }, { x: t.x, y: t.y, r: s.range, col: GREEN }];
       if (t.m) T.mastery[t.m - 1].skills.forEach((K, i) => {
@@ -129,8 +145,8 @@
       else if (t.lv < 3) { const s = b.statsOf(t.type, t.lv + 1, 0); out.push({ a: -90, label: 'Upgrade to level ' + (t.lv + 1), pic: ui.towerPic(t.type, t.lv + 1, 0, 4.4), badge: 1, price: b.price(t.type, 'up', t.lv), again: 'Tap again to upgrade', info: () => ({ title: 'Level ' + ROMAN[t.lv + 1], rows: versus(s) }), show: two(s), act: () => b.upgrade(p.i) }); }
       else T.mastery.forEach((M, i) => { const s = b.statsOf(t.type, 3, i + 1); out.push({ a: i ? -38 : -142, label: M.name, pic: ui.towerPic(t.type, 3, i + 1, 4.4), badge: 1, price: b.price(t.type, 'mastery', i + 1), again: 'Tap again to build', info: () => ({ title: M.name, text: M.desc, rows: rows(t.type, s) }), show: two(s), act: () => b.upgrade(p.i, i + 1) }); });
       for (const o of out) if (o.badge) o.pic = [o.pic, h('span.plus', ui.icon('up', 1.5))];
-      if (t.type === 'sword') out.push({ a: 28, label: 'Move the rally flag', pic: ui.icon('flag', 2.7), tag: 'Rally', info: () => ({ title: 'Rally flag', text: 'Your three soldiers gather around it. Plant it on any road inside the ring.' }), again: 'Tap again, then pick a spot', act: () => this.aimMode('rally', p.i) });
-      out.push({ a: t.type === 'sword' ? 152 : 90, cls: 'sell', label: 'Sell for ' + b.refund(t) + ' coins', pic: ui.icon('sell', 2.6), tag: '+' + b.refund(t), twice: true, again: ui.touch ? 'Tap again to sell' : 'Click again to sell', info: () => ({ title: 'Sell for ' + b.refund(t), text: b.wave ? 'You get back seven tenths of what it cost.' : 'Full price back until the first wave.' }), act: () => b.sell(p.i) }); return out;
+      const flag = T.flag && t.s.id !== 'souls'; if (flag) out.push({ a: 28, label: 'Move the rally flag', pic: ui.icon('flag', 2.7), tag: 'Rally', info: () => ({ title: 'Rally flag', text: (t.type === 'crypt' ? 'The dead' : 'Your soldiers') + ' gather around it. Plant it on any road inside the ring.' }), again: 'Tap again, then pick a spot', act: () => this.aimMode('rally', p.i) });
+      out.push({ a: flag ? 152 : 90, cls: 'sell', label: 'Sell for ' + b.refund(t) + ' coins', pic: ui.icon('sell', 2.6), tag: '+' + b.refund(t), twice: true, again: ui.touch ? 'Tap again to sell' : 'Click again to sell', info: () => ({ title: 'Sell for ' + b.refund(t), text: b.wave ? 'You get back seven tenths of what it cost.' : 'Full price back until the first wave.' }), act: () => b.sell(p.i) }); return out;
     }
 
     /* ---- The info bar: whatever is selected ---- */
@@ -138,9 +154,9 @@
       const q = this.sel, who = q && (q.tower || q.foe || q.unit), b = this.b, key = who ? (q.tower ? 't' + q.tower.i + q.tower.lv + q.tower.m + q.tower.kn : q.foe ? 'f' + q.foe.id + q.foe.type : 'u' + q.unit.id + (q.unit.lv || 0)) : '';
       this.set('bar', key, () => {
         this.bar.hidden = !who; this.barHp = null; if (!who) return; const stat = (icon, v, label) => h('span.st', { title: label, 'aria-label': label + ': ' + v }, ui.icon(icon, 1.35), h('b', v)); let pic, name, sub, list, hp = true;
-        if (q.tower) { const t = q.tower; pic = ui.towerPic(t.type, t.lv, t.m, 4.2); name = t.name; sub = t.m ? 'Mastery' : 'Level ' + ROMAN[t.lv]; list = rows(t.type, t.s).map(([l, v, icon]) => stat(icon, v.replace(' a second', '/s').replace(' paces', '').replace(' each', '').replace(' enemies', ''), l)); hp = false; }
+        if (q.tower) { const t = q.tower; pic = ui.towerPic(t.type, t.lv, t.m, 4.2); name = t.name; sub = t.m ? 'Mastery' : 'Level ' + ROMAN[t.lv]; list = rows(t.type, t.s).map(([l, v, icon]) => stat(icon, v.replace(' a second', '/s').replace(' paces', '').replace(' each', '').replace(' enemies', '').replace(' at once', ''), l)); hp = false; }
         else if (q.foe) { const f = q.foe, D = f.D; pic = ui.foePic(f.type, 4.2); name = b.title(f); sub = D.fly ? 'Flies' : D.boss ? 'Boss' : D.big ? 'Giant' : 'On foot'; list = [stat('sword', D.dmg ? pair(D.dmg) : D.bomb ? pair(D.bomb) : 'None', 'Damage'), D.armour > 0 && stat('shield', pct(D.armour), 'Armour'), D.ward > 0 && stat('ward', pct(D.ward), 'Magic armour'), stat('boot', pace(D.speed), 'Speed'), stat('heart', '\u2212' + (D.lives || 1), 'Lives it costs')]; }
-        else { const u = q.unit; pic = u.hero ? ui.heroPic(u.id0, 4.2, { lv: u.lv }) : ui.troopPic(u.art, 4.2); name = u.hero ? u.D.name : SOLDIER[u.art] || 'Soldier'; sub = u.hero ? 'Level ' + u.lv + ' \u00b7 ' + u.D.role : u.kind === 'militia' ? 'Here for a short while' : 'Holds the road'; list = [stat('sword', pair(u.dmg), 'Damage'), u.armour > 0 && stat('shield', pct(u.armour), 'Armour'), u.range > 0 && stat('ring', num(u.range / 10), 'Range'), stat('clock', num(u.rate) + ' s', 'Seconds between hits')]; }
+        else { const u = q.unit; pic = u.hero ? ui.heroPic(u.id0, 4.2, { lv: u.lv }) : ui.troopPic(u.art, 4.2); name = u.hero ? u.D.name : SOLDIER[u.art] || 'Soldier'; sub = u.hero ? 'Level ' + u.lv + ' \u00b7 ' + u.D.role : u.wall ? 'Closes the road' : u.kind === 'militia' ? 'Here for a short while' : 'Holds the road'; list = [!u.wall && stat('sword', pair(u.dmg), 'Damage'), u.armour > 0 && stat('shield', pct(u.armour), 'Armour'), u.range > 0 && stat('ring', num(u.range / 10), 'Range'), !u.wall && stat('clock', num(u.rate) + ' s', 'Seconds between hits')]; }
         this.bar.replaceChildren(h('span.shot', pic), h('div', h('p.nm', h('b', name), h('small', sub)), h('p.sts', hp && (this.barHp = h('span.st.life', ui.icon('heart', 1.35), h('i', h('i')), h('b'))), list))); this.aside();
       });
       if (this.barHp && who) { this.set('barhp', Math.max(1, Math.ceil(who.hp)) + ' / ' + Math.ceil(who.max), x => { this.barHp.lastChild.textContent = x; this.barHp.style.setProperty('--hp', clamp(who.hp / who.max, 0, 1)); }); } else this.was.barhp = null;
@@ -149,9 +165,9 @@
     /* ---- Hero, spells, aiming ---- */
     pickHero() { LS.audio.start(); if (this.b.hero.dead) { sfx('no'); return; } const on = !this.heroSel; this.cancel(); this.close(); this.peek(null); this.heroSel = on; sfx('tap'); if (on) { this.sel = { unit: this.b.hero }; if (this.lesson < 0) this.say('Pick a spot on the road.', 5); } }
     cast() { const b = this.b, u = b.hero; LS.audio.start(); if (b.ability()) { this.used = true; return; } sfx('no'); if (!u.dead && u.ab <= 0 && !u.cast) this.say('Nobody is close enough for that.', 2.4); }
-    aimMode(k, i) { LS.audio.start(); const b = this.b; if (this.mode && this.mode.k === k) { this.cancel(); return; } if (k !== 'rally' && b.powers[k].cd > 0) { sfx('no'); return; } this.cancel(); this.close(); this.peek(null); this.heroSel = false; sfx('tap'); this.mode = { k, i }; this.root.classList.add('aiming'); this.app.canvas.style.cursor = 'crosshair'; if (k !== 'rally') this[k].classList.add('on'); this.say({ militia: 'Pick a spot on the road for the militia.', meteors: 'Pick a spot for the fire rain.', rally: 'Pick a spot on the road inside the ring.' }[k], 0); }
-    cancel() { if (!this.mode) return; const { k } = this.mode; if (k !== 'rally') this[k].classList.remove('on'); this.mode = null; this.root.classList.remove('aiming'); this.app.canvas.style.cursor = ''; this.say(null); }
-    fire(x, y) { const m = this.mode, b = this.b, ok = m.k === 'militia' ? b.callMilitia(x, y) : m.k === 'meteors' ? b.fireRain(x, y) : b.rally(m.i, x, y); if (ok) { this.used = true; this.cancel(); if (m.k === 'rally') sfx('tap'); } else { sfx('no'); m.at = null; this.say(m.k === 'rally' ? 'Too far. Stay inside the ring, on a road.' : 'Closer to the road, please.', 0); } }
+    aimMode(k, i) { LS.audio.start(); const b = this.b; if (this.mode && this.mode.k === k) { this.cancel(); return; } const p = b.powers[k]; if (p && p.cd > 0) { sfx('no'); return; } if (p && !aims(p)) { if (b.power(k)) { this.used = true; this.cancel(); } else { sfx('no'); this.say(LS.powers[k].none, 2.4); } return; } this.cancel(); this.close(); this.peek(null); this.heroSel = false; sfx('tap'); this.mode = { k, i }; this.root.classList.add('aiming'); this.app.canvas.style.cursor = 'crosshair'; if (p) this.powers[k].classList.add('on'); this.say(p ? LS.powers[k].ask : 'Pick a spot on the road inside the ring.', 0); }
+    cancel() { if (!this.mode) return; const { k } = this.mode; if (k !== 'rally') this.powers[k].classList.remove('on'); this.mode = null; this.root.classList.remove('aiming'); this.app.canvas.style.cursor = ''; this.say(null); }
+    fire(x, y) { const m = this.mode, b = this.b, ok = m.k === 'rally' ? b.rally(m.i, x, y) : b.power(m.k, x, y); if (ok) { this.used = true; this.cancel(); if (m.k === 'rally') sfx('tap'); } else { sfx('no'); m.at = null; this.say(m.k === 'rally' ? 'Too far. Stay inside the ring, on a road.' : 'Closer to the road, please.', 0); } }
 
     /* ---- Words ---- */
     /* Nothing chosen, nothing open */
@@ -192,7 +208,7 @@
       else if (L === 2) { if (b.wave) { this.say(null); step(3); } }
       else if (L === 3 && this.lessonT > 5) { this.pose0 = b.hero.home.join(); step(4, ui.touch ? 'Tap your hero, then a spot on the road to send them there.' : 'Click your hero, then a spot on the road. Or just right-click the spot.'); }
       else if (L === 4 && (b.hero.home.join() !== this.pose0 || this.lessonT > 14)) { this.say(null); step(5); }
-      else if (L === 5 && b.wave >= 2 && this.lessonT > 6) { this.used = false; step(6, 'The three buttons at the bottom are free: use them whenever they glow.'); }
+      else if (L === 5 && b.wave >= 2 && this.lessonT > 6) { this.used = false; step(6, 'The buttons at the bottom are free: use them whenever they glow.'); }
       else if (L === 6 && (this.used || this.lessonT > 12)) { this.say(null); step(7); }
       else if (L === 7 && this.lessonT > 5 && b.plots.some(p => p.tower && p.tower.lv < 3 && b.price(p.tower.type, 'up', p.tower.lv) <= b.coins)) step(8, 'You can afford an upgrade. ' + tap + ' a tower.');
       else if (L === 8 && (b.plots.some(p => p.tower && p.tower.lv > 1) || this.lessonT > 12)) { this.say(null); this.lesson = -1; }
@@ -253,7 +269,7 @@
     }
     key(e) {
       const k = e.key.toLowerCase(), b = this.b; if (k === 'escape') { if (this.mode) this.cancel(); else if (this.ring || (this.sel && !this.heroSel)) this.close(); else if (this.heroSel) { this.heroSel = false; this.sel = null; this.say(null); } else this.app.pause(true); return true; }
-      if (k === ' ' || k === 'p') { this.app.pause(true); return true; } if (k === '1') this.aimMode('meteors'); else if (k === '2') this.aimMode('militia'); else if (k === 'h') this.pickHero(); else if (k === 'q' || k === '3') this.cast(); else if (k === 'n' || k === 'w') { if (b.wave < b.level.waves.length) this.callWave(); } else if (k === 'f') this.app.setSpeed(this.app.speed % 3 + 1); else return false; return true;
+      if (k === ' ' || k === 'p') { this.app.pause(true); return true; } const p = Object.keys(this.powers)[+k - 1]; if (p) this.aimMode(p); else if (k === 'h') this.pickHero(); else if (k === 'q') this.cast(); else if (k === 'n' || k === 'w') { if (b.wave < b.level.waves.length) this.callWave(); } else if (k === 'f') this.app.setSpeed(this.app.speed % 3 + 1); else return false; return true;
     }
     destroy() { this.close(); this.off.forEach(f => f()); this.root.remove(); this.app.canvas.style.cursor = ''; }
   }
