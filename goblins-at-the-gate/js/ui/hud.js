@@ -156,7 +156,7 @@
         this.bar.hidden = !who; this.barHp = null; if (!who) return; const stat = (icon, v, label) => h('span.st', { title: label, 'aria-label': label + ': ' + v }, ui.icon(icon, 1.35), h('b', v)); let pic, name, sub, list, hp = true;
         if (q.tower) { const t = q.tower; pic = ui.towerPic(t.type, t.lv, t.m, 4.2); name = t.name; sub = t.m ? 'Mastery' : 'Level ' + ROMAN[t.lv]; list = rows(t.type, t.s).map(([l, v, icon]) => stat(icon, v.replace(' a second', '/s').replace(' paces', '').replace(' each', '').replace(' enemies', '').replace(' at once', ''), l)); hp = false; }
         else if (q.foe) { const f = q.foe, D = f.D; pic = ui.foePic(f.type, 4.2); name = b.title(f); sub = D.fly ? 'Flies' : D.boss ? 'Boss' : D.big ? 'Giant' : 'On foot'; list = [stat('sword', D.dmg ? pair(D.dmg) : D.bomb ? pair(D.bomb) : 'None', 'Damage'), D.armour > 0 && stat('shield', pct(D.armour), 'Armour'), D.ward > 0 && stat('ward', pct(D.ward), 'Magic armour'), stat('boot', pace(D.speed), 'Speed'), stat('heart', '\u2212' + (D.lives || 1), 'Lives it costs')]; }
-        else { const u = q.unit; pic = u.hero ? ui.heroPic(u.id0, 4.2, { lv: u.lv }) : ui.troopPic(u.art, 4.2); name = u.hero ? u.D.name : SOLDIER[u.art] || 'Soldier'; sub = u.hero ? 'Level ' + u.lv + ' \u00b7 ' + u.D.role : u.wall ? 'Closes the road' : u.kind === 'militia' ? 'Here for a short while' : 'Holds the road'; list = [!u.wall && stat('sword', pair(u.dmg), 'Damage'), u.armour > 0 && stat('shield', pct(u.armour), 'Armour'), u.range > 0 && stat('ring', num(u.range / 10), 'Range'), !u.wall && stat('clock', num(u.rate) + ' s', 'Seconds between hits')]; }
+        else { const u = q.unit; pic = u.hero ? ui.heroPic(u.id0, 4.2, { lv: u.lv }) : u.wall ? ui.icon('wall', 4.2) : ui.troopPic(u.art, 4.2); name = u.hero ? u.D.name : SOLDIER[u.art] || 'Soldier'; sub = u.hero ? 'Level ' + u.lv + ' \u00b7 ' + u.D.role : u.wall ? 'Closes the road' : u.kind === 'militia' ? 'Here for a short while' : 'Holds the road'; list = [!u.wall && stat('sword', pair(u.dmg), 'Damage'), u.armour > 0 && stat('shield', pct(u.armour), 'Armour'), u.range > 0 && stat('ring', num(u.range / 10), 'Range'), !u.wall && stat('clock', num(u.rate) + ' s', 'Seconds between hits')]; }
         this.bar.replaceChildren(h('span.shot', pic), h('div', h('p.nm', h('b', name), h('small', sub)), h('p.sts', hp && (this.barHp = h('span.st.life', ui.icon('heart', 1.35), h('i', h('i')), h('b'))), list))); this.aside();
       });
       if (this.barHp && who) { this.set('barhp', Math.max(1, Math.ceil(who.hp)) + ' / ' + Math.ceil(who.max), x => { this.barHp.lastChild.textContent = x; this.barHp.style.setProperty('--hp', clamp(who.hp / who.max, 0, 1)); }); } else this.was.barhp = null;
@@ -273,5 +273,5 @@
     }
     destroy() { this.close(); this.off.forEach(f => f()); this.root.remove(); this.app.canvas.style.cursor = ''; }
   }
-  LS.Hud = Hud;
+  LS.Hud = Hud; Hud.SOLDIER = SOLDIER;
 })();

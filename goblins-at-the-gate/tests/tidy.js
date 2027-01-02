@@ -47,4 +47,7 @@ for (const k of new Set(moves)) { is('one animation called ' + k, moves.filter(m
 /* The comics and the talks keep to themselves: their names are ordinary words, and other pages use them too */
 const raw = fs.readFileSync(path.join(root, 'css', 'game.css'), 'utf8'); for (const [title, own] of [['Picture stories', /^\.(tale|unseen)\b/], ['Talks on the field', /^\.(speech|talking|balloon)\b/]]) { const from = raw.indexOf('/* ---- ' + title), to = raw.indexOf('/* ---- ', from + 9), part = raw.slice(from, to < 0 ? raw.length : to).replace(/\/\*[\s\S]*?\*\//g, '').replace(/@keyframes[^{]*\{(?:[^{}]*\{[^}]*\})*\s*\}/g, ''); is('the styles of ' + title + ' were found', from > 0 && part.length > 900); for (const m of part.matchAll(/([^{}]+)\{[^}]*\}/g)) for (const sel of m[1].split(',')) is(`${title}: ${sel.trim()} stays at home`, own.test(sel.trim())); }
 
+/* Whoever stands on the field can be tapped: then the bar below has to know the name (and the picture, tests/sizes.js) */
+const read = f => fs.readFileSync(path.join(root, f), 'utf8'), names = (read('js/ui/hud.js').match(/SOLDIER = \{([^}]*)\}/) || [])[1] || ''; for (const f of ['battle', 'powers', 'arsenal', 'heroes', 'towers']) for (const [, art] of read(`js/sim/${f}.js`).matchAll(/\bart: '(\w+)'/g)) is(`the bar knows ${art}`, new RegExp('\\b' + art + (art === 'bones' ? '1' : '') + ':').test(names), art);
+
 console.log(`${n - bad.length} of ${n} checks pass`); for (const x of bad) console.log('  ' + x); process.exitCode = bad.length ? 1 : 0;

@@ -184,10 +184,11 @@
     quick: D => D.speed >= 54 && !(D.armour >= .5), fast: D => !D.fly && D.speed >= 54, small: D => D.hp <= 62 && !(D.armour >= .5), crowd: D => !D.fly && D.hp <= 130 && !(D.armour >= .5)
   };
   /* Five that do well against these enemies. list: [enemy, how many]. First somebody who stands in the way, then always the one
-     who is made for most of what the others leave over; and enough of them that reach the sky. */
-  LS.fiveFor = list => {
+     who is made for most of what the others leave over; and enough of them that reach the sky. perks: the star upgrades; every step
+     makes a tower worth an eighth more, also where nobody it is made for comes along. */
+  LS.fiveFor = (list, perks = {}) => {
     const mass = list.map(([t, n]) => n * Math.pow(LS.foes[t].hp, .85)), sum = mass.reduce((a, c) => a + c, 0) || 1, left = mass.map(m => m / sum), sky = list.reduce((a, [t], i) => a + (LS.foes[t].fly ? left[i] : 0), 0), wings = sky > .25 ? 3 : sky > .03 ? 2 : 1, out = [];
-    const worth = k => list.reduce((a, [t], i) => a + (LS.suits(k, t) ? left[i] : 0), k === 'drum' ? .09 : k === 'sword' ? .2 : LS.towers[k].air ? sky * .2 : 0);
+    const worth = k => (.25 + list.reduce((a, [t], i) => a + (LS.suits(k, t) ? left[i] : 0), k === 'drum' ? .09 : k === 'sword' ? .2 : LS.towers[k].air ? sky * .2 : 0)) * (1 + .12 * ((perks[k] || [0])[0] || 0));
     const pick = from => { const k = from.reduce((a, c) => worth(c) > worth(a) + 1e-9 ? c : a); out.push(k); list.forEach(([t], i) => { if (LS.suits(k, t)) left[i] *= .4; }); };
     pick(['sword', 'crypt']);
     while (out.length < LS.towerMost) { const need = wings - out.filter(k => LS.towers[k].air).length, rest = LS.towerOrder.filter(k => !out.includes(k) && k !== 'sword' && k !== 'crypt'); pick(need >= LS.towerMost - out.length ? rest.filter(k => LS.towers[k].air) : rest); }

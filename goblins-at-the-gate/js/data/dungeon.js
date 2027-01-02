@@ -145,8 +145,8 @@
     return { n, name, theme, room: q.id, kin, omen, boss, level, map };
   }
 
-  /* Five towers that do well on this floor */
-  const five = F => { const n = {}; for (const g of F.level.waves.flat()) n[g.type] = (n[g.type] || 0) + g.n; return LS.fiveFor(Object.entries(n)); };
+  /* Five towers that do well on this floor. perks: the star upgrades */
+  const five = (F, perks) => { const n = {}; for (const g of F.level.waves.flat()) n[g.type] = (n[g.type] || 0) + g.n; return LS.fiveFor(Object.entries(n), perks); };
 
   /* ---- A run ---- */
   const start = seed => ({ seed: (seed >>> 0) % 1e6, floor: 1, lives: LIVES, relics: {}, stage: 'fight' });

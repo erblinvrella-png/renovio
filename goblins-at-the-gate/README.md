@@ -86,7 +86,7 @@ themselves. The run is kept when you close the game.
 |---|---|
 | `js/data/` | the numbers and texts: towers, star upgrades, powers, heroes, talents, enemies, maps, waves, dungeon, story. Change the game here |
 | `js/sim/` | the rules. Runs without a browser, 60 steps a second |
-| `js/art/` | all pictures. Figures, ground, effects, comics and icons are drawn in code; towers, trees, houses and the castle are painted pictures in `pics-towers.js`, `pics-arsenal.js` (loaded before the first battle) and `pics-land.js` |
+| `js/art/` | all pictures. Figures, ground, effects, comics and icons are drawn in code; towers, trees, houses and the castle are painted pictures in `pics-towers.js`, `pics-arsenal.js` (loaded before the first battle) and `pics-land.js`; `coats/` holds painted surfaces for the figures |
 | `js/audio.js` | all music and sounds, made in code |
 | `js/actor.js`, `js/dolls.js`, `js/art/puppet.js` | how figures move: every joint anew on every picture of the screen, soft changes from one movement into the next, cloth that swings on |
 | `js/view.js`, `js/motion.js`, `js/effects.js`, `js/sights.js`, `js/deaths.js`, `js/weather.js` | drawing the battle: hits and magic, powers, how everybody falls, fog, rain and things in the dark |
@@ -117,9 +117,12 @@ Afterwards they were cut out, cleaned and taken apart, so that flags, lanterns, 
 smoke and gun barrels can move. They sit inside two script files, so that the game
 still runs from a folder without a server.
 
-The figures are not painted: soldiers, heroes, enemies and bosses are drawn in code,
-joint by joint, which is why they can move so much. `js/art/sun.js` says who of them
-gets more light.
+Soldiers, heroes, enemies and bosses are drawn in code, joint by joint, which is why
+they can move so much. Many of them wear a painted surface on top: the same picture
+model painted over sheets with their loose parts (a head, an arm, a shield), and the
+game lays these pieces over the moving joints. The sheets are in `js/art/coats/` and are
+loaded only when somebody needs them; `book.js` says who has one, and everybody else is
+shown the way the code draws them. `js/art/sun.js` says who gets more light.
 
 ## Tests
 

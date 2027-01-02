@@ -82,7 +82,7 @@
     const t = this.plots[i] && this.plots[i].tower; if (!t || this.state !== 'play') return false; let c, how = 'up';
     if (t.m) { k = k || 0; if (!(t.kn[k] < 3)) return false; c = this.price(t.type, 'skill', k, t); if (!this.pay(c)) return false; t.kn[k]++; t.clk[k] = Math.min(t.clk[k], 2); how = 'skill'; }
     else if (t.lv < 3) { c = this.price(t.type, 'up', t.lv); if (!this.pay(c)) return false; t.lv++; }
-    else { if (k !== 1 && k !== 2) return false; c = this.price(t.type, 'mastery', k); if (!this.pay(c)) return false; t.m = k; t.beam = null; how = 'mastery'; }
+    else { if (k !== 1 && k !== 2) return false; c = this.price(t.type, 'mastery', k); if (!this.pay(c)) return false; t.m = k; t.beam = null; t.blow = 0; how = 'mastery'; }
     t.spent += c; if (how !== 'skill') { t.born = this.time; t.fresh = false; t.act.fill(-1); t.cd = Math.max(t.cd, .5); } this.refit(t); this.staff(t); this.emit('upgrade', { tower: t, how }); return true;
   };
   /* A tower that has been shut opens sooner if somebody helps: a web tears, ice cracks, fire is beaten out */

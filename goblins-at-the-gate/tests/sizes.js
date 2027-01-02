@@ -149,7 +149,7 @@ function tools() {
       H.sel = sel; H.inform(); if (H.bar.hidden) { note('stays away', name); return; } for (const q of H.bar.getAnimations()) q.finish(); // it slides in
       const r = box(H.bar); if (r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight) note('reaches out of the window', name); for (const k in H.corner) if (hit(r, box(H.corner[k]))) note(`lies on the buttons in the corner (${k})`, name);
     };
-    for (const id in LS.foes) { b.spawn(id, 0, 300, 0); const f = b.foes.pop(); check(LS.foes[id].name, { foe: f }); } check('the hero', { unit: b.hero }); b.coins = 1e6; b.build(0, LS.towerOrder[0]); check('a tower', { tower: b.plots[0].tower }); H.sel = null; H.inform();
+    for (const id in LS.foes) { b.spawn(id, 0, 300, 0); const f = b.foes.pop(); check(LS.foes[id].name, { foe: f }); } check('the hero', { unit: b.hero }); for (const art in LS.Hud.SOLDIER) check(LS.Hud.SOLDIER[art], { unit: { id: art, art, kind: art, wall: art === 'wall', dmg: [10, 20], rate: 1, armour: .2, range: 0, hp: 900, max: 1200 } }); b.coins = 1e6; b.build(0, LS.towerOrder[0]); check('a tower', { tower: b.plots[0].tower }); H.sel = null; H.inform();
     return Object.entries(wrong).map(([what, l]) => `the bar about ${l.slice(0, 3).join(', ')}${l.length > 3 ? ` and ${l.length - 3} more` : ''} ${what}`);
   };
 
