@@ -58,11 +58,11 @@
   /* ---- Treasures: one of three after every floor. most: how many of one kind are any use; rare: seldom, but certain after a boss ---- */
   const RELICS = {
     purse: { name: 'Miner\u2019s Purse', text: 'Every floor starts with 90 more coins.' },
-    feathers: { name: 'Eagle Feathers', text: 'Archers do 12% more damage.' },
-    banner: { name: 'Old Guard\u2019s Banner', text: 'Swordsmen have 20% more health and hit 10% harder.' },
-    moon: { name: 'Moonstone', text: 'Magic towers do 12% more damage.' },
-    powder: { name: 'Dry Powder', text: 'Gunpowder does 12% more damage.' },
-    kettle: { name: 'Black Kettle', text: 'Alchemists do 15% more damage.' },
+    feathers: { name: 'Eagle Feathers', text: 'Archers, ballistas and griffins do 12% more damage.' },
+    banner: { name: 'Old Guard\u2019s Banner', text: 'Swordsmen and the dead have 20% more health and hit 10% harder.' },
+    moon: { name: 'Moonstone', text: 'Magic and frost do 12% more damage.' },
+    powder: { name: 'Dry Powder', text: 'Gunpowder and dragon fire do 12% more damage.' },
+    kettle: { name: 'Black Kettle', text: 'Thorns, hammers and drums do 15% more damage.' },
     feast: { name: 'Hero\u2019s Feast', text: 'Your hero has 15% more health and hits 15% harder.' },
     star: { name: 'Shard of a Star', text: 'Fire rain is ready 12% sooner and burns 20% hotter.', most: 4 },
     roll: { name: 'Muster Roll', text: 'One more man answers when you call the militia.', most: 3 },
@@ -82,11 +82,13 @@
   };
   const relicIds = Object.keys(RELICS), LIVES = 20, MOST = 25;
 
+  /* Which treasure makes which tower stronger, and by how much */
+  const KIND = { archer: ['feathers', .12], ballista: ['feathers', .12], griffin: ['feathers', .12], sword: ['banner', .1], crypt: ['banner', .1], magic: ['moon', .12], frost: ['moon', .12], powder: ['powder', .12], flame: ['powder', .12], thorn: ['kettle', .15], hammer: ['kettle', .15], drum: ['kettle', .15] };
   /* What a bag of treasures adds up to. Without one, everything is 1 and nothing is added. */
   function boons(relics = {}) {
     const n = id => relics[id] || 0, all = 1 + .1 * n('ember');
     return {
-      dmg: { archer: all * (1 + .12 * n('feathers')), sword: all * (1 + .1 * n('banner')), magic: all * (1 + .12 * n('moon')), powder: all * (1 + .12 * n('powder')), alch: all * (1 + .15 * n('kettle')) },
+      dmg: Object.fromEntries(LS.towerOrder.map(t => [t, all * (1 + KIND[t][1] * n(KIND[t][0]))])),
       men: 1 + .2 * n('banner'), hero: 1 + .15 * n('feast'), range: 1 + .05 * n('lens'), price: 1 - .06 * n('nails'), gold: 1 + .08 * n('tooth'), slow: 1 - .04 * n('cold'), boss: 1 - .12 * n('crown'), thorns: .25 * n('thorns'),
       soon: 1 - .15 * n('glass'), fire: 1 - .12 * n('star'), heat: 1 + .2 * n('star'), militia: n('roll'), early: n('bell') ? 2 : 1, masons: 2 * n('masons'), coins: 90 * n('purse'), spring: n('spring'), phoenix: n('phoenix')
     };

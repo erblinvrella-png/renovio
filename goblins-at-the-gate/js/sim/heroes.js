@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   const { gdist, clamp } = LS.util;
-  const d = (b, u) => b.roll(u.dmg), ground = f => !f.fly;
+  const d = (b, u) => b.roll(u.dmg) * (u.cheerT > 0 ? 1 + u.cheer : 1), ground = f => !f.fly;
   const spark = (b, u, f, kind = 'steel') => b.emit('hit', { x: (u.x + f.x) / 2, y: f.y - Math.min(24, f.h * .5), kind, foe: f, from: u.x });
   const thorns = (b, u, f) => { if (f.D.reflect && f.hen <= 0) b.wound(u, u.dmg[0] * f.D.reflect, null); };
   const melee = (b, u, f, k = 1, kind = 'phys') => { b.hurt(f, d(b, u) * k, kind, { hero: 1 }); spark(b, u, f); thorns(b, u, f); };
@@ -39,9 +39,9 @@
       own(b, u, v) { const pick = () => b.crowd(u.x, u.y, 180, 50, false), f = pick(); if (!f) return false; look(u, f); return () => { const f = pick(); if (f) b.lob(u, { kind: 'potato', dmg: v.dmg * u.k, type: 'blast', splash: 42, hops: v.n - 1 }, f, 0); }; }
     },
     isolde: {
-      hit(b, u, f, far) { const burn = u.sk.habit.dps * u.k; if (far) b.shoot(from(u), { kind: 'flame', foe: f, z: 42, dmg: d(b, u), type: 'magic', burn }); else { melee(b, u, f, .7, 'magic'); f.burn = { dps: burn, t: 3, hero: 1 }; } },
+      hit(b, u, f, far) { const burn = u.sk.habit.dps * u.k; if (far) b.shoot(from(u), { kind: 'flame', foe: f, z: 42, dmg: d(b, u), type: 'magic', burn }); else { melee(b, u, f, .7, 'magic'); b.ignite(f, { dps: burn, t: 3, hero: 1 }); } },
       cast(b, u, v) { return b.near(u.x, u.y, 340).length > 0 && (() => { const c = b.near(u.x, u.y, 360); for (let i = 0; i < v.n && c.length; i++) b.shoot(from(u), { kind: 'wisp', foe: c[i % c.length], z: 46, dmg: v.dmg * u.k, type: 'magic', burn: u.sk.habit.dps * 1.3 * u.k, arc: 30 + (i % 6) * 13, slowT: .25 + i * .06, side: i % 2 ? 1 : -1 }); }); },
-      own(b, u, v) { const c = r => b.near(u.x, u.y, r); if (!c(84).length) return false; look(u, c(84)[0]); return () => { for (const f of c(98)) { f.burn = { dps: u.sk.habit.dps * u.k, t: 3, hero: 1 }; b.hurt(f, v.dmg * u.k, 'magic', { hero: 1 }); } b.emit('blaze', { x: u.x, y: u.y, r: 98 }); }; }
+      own(b, u, v) { const c = r => b.near(u.x, u.y, r); if (!c(84).length) return false; look(u, c(84)[0]); return () => { for (const f of c(98)) { b.ignite(f, { dps: u.sk.habit.dps * u.k, t: 3, hero: 1 }); b.hurt(f, v.dmg * u.k, 'magic', { hero: 1 }); } b.emit('blaze', { x: u.x, y: u.y, r: 98 }); }; }
     },
     goran: {
       hit(b, u, f) { const v = u.sk.habit; u.hits++; if (u.hits % 3 === 0) { for (const g of b.near(f.x, f.y, 58, ground)) { b.hurt(g, d(b, u) * v.k, 'phys', { hero: 1 }); b.stun(g, v.stun); } b.emit('stomp', { x: f.x, y: f.y, r: 58, small: 1 }); } else melee(b, u, f); },
@@ -66,7 +66,7 @@
       own(b, u, v) { const pick = () => b.crowd(u.x, u.y, u.range, 46), f = pick(); if (!f) return false; look(u, f); return () => { const f = pick(); if (f) b.shoot(from(u), { kind: 'frost', foe: f, z: 30, dmg: v.dmg * u.k, type: 'magic', chill: v.t }); }; }
     },
     granny: {
-      hit(b, u, f, far) { const poison = u.sk.habit.dps * u.k; if (far) b.shoot(from(u), { kind: 'brew', foe: f, z: 32, dmg: d(b, u), type: 'magic', poison }); else { melee(b, u, f, .7, 'magic'); f.poison = { dps: poison, t: 4, hero: 1 }; } },
+      hit(b, u, f, far) { const poison = u.sk.habit.dps * u.k; if (far) b.shoot(from(u), { kind: 'brew', foe: f, z: 32, dmg: d(b, u), type: 'magic', poison }); else { melee(b, u, f, .7, 'magic'); b.venom(f, { dps: poison, t: 4, hero: 1 }); } },
       cast(b, u, v) {
         const pick = () => [b.near(u.x, u.y, 200, f => !f.boss && f.hen <= 0).sort((p, q) => q.hp - p.hp).slice(0, v.n), b.near(u.x, u.y, 200, f => f.boss)[0]], [c, boss] = pick();
         return (c.length > 0 || !!boss) && (() => { const [c, boss] = pick(); for (const f of c) hen(b, f, v.t); if (boss) b.slow(boss, 'hex', .6, 5); });
@@ -106,19 +106,21 @@
     alder: {
       hit(b, u, f) { melee(b, u, f); b.emit('stomp', { x: f.x, y: f.y, r: 34, small: 1, soft: 1 }); },
       cast(b, u, v) { const c = () => b.near(u.x, u.y, 170, ground); return c().length > 0 && (() => { const list = c(); for (const f of list) { b.stun(f, v.t); f.roots = Math.max(f.roots || 0, f.boss ? v.t * .4 : v.t); b.hurt(f, v.dmg * u.k, 'true', { hero: 1 }); } b.emit('roots', { x: u.x, y: u.y, r: 170, list }); }); },
-      own(b, u, v) { if (!b.near(u.x, u.y, 260, ground).length) return false; return () => { for (let i = 0; i < v.n; i++) { const p = b.closest(u.x + [30, -30, 4][i], u.y + [10, 8, 24][i]); b.sapling(p.x + [4, -4, 0][i], p.y + [6, -8, 12][i], u.k); } }; },
-      step(b, u, dt) { b.heal(u, u.max * u.sk.habit.heal * dt); u.reflect = u.sk.habit.back; }
+      own(b, u, v) { if (!b.near(u.x, u.y, 260, ground).length) return false; return () => { for (let i = 0; i < v.n; i++) { const p = b.closest(u.x + [30, -30, 4, 54][i], u.y + [10, 8, 24, -6][i]); b.sapling(p.x + [4, -4, 0, 6][i], p.y + [6, -8, 12, -14][i], u.k); } }; },
+      step(b, u, dt) { b.heal(u, u.max * u.sk.habit.heal * dt); u.reflect = u.sk.habit.back + (u.tal.thorns || 0); }
     }
   };
+  /* Leaders make soldiers hit harder, friends of towers make towers work faster, as long as they stay close */
+  const about = (b, u, dt) => { if ((u.mindT = (u.mindT || 0) - dt) > 0) return; u.mindT = .4; if (u.tal.mentor) friends(b, u, 130, q => { if (q !== u) { q.cheer = Math.max(q.cheerT > 0 ? q.cheer : 0, u.tal.mentor); q.cheerT = Math.max(q.cheerT || 0, .7); } }); if (u.tal.mason) for (const p of b.plots) if (p.tower && gdist(p.x, p.y, u.x, u.y) < 190) { p.tower.pal = u.tal.mason; p.tower.palT = b.time + .7; } };
   const OWN = .8, HIT = .37;                                     // how long an own move takes, and when it strikes
   LS.heroMind = {
     /* The numbers this hero fights with: every skill at the rank it has */
-    learn(u) { u.sk = {}; for (const p of ['ability', 'habit', 'own']) u.sk[p] = LS.skill(u.id0, p, u.up[LS.skillParts.indexOf(p)]); },
+    learn(u, tal) { u.tal = LS.talentFx(u.id0, tal, u.lv); u.reflect = u.tal.thorns || 0; u.sk = {}; for (const p of ['ability', 'habit', 'own']) u.sk[p] = LS.skill(u.id0, p, u.up[LS.skillParts.indexOf(p)]); },
     step(b, u, dt) {
-      if (u.ab > 0) u.ab = Math.max(0, u.ab - dt); if (u.go && (u.goT -= dt) <= 0) { const go = u.go; u.go = null; go(); } const h = H[u.id0]; if (h.step) h.step(b, u, dt);
+      if (u.ab > 0) u.ab = Math.max(0, u.ab - dt); if (u.go && (u.goT -= dt) <= 0) { const go = u.go; u.go = null; go(); } const h = H[u.id0]; if (h.step) h.step(b, u, dt); if (u.tal.mentor || u.tal.mason) about(b, u, dt);
       if (u.ownGo && (u.ownAt -= dt) <= 0) { const go = u.ownGo; u.ownGo = null; go(); } if (!u.up[2]) return; if (u.ownT > 0) { u.ownT -= dt; return; }
       if (u.route || u.out || u.stun > 0 || u.cast > 0 || u.leap || u.dark > 0 || u.atk >= 0 || u.go) return; const go = h.own(b, u, u.sk.own); if (!go) { u.ownT = .25; return; }
-      u.ownT = u.sk.own.every * (b.time < 3 ? .5 : 1); u.own = OWN; u.ownGo = go; u.ownAt = HIT; b.emit('own', { unit: u });
+      u.ownT = u.sk.own.every * (b.time < 3 ? .5 : 1) * (1 - (u.tal.own || 0)); u.own = OWN; u.ownGo = go; u.ownAt = HIT; b.emit('own', { unit: u });
     },
     /* On the way through the air. Returns true while the jump lasts. */
     fly(b, u, dt) {

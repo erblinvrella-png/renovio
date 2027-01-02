@@ -234,7 +234,7 @@
     bearing(q, d) {
       const o = d.how, m = q.m, side = Math.sign(q.face) || 1, n = typeof q.id === 'number' ? q.id : 1; o.loud = o.look = o.up = o.flail = 0; o.shut = false; o.lean = m ? clamp(m.lean * side * 1.7, -.3, .3) : 0; o.push = m ? clamp(m.gone * side / d.unit, -40, 40) : 0;
       if (q.sleep > 0 || q.doze > 0) { o.shut = true; o.look = .3 + Math.sin(this.t * 1.7 + n) * .06; o.lean += .07; } else if (q.stun > 0) { o.look = Math.sin(this.t * 5.3 + n) * .2; o.lean += Math.sin(this.t * 3.7 + n) * .06; }
-      const g = q.atk >= 0 && q.mark; if (g) o.up = clamp(Math.atan2(q.y - (q.h || 46) * .62 - (q.z || 0) - (q.fly ? SKY : 0) - (g.y - (g.h || 46) * .5 - (g.fly && !g.low ? SKY : 0)), Math.max(30, Math.abs(g.x - q.x))), -.9, .9); return o;
+      const g = q.atk >= 0 && q.prey; if (g) o.up = clamp(Math.atan2(q.y - (q.h || 46) * .62 - (q.z || 0) - (q.fly ? SKY : 0) - (g.y - (g.h || 46) * .5 - (g.fly && !g.low ? SKY : 0)), Math.max(30, Math.abs(g.x - q.x))), -.9, .9); return o;
     }
     /* How far open a mouth is that talks */
     chatter(n) { return .2 + .7 * Math.abs(Math.sin(this.t * 10.3 + n) * Math.sin(this.t * 6.1 + n * 2)); }

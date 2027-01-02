@@ -14,7 +14,7 @@
   const hush = (b, f, R, n, t, by) => { for (const q of towers(b, f, R, n)) b.shut(q, t, by); };
   const busy = f => { const u = f.blockers[0]; return u && Math.hypot(u.x - f.x, u.y - f.y) < f.wide + 24; };
   /* Everything that slowed, burned or poisoned it is gone */
-  const wipe = f => { f.acid.clear(); f.slows = {}; f.burn = f.bleed = f.poison = f.sp = null; f.stun = f.sleep = f.back = f.softT = f.markT = f.scorch = 0; f.atk = -1; };
+  const wipe = f => { f.slows = {}; f.burn = f.bleed = f.poison = f.grip = f.sp = null; f.stun = f.sleep = f.back = f.softT = f.markT = f.frailT = f.weakT = f.roots = f.froze = f.down = f.scorch = 0; f.atk = -1; };
   /* Its place on the road, also for somebody who is flying over it */
   const ground = (b, f) => { const r = b.roads[f.road]; return f.path === r ? f.d : f.d / f.path.len * r.len; };
   const lay = (b, type, road, d, off) => b.spawn(type, road, clamp(d, 15, (LS.foes[type].fly ? b.skies : b.roads)[road].len - 40), off);
@@ -71,7 +71,7 @@
     kite: { onDeath(b, f) { drop(b, 'goblin', f.road, ground(b, f), f, { z: SKY + 6, up: 10, T: .55, daze: .8 }); } },
     slime: { onDeath(b, f) { if (f.burn || f.scorch > 0) return; for (const k of [-1, 1]) drop(b, 'slimelet', f.road, f.d + k * 15, f, { off: k * 11, z: 8, up: 26, T: .4 }); } },
     mimic: { think(b, f, dt) { if (f.sp) return act(f, dt, .7, () => b.emit('snap', { foe: f, x: f.x, y: f.y })); if (f.look && (f.hp < f.max * .8 || busy(f))) { f.look = null; f.armour = 0; f.gait = 1.6; return begin(f, 'open', 0); } } },
-    troll: { think(b, f, dt) { if (f.burn || f.scorch > 0 || f.acid.size || f.poison) { f.clk = 1.2; return; } f.clk -= dt; if (f.clk > 0 || f.hp >= f.max || f.held >= 28) return; LS.mend(f, f.max * f.D.regen * dt); if ((f.grow = (f.grow || 0) - dt) <= 0) { f.grow = .8; b.emit('regrow', { foe: f }); } } },
+    troll: { think(b, f, dt) { if (f.burn || f.scorch > 0 || f.poison) { f.clk = 1.2; return; } f.clk -= dt; if (f.clk > 0 || f.hp >= f.max || f.held >= 28) return; LS.mend(f, f.max * f.D.regen * dt); if ((f.grow = (f.grow || 0) - dt) <= 0) { f.grow = .8; b.emit('regrow', { foe: f }); } } },
     /* Falls apart, and puts itself together again */
     skeleton: { onDeath(b, f, o, kind) { if (f.risen || f.froze > 0 || kind === 'magic' || kind === 'blast') return; f.risen = true; b.free(f); wipe(f); f.hp = f.max * f.D.rises; f.rising = f.riseT = 1.9; b.emit('pile', { foe: f }); return 'lives'; } },
     necro: { think(b, f, dt) { if (f.sp) return act(f, dt, 1, () => { for (const k of [-1, 1]) raise(b, 'skeleton', f.road, f.d + k * 27, k * 9); b.emit('grave', { x: f.x, y: f.y }); }); f.clk -= dt; if (f.clk <= 0 && f.d > 60 && f.left > 90 && !busy(f)) return begin(f, 'raise', 9); } },

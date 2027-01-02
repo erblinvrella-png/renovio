@@ -68,15 +68,4 @@
     { id: 'hard', name: 'Hard', hp: 1.25, gold: 1, desc: 'Tougher enemies. Bring a plan.' }
   ];
 
-  /* Star upgrades: spend stars, take them back whenever you like */
-  LS.perks = {
-    archer: { name: 'Archers', tiers: [['Keen Eyes', '8% more range'], ['Broadheads', '12% more damage'], ['Lucky Feathers', 'One arrow in ten hits twice as hard']] },
-    sword: { name: 'Swordsmen', tiers: [['Better Mail', '18% more health'], ['Quick Boots', 'Fallen soldiers return 30% sooner'], ['Whetstones', '20% more damage, more armour']] },
-    magic: { name: 'Magic', tiers: [['Long Staves', '8% more range'], ['Focus', '12% more damage'], ['Dazzle', 'Magic slows its target by a fifth']] },
-    powder: { name: 'Gunpowder', tiers: [['Wider Blasts', '12% bigger explosions'], ['Fine Powder', '12% more damage'], ['Bulk Order', 'Costs 12% less']] },
-    alch: { name: 'Alchemists', tiers: [['Slow Burn', 'Acid lasts 1 s longer'], ['Strong Brew', '15% more damage'], ['Both Hands', 'Every throw sends a second flask']] },
-    hero: { name: 'Heroes', tiers: [['Hearty', '15% more health'], ['Well Rested', 'Abilities ready 20% sooner'], ['Quick Learner', '30% more experience, return 35% sooner']] },
-    power: { name: 'Spells', tiers: [['Third Man', 'Three militia instead of two'], ['Hotter Fire', '30% stronger fire rain'], ['On Call', 'Both spells ready 20% sooner']] }
-  };
-  LS.perkOrder = ['archer', 'sword', 'magic', 'powder', 'alch', 'hero', 'power'];
 })();
