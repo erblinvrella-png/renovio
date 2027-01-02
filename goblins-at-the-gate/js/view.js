@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const { TAU, clamp, lerp, ease, TILT } = LS.util, A = LS.paint, { INK, alpha, cutout, canvas } = A, STEP = 1 / 60, W = LS.board.W, SKY = LS.SKY;
-  const { TU, CREW } = LS, GATE = .84, BUILD = .7, LET = .52, GIVE = { archer: .06, sword: 0, magic: .06, powder: .13, alch: .08 }, FALL = .17;              // sizes of towers, their crew and the castle; seconds a scaffold stands; when a shot leaves; how far a tower gives; how long it takes to come down on its place
+  const { TU } = LS, GATE = .84, BUILD = .7, LET = .52, GIVE = { archer: .06, sword: 0, magic: .06, powder: .13, alch: .08 }, FALL = .17;              // sizes of towers, their crew and the castle; seconds a scaffold stands; when a shot leaves; how far a tower gives; how long it takes to come down on its place
   const R = Math.random, rr = (a, b) => a + (b - a) * R(), FRAMES = LS.rig.FRAMES, part = k => k - Math.floor(k);
   /* How often in a second somebody beats its wings (1.3 if large, 2.1 if small, where nothing else is said); who gets up from flat on its back; the colour of a tower that is shut */
   const FLAP = { balloon: .5, wraith: .8, kite: .7, moth: 1.7, gargoyle: 1.5, drake: 1.15, vharn: .75, malgrath2: .95 }, LIES = { king2: 1, malgrath3: 1 }, VEIL = { ice: '#bfeaff', bats: '#3a2a55', web: '#e9e4f7', fire: '#4a1c10' };
@@ -10,10 +10,10 @@
 
   class View {
     constructor(cv) {
-      this.cv = cv; this.c = cv.getContext('2d'); const touch = LS.ui && LS.ui.touch; this.cache = new A.Shelf(touch ? 90e6 : 240e6); this.troupe(touch); this.glows = new Map(); this.fx = []; this.decals = []; this.air = []; this.pets = []; this.warm = []; this.later = 0; this.purse = 0; this.clock = 0; this.beat = 16.7; this.made = 0; this.tight = false; this.prints = []; this.stains = []; this.pools = []; this.cam = { x: 640, y: 360, z: 1 }; this.shake = this.jolt = this.t = this.ft = this.wordT = 0; this.w = 1280; this.h = 720; this.dpr = 1;
+      this.cv = cv; this.c = cv.getContext('2d'); const touch = LS.ui && LS.ui.touch; this.cache = new A.Shelf(touch ? 90e6 : 240e6); this.troupe(touch); this.glows = new Map(); this.fx = []; this.decals = []; this.air = []; this.pets = []; this.warm = []; this.extra = []; this.later = 0; this.purse = 0; this.clock = 0; this.beat = 16.7; this.made = 0; this.tight = false; this.prints = []; this.stains = []; this.pools = []; this.cam = { x: 640, y: 360, z: 1 }; this.shake = this.jolt = this.t = this.ft = this.wordT = 0; this.w = 1280; this.h = 720; this.dpr = 1;
       this.calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
       // the tools a tower is drawn with
-      this.kit = { g: this.c, still: (key, box, unit, draw, rim) => this.still(key, box, unit, draw, rim), frame: (id, anim, i, a) => a && a.who ? this.doll(a.who, 'crew', id).act(anim, a.k, a.dt, a.how) : this.sprite('crew', id, anim, i), put: (s, x, y, o) => this.put(s, x, y, this.veil ? { ...o, tint: this.veil } : o), glow: (x, y, r, col, a) => this.shine(x, y, r, col, a), smoke: (p, x, y) => this.chimney(p, x, y) };
+      this.kit = { g: this.c, still: (...q) => this.still(...q), turning: (...q) => this.turning(...q), frame: (id, anim, i, a) => a && a.who ? this.doll(a.who, 'crew', id).act(anim, a.k, a.dt, a.how) : this.sprite('crew', id, anim, i), put: (s, x, y, o) => this.put(s, x, y, this.veil ? { ...o, tint: this.veil } : o), glow: (x, y, r, col, a) => this.shine(x, y, r, col, a), smoke: (p, x, y) => this.chimney(p, x, y) };
     }
 
     /* ---- Camera ---- */
@@ -33,9 +33,9 @@
       this.pets = (b.map.critters || []).map(q => this.verge(...q)).map(([x, y]) => ({ x, y, hx: x, hy: y, id: this.board.biome.critter, face: R() < .5 ? 1 : -1, wait: rr(1, 6), pace: 0, up: 0, away: 0 }));
       this.gather();
       // paint the parts of everybody in this battle ahead of time, a few on every frame, so nothing stutters when they first appear: behind the closed gate what is needed at once, the later waves (this.later) while the battle runs
-      this.warm = []; const queue = (set, id, list) => { const a = this.looks(set, id); for (const n of list) for (let i = 0; i < this.frames(a, n); i++) this.warm.push([set, id, n, i]); };
+      this.warm = []; this.extra = []; const wear = this.wear = new Set(), queue = (set, id, list) => { const a = this.looks(set, id); wear.add(LS.coat.name(a)); for (const n of list) for (let i = 0; i < this.frames(a, n); i++) this.warm.push([set, id, n, i]); };
       this.queue = queue; if (b.hero) this.dress(b.hero); const waves = b.level.waves; for (const g of waves[0]) this.family(g.type); queue('troop', 'militia', ['walk', 'attack', 'idle', 'hurt', 'die2']); if (this.guest) for (const id of [this.guest.id, 'nibafraid']) queue('folk', id, ['idle']); if (b.map.throne) queue('seat', 0, ['idle', 'order']);
-      const first = this.warm; this.warm = []; this.readyTower('site', 1, 0); for (const k of LS.towerOrder) this.readyTower(k, 1, 0); const T = this.warm, still = q => typeof q === 'function'; this.warm = []; for (const w of waves.slice(1)) for (const g of w) this.family(g.type); this.later = this.warm.length; this.warm = [...T.filter(still), ...first, ...T.filter(q => !still(q)), ...this.warm];
+      const first = this.warm; this.warm = []; this.readyTower('site', 1, 0); for (const k of LS.towerOrder) this.readyTower(k, 1, 0); const T = this.warm, still = q => typeof q === 'function'; this.warm = []; for (const w of waves.slice(1)) for (const g of w) this.family(g.type); this.later = this.warm.length; this.warm = [...T.filter(still), ...first, ...T.filter(q => !still(q)), ...this.warm]; LS.coat.need([...wear]);
     }
     /* Somebody who will turn up, with everything it can look like and whomever it brings along. What a boss turns into comes later: those parts are big. */
     family(k, met = this.met || (this.met = new Set())) {
@@ -43,7 +43,7 @@
       for (const q of D.looks || []) this.queue('foe', q, q === 'gargoyle2' ? ['idle'] : ['walk', 'attack']); for (const q of D.calls || []) this.family(q, met);
     }
     /* The sprites of a tower that may be built next */
-    readyTower(type, l, m) { for (const [key, box, draw, rim] of LS.towerSprites(type, l, m)) this.warm.push(() => this.still(key, box, TU, draw, rim)); const D = LS.towerArt[type]; for (const id of new Set((D.crew ? LS.towerCrew(type, l, m) : []).map(w => w.art))) for (const n of ['idle', 'attack', 'fidget']) for (let i = 0; i < FRAMES[n]; i++) this.warm.push(['crew', id, n, i]); if (type === 'sword') this.queue('troop', m === 1 ? 'guard' : m === 2 ? 'great' : 'sword' + l, ['idle', 'walk', 'attack', 'hurt', 'die2', 'die']); }
+    readyTower(type, l, m) { for (const [key, box, draw, rim, fine] of LS.towerSprites(type, l, m)) (fine ? this.extra : this.warm).push(() => this.still(key, box, TU, draw, rim)); const D = LS.towerArt[type]; for (const id of new Set((D.crew ? LS.towerCrew(type, l, m) : []).map(w => w.art))) this.queue('crew', id, ['idle', 'attack', 'fidget']); if (type === 'sword') this.queue('troop', m === 1 ? 'guard' : m === 2 ? 'great' : 'sword' + l, ['idle', 'walk', 'attack', 'hurt', 'die2', 'die']); }
     /* Everything one hero can do, in the clothes it wears now */
     dress(u) { for (const k of [...this.cache.keys()]) if (k.startsWith('hero.') && !k.startsWith('hero.' + u.look + '.')) this.cache.delete(k); this.queue('hero', u.look, ['idle', 'walk', 'attack', 'special', 'hurt', ...(u.up[2] ? ['own'] : []), 'fidget', u.fly ? 'die' : 'die2']); if (u.id0 === 'alder' && u.up[2]) this.queue('troop', 'sapling', ['idle', 'attack', 'walk']); }
     /* Paint the board as sharp as this screen needs; again later if the window has grown */
@@ -57,9 +57,17 @@
        Behind the closed gate (rush) nobody is waiting. */
     wake(now) { const ms = clamp(now - this.clock, 0, 100); this.beat = lerp(this.beat, ms, .08); this.purse = Math.min(9, this.purse + ms * (this.beat < 17.6 ? .4 : .14)); this.clock = now; this.tight = !this.rush; }
     /* A few things ahead of time, while there is time */
-    prepare() { const t0 = performance.now(); while (this.warm.length && (this.rush ? performance.now() - t0 < 50 : this.purse > 0 && performance.now() - t0 < (this.beat < 17.6 ? 4 : 1.5))) { const q = this.warm.shift(); typeof q === 'function' ? q() : this.rehearse(...q); } }
+    prepare() { if (this.rush && LS.coat.busy) return; /* not before their paint is there */ const t0 = performance.now(); for (const list of [this.warm, this.extra]) while (list.length && (this.rush ? performance.now() - t0 < 50 : this.purse > 0 && performance.now() - t0 < (this.beat < 17.6 ? 4 : 1.5))) { const q = list.shift(); typeof q === 'function' ? q() : this.rehearse(...q); } }
     spend(ms) { this.purse -= ms; this.made += ms; }
     still(key, box, unit, draw, rim = 1) { let s = this.cache.get(key); if (!s) { const t0 = performance.now(); LS.stone.settle(this.board && this.board.biome.land); s = cutout(box, unit, this.res, draw, { rim }); LS.stone.settle(null); this.cache.set(key, s); this.spend(performance.now() - t0); } return s; }
+    /* One of the n pictures of something that goes round and round (or along a line). While there is no time to paint the right one, the nearest one that is there stands in for it. */
+    turning(key, n, i, box, unit, draw, rim, line) {
+      const name = key + '.' + n + '.'; let s = this.cache.get(name + i); if (s) return s;
+      if (n > 1 && this.tight && this.purse <= 0) for (let d = 1; d < n; d++) if ((s = this.cache.get(name + (line ? i + d : (i + d) % n)) || this.cache.get(name + (line ? i - d : (i - d + n) % n)))) return s;
+      return this.still(name + i, box, unit, draw, rim);
+    }
+    /* ... and the same for pictures that everybody uses: shots, birds. k: how often it has gone round */
+    whirl(set, id, k) { const D = LS[set][id], n = D.frames || 1; return n === 1 ? this.art(set, id, 0) : this.turning(set + '.' + id, n, Math.floor((k - Math.floor(k)) * n) % n, D.box, D.unit || .5, g => D.draw(g, Math.floor((k - Math.floor(k)) * n) % n / n), D.rim ?? .6); }
     art(set, id, i) { const D = LS[set][id]; return this.still(set + '.' + id + '.' + i, D.box, D.unit || .5, g => D.draw(g, i / (D.frames || 1)), D.rim ?? .6); }
     icon(id, u) { return this.still('i.' + id + u, { x: -36, y: -36, w: 72, h: 72 }, u, g => LS.icons[id](g), .8); }
     tinted(s, col) { if (!s.tint) s.tint = {}; if (!s.tint[col]) { s.tint[col] = A.tint(s.img, col); this.cache.grow(s, s.tint[col]); } return s.tint[col]; }
@@ -85,7 +93,7 @@
     part(p, X, Y, U, m, key, S) {
       if (p.smoke) { this.chimney(p, X + p.x * U * m, Y + p.y * U); return; } const q = p.move(S); if (q.a === 0) return; const x = X + (p.x + (q.x || 0)) * U * m, y = Y + (p.y + (q.y || 0)) * U, f = q.flare || 0;
       if (p.glow) this.shine(x, y + (p.glow[2] || 0) * U, p.glow[1] * U * (1 + f * .9), p.glow[0], p.lit ? clamp(.4 + f * .5, 0, 1) : .5); if (p.lit) return; // nothing but light
-      const n = p.frames || 1, k = q.k === undefined ? 0 : q.k - Math.floor(q.k), i = n > 1 ? Math.floor(k * n) % n : 0; this.put(this.still(`${key}.${p.key || p.id}.${i}`, p.box, U, c => p.draw(c, p.still ? i / (n - 1) : i / n), p.rim), x, y, { flip: (q.flipBy < 0) !== (m < 0), r: q.r, sx: q.sx, sy: q.sy, a: q.a });
+      const n = LS.stone.many(p), k = q.k === undefined ? 0 : q.k - Math.floor(q.k), i = n > 1 ? Math.floor(k * n) % n : 0; this.put(this.turning(`${key}.${p.key || p.id}`, n, i, p.box, U, c => p.draw(c, p.still ? i / (n - 1) : i / n), p.rim), x, y, { flip: (q.flipBy < 0) !== (m < 0), r: q.r, sx: q.sx, sy: q.sy, a: q.a });
     }
     chimney(p, x, y) { if (R() < this.dt / (p.smoke.every || .5)) this.add({ k: 'smoke', x: x + rr(-2, 2), y, vz: rr(16, 28), vx: rr(2, 9), T: rr(1.6, 2.6), s: rr(4, 7), col: p.smoke.col, seed: R() * 9 }); }
 
@@ -234,7 +242,7 @@
     stroke(q) { const a = q.atk, w = q.pa; return w >= 0 && w < a ? lerp(w, a, this.over / STEP) : a; }
     /* What an enemy is doing just now; returns what there is to draw */
     foeActs(f, dt) {
-      if (f.hen > 0) { f.doll = null; return this.art('bits', 'hen', Math.floor(f.pace / 26 * 12) % LS.bits.hen.frames); } const id = f.look || f.type, a = LS.foeArt[id], d = this.doll(f, 'foe', id), o = this.bearing(f, d), t = this.ft, m = f.m || {}, late = STEP - this.over, up = f.fly && !f.low, loop = (n, k) => d.act(n, part(k), dt, o), once = (n, k) => d.act(n, clamp(k, 0, 1), dt, o); d.own = !!f.boss;
+      if (f.hen > 0) { f.doll = null; return this.whirl('bits', 'hen', f.pace / 26); } const id = f.look || f.type, a = LS.foeArt[id], d = this.doll(f, 'foe', id), o = this.bearing(f, d), t = this.ft, m = f.m || {}, late = STEP - this.over, up = f.fly && !f.low, loop = (n, k) => d.act(n, part(k), dt, o), once = (n, k) => d.act(n, clamp(k, 0, 1), dt, o); d.own = !!f.boss;
       if (this.act && !(f.rising > 0)) { if (this.act.speaks(f)) o.loud = this.chatter(f.id); return loop(up ? 'walk' : 'idle', this.t * (up ? FLAP[id] || 1.3 : .8) + f.id * .31); } // everybody listens
       if (f.rising > 0 && a.frames && a.frames.pile) { const q = 1 - (f.rising + late) / f.riseT; return once('pile', f.grave ? q : q < .14 ? 1 - q / .14 : q < .5 ? 0 : (q - .5) / .5); } // a heap of bones, for now
       if (this.b.clock > 0 || f.froze > 0) return d.hold(up ? 'walk' : 'idle', part(f.id * .37)); // like a statue
@@ -251,7 +259,7 @@
       if (f.hasteT > 0) { this.shine(f.x, y - f.h * .4, f.h * .8, '#ff7a3a', .34); if (R() < dt * 6) this.add({ k: 'text', x: f.x + rr(-10, 10), y: y - f.h * .5, vz: 40, T: .5, str: '\u00bb', col: '#f08a4a', s: 15 }); }
       if (f.rising > 0 && !LIES[f.type]) { if (f.low) { const k = 1 - f.rising / f.riseT; o.r = Math.sin(this.t * 46) * .03 * k; if (R() < dt * 30) this.sparks(f.x + rr(-30, 30), f.y, rr(20, f.h * .8), 1, '#ffb24a', 150); this.shine(f.x, f.y - f.h * .5, 60 + 100 * k, '#ff6a2c', k); } }
       else if (f.rising > 0) { const k = f.rising / f.riseT; o.r = -ease.inOut(clamp(k * 1.6 - .3, 0, 1)) * 1.45; if (R() < dt * 40) this.add({ k: 'flame', x: f.x + rr(-34, 34), y: f.y + rr(-4, 8), vz: rr(30, 80), T: .6, s: rr(8, 15) }); this.shine(f.x, f.y - 30, 120, '#ff8a2c', .5 * (1 - k)); }
-      if (sink > 0) { c.save(); c.beginPath(); c.rect(f.x - 90, f.y - 160, 180, 163); c.clip(); this.put(s, x, y + sink * 52, o); c.restore(); this.put(this.art('shotArt', 'mound', Math.floor(this.t * 12) % LS.shotArt.mound.frames), f.x, f.y + 4, { sx: sink }); f.ghost = null; } else { this.put(s, x, y, o); f.ghost = fly ? null : [s, x, y, o]; if (f.pins && f.pins.length && !(f.hen > 0) && !(f.rising > 0)) this.pins(f, x, y, w); if (f.atk > 0 && !f.sp) this.swipe(f, f.atk, x, y, Math.sign(w) || 1, f.h * f.scale); }
+      if (sink > 0) { c.save(); c.beginPath(); c.rect(f.x - 90, f.y - 160, 180, 163); c.clip(); this.put(s, x, y + sink * 52, o); c.restore(); this.put(this.whirl('shotArt', 'mound', this.t * 2), f.x, f.y + 4, { sx: sink }); f.ghost = null; } else { this.put(s, x, y, o); f.ghost = fly ? null : [s, x, y, o]; if (f.pins && f.pins.length && !(f.hen > 0) && !(f.rising > 0)) this.pins(f, x, y, w); if (f.atk > 0 && !f.sp) this.swipe(f, f.atk, x, y, Math.sign(w) || 1, f.h * f.scale); }
       if (f.froze > 0 && !fly) { const q = this.art('shotArt', 'ice', 0), k = Math.min(1, f.froze * 5) * f.scale; this.put(q, f.x - (f.big ? 24 : 11), f.y + 5, { sx: .62 * k }); this.put(q, f.x + (f.big ? 26 : 12), f.y + 6, { flip: true, sx: .52 * k }); }
       if (f.roots > 0) { if (!f.rootT) f.rootT = this.t; this.put(this.art('shotArt', 'roots', 0), f.x, f.y + 5, { sx: f.scale * (f.big ? 1.35 : .82), sy: f.scale * (f.big ? 1.25 : .82) * ease.back(clamp((this.t - f.rootT) * 4, 0, 1)) * Math.min(1, f.roots * 5) }); } else f.rootT = 0;
       const top = y - (f.hen > 0 ? 30 : f.h * f.scale), up = fly ? SKY : 0;

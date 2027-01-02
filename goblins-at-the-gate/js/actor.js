@@ -4,7 +4,7 @@
    On top come things no key pose knows: the kick of a blow, the lean into a run, the eye on the target, and the way each single goblin holds himself. */
 (function () {
   'use strict';
-  const { TAU, clamp, lerp } = LS.util, R = LS.rig, { sin, cos, exp, sqrt, abs, min, max, PI } = Math;
+  const { TAU, clamp } = LS.util, R = LS.rig, { sin, cos, exp, sqrt, abs, min, max, PI } = Math;
   /* Numbers that run on their own, or only say what a movement is called: never mixed */
   const RAW = new Set(['k', 'w', 'wa', 'wind', 'lag', 'fl', 'age', 'die', 'shake', 'twitch']);
   /* What swings past its goal, what has to be there at once. Everything else is a limb: quick and firm. */

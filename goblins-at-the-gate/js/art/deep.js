@@ -25,7 +25,7 @@
   const oldHelm = g => { piece(g, 'M-15 -7 C-16 -18 -7 -23 2 -25 C11 -23 19 -18 19 -9 L14 -10 L11.6 -8.6 L10.6 1 L8 1 L7 -9 L-6 -8 Z', '#6a6f77', { ow: 3.2, dx: 3.4, dy: 2.6, in: q => { line(q, 'M2 -25 L3 -9', dark(IRON, .5), 1.4); } }); fill(g, 'M-9 -19 L-4 -15 L-8 -13 Z', INK); bolts(g, [[-10, -10], [15, -12]]); };
   const splitShield = c => { piece(c, 'M-16 -7 C-13 -16 -4 -19 3 -18 L5 -10 L10 -15 C18 -8 18 6 10 13 L4 7 L2 17 C-7 17 -14 11 -16 4 Z', '#6d4a2e', { ow: 3.6, dx: 3.4, dy: 3.4, in: g => { line(g, 'M-7 -18 L-6 16 M2 -18 L3 16 M10 -14 L10 12', INK, 1.4); line(g, 'M-14 -5 C-6 -12 6 -12 14 -6', '#8f1f1a', 3); } }); line(c, 'M-15.4 3 C-13 11 -6 16 1.6 16.4 M-15.4 -7 C-12 -15 -4 -18 2.4 -17.4', IRON, 2); disc(c, -1, -1, 4.8, 4.8, '#6a6f77', { ow: 2.8, dx: 1.6, dy: 1.6, w: 1.1 }); rod(c, 6, 5, 15, 13, '#8f7a58', 1.7, { ow: 2.2 }); line(c, 'M14 9 L18 15 M12 13 L18 15', '#b9b0a0', 1.4); };
   /* A heap of bones that pulls itself together again: k 0 heap, 1 on its feet */
-  const heap = (c, k, head) => {
+  const heap = (c, k, head) => { heap.tag = 'bones';
     const r = Math.max(0, sin(k * 46)) * (k > .25 ? 1.6 : 0), up = seg(k, .3, .62); for (const [x, y, a, l] of [[-17, -3, .2, 22], [12, -4, -.3, 20], [-4, -8, .9, 18], [6, -2, .05, 24], [-10, -10, -.6, 16]]) at(c, x + sin(k * 31 + x) * up * 2, y - r - up * Math.abs(x) * .3, a + up * a * .8, g => part(g, heap, 'bone' + l, NONE, g => { rod(g, -l / 2, 0, l / 2, 0, BN, 3.4, { ow: 3 }); for (const s of [-1, 1]) for (const q of [-1.8, 1.8]) disc(g, s * l / 2, q, 2.2, 2.2, BN, { ow: 2.4, s: 0 }); }));
     part(c, heap, 'ribs', NONE, c => { tube(c, 'M-12 -8 C-10 -17 4 -17 7 -8', BND, 3, { ow: 2.8 }); tube(c, 'M-7 -5 C-5 -13 7 -14 11 -6', BN, 3, { ow: 2.8 }); }); at(c, 1 + up * 2, -15 - up * 20 - r * 1.4, .5 * (1 - up) + r * .05, g => part(g, head, up < .3 ? 'blind' : 'awake', NONE, h => head(h, up)));
   };
@@ -108,7 +108,7 @@
       for (const t of [.2, .5]) line(c, `M${lerp(kx, bx, t)} ${lerp(ky, by, t)} l${dir * 5.4} ${-3.4}`, INK, 1.5); }); thing(c, 'knee' + w + q, kx, ky, 0, g => disc(g, 0, 0, w * .62, w * .6, q, { ow: 3, dx: 1.2, dy: 1.2, w: .9 })); spike(c, kx, ky - 1.4, dir * .5, 6, 1.7, far ? dark(col, .1) : light(col, .16));
     };
     return {
-      ...S, frames: { ...FRAMES, walk: 18, ...(S.frames || {}) }, dies: true, pose, draw(c, p) {
+      ...S, root: S, frames: { ...FRAMES, walk: 18, ...(S.frames || {}) }, dies: true, pose, draw(c, p) {
         c.save(); if (p.fall) { const h = S.high || 34; c.translate(0, -h * .5 + p.y + p.turn * h * .3); c.rotate(-p.turn * PI * .95); c.translate(0, h * .5); } for (const i of [3, 2, 1, 0]) leg(c, p, i, true); const mid = fn => { c.save(); c.translate(p.x, (p.fall ? 0 : p.y) - mid0); c.rotate(p.tilt); c.translate(0, mid0); if (S[fn] && fn !== 'crew') part(c, S, fn, p); else S.crew(c, p); c.restore(); };
         mid('belly'); for (const i of [3, 2, 1, 0]) leg(c, p, i, false); mid('head'); if (S.crew) mid('crew'); if (S.top) mid('top'); c.restore();
       }, over(c, p) { if (p.ko || p.fall || !S.glow) return; c.save(); c.translate(p.x, p.y - mid0); c.rotate(p.tilt); c.translate(0, mid0); S.glow(c, p); c.restore(); }

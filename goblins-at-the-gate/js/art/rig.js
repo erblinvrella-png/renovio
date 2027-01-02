@@ -189,7 +189,7 @@
     const palm = (c, p, a, far) => { const held = far ? S.off : S.item, along = Math.atan2(a[4] - a[2], a[5] - a[3]); c.save(); c.translate(a[4], a[5]); c.rotate(S.palm || S.claw && !held ? -along : PI - (held ? a[6] : along + PI / 2)); part(c, S, far ? 'palmF' : 'palmN', p, far ? palmF : palmN); c.restore(); };
     const body = (c, p, fn) => { c.save(); if (p.jump) c.translate(0, -p.jump); c.scale(p.sx, p.sy); fn(); c.restore(); };
     return {
-      ...S, frames: { ...FRAMES, ...(S.frames || {}) }, dies: true,
+      ...S, root: S, frames: { ...FRAMES, ...(S.frames || {}) }, dies: true,
       draw(c, p) {
         const { n, f } = joints(p);
         body(c, p, () => {
@@ -251,7 +251,7 @@
       c.save(); c.translate(tx, ty); c.rotate(f[2]); part(c, S, 'paw' + i, p, g => { if (S.hoof) S.hoof(g, far, i); else if (S.claw) hoofless(g, far ? dark(pads, .24) : pads, S.claw, S.toe || .82); else piece(g, S.paw || PAW, far ? dark(pads, .22) : pads, { dx: 1.8, dy: 1.4, w: 1.2 }); }); c.restore();
     };
     return {
-      ...S, frames: { ...FRAMES, ...(S.frames || {}) }, dies: true, pose: (anim, k) => { const p = beastPose(anim, k, S); if (S.mates) S.mates(p); return p; },
+      ...S, root: S, frames: { ...FRAMES, ...(S.frames || {}) }, dies: true, pose: (anim, k) => { const p = beastPose(anim, k, S); if (S.mates) S.mates(p); return p; },
       draw(c, p) {
         c.save(); if (p.jump) c.translate(0, -p.jump); leg(c, p, 1, L * .9, true); leg(c, p, 3, -L * .72, true);
         const mid = fn => { c.save(); c.translate(0, -h + p.y); c.rotate(p.pitch || 0); c.scale(p.sx, p.sy); c.translate(0, h); fn(c); c.restore(); };
@@ -273,7 +273,7 @@
     if (anim === 'special') { const w = seg(k, .15, .4) * (1 - seg(k, .75, 1)), sh = sin(k * TAU * 9) * w; p.open = Math.max(.15, w); p.lean = -.26 * w + sh * .03; p.y += -7 * w + sh * 1.4; p.fx = seg(k, .4, .5) * (1 - seg(k, .7, .95)); p.flap = lerp(p.flap, 1.1 + sh * .12, w); }
     if (anim === 'die' || anim === 'die2') { const air = 1 - seg(k, .5, .62), lie = seg(k, .55, .8); p.fall = true; p.ko = k > .2; p.open = lerp(1, .5, lie); p.flap = air * (.95 + sin(k * 46) * .22) - lie * .42; p.tip = p.flap; p.tilt = -.3 * air + .35 * lie; p.lean = .1 * lie; p.y = lie * (S.low ?? 14); p.sy = 1 - .14 * lie; p.sx = 1 + .08 * lie; p.sway = 0; } air(p); p.wa = p.ko ? .3 : 1; p.wind = p.ko ? .3 : .8; return p;
   }
-  const flyer = S => ({ ...S, frames: { ...FRAMES, walk: 14, idle: 14, ...(S.frames || {}) }, dies: true, pose: (a, k) => { const p = flyPose(a, k, S); if (S.mates) S.mates(p); return p; }, over(c, p) { if (S.glow) S.glow(c, p); } });
+  const flyer = S => ({ ...S, root: S, frames: { ...FRAMES, walk: 14, idle: 14, ...(S.frames || {}) }, dies: true, pose: (a, k) => { const p = flyPose(a, k, S); if (S.mates) S.mates(p); return p; }, over(c, p) { if (S.glow) S.glow(c, p); } });
 
   LS.rig = { FRAMES, MOVES, GAITS, pose, play, step, drop, wave, air, ik, limb, hold, fist, talon, hoofless, part, bent, strut, loose, wag, swing: swing1, thing, person, beast, flyer, flyPose, seg, BOOT, PAW };
 })();

@@ -3,7 +3,7 @@
    glow: a light [x, y, radius, colour, strength]. */
 (function () {
   'use strict';
-  const { TAU, lerp } = LS.util, A = LS.paint, G = LS.grim, { INK, piece, fill, line, disc, rod, light, dark, oval, poly, at, tone } = A, { odd } = G, sin = Math.sin, PI = Math.PI;
+  const { TAU, lerp, clamp } = LS.util, A = LS.paint, G = LS.grim, { INK, piece, fill, line, disc, rod, light, dark, oval, poly, at, tone } = A, { odd } = G, sin = Math.sin, PI = Math.PI;
   const X = LS.props = {}, add = (id, w, h, up, draw, o = {}) => { X[id] = Object.assign({ box: { x: -w / 2, y: -up, w, h }, draw }, o); };
   const MOON = '#a4bccb', BONE = '#d3c5a2', SNOW = '#dbe6ef';
 
@@ -18,10 +18,12 @@
   const wood = (c, list, col, o = {}) => { const U = new Path2D(), ow = o.ow ?? 3.8; for (const q of list) if (q.d) fill(c, q.ink, INK, true); else line(c, q, INK, ow); for (const q of list) U.addPath(new Path2D(q.d || q)); piece(c, U, col, { ow: 0, dx: o.dx ?? 2.6, dy: o.dy ?? 1.4, s: .46, l: 0, in: g => { for (const q of list) if (q.lit) line(g, q.lit, light(col, .24), q.w * .34); if (o.in) o.in(g); } }); };
 
   /* Something that looks back at you. It blinks, narrows its eyes, and for a while it is not there at all */
-  const watcher = (id, x, y, s = 1, col = '#ffb43c', off = 0) => ({ id, key: 'watch' + s + col, z: 2, x, y, frames: 5, box: { x: -13 * s, y: -7 * s, w: 26 * s, h: 14 * s }, draw(c, k) { c.scale(s, s); const f = k * 5 | 0, h = [3.4, 1.8, .5, 2.6, 2.6][f], q = f === 3 ? -1.6 : f === 4 ? 1.6 : 0; for (const m of [-1, 1]) { fill(c, `M${m * 1.8 + q} .8 Q${m * 5 + q} ${-h * .3} ${m * 9.4 + q} ${-h - .6} Q${m * 8 + q} ${h * .9 + .6} ${m * 1.8 + q} .8 Z`, col, true); if (h > 1) fill(c, `M${m * 3.4 + q} .4 Q${m * 5.4 + q} ${-h * .3} ${m * 7.6 + q} ${-h * .7} Q${m * 6.6 + q} ${h * .5} ${m * 3.4 + q} .4 Z`, '#fff2c0', true); } }, glow: [col, 17 * s, 0], move: S => { const u = (S.t * .071 + off + x * .0131) % 1, b = (S.t * .43 + off * 3) % 1; if (u > .7) return { a: 0, k: .5, flare: -1 }; const e = Math.min(1, u * 14, (.7 - u) * 14); return { a: e, flare: e - 1, k: ((e < .5 ? 2 : b < .035 || b > .1 && b < .13 ? 2 : b < .06 || b > .5 && b < .53 ? 1 : b > .62 && b < .74 ? 3 : b > .8 && b < .92 ? 4 : 0) + .5) / 5 }; } });
-
+  const soft = (t, a, b) => { const k = clamp((t - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); }, lid = (b, at, w) => clamp(1.3 - Math.abs(b - at) / w, 0, 1);
+  const watcher = (id, x, y, s = 1, col = '#ffb43c', off = 0) => ({ id, key: 'watch' + s + col, z: 2, x, y, frames: 1, box: { x: -12 * s, y: -7 * s, w: 24 * s, h: 14 * s }, draw(c) { c.scale(s, s); const h = 3.4; for (const m of [-1, 1]) { fill(c, `M${m * 1.8} .8 Q${m * 5} ${-h * .3} ${m * 9.4} ${-h - .6} Q${m * 8} ${h * .9 + .6} ${m * 1.8} .8 Z`, col, true); fill(c, `M${m * 3.4} .4 Q${m * 5.4} ${-h * .3} ${m * 7.6} ${-h * .7} Q${m * 6.6} ${h * .5} ${m * 3.4} .4 Z`, '#fff2c0', true); } }, glow: [col, 17 * s, 0], move: S => {
+    const u = (S.t * .071 + off + x * .0131) % 1, b = (S.t * .43 + off * 3) % 1; if (u > .7) return { a: 0, flare: -1 }; const e = Math.min(1, u * 14, (.7 - u) * 14), shut = Math.max(lid(b, .018, .026), lid(b, .115, .026), lid(b, .515, .03) * .5), side = soft(b, .8, .83) * (1 - soft(b, .91, .94)) - soft(b, .62, .65) * (1 - soft(b, .73, .76)); return { a: e, flare: e - 1 - shut * .5, x: side * 2.1 * s, sy: Math.max(.1, (1 - shut) * soft(e, .1, .75) * (1 - Math.abs(side) * .2)), sx: 1 + shut * .08 };
+  } });
   /* one of the birds from below, sitting up here. It looks about, and now and then it flaps */
-  const perched = (id, x, y, s = 1, who = 'crow') => ({ id, key: who + s, z: 2, x, y, frames: 16, box: { x: -36 * s, y: -66 * s, w: 72 * s, h: 76 * s }, draw(c, k) { const f = k * 16; c.scale(s, s); LS.critters[who].draw(c, f % 8 / 8, f >= 8); }, move: S => { const q = (S.t * .06 + Math.abs(x) * .017) % 1, u = (q - .9) * 10; return u > 0 ? { k: (8 + Math.floor(S.t * 12) % 8 + .5) / 16, y: -sin(u * PI) * 13, flipBy: u > .5 ? -1 : 1 } : { k: (Math.floor(S.t * 5) % 8 + .5) / 16, flipBy: q > .3 && q < .52 ? -1 : 1 }; } });
+  const perched = (id, x, y, s = 1, who = 'crow') => ({ id, key: who + s, z: 2, x, y, frames: 44, steps: true, box: { x: -36 * s, y: -66 * s, w: 72 * s, h: 76 * s }, draw(c, k) { const f = Math.round(k * 44); c.scale(s, s); LS.critters[who].draw(c, f < 24 ? f / 24 : (f - 24) / 20, f >= 24); }, move: S => { const q = (S.t * .06 + Math.abs(x) * .017) % 1, u = (q - .9) * 10; return u > 0 ? { k: (24 + Math.floor(S.t * 1.6 % 1 * 20) + .5) / 44, y: -sin(u * PI) * 13, flipBy: u > .5 ? -1 : 1 } : { k: (Math.floor(S.t * .62 % 1 * 24) + .5) / 44, flipBy: q > .3 && q < .52 ? -1 : 1 }; } });
 
   /* ==== Trees ==== */
   /* a tattered curtain of twigs or moss: hangs from the line x0..x1 at height y, lengths between L0 and L1 */

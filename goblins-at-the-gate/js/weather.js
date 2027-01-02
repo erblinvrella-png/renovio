@@ -151,7 +151,7 @@
     /* Crows over the fields, vultures that circle, bats below. A flock is startled up, turns, and is gone. */
     birds(dt) {
       const f = this.flock, S = this.sky, bat = this.board.biome.cave; if (this.calm || !S.birds) return; if (!f.list.length) { if ((f.wait -= dt) <= 0) { const m = R() < .5 ? 1 : -1, y = rr(60, 520), n = S.birds[1] + (R() * 4 | 0); f.list = Array.from({ length: n }, () => ({ x: (m > 0 ? W.x0 - 20 : W.x0 + W.w + 20) - m * rr(0, 150), y: y + rr(-52, 52), m, p: R(), v: rr(92, 150), w: rr(3, 6), s: rr(.8, 1.24) })); f.wait = S.birds[0] * rr(.6, 1.4); f.p = R() * 9; if (LS.audio && !bat && R() < .5) LS.audio.sfx('crow', rr(.2, 1.4)); } return; }
-      for (const q of f.list) { q.x += q.m * q.v * dt; q.p += dt * (2.2 + q.w * .2); const y = q.y + sin(this.t * .9 + f.p + q.v * .01) * 34 + sin(this.t * q.w + q.v) * (bat ? 9 : 4), s = this.art('shotArt', bat ? 'flutter' : 'bird', Math.floor(q.p * 8) % 8); this.shade(q.x + 26, y + 120, 6 * q.s, .14); this.put(s, q.x, y, { flip: q.m < 0, sx: q.s, r: sin(this.t * q.w + q.v) * .12 }); } f.list = f.list.filter(q => q.m > 0 ? q.x < W.x0 + W.w + 60 : q.x > W.x0 - 60);
+      for (const q of f.list) { q.x += q.m * q.v * dt; q.p += dt * (2.2 + q.w * .2); const y = q.y + sin(this.t * .9 + f.p + q.v * .01) * 34 + sin(this.t * q.w + q.v) * (bat ? 9 : 4), s = this.whirl('shotArt', bat ? 'flutter' : 'bird', q.p); this.shade(q.x + 26, y + 120, 6 * q.s, .14); this.put(s, q.x, y, { flip: q.m < 0, sx: q.s, r: sin(this.t * q.w + q.v) * .12 }); } f.list = f.list.filter(q => q.m > 0 ? q.x < W.x0 + W.w + 60 : q.x > W.x0 - 60);
     }
   };
 })();

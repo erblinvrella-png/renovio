@@ -1,7 +1,7 @@
 /* More of the horde: what joined the goblins on the road since the first summer. */
 (function () {
   'use strict';
-  const { TAU, lerp } = LS.util, A = LS.paint, R = LS.rig, G = LS.grim, K = LS.foeKit, F = LS.foeArt, { INK, piece, fill, line, disc, dot, slab, tube, rod, oval, dark, light, at, halo } = A, { person, flyer, seg, part, loose, wag, swing, strut } = R, { glare, gaze, maw, skull, trophies, spike, chain, dangle, rags, pelt, bolts, scar, odd, STEEL, WOOD, BONE, BRASS } = G, { gobFace, gobBody, GOBLIN, AMBER } = K, sin = Math.sin, cos = Math.cos, PI = Math.PI;
+  const { TAU, lerp } = LS.util, A = LS.paint, R = LS.rig, G = LS.grim, K = LS.foeKit, F = LS.foeArt, { INK, piece, fill, line, disc, dot, slab, tube, rod, oval, dark, light, at, halo } = A, { person, flyer, seg, part, loose, wag, strut } = R, { glare, gaze, maw, skull, trophies, spike, chain, dangle, rags, pelt, bolts, scar, odd, STEEL, WOOD, BONE, BRASS } = G, { gobFace, gobBody, GOBLIN, AMBER } = K, sin = Math.sin, cos = Math.cos, PI = Math.PI;
   const arrow = (c, x, y, r, L = 15) => at(c, x, y, r, g => { rod(g, 0, 0, 0, -L, '#8f7a58', 1.8, { ow: 2.2 }); piece(g, `M0 ${-L + 4} L-3.4 ${-L} L-3.4 ${-L - 5} L0 ${-L - 2} L3.4 ${-L - 5} L3.4 ${-L} Z`, '#b9b0a0', { ow: 2, dx: 1, dy: 0, w: .7 }); });
 
   /* ---- Door goblin: somebody's front door, and what is behind it ---- */
@@ -22,7 +22,7 @@
 
   /* ---- Kite goblin: skins, bones, and somebody light enough to hang from them ---- */
   const HIDE1 = '#8a6a4e', HIDE2 = '#6f4a3a', HIDE3 = '#a08560';
-  const PILOT = person({ ...GOBLIN, kind: 'throw', gait: 'march', hs: 1, rest: { an: [2.5, .5, 3], af: [2.7, .3, 3], lean: .05, tilt: -.1 }, box: null, torso: (c, p) => gobBody(c, p, { cloth: '#6b2f26' }), face: (c, p) => gobFace(c, p, { hat: g => { piece(g, 'M-15 -6 C-17 -18 -7 -22 2 -22 C11 -22 19 -17 18 -7 C8 -11 -6 -11 -15 -6 Z', '#4a3224', { ow: 3, dx: 3, dy: 2.4 }); piece(g, 'M-15 -8 L-17 4 L-10 2 L-9 -9 Z', '#4a3224', { ow: 2.8, dx: 1.4, dy: 1.4 }); } }) });
+  const PILOT = person({ ...GOBLIN, tag: 'pilot', kind: 'throw', gait: 'march', hs: 1, rest: { an: [2.5, .5, 3], af: [2.7, .3, 3], lean: .05, tilt: -.1 }, box: null, torso: (c, p) => gobBody(c, p, { cloth: '#6b2f26' }), face: (c, p) => gobFace(c, p, { hat: g => { piece(g, 'M-15 -6 C-17 -18 -7 -22 2 -22 C11 -22 19 -17 18 -7 C8 -11 -6 -11 -15 -6 Z', '#4a3224', { ow: 3, dx: 3, dy: 2.4 }); piece(g, 'M-15 -8 L-17 4 L-10 2 L-9 -9 Z', '#4a3224', { ow: 2.8, dx: 1.4, dy: 1.4 }); } }) });
   /* The outer skins move up and down with the wind: they hang on the two inner ribs (s: -1 left, 1 right) */
   const skin = (g, s, f) => { g.save(); g.transform(1, f / 50 * s, 0, 1, 0, s < 0 ? f * -.58 : f * -.72); part(g, F.kite, 'skin' + s, NONE, h => { if (s < 0) { piece(h, 'M-34 -112 L-80 -88 L-70 -76 L-62 -80 L-54 -70 Q-40 -84 -24 -78 Z', HIDE2, { dx: 4, dy: 6 }); tube(h, 'M-80 -88 L-34 -112', '#c9bb94', 4, { ow: 3.6 }); } else { piece(h, 'M40 -110 L86 -88 L76 -76 L68 -80 L58 -70 Q48 -84 32 -78 Z', HIDE1, { dx: 4, dy: 6 }); tube(h, 'M40 -110 L86 -88', '#c9bb94', 4, { ow: 3.6 }); } }); g.restore(); }, NONE = {};
   F.kite = flyer({

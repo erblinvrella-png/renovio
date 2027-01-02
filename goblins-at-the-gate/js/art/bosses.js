@@ -161,7 +161,7 @@
   });
 
   /* ---- 7: The scrap crusher: a furnace on wheels that was taught to bite ---- */
-  const DRIVER = person({ ...GOBLIN, rest: { an: [1.1, .5, 2.2], af: [1.2, .4, 1.4], lean: .1 }, item: null, torso: (c, p) => K.gobBody(c, p, { cloth: '#3a2a24' }), face: (c, p) => gobFace(c, p, { hat: g => piece(g, 'M-15 -8 C-16 -18 -7 -23 2 -23 C11 -23 18 -18 18 -9 L13 -10.4 L9 -7 L5 -10.4 L-5 -9.6 Z', '#5f636b', { ow: 3.2, dx: 3.4, dy: 2.6 }) }) }), HULL = '#454950', HULLD = '#2f3238', HOT = '#ff6a1f';
+  const DRIVER = person({ ...GOBLIN, tag: 'driver', rest: { an: [1.1, .5, 2.2], af: [1.2, .4, 1.4], lean: .1 }, item: null, torso: (c, p) => K.gobBody(c, p, { cloth: '#3a2a24' }), face: (c, p) => gobFace(c, p, { hat: g => piece(g, 'M-15 -8 C-16 -18 -7 -23 2 -23 C11 -23 18 -18 18 -9 L13 -10.4 L9 -7 L5 -10.4 L-5 -9.6 Z', '#5f636b', { ow: 3.2, dx: 3.4, dy: 2.6 }) }) }), HULL = '#454950', HULLD = '#2f3238', HOT = '#ff6a1f';
   /* A wheel in four layers: what turns turns, and the light stays where it is */
   const wheel = (c, x, y, r, a, far) => { const S = F.crusher, id = r + (far ? 'F' : 'N'), W = (n, t, fn) => at(c, x, y, t, g => part(g, S, n + id, NONE, fn));
     W('spikes', a, g => { for (let i = 0; i < 9; i++) at(g, 0, 0, i / 9 * TAU, q => piece(q, `M-4 ${-r + 3} L0 ${-r - 6} L4 ${-r + 3} Z`, far ? '#5c6167' : '#8b9197', { ow: 3, dx: 1.4, dy: 0, w: .9 })); }); W('disc', 0, g => disc(g, 0, 0, r, r, far ? '#2a2420' : '#3d322a', { dx: 3, dy: 3 }));
@@ -208,7 +208,7 @@
   };
 
   /* ---- 8: The siege mammoth: fur, iron and a war on its back ---- */
-  const EYE = '#ff3b1c', MA = '#584334', MAD = '#382a24', MASK = '#4b5057', CREW = person({ ...GOBLIN, seated: true, rest: { an: [.9, .7, 2.4], af: [.3, .9, 1.4], lean: .1 }, torso: (c, p) => K.gobBody(c, p), face: gobFace, item: c => G.cleaver(c, { s: .9 }), cap: c => pauldron(c, 0, -1, '#5c5148', .62, { spikes: [[-5, -8, -.5], [3, -10, .1]] }) }), CREW2 = person({ ...GOBLIN, seated: true, rest: { an: [1, .7, 2.6], af: [.3, .9, 1.4], lean: .1 }, torso: (c, p) => K.gobBody(c, p, { cloth: '#3a2a24', seed: 6 }), face: (c, p) => gobFace(c, p, { hat: g => { piece(g, 'M-15 -7 C-16 -17 -7 -22 2 -22 C11 -22 18 -17 18 -8 L12 -9.6 L9 -6.6 L5 -9.6 L-4 -8.6 Z', '#6b6f76', { ow: 3.2, dx: 3.4, dy: 2.6 }); spike(g, 1, -21, 0, 10, 2.8); } }), item: c => G.spear(c, { len: 44 }) });
+  const EYE = '#ff3b1c', MA = '#584334', MAD = '#382a24', MASK = '#4b5057', CREW = person({ ...GOBLIN, tag: 'crew', seated: true, rest: { an: [.9, .7, 2.4], af: [.3, .9, 1.4], lean: .1 }, torso: (c, p) => K.gobBody(c, p), face: gobFace, item: c => G.cleaver(c, { s: .9 }), cap: c => pauldron(c, 0, -1, '#5c5148', .62, { spikes: [[-5, -8, -.5], [3, -10, .1]] }) }), CREW2 = person({ ...GOBLIN, seated: true, rest: { an: [1, .7, 2.6], af: [.3, .9, 1.4], lean: .1 }, torso: (c, p) => K.gobBody(c, p, { cloth: '#3a2a24', seed: 6 }), face: (c, p) => gobFace(c, p, { hat: g => { piece(g, 'M-15 -7 C-16 -17 -7 -22 2 -22 C11 -22 18 -17 18 -8 L12 -9.6 L9 -6.6 L5 -9.6 L-4 -8.6 Z', '#6b6f76', { ow: 3.2, dx: 3.4, dy: 2.6 }); spike(g, 1, -21, 0, 10, 2.8); } }), item: c => G.spear(c, { len: 44 }) });
 
   F.mammoth = beast({
     unit: .8, box: { x: -112, y: -216, w: 246, h: 232 }, special: 'roar', step: 66, stride: 20, lift: 11, bounce: 5, trot: true, hip: 36, len: 32, lw: 20, belly: 27, leg: MAD, shape: [1.5, 1.35, 1.1, 1.05, 1], headAt: [50, -74], tailAt: [-54, -68], gaze: gaze({ x: 11, y: -11, gap: 7, col: EYE, glow: 11, a: .75 }),

@@ -1,7 +1,7 @@
 /* The five who rule under the kingdom. The goblins were running from them. */
 (function () {
   'use strict';
-  const { TAU, lerp, clamp } = LS.util, A = LS.paint, R = LS.rig, G = LS.grim, K = LS.foeKit, D = LS.deepKit, F = LS.foeArt, { INK, piece, fill, line, disc, dot, slab, tube, rod, oval, dark, light, at, halo } = A, { person, flyer, seg, wave, part, loose, swing, thing } = R, NONE = {}, { STEEL, BRASS, FIRE, glare, gaze, maw, skull, spike, chain, dangle, blaze, rags, shroud, bolts, pauldron, flame, crack, odd } = G, { limb2, dragonWing } = K, { spider, bristle } = D, sin = Math.sin, cos = Math.cos, PI = Math.PI;
+  const { TAU, lerp } = LS.util, A = LS.paint, R = LS.rig, G = LS.grim, K = LS.foeKit, D = LS.deepKit, F = LS.foeArt, { INK, piece, fill, line, disc, dot, slab, tube, rod, oval, dark, light, at, halo } = A, { person, flyer, seg, wave, part, loose, swing, thing } = R, NONE = {}, { STEEL, BRASS, FIRE, glare, gaze, maw, skull, spike, chain, dangle, blaze, rags, shroud, bolts, pauldron, flame, crack, odd } = G, { limb2, dragonWing } = K, { spider, bristle } = D, sin = Math.sin, cos = Math.cos, PI = Math.PI;
 
   /* ================ 11: Arvessa, mother of webs. The upper half is only there to talk to you ================ */
   const WB = '#43364c', WS = '#a59aa4', WR = '#ff3434', silk = (c, d, w = 1.4, a = .62) => line(c, d, `rgba(228,224,214,${a})`, w), CORPSE = (c, x, y, r, s) => at(c, x, y, r, g => { piece(g, 'M-9 16 C-13 4 -12 -8 -8 -16 C-4 -22 5 -22 8 -16 C12 -8 13 4 9 16 C5 22 -5 22 -9 16 Z', '#b3ada0', { ow: 3, dx: 4, dy: 3, in: q => { for (let i = -3; i < 6; i++) line(q, `M-14 ${i * 5} Q0 ${i * 5 + 5 + (i % 2) * 4} 14 ${i * 5 - 3}`, 'rgba(60,48,56,.55)', 1.3); } }); skull(g, 0, -10, .74, .1, { col: '#8f887a' }); }, s);
@@ -195,7 +195,7 @@
   };
   F.malgrath = person(KING);
   /* Before he gets up: on his throne, his hand on the hammer beside it. He watches, and now and then he points at something. */
-  const SEAT = person({ ...KING, seated: true, sweep: 0 }), shinS = (c, x, m) => { const q = m > 0 ? dark(BI, .14) : BI; piece(c, `M${x - 12} -34 C${x - 13} -22 ${x - 10} -8 ${x - 10} 6 L${x + 10} 6 C${x + 10} -8 ${x + 13} -22 ${x + 12} -34 Z`, q, { dx: 6, dy: 2 }); crack(c, `M${x + 1} -24 L${x - 2} -13 L${x + 2} -4`, 1.8); piece(c, `M${x - 14} 16 C${x - 17} 2 ${x + 17} 2 ${x + 14} 16 Q${x} 22 ${x - 14} 16 Z`, BI, { dx: 4, dy: 3 }); for (const t of [-8, 0, 8]) spike(c, x + t, 17, PI, 9, 3, HO); disc(c, x, -38, 15, 13, BIL, { ow: 3.8, dx: 4, dy: 4 }); skull(c, x, -37, 1.2, 0, { crack: true }); spike(c, x, -48, 0, 17, 4.6, HO); };
+  const SEAT = person({ ...KING, tag: 'seat', seated: true, sweep: 0 }), shinS = (c, x, m) => { const q = m > 0 ? dark(BI, .14) : BI; piece(c, `M${x - 12} -34 C${x - 13} -22 ${x - 10} -8 ${x - 10} 6 L${x + 10} 6 C${x + 10} -8 ${x + 13} -22 ${x + 12} -34 Z`, q, { dx: 6, dy: 2 }); crack(c, `M${x + 1} -24 L${x - 2} -13 L${x + 2} -4`, 1.8); piece(c, `M${x - 14} 16 C${x - 17} 2 ${x + 17} 2 ${x + 14} 16 Q${x} 22 ${x - 14} 16 Z`, BI, { dx: 4, dy: 3 }); for (const t of [-8, 0, 8]) spike(c, x + t, 17, PI, 9, 3, HO); disc(c, x, -38, 15, 13, BIL, { ow: 3.8, dx: 4, dy: 4 }); skull(c, x, -37, 1.2, 0, { crack: true }); spike(c, x, -48, 0, 17, 4.6, HO); };
   LS.sitter = {
     unit: .82, box: { x: -156, y: -248, w: 316, h: 288 }, frames: { idle: 14, order: 18 },
     pose(anim, k) {

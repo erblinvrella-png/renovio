@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   const { TAU, clamp } = LS.util, A = LS.paint, { INK, canvas, free } = A, { sin, cos, round, max, min, ceil, floor, hypot, atan2, PI } = Math;
-  const PEEK = 192, GAP = 2, DESK = { raw: canvas(1, 1), ink: canvas(1, 1), peek: canvas(PEEK, PEEK), mixes: [], turn: 0 }; DESK.pc = DESK.peek.getContext('2d', { willReadFrequently: true });      // size of the small picture a part is measured with; empty pixels between two parts; the few pictures everybody paints on before a part goes to its sheet
+  const PEEK = 192, GAP = 2, DESK = { raw: canvas(1, 1), ink: canvas(1, 1), peek: canvas(PEEK, PEEK), calm: canvas(1, 1), mixes: [], turn: 0 }, CALM = { blink: false, ko: false, open: 0 }; DESK.calm.getContext('2d', { willReadFrequently: true }); DESK.pc = DESK.peek.getContext('2d', { willReadFrequently: true });      // size of the small picture a part is measured with; empty pixels between two parts; the few pictures everybody paints on before a part goes to its sheet
   /* How finely the numbers are told apart that a part depends on. Everything not named here: one tenth. */
   const STEP = { k: 1 / 32, open: .17, sway: .17, lag: .1, wind: .25, wa: .25, s: .17, c: .17, nod: 1, y: 1.5, tilt: .1, lean: .1, fx: .12, draw: .08, aim: .34, up: .12, gone: .5, flap: .08, tip: .08, tail: .12, reach: 1.5, jump: 3, pitch: .1, sx: .1, sy: .1, b: .04, t: .08 }, WAVES = 24, WAVE = TAU / WAVES;
   const near = (f, v) => { if (typeof v === 'number') { if (f === 'w') return ((round(v / WAVE) % WAVES + WAVES) % WAVES) * WAVE; if (f === 'fl') return ((round(v * 16) % 16 + 16) % 16) / 16; /* the beat of a fire: 16 pictures, then it starts again */ const q = STEP[f] || .1; return round(v / q) * q; } return Array.isArray(v) ? v.map(q => round(q * 10) / 10) : v; };
@@ -18,7 +18,7 @@
     clear() { for (const s of this.sheets) this.drop(s); this.sheets = []; this.sizes = {}; }
     drop(s) { s.gone = true; free(s.img); }
     /* From now on everything is meant for figures of this size: board px per drawing unit. Returns the drawer for what belongs to nobody in particular. */
-    use(unit) { const k = this.sizes[unit] || (this.sizes[unit] = { trees: new Map(), bits: {} }); this.unit = unit; this.trees = k.trees; return k.bits; }
+    use(unit) { const k = this.sizes[unit] || (this.sizes[unit] = { trees: new Map(), bits: { tag: '*' } }); this.unit = unit; this.trees = k.trees; return k.bits; }
     get bytes() { return this.sheets.reduce((n, s) => n + s.img.width * s.img.height * 4, 0); }
     /* Room for w × h pixels. Rows from top to bottom; what is too large gets a sheet of its own. */
     room(w, h) {
@@ -32,21 +32,23 @@
     begin(t, budget = Infinity) { this.now = t; this.spent = 0; this.budget = budget; if (this.sheets.length <= this.most) return; for (const s of [...this.sheets].sort((a, b) => a.used - b.used)) { if (this.sheets.length <= this.most * .8 || t - s.used < 6) break; this.drop(s); this.sheets.splice(this.sheets.indexOf(s), 1); } }
 
     /* A part may look different when the numbers of the pose change: a mouth opens, hair sways. Which numbers matter is found out by watching which ones the drawing asks for;
-       every set of answers gets its own picture. u: how large the part is drawn, in steps of a quarter. */
-    find(S, id, p, u, fn) {
-      let own = this.trees.get(S); if (!own) this.trees.set(S, own = {}); const key = u ? id + '/' + u : id, root = own[key] || (own[key] = leaf()); let n = root, q = n;
+       every set of answers gets its own picture. u: how large the part is drawn, in steps of a quarter. base, how: for limbs, what they are called and which way they run (js/art/coat.js). */
+    find(S, id, p, u, fn, base = id, how = null) {
+      let own = this.trees.get(S); if (!own) this.trees.set(S, own = {}); const key = u ? id + '/' + u : id, root = own[key] || (own[key] = leaf()), C = LS.coat, v = C ? C.version : 0; let n = root, q = n;
       while (n.f) { q = n.m.get(name(near(n.f, p[n.f]))); if (!q) break; n = q; }
-      if (q && q.s && this.there(q.s)) return q.s; if (this.spent > this.budget) { const s = this.like(n, p); if (s) return s; if (this.patient) { this.short = true; return NONE; } }
+      if (q && q.s && this.there(q.s)) { if (q.v === v) return q.s; if (!C.of(S, base) === !q.coat) { q.v = v; return q.s; } if (this.spent > this.budget) return q.s; } // its paint has come in the meantime: once more, as soon as there is time
+      if (this.spent > this.budget) { const s = this.like(n, p); if (s) return s; if (this.patient) { this.short = true; return NONE; } }
       const known = new Set(), t0 = performance.now(); let z = root; while (z !== n) { known.add(z.f); z = z.m.get(name(near(z.f, p[z.f]))); } if (!q) { known.add(n.f); const v = name(near(n.f, p[n.f])); n.m.set(v, q = leaf()); } n = q;
       const asked = [], seen = new Map(), spy = new Proxy(p, { get(t, f) { if (typeof f !== 'string') return t[f]; if (!seen.has(f)) { const v = near(f, t[f]); seen.set(f, v); asked.push([f, v]); } return seen.get(f); }, set(t, f, v) { seen.set(f, v); return true; } });
-      const s = this.bake(u, c => fn(c, spy)); if (!n.s) for (const [f, v] of asked) if (!known.has(f)) { n.f = f; n.m = new Map(); const q = leaf(); n.m.set(name(v), q); n = q; } n.s = s; const ms = performance.now() - t0; this.ms += ms; this.spent += ms; this.made++; return s;
+      const paint = C && C.of(S, base), calm = paint && !how && (() => seen.get('blink') || seen.get('ko') || seen.get('open') > .3 ? c => fn(c, new Proxy(spy, { get: (t, f) => f in CALM ? CALM[f] : t[f], set: () => true })) : null);
+      const s = this.bake(u, c => fn(c, spy), paint, how, /^(face|head|skull)/.test(base), calm); if (!n.s) for (const [f, v] of asked) if (!known.has(f)) { n.f = f; n.m = new Map(); const q = leaf(); n.m.set(name(v), q); n = q; } n.s = s; n.v = v; n.coat = !!paint; const ms = performance.now() - t0; this.ms += ms; this.spent += ms; this.made++; return s;
     }
     /* The picture that comes closest among the ones there are */
     like(n, p) { while (n.f) { const v = p[n.f]; let best = null, far = 1e9; for (const [k, q] of n.m) { const d = typeof k === 'number' && typeof v === 'number' ? Math.abs(k - v) : k === v ? 0 : 5; if (d < far) { far = d; best = q; } } if (!best) return null; n = best; } return n.s && this.there(n.s) ? n.s : null; }
     there(s) { if (s.none) return true; if (s.many) { for (const q of s.many) if (q.sheet && !this.there(q)) return false; return true; } if (s.sheet.gone || s.under.gone) return false; s.sheet.used = s.under.used = this.now; return true; }
     /* Paint one part, and its outline on its own. u: quarter steps of size around the unit (Pen.begin). What hangs loose from it (see loose() in rig.js) is left out and noted down:
        the part then is several pictures, one on top of the other, with the loose things between them. */
-    bake(u, draw) {
+    bake(u, draw, coat = null, how = null, stiff = false, calm = null) {
       const c = DESK.pc, half = PEEK / 2, boxes = [], hang = []; let k = .5;
       const look = () => { const d = new Uint32Array(c.getImageData(0, 0, PEEK, PEEK).data.buffer); let x0 = PEEK, x1 = -1, y0 = PEEK, y1 = -1; for (let y = 0, i = 0; y < PEEK; y++) for (let x = 0; x < PEEK; x++, i++) if (d[i]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; } boxes.push(x1 < 0 ? null : [x0, y0, x1, y1]); };
       for (;;) { // what reaches the edge of the small picture is measured once more from further away
@@ -56,9 +58,10 @@
       const seen = boxes.filter(Boolean); if (!seen.length && !hang.length) return NONE;
       const q = this.unit * Math.pow(1.25, u) * this.res, rim = A.RIM * this.res, pad = ceil(rim + 1.5), un = v => (v - half) / k, out = []; let i = 0;
       if (seen.length) {
-        const X0 = un(min(...seen.map(b => b[0])) - 1), Y0 = un(min(...seen.map(b => b[1])) - 1), X1 = un(max(...seen.map(b => b[2])) + 2), Y1 = un(max(...seen.map(b => b[3])) + 2), W = ceil((X1 - X0) * q) + pad * 2 + 1, H = ceil((Y1 - Y0) * q) + pad * 2 + 1, tx = pad - X0 * q, ty = pad - Y0 * q, raw = this.fresh(DESK.raw, W, H), n = rim > 1.6 ? 12 : 8;
+        const X0 = un(min(...seen.map(b => b[0])) - 1), Y0 = un(min(...seen.map(b => b[1])) - 1), X1 = un(max(...seen.map(b => b[2])) + 2), Y1 = un(max(...seen.map(b => b[3])) + 2), W = ceil((X1 - X0) * q) + pad * 2 + 1, H = ceil((Y1 - Y0) * q) + pad * 2 + 1, tx = pad - X0 * q, ty = pad - Y0 * q, raw = this.fresh(DESK.raw, W, H), n = rim > 1.6 ? 12 : 8, same = calm && calm(), plain = same ? this.plain(same, W, H, q, tx, ty) : null; let nth = 0;
         const keep = () => {
           const z = boxes[i], h = hang[i++]; if (z) {
+            const paint = coat && coat[nth], was = plain && plain[i - 1]; nth++; if (paint) { const now = was && raw.getImageData(0, 0, W, H); LS.coat.lay(raw, q, tx, ty, paint, how, stiff || how ? null : [un(z[0]) - rim / q - 1.5 / q, un(z[1]) - rim / q - 1.5 / q, un(z[2] + 1) + rim / q + 1.5 / q, un(z[3] + 1) + rim / q + 1.5 / q]); if (now) this.mimic(raw, now, was); }
             const ux = un(z[0] - 1), uy = un(z[1] - 1), sx = floor(ux * q + tx) - pad, sy = floor(uy * q + ty) - pad, w = min(W - sx, ceil((un(z[2] + 2) - ux) * q) + pad * 2 + 1), h = min(H - sy, ceil((un(z[3] + 2) - uy) * q) + pad * 2 + 1), ink = this.fresh(DESK.ink, w, h); ink.drawImage(raw.canvas, sx, sy, w, h, 0, 0, w, h); ink.globalCompositeOperation = 'source-in'; ink.fillStyle = INK; ink.fillRect(0, 0, w, h);
             const a = this.room(w, h), b = this.room(w, h); a.s.c.drawImage(raw.canvas, sx, sy, w, h, a.x, a.y, w, h); for (let j = 0; j < n; j++) b.s.c.drawImage(ink.canvas, 0, 0, w, h, b.x + cos(j / n * TAU) * rim, b.y + sin(j / n * TAU) * rim, w, h); a.s.used = b.s.used = this.now;
             out.push({ sheet: a.s, x: a.x, y: a.y, under: b.s, rx: b.x, ry: b.y, w, h, ox: (sx - tx) / q, oy: (sy - ty) / q, W: w / q, H: h / q });
@@ -68,6 +71,10 @@
       } else out.push(...hang);
       return out.length === 1 && out[0].sheet ? out[0] : { many: out };
     }
+    /* The pieces of a part with a calm face, as plain pixels */
+    plain(draw, W, H, q, tx, ty) { const c = this.fresh(DESK.calm, W, H), out = [], take = () => out.push(c.getImageData(0, 0, W, H)); c.setTransform(q, 0, 0, q, tx, ty); c.cut = () => { take(); wipe(c, W, H); }; c.save(); draw(c); c.restore(); c.cut = null; take(); return out; }
+    /* The sheets show calm faces. Who blinks, shouts or falls gets the closed eyes and the open mouth from the code: whatever looks different from the calm face is laid over the paint. */
+    mimic(c, now, was) { const a = now.data, b = was.data; for (let i = 0; i < a.length; i += 4) { const d = Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) + Math.abs(a[i + 3] - b[i + 3]); a[i + 3] = d > 24 ? a[i + 3] * min(1, d / 90) : 0; } const g = this.fresh(DESK.calm, now.width, now.height); g.putImageData(now, 0, 0); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-atop'; c.globalAlpha = 1; c.drawImage(g.canvas, 0, 0, now.width, now.height, 0, 0, now.width, now.height); c.restore(); }
     fresh(k, w, h) { if (k.width < w || k.height < h) { k.width = max(k.width, w); k.height = max(k.height, h); } const c = k.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.clearRect(0, 0, w, h); return c; }
     /* One of a few spare pictures in which a figure is put together before it is coloured or made transparent */
     mix(w, h) { const i = DESK.turn++ % 4; return this.fresh(DESK.mixes[i] || (DESK.mixes[i] = canvas(1, 1)), w, h); }
@@ -121,12 +128,12 @@
     bent(S, id, w, q, fn) {
       const x0 = q[0], y0 = q[1], ax = q[2] - x0, ay = q[3] - y0, bx = q[4] - q[2], by = q[5] - q[3], r = atan2(ay, ax), l = hypot(ax, ay), L = hypot(bx, by), big = w * this.unit, fine = clamp(1.4 / max(6, L * this.unit), .05, .16), side = TAU / clamp(round(big * 1.6), 6, 20);
       let t = atan2(by, bx) - r; if (t > PI) t -= TAU; else if (t < -PI) t += TAU; const i = round(r / side), j = round(t / fine), g = S ? round(l * 2) / 2 : round(l), h = S ? round(L) : round(L / 1.5) * 1.5, a = i * side, b = a + j * fine;
-      this.save(); this.translate(x0, y0); this.rotate(r - a); this.put(this.stock.find(S || this.bits, id + i + '.' + j + '.' + g + '.' + h, q, this.size(), c => fn(c, [0, 0, cos(a) * g, sin(a) * g, cos(a) * g + cos(b) * h, sin(a) * g + sin(b) * h])), q); this.restore();
+      this.save(); this.translate(x0, y0); this.rotate(r - a); this.put(this.stock.find(S || this.bits, id + i + '.' + j + '.' + g + '.' + h, q, this.size(), c => fn(c, [0, 0, cos(a) * g, sin(a) * g, cos(a) * g + cos(b) * h, sin(a) * g + sin(b) * h]), id, [a, b, g, h]), q); this.restore();
     }
     /* Two points: something straight that may also get longer and shorter. Kept for some lengths and directions, and stretched and turned the last bit. */
     strut(S, id, w, q, fn) {
       const dx = q[2] - q[0], dy = q[3] - q[1], r = atan2(dy, dx), L = max(1, hypot(dx, dy)), n = round(Math.log(L / 10) / .2), H = 10 * Math.exp(n * .2), side = TAU / clamp(round(w * this.unit * 1.6), 6, 20), i = round(r / side), a = i * side;
-      this.save(); this.translate(q[0], q[1]); this.rotate(r); this.scale(L / H, 1); this.rotate(-a); this.put(this.stock.find(S || this.bits, id + i + '.' + n, q, this.size(), c => fn(c, [0, 0, cos(a) * H, sin(a) * H])), q); this.restore();
+      this.save(); this.translate(q[0], q[1]); this.rotate(r); this.scale(L / H, 1); this.rotate(-a); this.put(this.stock.find(S || this.bits, id + i + '.' + n, q, this.size(), c => fn(c, [0, 0, cos(a) * H, sin(a) * H]), id, [a, H]), q); this.restore();
     }
 
     /* Onto a canvas. M: where the figure stands (a to f, straight to pixels). First everybody's outline, then the parts on top: so there is one line around the whole figure and a thin one between its parts.

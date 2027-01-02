@@ -63,7 +63,7 @@
   });
 
   /* ---- Barrel roller: nails outside, claws inside, and one who steers ---- */
-  const RIDER = person({ ...GOBLIN, gait: 'scuttle', stride: 9, lift: 7, rest: { an: [1.9, .5, 2.9], af: [1.6, .5, 1.4], lean: .1, tilt: -.1 }, item: c => G.cleaver(c, { s: .8 }), torso: (c, p) => gobBody(c, p), face: (c, p) => gobFace(c, p), box: null });
+  const RIDER = person({ ...GOBLIN, tag: 'roller', gait: 'scuttle', stride: 9, lift: 7, rest: { an: [1.9, .5, 2.9], af: [1.6, .5, 1.4], lean: .1, tilt: -.1 }, item: c => G.cleaver(c, { s: .8 }), torso: (c, p) => gobBody(c, p), face: (c, p) => gobFace(c, p), box: null });
   F.barrel = {
     box: { x: -54, y: -128, w: 112, h: 142 }, kind: 'roll', step: 92, frames: { ...R.FRAMES, walk: 20 },
     pose: (a, k) => { const p = R.pose(a, k, F.goblin), on = a === 'walk' ? 1 : 0; p.turn = on || a === 'attack' ? k * TAU : 0; p.hop = Math.abs(Math.sin(k * TAU * 2)) * 3 * on; p.rock = Math.sin(k * TAU * 2) * .035 * on; p.mate = p.ko || p.fall ? R.pose('hurt', 0, RIDER) : R.pose('walk', (k * 2) % 1, RIDER); return p; },
@@ -266,7 +266,7 @@
 
   /* ---- Boar rider ---- */
   const BR = '#3f322d', BRD = '#241c1c';
-  const BOARGOB = person({ ...GOBLIN, seated: true, hip: 12, sh: 32, hh: 43, rest: { an: [.9, .75, 1.5], af: [1.2, .5, 1.6], lean: .2, tilt: -.18 }, cap: c => pauldron(c, 0, -1, '#5c5148', .62, { spikes: [[-5, -8, -.5], [3, -10, .1]] }), item: c => at(c, 0, 0, 0, g => G.spear(g, { len: 40 })), torso: (c, p) => { c.save(); c.translate(0, 13); gobBody(c, p); c.restore(); }, face: (c, p) => gobFace(c, p, { hat: g => { piece(g, 'M-15 -8 C-16 -18 -7 -23 2 -23 C11 -23 18 -18 18 -9 L13 -10.4 L9 -7 L5 -10.4 L-5 -9.6 Z', '#5f636b', { ow: 3.2, dx: 3.4, dy: 2.6 }); spike(g, 1, -22, 0, 11, 3); } }), box: null }), LANCER = { ...BOARGOB, kind: 'thrust' };
+  const BOARGOB = person({ ...GOBLIN, tag: 'boargob', seated: true, hip: 12, sh: 32, hh: 43, rest: { an: [.9, .75, 1.5], af: [1.2, .5, 1.6], lean: .2, tilt: -.18 }, cap: c => pauldron(c, 0, -1, '#5c5148', .62, { spikes: [[-5, -8, -.5], [3, -10, .1]] }), item: c => at(c, 0, 0, 0, g => G.spear(g, { len: 40 })), torso: (c, p) => { c.save(); c.translate(0, 13); gobBody(c, p); c.restore(); }, face: (c, p) => gobFace(c, p, { hat: g => { piece(g, 'M-15 -8 C-16 -18 -7 -23 2 -23 C11 -23 18 -18 18 -9 L13 -10.4 L9 -7 L5 -10.4 L-5 -9.6 Z', '#5f636b', { ow: 3.2, dx: 3.4, dy: 2.6 }); spike(g, 1, -22, 0, 11, 3); } }), box: null }), LANCER = { ...BOARGOB, kind: 'thrust' };
   /* Whoever is thrown out of the saddle: only ever seen falling */
   const FALLEN = { idle: 1, walk: 1, attack: 1, special: 1, own: 1, fidget: 1, die2: 1 };
   F.raider = person({ ...GOBLIN, frames: FALLEN, box: { x: -66, y: -104, w: 146, h: 118 }, rest: BOARGOB.rest, cap: BOARGOB.cap, torso: (c, p) => gobBody(c, p), face: BOARGOB.face });
@@ -300,7 +300,7 @@
       piece(g, `M${L * .06} -3 L${hx} ${hy} L${e[0]} ${e[1]} Q${a[0]} ${a[1]} ${f1[0]} ${f1[1]} L${f1[0] + 9} ${f1[1] - 1} L${f1[0] + 9} ${f1[1] + 8} Q${d[0]} ${d[1]} ${f2[0]} ${f2[1]} L${f2[0] + 9} ${f2[1] - 5} L${f2[0] + 12} ${f2[1] + 3} Q${h[0]} ${h[1]} ${f3[0]} ${f3[1]} Q${z[0]} ${z[1]} ${L * .16} ${L * .16} Z`, web, { dx: 4, dy: 5, in: q => { for (const f of [f1, f2, f3]) line(q, `M${hx} ${hy} Q${(hx + f[0]) / 2 - 6} ${(hy + f[1]) / 2 - 4} ${f[0]} ${f[1]}`, dark(web, .5), 2.8); } });
       tube(g, `M${L * .06} -2 L${hx} ${hy} L${e[0]} ${e[1]}`, col, L * .09, { ow: 3.8 }); at(g, hx, hy, -.3, q => piece(q, 'M-3 2 L1 -13 L4 2 Z', BONE, { ow: 2.6, dx: 1.2, dy: 0, w: .9 }));
   }
-  const KNIGHT = person({ adult: true, seated: true, hip: 10, sh: 34, sw: 9, al: [12, 12], aw: 7.4, lw: 8, hx: 3, hh: 47, hand: 4.8, kind: 'thrust', rest: { an: [.7, .95, 1.5], af: [1, .8, 1.5], lean: .1 }, skin: '#3d4148', sleeve: '#3d4148', glove: '#2c2522', pants: '#33373f', boot: '#2a2d34', box: null,
+  const KNIGHT = person({ tag: 'skyknight', adult: true, seated: true, hip: 10, sh: 34, sw: 9, al: [12, 12], aw: 7.4, lw: 8, hx: 3, hh: 47, hand: 4.8, kind: 'thrust', rest: { an: [.7, .95, 1.5], af: [1, .8, 1.5], lean: .1 }, skin: '#3d4148', sleeve: '#3d4148', glove: '#2c2522', pants: '#33373f', boot: '#2a2d34', box: null,
     torso: c => { piece(c, 'M-11 -36 C-15 -26 -12 -14 -8 -8 L9 -8 C13 -16 14 -28 10 -37 C4 -41 -6 -41 -11 -36 Z', '#4e545c', { dx: 4, dy: 3, in: g => line(g, 'M1 -40 L2 -8 M-13 -20 Q1 -15 13 -21', INK, 1.4) }); belt(c, -11, 9.4, '#231b17', null); }, cap: c => pauldron(c, 0, -1, '#4e545c', .72, { spikes: [[-6, -8, -.6], [2, -11, 0]] }),
     face: (c, p) => { piece(c, 'M-9 6 C-12 -8 -5 -15 3 -15 C11 -15 15 -8 14 2 L12 9 L7 6 L5 11 L2 6 L-6 9 Z', '#4e545c', { ow: 3.4, dx: 3, dy: 2.6 }); fill(c, 'M-3 -4 L4 -1.4 L13 -4 L12 0 L6 1.6 L5 6 L3 1.6 L-2.6 -.4 Z', '#090507', true); glare(c, p, { x: 5, y: -2, gap: 3.8, w: 2.2, h: 1.2, slant: .8, col: visor, core: '#ffd0a0', hole: false }); for (const [x, r] of [[-3, -.7], [3, -.05], [9, .5]]) spike(c, x, -13 + Math.abs(x - 3) * .3, r, 12, 2.6, '#7a7f86'); },
     item: c => { rod(c, 0, 26, 0, -52, '#4a3a30', 4, { ow: 3.4 }); piece(c, 'M-4 -50 L-7 -56 L-2 -58 L0 -76 L3 -58 L8 -55 L4 -50 Z', STEEL, { ow: 3, dx: 2, dy: 0, w: 1.1 }); G.wrap(c, -44, -36, 2.4, '#8f1f1a'); }
@@ -371,7 +371,7 @@
     },
     glow(c, p) { at(c, 0, p.y - 4, p.tilt * .7 + p.lean * .3, g => { if (!p.ko && !p.fall) { flame(g, 0, -66, 17, (p.k * 3) % 1); halo(g, 0, -76, 34, '#ff9a3c', .6); halo(g, 0, -112, 34, '#ff9a3c', .22); } for (const [x, y] of [[-20, -14], [21, -16]]) { halo(g, x + p.sway + 2, y + .4, 7, '#ffb347', .9); } }); }
   });
-  const BGOB = person({ ...GOBLIN, seated: true, kind: 'throw', rest: { an: [.8, .9, 2.4], af: [.9, .9, 1.3], lean: .2, tilt: -.14 }, box: null, torso: (c, p) => gobBody(c, p), face: (c, p) => gobFace(c, p, { hat: g => { piece(g, 'M-15 -6 C-17 -18 -7 -22 2 -22 C11 -22 19 -17 18 -7 C8 -11 -6 -11 -15 -6 Z', '#4a3224', { ow: 3, dx: 3, dy: 2.4 }); } }), item: (c, p) => { if (p.gone > .5) return; disc(c, 0, -8, 9, 9, '#2b2b33', { ow: 3, dx: 3, dy: 3 }); line(c, 'M0 -17 Q2 -22 6 -22', '#d9c9a0', 2); } });
+  const BGOB = person({ ...GOBLIN, tag: 'bomber', seated: true, kind: 'throw', rest: { an: [.8, .9, 2.4], af: [.9, .9, 1.3], lean: .2, tilt: -.14 }, box: null, torso: (c, p) => gobBody(c, p), face: (c, p) => gobFace(c, p, { hat: g => { piece(g, 'M-15 -6 C-17 -18 -7 -22 2 -22 C11 -22 19 -17 18 -7 C8 -11 -6 -11 -15 -6 Z', '#4a3224', { ow: 3, dx: 3, dy: 2.4 }); } }), item: (c, p) => { if (p.gone > .5) return; disc(c, 0, -8, 9, 9, '#2b2b33', { ow: 3, dx: 3, dy: 3 }); line(c, 'M0 -17 Q2 -22 6 -22', '#d9c9a0', 2); } });
 
   /* ---- Wraith: what is left when somebody would not lie down ---- */
   const GH = '#8fb0b4', GHD = '#3d5560', COLD = '#b9f4ff';

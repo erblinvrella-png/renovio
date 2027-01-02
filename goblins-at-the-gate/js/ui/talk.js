@@ -25,9 +25,9 @@
     /* open: whether there is a sound coming out just now */
     tick(dt, open) {
       const a = this.art, q = this.solo; if (!a) return; const t = this.t += dt, o = q.how, c = this.k.getContext('2d'), W = this.k.width; this.mouth += ((open ? .3 + .65 * Math.abs(Math.sin(t * 10.3) * Math.sin(t * 6.1 + 1)) : 0) - this.mouth) * (1 - Math.exp(-dt * 24)); o.loud = this.mouth > .07 ? this.mouth : 0; o.look = Math.sin(t * 1.3) * .03 + (open ? Math.sin(t * 4.1) * .05 : 0); o.lean = open ? .05 + Math.sin(t * 2.3) * .02 : 0;
-      const there = q.act(this.base, t * this.pace % 1, dt, o, q.there || this.still ? 7 : 1); if (!there && this.still) return; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, this.k.height); if (there) { q.lay(c, this.flip ? W - this.x : this.x, this.y, { flip: this.flip }); return; }
+      const there = q.act(this.base, t * this.pace % 1, dt, o, q.there || this.still ? 7 : 1); if (!there && (this.still || LS.coat.pending(a))) return; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, this.k.height); if (there) { q.lay(c, this.flip ? W - this.x : this.x, this.y, { flip: this.flip }); return; }
       // the first moment, painted in one go
-      const p = ui.pose(a, this.base), s = A.cutout(a.box, this.u, 1, g => a.draw(g, p, 0), { rim: Math.max(1.5, this.u * 1.9), flat: true, over: a.over && (g => a.over(g, p, 0)) }); this.still = true; if (this.flip) c.setTransform(-1, 0, 0, 1, W, 0); c.drawImage(s.img, this.x - s.ox, this.y - s.oy); A.free(s.img);
+      const s = LS.still(a, this.u, Math.max(1.5, this.u * 1.9), ui.pose(a, this.base), true); this.still = true; if (this.flip) c.setTransform(-1, 0, 0, 1, W, 0); c.drawImage(s.img, this.x - s.ox, this.y - s.oy); A.free(s.img);
     }
     free() { for (const q of this.cast.values()) q.free(); this.cast.clear(); this.k.width = this.k.height = 0; this.art = this.solo = null; }
   }

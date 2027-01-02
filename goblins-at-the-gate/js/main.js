@@ -25,7 +25,7 @@
       // the name of the game is painted with this lettering, so it has to be here first
       if (document.fonts && document.fonts.load) await Promise.race([Promise.all(['700 20px Piedra', '500 16px "Alegreya Sans"', '800 16px "Alegreya Sans"'].map(f => document.fonts.load(f))), wait(2500)]).catch(() => {});
       await LS.pic.ready; // the painted pictures are unpacked before anything is drawn
-      this.view.rush = true; this.enter('title'); requestAnimationFrame(t => this.frame(t)); await frame(); await frame(); await this.drawn(900); this.view.rush = false; this.gate.classList.remove('shut'); setTimeout(() => $('turn').classList.remove('show'), 3400);
+      this.view.rush = true; this.enter('title'); requestAnimationFrame(t => this.frame(t)); await frame(); await frame(); await this.painted(2500); await this.drawn(900); this.view.rush = false; this.gate.classList.remove('shut'); setTimeout(() => $('turn').classList.remove('show'), 3400);
     }
 
     /* A phone held upright gets the whole stage turned on its side */
@@ -46,8 +46,10 @@
         const F = battle && arg === 'deep' && LS.dungeon.floor(S.d.deep.run), T = name === 'tale' && LS.story.tale(arg.id); $('act').replaceChildren(...T ? [h('small', T.after === null ? 'Once upon a time' : 'Meanwhile'), h('b', T.title)] : battle ? [h('small', F ? 'Floor ' + F.n : arg === LS.levels.length - 1 ? 'The last battle' : 'Level ' + (arg + 1)), h('b', F ? F.name : LS.maps[arg].name)] : []);
         audio.sfx('gate'); this.gate.classList.add('shut'); await wait(this.view.calm ? 200 : 560); ui.closeAll();
         try { this.enter(name, arg); if (then) then(); } catch (e) { console.error(e); ui.closeAll(); this.enter('title'); } // better the title page than a gate that never opens again
-        this.view.rush = true; await frame(); await frame(); if (battle) await wait(this.view.calm ? 300 : 700); await this.drawn(700); } finally { this.view.rush = false; audio.sfx('gate'); this.gate.classList.remove('shut'); this.last = performance.now(); this.busy = false; }
+        this.view.rush = true; await frame(); await frame(); if (battle) await wait(this.view.calm ? 300 : 700); await this.painted(3000); await this.drawn(700); } finally { this.view.rush = false; audio.sfx('gate'); this.gate.classList.remove('shut'); this.last = performance.now(); this.busy = false; }
     }
+    /* Until the paint of everybody on the page has come, or the time is up */
+    painted(ms) { return LS.coat.busy ? Promise.race([LS.coat.idle(), wait(ms)]) : null; }
     /* Until everybody on the page has a picture for every step, or the time is up */
     async drawn(ms) { const end = performance.now() + ms; while (this.view.warm.length > this.view.later && performance.now() < end) await frame(); }
     /* The picture story that belongs after a level (null: before the first one), if it has not been told yet; then whatever comes next */
@@ -61,7 +63,7 @@
       const p = this.pace = this.paces[name] || (this.paces[name] = { q: 1, sum: 0, n: 0, first: 0, done: false }); if (!p.done) p.q = Math.min(1, p.q + .15); if (this.quality !== p.q) { this.quality = p.q; this.resize(); }
       if (ui.touch && name === 'battle') { this.kingdom.free(); this.below.free(); } // phones are short of memory, and painting the maps again takes a blink behind the closed gate
       if (name === 'battle') { const id = S.hasHero(S.d.hero) ? S.d.hero : 'maren', H = S.hero(id), run = arg === 'deep' ? S.d.deep.run : null, D = LS.dungeon, F = run && D.floor(run), b = this.battle = new LS.Battle({ ...(run ? { def: F, diff: 1, lives: run.lives, boon: D.boons(run.relics), might: D.might(run.floor) } : { level: arg, diff: S.d.diff }), hero: id, xp: H.xp, up: H.up, perks: S.d.perks, seed: (Date.now() & 0xffff) + 1 }); b.from = H; b.run = run; b.floor = F; this.leaks = {}; if (!run) this.at = arg; this.view.load(b); this.hud = new LS.Hud(this); this.node = this.hud.root; }
-      else { if (name === 'tale') this.telling = arg.id; this.view.cam = { x: 640, y: 360, z: 1 }; this.view.vacate(); this.view.warm = []; this.view.later = 0; this.view.fit(); this.node = P[name](this, arg); if (name === 'map') this.kingdom.d = this.below.d = undefined; }
+      else { if (name === 'tale') this.telling = arg.id; this.view.cam = { x: 640, y: 360, z: 1 }; this.view.vacate(); this.view.warm = []; this.view.extra = []; this.view.later = 0; this.view.fit(); this.node = P[name](this, arg); if (name === 'map') this.kingdom.d = this.below.d = undefined; }
       ui.root.prepend(this.node); if (this.node.seat) this.node.seat(); this.tune(); if (name === 'battle') this.plan('start', .5);
     }
     /* A sheet changed something the page behind it shows */

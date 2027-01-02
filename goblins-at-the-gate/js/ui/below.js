@@ -108,7 +108,7 @@
       if (R() < dt * 9 && free(1)) v.add({ k: 'glow', x: rr(660, 1180), y: rr(190, 270), z: 0, vz: 9, vx: rr(-6, 6), T: rr(2, 3.4), s: rr(3, 6), col: ['#4fc4ab', '#9a72d8', '#d8a850'][(R() * 3) | 0] }); if (R() < dt * 14 && free(4)) v.add({ k: 'spark', x: rr(240, 1040), y: 690, z: 0, vz: rr(40, 130), vx: rr(-16, 16), g: 20, T: 1.5, col: '#ff9a3c' }); if (R() < dt * 7) v.add({ k: 'spark', x: 706 + rr(-7, 7), y: 18, vz: rr(24, 60), vx: rr(-30, 14), g: 40, T: .9, col: '#ffb24a' });
       // drops from the vault, bats in the shaft
       if (R() < dt * 2.4) { const q = this.shapes[Math.floor(R() * 4)], p = q.vault[4 + Math.floor(R() * (q.vault.length - 8))], y = q.y - 2 - R() * 14; v.add({ k: 'drop', x: p[0], y, z: y - p[1] - 12, g: 380, T: 2, s: 1.3, col: '#8aa4b4', pool: 'rgba(120,150,170,.0)' }); }
-      for (let j = 0; j < 7; j++) { const p = t * (.7 + j % 3 * .12) + j * 1.3, x = 640 + Math.cos(p * .5) * (150 + j * 38), y = 322 + Math.sin(p) * 16 + j * 5 - 14; v.put(v.art('shotArt', 'flutter', Math.floor((t * 2.6 + j * .4) * 8) % 8), x, y, { flip: Math.sin(p * .5) > 0, sx: .8 }); } v.particles(dt); LS.wall.draw(v); c.setTransform(1, 0, 0, 1, 0, 0);
+      for (let j = 0; j < 7; j++) { const p = t * (.7 + j % 3 * .12) + j * 1.3, x = 640 + Math.cos(p * .5) * (150 + j * 38), y = 322 + Math.sin(p) * 16 + j * 5 - 14; v.put(v.whirl('shotArt', 'flutter', t * 2.6 + j * .4), x, y, { flip: Math.sin(p * .5) > 0, sx: .8 }); } v.particles(dt); LS.wall.draw(v); c.setTransform(1, 0, 0, 1, 0, 0);
     }
   }
   LS.scenes.Below = Below;

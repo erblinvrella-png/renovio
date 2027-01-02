@@ -43,7 +43,7 @@
     constructor(S, u, rim, seed = 3) { this.S = S; this.u = u; this.res = rim; this.stock = new Stock(rim, 40, u < 2 ? 512 : 1024); this.pen = new Pen(this.stock); this.actor = new LS.Actor(S, seed); this.t = 0; this.there = false; this.from = null; this.how = {}; this.p = null; }
     /* As Doll.act. ms: how long painting may take right now */
     act(anim, k, dt, o, ms = 6) {
-      const s = this.stock; if (!this.there) { [anim, k] = this.from || (this.from = [anim, k]); dt = 0; o = undefined; } this.t += dt; s.patient = !this.there; s.short = false; s.begin(this.t, ms);
+      const s = this.stock; if (!this.there) { if (LS.coat.pending(this.S)) return false; [anim, k] = this.from || (this.from = [anim, k]); dt = 0; o = undefined; } this.t += dt; s.patient = !this.there; s.short = false; s.begin(this.t, ms);
       this.p = this.actor.play(anim, k, dt, o); this.S.draw(this.pen.begin(this.u / this.res), this.p, 0); return this.there || (this.there = !s.short);
     }
     /* A moment of a movement just as the key poses have it */
@@ -53,6 +53,11 @@
     free() { this.stock.clear(); this.there = false; }
   }
   LS.Solo = Solo;
+  /* A still picture of one figure with its paint on, in the form of paint.js cutout. u: px per drawing unit, rim: how thick the outline is, p: the pose, over: with the light it gives off */
+  LS.still = (S, u, rim, p, over) => {
+    const s = new Stock(rim, 99, u < 2 ? 512 : 1024), g = new Pen(s), M = [rim, 0, 0, rim, 0, 0]; s.begin(0); S.draw(g.begin(u / rim), p, 0); const b = g.reach(M); if (!b) { s.clear(); return { img: canvas(1, 1), ox: 0, oy: 0, w: 1, h: 1 }; }
+    const e = over && S.over ? ceil(u * 9) : 2, x = floor(b[0]) - e, y = floor(b[1]) - e, w = ceil(b[2]) + e - x, h = ceil(b[3]) + e - y, img = canvas(w, h), c = img.getContext('2d'); M[4] = -x; M[5] = -y; g.run(c, M, 1); g.run(c, M, 0); if (over && S.over) { c.setTransform(u, 0, 0, u, -x, -y); S.over(c, p, 0); c.setTransform(1, 0, 0, 1, 0, 0); } s.clear(); return { img, ox: -x, oy: -y, w, h };
+  };
 
   LS.dolls = {
     Doll, looks,
@@ -62,6 +67,7 @@
     vacate() { this.cache.clear(); this.stock.clear(); this.album.clear(); this.common.clear(); for (const d of this.cast) d.rest(); this.cast.clear(); },
     /* Before every picture of the screen. S: how large the field is shown, res: how finely everybody is painted */
     rise(S = this.S, res = this.res) {
+      if (this.coated !== LS.coat.version) { this.coated = LS.coat.version; this.album.clear(); this.common.clear(); for (const d of this.cast) d.old = true; } // new paint has come: the finished pictures are out of date
       const s = this.stock, n = this.need; if (s.res !== res) { s.clear(); s.res = res; } this.spend(s.spent); this.tick++; s.begin(this.t, this.tight ? max(1.5, min(6, this.purse)) : Infinity); this.thrift = n > this.quota * (this.thrift ? .9 : 1); if (!this.thrift) this.share = 1; else this.share = clamp(this.share * clamp(this.quota / max(1, this.used), .85, 1.15), .04, 1); this.spent = this.used; this.need = this.used = 0;
       this.fine = min(res, ceil(S * this.dpr * 4.4) / 4); const a = this.album; a.begin(this.t); if (this.fine > a.res * 1.3 || this.fine < a.res * .5) { a.clear(); this.common.clear(); a.res = this.fine; } if (this.tick % 64 === 0) for (const d of this.cast) if (this.tick - d.seen > 90) { d.rest(); this.cast.delete(d); }
     },

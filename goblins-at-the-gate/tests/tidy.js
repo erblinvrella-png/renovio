@@ -21,7 +21,7 @@ for (const f of files) {
   const s = fs.readFileSync(f, 'utf8'), name = path.relative(root, f), q = split(s); src[name] = q.code;
   for (const [at, text] of q.notes) is(`${name}:${s.slice(0, at).split('\n').length} no code inside a comment`, !/[;{}]\s*((if|for|while) \(|(const|let) \w+ =|return[ ;]|this\.|case '|else |\w+\()|\)\s*\{|=>\s*[{(]/.test(text), text.trim().slice(0, 160));
 }
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), listed = [...html.matchAll(/src="(js\/[^"]+)"/g)].map(m => m[1]); for (const f of Object.keys(src)) is('the page loads ' + f, listed.includes(f)); for (const f of listed) is(f + ' exists', !!src[f]); is('no file twice', new Set(listed).size === listed.length);
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), listed = [...html.matchAll(/src="(js\/[^"]+)"/g)].map(m => m[1]); for (const f of Object.keys(src)) { const coat = f.match(/^js\/art\/coats\/(?!book)(\w+)\.js$/); coat ? is('the book of coats names ' + f, src['js/art/coats/book.js'].includes(`'${coat[1]}'`) || src['js/art/coats/book.js'].includes(`"${coat[1]}"`)) : is('the page loads ' + f, listed.includes(f)); } for (const f of listed) is(f + ' exists', !!src[f]); is('no file twice', new Set(listed).size === listed.length);
 for (const m of html.matchAll(/(?:href|src)="((?:css|fonts)\/[^"]+)"/g)) is(m[1] + ' exists', fs.existsSync(path.join(root, m[1]))); for (const f of walk(path.join(root, 'css'))) for (const m of fs.readFileSync(f, 'utf8').matchAll(/url\(["']?([^)"']+)["']?\)/g)) if (!m[1].startsWith('data:') && !m[1].startsWith('#')) is('style: ' + m[1] + ' exists', fs.existsSync(path.join(path.dirname(f), m[1])));
 
 /* Nobody takes a tool out of the box and leaves it lying there */

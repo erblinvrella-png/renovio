@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const { TAU, rng, clamp, lean } = LS.util, A = LS.paint, G = LS.grim, P = LS.pic, { moving: loose, light: lit } = P, { INK, fill, line, dot, oval, dark, light, alpha, at } = A;
-  const { STAR, piece, slab, rod, gem, pennant, smoke, raven } = LS.stone, sin = Math.sin, cos = Math.cos, PI = Math.PI;
+  const { STAR, piece, slab, rod, gem, pennant, smoke, raven, many, jerk } = LS.stone, sin = Math.sin, cos = Math.cos, PI = Math.PI;
   const BLUE = '#2a62dc', RED = '#d8281f', GOLD = '#ffc53a', ARC = '#b45cff', CYAN = '#5ff2ff', SUN = '#ffc93c', BOLT = '#62c8ff', SLIME = '#b4f02a', AMBER = '#ffa21f', HOT = '#ff8a1f';
   LS.TU = .8; LS.CREW = .52; // board pixels per drawing unit: towers, and the people on them
   const T = LS.towerArt = {};
@@ -55,15 +55,19 @@
   const arc = (id, x0, y0, x1, y1, col, when, wild = 9) => { const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), n = Math.max(3, Math.round(L / 11)); return { id, z: 2, x: x0, y: y0, frames: 7, rim: 0, box: { x: Math.min(0, dx) - wild - 6, y: Math.min(0, dy) - wild - 6, w: Math.abs(dx) + wild * 2 + 12, h: Math.abs(dy) + wild * 2 + 12 }, draw(c, k) { const r = rng(Math.round(k * 7) * 13 + id.length * 5 + 3); let d = 'M0 0'; for (let i = 1; i < n; i++) { const t = i / n, q = (r() - .5) * 2 * wild; d += ` L${dx * t - dy / L * q} ${dy * t + dx / L * q}`; } d += ` L${dx} ${dy}`; line(c, d, alpha(col, .45), 7, 'round', true); line(c, d, col, 3.6, 'round', true); line(c, d, '#f6fcff', 1.5, 'round', true); }, move: S => ({ k: S.t * 2.3 + x0 * .01, a: when(S) ? 1 : 0 }) }; };
 
   /* ==== Archers ==== */
-  /* The hawk: it looks for something to kill, and now and then it says so */
-  const hawk = (x, y) => ({ id: 'hawk', z: 1, x, y, frames: 16, box: { x: -44, y: -60, w: 88, h: 96 }, draw(c, k) {
-    const f = k * 16 | 0, up = [0, 0, 0, 0, 0, 0, .55, 1, .86, .5][f] || 0, turn = f >= 11 && f < 15 ? -1 : 1, B = '#8a4f27', D = '#5b3219', L = '#f3dfb4', Y = '#ffbe2e', R = { raw: true };
-    piece(c, 'M-5 9 L-16 31 L-9 29 L-4 33 L1 27 L5 10 Z', D, { ...R, dx: 1, dy: 1 }); line(c, 'M-3 14 L-4 21 M4 14 L5 21 M-9 21 l8 0 M1 21 l8 0', INK, 5); line(c, 'M-3 14 L-4 21 M4 14 L5 21 M-9 21 l8 0 M1 21 l8 0', Y, 2.4);
-    if (up) piece(c, `M5 -8 C14 ${-14 - up * 10} 24 ${-18 - up * 14} 36 ${-17 - up * 20} L31 ${-8 - up * 9} L34 ${-1 - up * 7} L24 ${-up * 4} L22 6 L10 6 Z`, D, { ...R, dx: 2, dy: 2 });
-    piece(c, 'M-11 -4 C-12 -16 -3 -21 4 -20 C13 -19 15 -10 13 -2 C12 9 7 17 0 17 C-8 17 -11 7 -11 -4 Z', L, { ...R, dx: 3, dy: 3, in: g => { for (const [x, y] of [[4, -4], [0, 3], [7, 4], [3, 10]]) line(g, `M${x - 3} ${y - 1.4} l3 3.6 l3 -3.6`, B, 2.2); } });
-    piece(c, up ? `M-3 -10 C-12 ${-17 - up * 10} -22 ${-22 - up * 14} -37 ${-21 - up * 20} L-30 ${-11 - up * 10} L-35 ${-3 - up * 8} L-25 ${-1 - up * 5} L-25 6 L-13 3 L-11 8 L-3 5 Z` : 'M-9 -10 C-19 0 -20 13 -14 25 L-9 19 L-7 24 L-2 15 C1 6 1 -5 -2 -11 Z', B, { ...R, dx: 2.6, dy: 2.6, in: g => line(g, up ? `M-8 -5 L-28 ${-13 - up * 14} M-8 -1 L-26 ${-4 - up * 8}` : 'M-14 4 Q-8 8 -2 3 M-15 12 Q-9 15 -4 10', dark(B, .4), 2.2) });
-    at(c, 4, -17, up ? -.3 : 0, g => { g.scale(turn * 1.16, 1.16); piece(g, 'M-12 6 C-14 -7 -4 -12 4 -10 C10 -9 13 -3 11 2 C4 4 -3 9 -12 6 Z', B, { ...R, dx: 2, dy: 2 }); piece(g, 'M-12 2 L-20 -4 L-13 -5 L-17 -11 L-7 -8 Z', BLUE, { ...R, ow: 3.4, dx: 1, dy: 1 }); if (up) piece(g, 'M7 2 L14 9 L5 6 Z', dark(Y, .3), { ...R, ow: 2.8, dx: .8, dy: .8 }); piece(g, 'M8.4 -5 C17 -6 20 1 17 8 C15 4 12 2 7.6 2.4 Z', Y, { ...R, ow: 3, dx: 1, dy: 1 }); if (k > .3 && k < .34) line(g, 'M2 -2 l6 .8', INK, 2); else { dot(g, 4.6, -1.8, 3, '#fff3c4'); dot(g, 5.4, -1.6, 1.7, INK); } line(g, 'M-1 -7 L9 -3.6', INK, 2.6); });
-  }, move: S => ({ k: ([0, 0, 0, 0, 11, 12, 13, 11, 0, 0, 5, 0, 6, 7, 8, 7, 8, 9, 0, 0][Math.floor(S.t * 3.4) % 20] + .5) / 16, y: Math.max(0, sin(S.t * 1.7)) * -1.5, a: S.away > 0 ? 0 : 1 }) });
+  /* The hawk: it looks for something to kill, and now and then it spreads its wings and says so. Several parts: body, head and wings, each moved on its own */
+  const SEE = [1, 1, 1, 1, -1, -1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, -1, 1, 1], CRY = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, .6, 0, 0];
+  const hawk = (x, y) => {
+    const B = '#8a4f27', D = '#5b3219', L = '#f3dfb4', Y = '#ffbe2e', O = { raw: true }, gone = { a: 0 }, q = S => { const up = jerk(CRY, S.t, 3.4); return { up, see: jerk(SEE, S.t, 3.4), y: Math.max(0, sin(S.t * 1.7)) * -1.5 - up * 3, beat: up > .02 ? up * (.72 + sin(S.t * 1.7 * TAU) * .3) : 0, t: S.t }; };
+    const part = (n, px, py, z, box, draw, move) => ({ id: 'hawk' + n, z, x: x + px, y: y + py, frames: 1, box: { x: box[0], y: box[1], w: box[2], h: box[3] }, draw, move: S => S.away > 0 ? gone : move(q(S)) });
+    return [
+      part('f', 7, -7, 1, [-6, -52, 42, 64], c => piece(c, 'M-2 -1 C7 -17 17 -25 29 -30 L24 -10 L27 -1 L17 3 L15 13 L3 17 Z', D, { ...O, dx: 2, dy: 2 }), p => p.beat ? { y: p.y, sy: p.beat, sx: .55 + p.up * .45 } : gone),
+      part('b', 0, 0, 1, [-22, -26, 42, 64], c => { piece(c, 'M-5 9 L-16 31 L-9 29 L-4 33 L1 27 L5 10 Z', D, { ...O, dx: 1, dy: 1 }); line(c, 'M-3 14 L-4 21 M4 14 L5 21 M-9 21 l8 0 M1 21 l8 0', INK, 5); line(c, 'M-3 14 L-4 21 M4 14 L5 21 M-9 21 l8 0 M1 21 l8 0', Y, 2.4); piece(c, 'M-11 -4 C-12 -16 -3 -21 4 -20 C13 -19 15 -10 13 -2 C12 9 7 17 0 17 C-8 17 -11 7 -11 -4 Z', L, { ...O, dx: 3, dy: 3, in: g => { for (const [x, y] of [[4, -4], [0, 3], [7, 4], [3, 10]]) line(g, `M${x - 3} ${y - 1.4} l3 3.6 l3 -3.6`, B, 2.2); } }); }, p => ({ y: p.y, sy: 1 + sin(p.t * 2.2) * .016 })),
+      part('c', 0, 0, 1, [-26, -18, 34, 50], c => piece(c, 'M-9 -10 C-19 0 -20 13 -14 25 L-9 19 L-7 24 L-2 15 C1 6 1 -5 -2 -11 Z', B, { ...O, dx: 2.6, dy: 2.6, in: g => line(g, 'M-14 4 Q-8 8 -2 3 M-15 12 Q-9 15 -4 10', dark(B, .4), 2.2) }), p => p.beat ? gone : { y: p.y, r: sin(p.t * 1.1) * .03 }),
+      part('n', -4, -6, 1, [-40, -44, 46, 62], c => piece(c, 'M1 -4 C-8 -21 -18 -30 -33 -35 L-26 -15 L-31 -5 L-21 0 L-21 12 L-9 9 L-7 14 L1 11 Z', B, { ...O, dx: 2.6, dy: 2.6, in: g => line(g, 'M-4 1 L-24 -21 M-4 5 L-22 -6', dark(B, .4), 2.2) }), p => p.beat ? { y: p.y, sy: p.beat, sx: .55 + p.up * .45 } : gone),
+      ...[0, 1].map(cry => part('h' + cry, 4, -17, 1, [-26, -17, 52, 32], g => { g.scale(1.16, 1.16); piece(g, 'M-12 6 C-14 -7 -4 -12 4 -10 C10 -9 13 -3 11 2 C4 4 -3 9 -12 6 Z', B, { ...O, dx: 2, dy: 2 }); piece(g, 'M-12 2 L-20 -4 L-13 -5 L-17 -11 L-7 -8 Z', BLUE, { ...O, ow: 3.4, dx: 1, dy: 1 }); if (cry) piece(g, 'M7 2 L14 9 L5 6 Z', dark(Y, .3), { ...O, ow: 2.8, dx: .8, dy: .8 }); piece(g, 'M8.4 -5 C17 -6 20 1 17 8 C15 4 12 2 7.6 2.4 Z', Y, { ...O, ow: 3, dx: 1, dy: 1 }); dot(g, 4.6, -1.8, 3, '#fff3c4'); dot(g, 5.4, -1.6, 1.7, INK); line(g, 'M-1 -7 L9 -3.6', INK, 2.6); }, p => p.up > .4 !== !!cry ? gone : { y: p.y, r: p.up * -.3 + sin(p.t * .9) * .04, flipBy: p.see, sx: Math.max(.3, Math.abs(p.see)), sy: 1 }))
+    ];
+  };
   /* a feather that comes down in no hurry */
   const feather = (i, x, y, p, L) => ({ id: 'fe' + i, key: 'fe', z: 2, x, y, frames: 1, rim: .8, box: { x: -9, y: -6, w: 18, h: 12 }, draw: c => { piece(c, 'M-7 1 C-4 -4 3 -4 7 -1 C4 3 -2 4 -7 1 Z', '#5aa2ff', { raw: true, ow: 2.4, dx: 1, dy: 1 }); line(c, 'M-8 1.4 L5 -.6', INK, 1); }, move: S => { const q = (S.t * .13 + p) % 1; return { x: sin(S.t * 1.9 + p * 9) * 15, y: q * L, r: sin(S.t * 1.9 + p * 9 + 1.2) * .8, a: q < .9 ? Math.min(1, q * 9) : 0 }; } });
   T.archer = {
@@ -156,21 +160,21 @@
   };
 
   /* Draw one tower. api.still(key, box, unit, draw, rim) gives a cached sprite, api.frame(art, anim, i) a crew frame,
-     api.put(sprite, x, y, how) paints it at a board point; how: { r, sx, sy, a, flip }. S.hidden paints who is behind the wall, before the crew comes. */
-  const keyOf = (type, l, m) => `T.${type}.${m ? 'm' + m : l}`, store = {}, partsOf = (type, l, m) => { const k = keyOf(type, l, m); return store[k] || (store[k] = T[type].parts(l, m, look(type, l, m))); }, crews = {}, crewOf = (type, l, m) => { const k = keyOf(type, l, m); return crews[k] || (crews[k] = T[type].crew(l, m, look(type, l, m))); };
+     api.turning(key, n, i, box, unit, draw, rim, line), if there is one, gives picture i of n (still() does it as well), api.put(sprite, x, y, how) paints it at a board point; how: { r, sx, sy, a, flip }. S.hidden paints who is behind the wall, before the crew comes. */
+  const keyOf = (type, l, m) => `T.${type}.${m ? 'm' + m : l}`, store = {}, partsOf = (type, l, m) => { const k = keyOf(type, l, m); return store[k] || (store[k] = T[type].parts(l, m, look(type, l, m)).flat()); }, crews = {}, crewOf = (type, l, m) => { const k = keyOf(type, l, m); return crews[k] || (crews[k] = T[type].crew(l, m, look(type, l, m))); };
   const room = q => ({ x: -q.w / 2 - 3, y: q.low - q.h - 3, w: q.w + 6, h: q.h + 6 }), base = q => c => P.put(c, q.n, -q.w / 2, q.low - q.h, q.w), RIM = .8;
   LS.towerCrew = crewOf;
-  /* Every sprite one tower needs, as [key, box, draw, rim], so that they can be made before they are needed */
+  /* Every sprite one tower needs, as [key, box, draw, rim, fine], so that they can be made before they are needed. fine: one that lies between two others of a movement; it can wait. */
   LS.towerSprites = function (type, l, m) {
     const D = T[type], q = look(type, l, m), key = keyOf(type, l, m), out = [[key + '.b', room(q), base(q), RIM]], had = new Set(); if (D.front) out.push([key + '.f', room(q), c => D.front(c, l, m, q), 0]);
-    for (const p of partsOf(type, l, m)) if (!p.smoke && !p.lit && !had.has(p.key || p.id)) { had.add(p.key || p.id); for (let i = 0, n = p.frames || 1; i < n; i++) out.push([`${key}.${p.key || p.id}.${i}`, p.box, c => p.draw(c, p.still ? i / (n - 1) : i / n), p.rim]); } return out;
+    for (const p of partsOf(type, l, m)) if (!p.smoke && !p.lit && !had.has(p.key || p.id)) { had.add(p.key || p.id); for (let i = 0, n = many(p), step = p.still ? 1 : Math.ceil(n / 7); i < n; i++) out.push([`${key}.${p.key || p.id}.${n}.${i}`, p.box, c => p.draw(c, p.still ? i / (n - 1) : i / n), p.rim, i % step > 0]); } return out;
   };
   LS.towerDraw = function (api, U, x, y, type, l, m, S) {
     const D = T[type], q = look(type, l, m), key = keyOf(type, l, m), g = api.g, parts = partsOf(type, l, m);
     const part = p => {
       if (p.smoke) { if (api.smoke) api.smoke(p, x + p.x * U, y + p.y * U, S); return; } const q = p.move(S); if (q.a === 0) return; const px = x + (p.x + (q.x || 0)) * U, py = y + (p.y + (q.y || 0)) * U;
       if (p.glow && api.glow) api.glow(px, py + (p.glow[2] || 0) * U, p.glow[1] * U * (1 + (q.flare || 0) * .9), p.glow[0], clamp((p.lit ? .4 : .5) + (q.flare || 0) * .5, 0, 1)); if (p.lit) return;
-      const n = p.frames || 1, k = q.k === undefined ? 0 : p.still ? q.k : q.k - Math.floor(q.k), i = p.still ? Math.round(k * (n - 1)) : n > 1 ? Math.floor(k * n) % n : 0, s = api.still(`${key}.${p.key || p.id}.${i}`, p.box, U, c => p.draw(c, p.still ? i / (n - 1) : i / n), p.rim); api.put(s, px, py, { r: q.r, sx: q.sx, sy: q.sy, a: q.a, flip: q.flipBy < 0 });
+      const n = many(p), k = q.k === undefined ? 0 : p.still ? q.k : q.k - Math.floor(q.k), i = p.still ? Math.round(k * (n - 1)) : n > 1 ? Math.floor(k * n) % n : 0, name = `${key}.${p.key || p.id}`, paint = c => p.draw(c, p.still ? i / (n - 1) : i / n), s = api.turning ? api.turning(name, n, i, p.box, U, paint, p.rim, p.still) : api.still(`${name}.${n}.${i}`, p.box, U, paint, p.rim); api.put(s, px, py, { r: q.r, sx: q.sx, sy: q.sy, a: q.a, flip: q.flipBy < 0 });
     };
     const crew = crewOf(type, l, m), man = (w, i) => { const a = S.crew ? S.crew(w, i, crew.length) : { anim: 'idle', i: 0 }, s = api.frame(w.art, a.anim, a.i, a), way = S.turn || S.face, side = way < 0 ? -1 : 1, hop = w.hop ? -way : 1, up = w.hop ? (1 - way * way) * -26 : 0; if (s) api.put(s, x + (w.x * hop + (a.x || 0) * side) * U, y + (w.y + (a.y || 0) + up) * U, { flip: side < 0, r: a.r, sx: (a.sx || 1) * (w.hop ? 1 : Math.abs(way)), sy: a.sy, sk: a.sk }); };
     g.fillStyle = 'rgba(22,16,30,.3)'; g.beginPath(); g.ellipse(x + 8 * U, y + (q.low - q.foot * .46) * U, (q.foot + 9) * U, (q.foot * .5 + 5) * U, 0, 0, TAU); g.fill();
