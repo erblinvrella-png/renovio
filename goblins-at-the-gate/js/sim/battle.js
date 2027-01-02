@@ -167,7 +167,7 @@
     fall(u) {
       if (u.wall) { u.dead = u.gone = true; u.hp = 0; for (const f of this.foes) { const i = f.blockers.indexOf(u); if (i >= 0) f.blockers.splice(i, 1); } this.crumble(u); return; }
       if (u.hero && u.id0 === 'tock' && (u.wound || 0) <= this.time) { const v = u.sk.habit; u.hp = u.max * v.heal; u.wound = this.time + v.wait; u.venom = null; this.emit('rewind', { unit: u }); return; }
-      if (u.go) { const go = u.go; u.go = null; go(); } u.dead = true; u.leap = u.ownGo = u.cuts = u.venom = u.push = null; u.z = u.own = u.dark = u.doze = 0; u.hp = 0; u.atk = -1; u.cast = 0; u.route = null; if (u.foe) { const i = u.foe.blockers.indexOf(u); if (i >= 0) u.foe.blockers.splice(i, 1); u.foe = null; }
+      if (u.go) { const go = u.go; u.go = null; go(); } u.dead = true; u.leap = u.then = u.ownGo = u.cuts = u.venom = u.push = null; u.z = u.own = u.dark = u.doze = 0; u.hp = 0; u.atk = -1; u.cast = 0; u.route = null; if (u.foe) { const i = u.foe.blockers.indexOf(u); if (i >= 0) u.foe.blockers.splice(i, 1); u.foe = null; }
       for (const f of this.foes) if (f.D.eats && !f.dead && !f.hidden && f.hen <= 0 && gdist(f.x, f.y, u.x, u.y) < 120) { LS.mend(f, f.max * f.D.eats); f.haste = .5; f.hasteT = 4; this.emit('feast', { foe: f, x: u.x, y: u.y }); }
       if (u.hero && u.tal.last) { this.emit('stomp', { x: u.x, y: u.y, r: 84 }); for (const f of this.near(u.x, u.y, 84, q => !q.fly)) { this.stun(f, 1.5); this.hurt(f, this.roll(u.dmg) * u.tal.last, 'blast', { hero: 1, show: 1 }); } }
       if (u.last) { this.emit('last', { unit: u }); for (const f of this.near(u.x, u.y, 54, q => !q.fly)) this.hurt(f, this.roll(u.dmg) * u.last, 'phys', { tower: u.tower }); }
@@ -232,9 +232,9 @@
     grow(u, quiet) { const k = LS.heroPower(u.lv, u.up[3]) * this.boon.hero, D = u.D, was = u.max || 0; u.k = k; u.look = LS.heroLook(u.id0, u.lv); u.max = D.hp * k * (1 + (u.tal.hp || 0)); u.dmg = D.dmg.map(v => v * k * (1 + (u.tal.dmg || 0))); if (!quiet) u.hp = Math.min(u.max, u.hp + (u.max - was) + u.max * .25); }
     /* Experience stays with the hero after the battle: whoever runs it reads u.won at the end */
     xp(n) { const u = this.hero; if (!u) return; n *= 1 + (u.tal.learn || 0); u.won += n; u.xp += n; while (u.lv < LS.heroTop && u.xp >= LS.heroXP[u.lv]) { u.lv++; this.grow(u, u.dead); this.emit('level', { unit: u }); } }
-    moveHero(x, y) {
-      const u = this.hero; if (!u || u.dead) return false; this.release(u); u.leap = null; u.z = 0; x = clamp(x, 14, 1266); y = clamp(y, 40, 706);
-      if (u.D.glide) u.route = [[x, y]]; else { const q = this.closest(x, y); if (q.dist > 42) { x = q.x; y = q.y; } u.route = this.net.route(u.x, u.y, x, y); } u.home = [x, y]; this.emit('order', { x, y }); return true;
+    moveHero(x, y, quiet) {
+      const u = this.hero; if (!u || u.dead) return false; x = clamp(x, 14, 1266); y = clamp(y, 40, 706); if (!u.D.glide) { const q = this.closest(x, y); if (q.dist > 42) { x = q.x; y = q.y; } } if (!quiet) this.emit('order', { x, y });
+      if (u.leap) { u.then = [x, y]; return true; } this.release(u); u.route = u.D.glide ? [[x, y]] : this.net.route(u.x, u.y, x, y); u.home = [x, y]; return true;   // who is in the middle of a jump lands first
     }
     closest(x, y) { let b = null; this.roads.forEach((r, i) => { const q = r.near(x, y); if (!b || q.dist < b.dist) { b = q; b.road = i; } }); return b; }
     ability() { const u = this.hero; if (!u || u.dead || u.ab > 0 || u.dark > 0 || u.leap || this.state !== 'play') return false; const go = LS.heroMind.cast(this, u); if (!go) return false; u.go = go; u.goT = .35; u.ab = u.abMax; if (u.tal.echo && this.rand() < u.tal.echo) { u.ab = 1.2; this.emit('echo', { unit: u }); } u.cast = .75; u.own = 0; u.atk = -1; u.cd = Math.max(u.cd, .5); this.stats.cast++; this.emit('cast', { unit: u }); return true; }

@@ -125,7 +125,7 @@
     /* On the way through the air. Returns true while the jump lasts. */
     fly(b, u, dt) {
       const q = u.leap; if (!q) return false; q.t += dt; const f = q.foe; if (f && !f.dead) { q.x1 = clamp(f.x + (u.x > f.x ? 1 : -1) * Math.min(26, f.wide), 8, 1272); q.y1 = f.y + 1; } if (q.x1 === undefined) { q.x1 = u.x; q.y1 = u.y; }
-      const p = Math.min(1, q.t / q.T); u.x = q.x0 + (q.x1 - q.x0) * p; u.y = q.y0 + (q.y1 - q.y0) * p; u.z = q.h * 4 * p * (1 - p); if (p >= 1) { u.leap = null; u.z = 0; u.own = 0; if (!f || !f.dead) q.land(); } return true;
+      const p = Math.min(1, q.t / q.T); u.x = q.x0 + (q.x1 - q.x0) * p; u.y = q.y0 + (q.y1 - q.y0) * p; u.z = q.h * 4 * p * (1 - p); if (p >= 1) { u.leap = null; u.z = 0; u.own = 0; if (!f || !f.dead) q.land(); if (u.then) { const [x, y] = u.then; u.then = null; b.moveHero(x, y, true); } } return true;
     },
     hit(b, u, f, far) { H[u.id0].hit(b, u, f, far); },
     cast(b, u) { return H[u.id0].cast(b, u, u.sk.ability); }

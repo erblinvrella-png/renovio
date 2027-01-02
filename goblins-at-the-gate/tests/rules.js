@@ -70,6 +70,15 @@ for (const id of LS.heroOrder) {
   b = field({ hero: id, xp: LS.heroXP[5], up: [1, 2, 0, 3] }); is(D.name + ' comes with what it has learned', b.hero.lv === 6 && close(b.hero.max, D.hp * LS.heroPower(6, 3)) && close(b.hero.dmg[1], D.dmg[1] * LS.heroPower(6, 3)) && b.hero.sk.ability[Object.keys(D.ability.v)[0]] === D.ability.v[Object.keys(D.ability.v)[0]][1], [b.hero.lv, b.hero.max, b.hero.dmg]);
   for (const part of ['ability', 'habit', 'own']) { const v = D[part].v; is(`${D.name}, ${D[part].name}: every rank has its numbers`, Object.values(v).every(a => a.length === LS.ranks + 1 && a.every(Number.isFinite)) && [1, 2, 3, 4].every(r => JSON.stringify(LS.skill(id, part, r)) !== JSON.stringify(LS.skill(id, part, r - 1)))); for (const r of [0, 1, 2, 3, 4]) { const t = LS.skillText(id, part, r, 1.3); is(`${D.name}, ${D[part].name} ${r}: the text is whole`, t.length > 12 && !/[{}]|undefined|NaN/.test(t), t); } }
 }
+{ // an order in the middle of a jump: the hero comes down where the jump goes, strikes, and then walks where told
+  let jumps = 0; for (const id of LS.heroOrder) {
+    const b = field({ hero: id, up: [0, 0, 3, 0] }), u = b.hero, D = LS.heroes[id]; for (let i = 0; i < 4; i++) foe(b, 'orc', 664 + i * 16, 1e6, still); let air = false; for (let i = 0; i < 60 * 14 && !air; i++) { b.step(1 / 60); air = !!u.leap && u.leap.t > .2; } if (!air) continue; jumps++;
+    const at = [u.x, u.y], before = u.dealt; b.events.length = 0; is(D.name + ' takes an order in the air', b.moveHero(1000, 360) && !!u.leap && u.z > 5 && b.events.filter(e => e.t === 'order').length === 1, [u.z]); let z = u.z, fall = 0, air2 = 0; for (let i = 0; i < 60 * 12; i++) { b.step(1 / 60); fall = Math.max(fall, z - u.z); z = u.z; air2 += !!u.leap; }
+    is(D.name + ' comes down softly', fall < 16 && air2 > 5 && air2 < 40, [fall, air2]); is(D.name + ' still lands the blow', u.dealt > before); is(D.name + ' then walks where told, and the flag stands once', gdist(u.x, u.y, 1000, 360) < 6 && !u.then && b.events.filter(e => e.t === 'order').length === 1, [u.x, u.y, at]);
+    { const c = field({ hero: id, up: [0, 0, 3, 0] }), w = c.hero; for (let i = 0; i < 4; i++) foe(c, 'orc', 664 + i * 16, 1e6, still); let up = false; for (let i = 0; i < 60 * 14 && !up; i++) { c.step(1 / 60); up = !!w.leap && w.leap.t > .2; } c.moveHero(1000, 360); for (let i = 0; i < 2; i++) c.fall(w); is(D.name + ' who falls in the air forgets the order', w.dead && !w.then && !w.leap && !w.z); run(c, 26); is(D.name + ' is back at the old place', !w.dead && w.x < 900, [w.dead, w.x]); }
+  }
+  is('two heroes jump', jumps === 2, jumps);
+}
 is('no two heroes share a skill or a face', new Set(LS.heroOrder.flatMap(id => ['ability', 'habit', 'own'].map(p => LS.heroes[id][p].name))).size === LS.heroOrder.length * 3);
 { // the move of their own: only once it is learned, in time, and as hard as the text says
   const crowd = (b, kind = 'orc') => [0, 1, 2, 3, 4, 5].map(i => foe(b, kind, 664 + i * 13, 1e6 + i, { ...still, off: (i % 3 - 1) * 12 }));
