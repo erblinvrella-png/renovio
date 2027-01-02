@@ -27,7 +27,7 @@
     chill: t('Cold Touch', 'slow', 'Hits slow by 20%', { chill: .2 }),
     sunder: t('Armour Breaker', 'melt', 'Hits break 20% of armour and ward for 3 s', { sunder: .2 }),
     last: t('Last Word', 'blast', 'Whoever brings this hero down regrets it: a blow to everyone close', { last: 4 }),
-    own: t('Restless', 'star2', 'The own move comes 25% sooner', { own: .25 })
+    own: t('Restless', 'star2', 'The skill that works by itself comes 25% sooner', { own: .25 })
   };
   LS.heroTalents = {
     maren: [['armour', 'mentor'], ['speed', 'wind'], ['thorns', 'own'], ['hp', 'last']],

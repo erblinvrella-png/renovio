@@ -28,13 +28,13 @@
   /* ---- In front of the next floor ---- */
   P.deep = app => {
     const G = S.d.deep, old = G.run; if (old && old.stage === 'loot') return P.loot(app);
-    const run = old || D.start(Math.random() * 1e6), F = D.floor(run), L = F.level, kinds = LS.foeOrder.filter(t => !LS.foes[t].boss && L.waves.some(w => w.some(g => g.type === t))), pic = h('div.view', h('b.deepno', 'Floor ' + F.n));
+    const run = old || D.start(Math.random() * 1e6), F = D.floor(run), L = F.level, kinds = P.kit.foes(L), pic = h('div.view', h('b.deepno', 'Floor ' + F.n));
     const hero = h('button.herochip', { type: 'button', onclick: () => { sfx('tap'); P.heroes(app, chip); } }), chip = () => P.kit.chip(hero); chip();
     const down = () => { G.run = run; S.d.tales.stair = 1; S.write(); sheet.close(); app.go('battle', 'deep'); };
     const quit = h('div.quit'), ask = () => fill(quit, ui.btn('Start a new run', () => fill(quit, h('p.small', 'Give up this run? Its treasures are gone then.'), h('div.row', ui.btn('Give up', () => { G.run = null; S.write(); sheet.close(); P.deep(app); app.refresh(); }, { cls: 'red' }), ui.btn('Keep it', ask, { cls: 'plain' }))), { cls: 'plain' })); if (old) ask();
     const sheet = ui.sheet('deep', 'The Endless Stair', [
       h('div.half', pic, h('p.lead', h('b', F.name + '. '), old || S.d.tales.stair ? tale(F) : 'There is a stair under the castle that nobody dug, and nobody has ever found the end of it. Every floor is another cave, darker than the last, and after every floor there is a treasure to choose.'), h('div.who', h('small', plural(L.waves.length, 'wave') + ' of'), kinds.map(t => h('span.cell', { title: S.d.seen[t] || S.d.all ? LS.foes[t].name : 'Not met yet' }, ui.foePic(t, 2.5, S.d.seen[t] || S.d.all ? {} : { flat: '#0c0910' })))), old && quit),
-      h('div.half' + (old ? '' : '.first'), count(run.lives, G.best), F.boss && h('div.bossrow', F.boss.map(t => h('span.shot', ui.foePic(t, 3.8))), h('div', h('small', F.boss.length > 1 ? 'Two echoes' : 'An echo'), F.boss.map(t => h('b', LS.foes[t].name)), F.boss.length < 2 && h('span', LS.foes[F.boss[0]].note))), P.omen(F), hero, !old && rules(), ui.btn('Down to floor ' + F.n, down, { cls: 'go.wide', icon: 'stair', iconSize: 2.2 }), old && P.bag(run.relics))]);
+      h('div.half' + (old ? '' : '.first'), count(run.lives, G.best), F.boss && h('div.bossrow', F.boss.map(t => h('span.shot', ui.foePic(t, 3.8))), h('div', h('small', F.boss.length > 1 ? 'Two echoes' : 'An echo'), F.boss.map(t => h('b', LS.foes[t].name)), F.boss.length < 2 && h('span', LS.foes[F.boss[0]].note))), P.omen(F), hero, P.kit.pack(app, [...kinds, ...F.boss || []], D.five(F), D.might(F.n)), !old && rules(), ui.btn('Down to floor ' + F.n, down, { cls: 'go.wide', icon: 'stair', iconSize: 2.2 }), old && P.bag(run.relics))]);
     later(() => { if (pic.isConnected) pic.prepend(ui.mapPic(F.map, 27)); });
   };
 
@@ -47,7 +47,7 @@
     }));
     if (info.learned && info.learned.to.lv > info.learned.from.lv) setTimeout(() => { if (app.battle === b) sfx('level'); }, 800);
     // the buttons stand below the part that may have to scroll
-    const sheet = ui.sheet('loot', `Floor ${run.floor} is clear`, [h('div.scroll', h('div.top' + (come.length ? '.two' : ''), count(run.lives, G.best, info.record), grown(app, info.learned), come.map(id => h('div.newhero', h('span.shot', ui.heroPic(id, 4.2)), h('div', h('small', 'New hero'), h('b', LS.heroes[id].name), h('span', LS.heroes[id].bio))))), h('h3', 'Choose one treasure'), cards), h('div.row.foot', down, rest)], { stay: true });
+    const sheet = ui.sheet('loot', `Floor ${run.floor} is clear`, [h('div.scroll', h('div.top' + (come.length ? '.two' : ''), count(run.lives, G.best, info.record), P.kit.runes(info.runes), grown(app, info.learned), come.map(id => h('div.newhero', h('span.shot', ui.heroPic(id, 4.2)), h('div', h('small', 'New hero'), h('b', LS.heroes[id].name), h('span', LS.heroes[id].bio))))), h('h3', 'Choose one treasure'), cards), h('div.row.foot', down, rest)], { stay: true });
     return sheet;
   };
 
@@ -55,6 +55,6 @@
   P.fallen = (app, info) => {
     const { run, cleared } = info, G = S.d.deep, D0 = LS.foes[info.worst], on = then => () => { sheet.close(); then(); };
     const sheet = ui.sheet('result.lost.end', `Overrun on floor ${run.floor}`, [h('div.col', h('div.foerow', h('span.shot', ui.foePic(D0 ? info.worst : 'goblin', 5.4))), h('p.lead', (cleared ? `You cleared ${plural(cleared, 'floor')}. ` : 'The first floor was the last one this time. ') + (cleared && cleared >= G.best ? 'Nobody has ever been deeper.' : G.best ? `Your deepest so far is floor ${G.best}.` : '')), grown(app, info.learned)),
-      h('div.col', Object.keys(run.relics).length ? P.bag(run.relics) : null, h('p.tip-text', info.tip), ui.btn('Start a new run', on(() => { G.run = D.start(Math.random() * 1e6); S.write(); app.go('battle', 'deep'); }), { cls: 'go.wide', icon: 'stair', iconSize: 2.2 }), h('div.row', S.points() > 0 && ui.btn('Upgrades', () => P.perks(app), { cls: 'plain', icon: 'star', iconSize: 1.5 }), ui.btn('Heroes', () => P.heroes(app), { cls: 'plain' }), ui.btn('Map', () => app.go('map'), { cls: 'plain' })))], { stay: true });
+      h('div.col', Object.keys(run.relics).length ? P.bag(run.relics) : null, h('p.tip-text', info.tip), ui.btn('Start a new run', on(() => { G.run = D.start(Math.random() * 1e6); S.write(); app.go('battle', 'deep'); }), { cls: 'go.wide', icon: 'stair', iconSize: 2.2 }), h('div.row', S.points() > 0 ? ui.btn('Upgrades', () => P.perks(app), { cls: 'plain' }) : ui.btn('Powers', () => P.powers(app), { cls: 'plain' }), ui.btn('Heroes', () => P.heroes(app), { cls: 'plain' }), ui.btn('Map', () => app.go('map'), { cls: 'plain' })))], { stay: true });
   };
 })();

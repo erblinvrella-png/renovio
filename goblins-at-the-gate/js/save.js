@@ -65,8 +65,7 @@
     bend(id, fork, pick) { const q = S.power(id); if (!q) return; d.power[id] = [q[0], ...[q[1], q[2]].map((v, i) => i === fork ? pick : v)]; S.write(); },
     /* The three that come along: the chosen ones as far as they are known, filled up with others */
     three() { const can = LS.powerOrder.filter(S.power), q = d.three.filter(k => can.includes(k)); for (const k of can) if (q.length < LS.powerMost && !q.includes(k)) q.push(k); return q; },
-    /* Takes one along; the slot says for which of the three */
-    carry(id, slot) { const q = S.three(), at = q.indexOf(id); if (!S.power(id)) return false; if (at >= 0) [q[at], q[slot]] = [q[slot], q[at]]; else q[slot] = id; d.three = q.filter(Boolean); S.write(); return true; },
+    setThree(q) { q = some(q, LS.powerOrder, LS.powerMost).filter(S.power); if (q.length !== LS.powerMost) return false; d.three = q; S.write(); return true; },
     kit() { return Object.fromEntries(S.three().map(id => [id, S.power(id)])); },
 
     /* ---- Heroes. Whoever fights learns from everything that falls; the others hear about it at home and learn a part.
@@ -93,6 +92,6 @@
       let q; try { q = read(JSON.parse(text)); } catch (e) { return; } const { music, sound, speed, deep } = d, b = LS.app && LS.app.battle; if (b && b.run && b.state !== 'lost') q.deep.run = b.run;
       for (const k in d) delete d[k]; Object.assign(d, q, { music, sound, speed, deep: Object.assign(deep, q.deep) }); sane(); if (LS.app) LS.app.news();
     }
-  }, sane = () => { if (S.points() < 0) d.perks = {}; if (S.runes() < 0) d.power = {}; if (!S.hasHero(d.hero)) d.hero = 'maren'; };
+  }, sane = S.sane = () => { if (S.points() < 0) d.perks = {}; if (S.runes() < 0) d.power = {}; if (!S.hasHero(d.hero)) d.hero = 'maren'; };
   sane(); if (typeof addEventListener === 'function') addEventListener('storage', e => { if (e.key === KEY && e.newValue) S.hear(e.newValue); });
 })();

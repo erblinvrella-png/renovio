@@ -64,8 +64,8 @@
     powder: { name: 'Dry Powder', text: 'Gunpowder and dragon fire do 12% more damage.' },
     kettle: { name: 'Black Kettle', text: 'Thorns, hammers and drums do 15% more damage.' },
     feast: { name: 'Hero\u2019s Feast', text: 'Your hero has 15% more health and hits 15% harder.' },
-    star: { name: 'Shard of a Star', text: 'Fire rain is ready 12% sooner and burns 20% hotter.', most: 4 },
-    roll: { name: 'Muster Roll', text: 'One more man answers when you call the militia.', most: 3 },
+    star: { name: 'Shard of a Star', text: 'All your powers are 15% stronger, and ready 6% sooner.', most: 4 },
+    roll: { name: 'Muster Roll', text: 'One more man answers when you call the militia, and fallen soldiers are back 10% sooner.', most: 3 },
     heart: { name: 'Heartstone', text: 'Four lives, right now.', most: 99 },
     tooth: { name: 'Golden Tooth', text: 'Enemies pay 8% more.', most: 5 },
     cold: { name: 'Cold Stone', text: 'Enemies walk 4% slower.', most: 5 },
@@ -77,7 +77,7 @@
     bell: { name: 'Watchman\u2019s Bell', text: 'Waves called early pay twice as much.', most: 1 },
     masons: { name: 'Old Masons', text: 'The first two towers on every floor start at level two.', most: 3, rare: true },
     ember: { name: 'Splinter of the Beacon', text: 'All towers do 10% more damage.', rare: true },
-    glass: { name: 'Cracked Hourglass', text: 'Your hero\u2019s ability and both spells are ready 15% sooner.', most: 3, rare: true },
+    glass: { name: 'Cracked Hourglass', text: 'Your hero\u2019s ability and all your powers are ready 15% sooner.', most: 3, rare: true },
     phoenix: { name: 'Phoenix Feather', text: 'Once, when all is lost, you stand up again with five lives.', most: 1, rare: true }
   };
   const relicIds = Object.keys(RELICS), LIVES = 20, MOST = 25;
@@ -90,7 +90,7 @@
     return {
       dmg: Object.fromEntries(LS.towerOrder.map(t => [t, all * (1 + KIND[t][1] * n(KIND[t][0]))])),
       men: 1 + .2 * n('banner'), hero: 1 + .15 * n('feast'), range: 1 + .05 * n('lens'), price: 1 - .06 * n('nails'), gold: 1 + .08 * n('tooth'), slow: 1 - .04 * n('cold'), boss: 1 - .12 * n('crown'), thorns: .25 * n('thorns'),
-      soon: 1 - .15 * n('glass'), fire: 1 - .12 * n('star'), heat: 1 + .2 * n('star'), militia: n('roll'), early: n('bell') ? 2 : 1, masons: 2 * n('masons'), coins: 90 * n('purse'), spring: n('spring'), phoenix: n('phoenix')
+      soon: 1 - .15 * n('glass'), star: 1 - .06 * n('star'), force: 1 + .15 * n('star'), militia: n('roll'), back: 1 - .1 * n('roll'), early: n('bell') ? 2 : 1, masons: 2 * n('masons'), coins: 90 * n('purse'), spring: n('spring'), phoenix: n('phoenix')
     };
   }
 
@@ -145,6 +145,9 @@
     return { n, name, theme, room: q.id, kin, omen, boss, level, map };
   }
 
+  /* Five towers that do well on this floor */
+  const five = F => { const n = {}; for (const g of F.level.waves.flat()) n[g.type] = (n[g.type] || 0) + g.n; return LS.fiveFor(Object.entries(n)); };
+
   /* ---- A run ---- */
   const start = seed => ({ seed: (seed >>> 0) % 1e6, floor: 1, lives: LIVES, relics: {}, stage: 'fight' });
   /* Three treasures to choose from; always the same three, however often the page is opened again */
@@ -163,5 +166,5 @@
     const relics = {}; let sum = 0; if (q.relics && typeof q.relics === 'object') for (const id of relicIds) { const n = q.relics[id]; if (whole(n, 1, RELICS[id].most || 8)) { relics[id] = n; sum += n; } } if (sum > q.floor) return null; return { seed: q.seed, floor: q.floor, lives: q.lives, relics, stage: q.stage === 'loot' ? 'loot' : 'fight' };
   }
 
-  LS.dungeon = { ROOMS, THEMES, KIN, THREAT, BOSSES, OMENS, RELICS, LIVES, MOST, boons, floor, start, offer, clear, take, mend, isBoss, purse, budget, tough, might };
+  LS.dungeon = { ROOMS, THEMES, KIN, THREAT, BOSSES, OMENS, RELICS, LIVES, MOST, boons, floor, five, start, offer, clear, take, mend, isBoss, purse, budget, tough, might };
 })();

@@ -38,7 +38,7 @@
     }
     s.sk = m ? b.skills.map((q, i) => kn[i] ? { ...q, r: kn[i] - 1 } : null) : [null, null]; const [a, c] = s.sk, L = LEARNED[s.id]; if (L) L(s, a, c);
     for (const [k, most] of [['armour', .8], ['pierce', .9], ['slow', .8]]) if (s[k]) s[k] = Math.min(most, s[k]);
-    if (gifts) { s.range *= gifts.range; s.k = gifts.dmg[type]; men(gifts.men); } return s;
+    if (gifts) { s.range *= gifts.range; s.k = gifts.dmg[type]; men(gifts.men); if (s.back) s.back *= gifts.back; } return s;
   };
   /* Abilities that change the numbers of their tower. The others do something by themselves, or go along with every shot. */
   const LEARNED = {

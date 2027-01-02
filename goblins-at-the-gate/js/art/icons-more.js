@@ -1,7 +1,7 @@
 /* More icons: what the newer towers learn at their last step, and the powers of the king. Drawn like those in icons.js, around (0,0) and about 60 units wide. */
 (function () {
   'use strict';
-  const A = LS.paint, { TAU } = LS.util, S = LS.shotArt, I = LS.icons, { INK, piece, fill, line, disc, dot, rod, light, dark, oval, box, poly, at } = A, { flame, forged, burst, bolt, blade, shield, skull } = LS.iconKit;
+  const A = LS.paint, { TAU } = LS.util, S = LS.shotArt, I = LS.icons, { INK, piece, fill, line, disc, dot, rod, light, dark, oval, box, at } = A, { flame, forged, burst, bolt, blade, shield, skull } = LS.iconKit;
   const GOLD = '#d8a640', RED = '#b8302a', STEEL = '#bcc4ca', IRON = '#7d858e', WOOD = '#83582f', BONE = '#e4d8b8', STONE = '#8f887e', ICE = '#a4d8ee', DEEP = '#4c8fbd', SNOW = '#effaff', SOUL = '#6ff0dc', TEAL = '#2aa293', VIOLET = '#8a5fd0', MOSS = '#7d9a3a', AIR = '#cfe4ee';
   /* A star of snow: six arms, each with its twigs */
   const flake = (c, x, y, r, col = SNOW, w = 4.2) => { for (const [k, q] of [[w + 5.6, INK], [w, col]]) for (let i = 0; i < 6; i++) at(c, x, y, i / 6 * TAU, g => { line(g, `M0 0 L0 ${-r}`, q, k); line(g, `M${-r * .27} ${-r * .88} L0 ${-r * .56} L${r * .27} ${-r * .88}`, q, k * .84); }); };

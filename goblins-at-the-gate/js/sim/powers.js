@@ -4,10 +4,12 @@
   const { clamp, gdist } = LS.util, B = LS.Battle.prototype, SKY = LS.SKY;
   const own = { kind: 'power', show: 1 }, standing = (b, r, x, y) => b.foes.filter(f => !f.dead && !f.hidden && !(f.rising > 0) && f.d > 8 && (x === undefined || gdist(x, y, f.x, f.y) < r));
 
+  /* What makes a power strong, whichever it is: what it hurts, heals, holds and pushes, and for how long */
+  const FORCE = ['dmg', 'burn', 'hp', 'fall', 'hail', 'heal', 'push', 't', 'k'];
   /* Which powers came along. Without a choice: the three everybody knows, at level one. */
   B.arm = function (kit) {
     const G = this.boon, q = kit || Object.fromEntries(LS.powerFirst.map(id => [id, [1, 0, 0]])); this.powers = {};
-    for (const id in q) { const v = LS.powerStats(id, q[id], this.might), max = v.cd * G.soon * (id === 'meteors' ? G.fire : 1); if (id === 'meteors') { v.dmg *= G.heat; v.burn *= G.heat; } if (id === 'militia') v.men += G.militia; this.powers[id] = { id, lv: q[id][0], v, max, cd: Math.min(max, LS.powers[id].wait) }; } this.saved = 0;
+    for (const id in q) { const v = LS.powerStats(id, q[id], this.might), max = v.cd * G.soon * G.star; if (G.force > 1) for (const k of FORCE) if (v[k]) v[k] = Array.isArray(v[k]) ? v[k].map(n => n * G.force) : v[k] * G.force; if (id === 'militia') v.men += G.militia; this.powers[id] = { id, lv: q[id][0], v, max, cd: Math.min(max, LS.powers[id].wait) }; } this.saved = 0;
   };
   /* Somewhere on the road: a little beside it is close enough */
   const road = (b, x, y, far = 70) => { const q = b.closest(x, y); if (q.dist > far) return null; return q.dist > 34 ? [q.x, q.y, q] : [x, y, q]; };

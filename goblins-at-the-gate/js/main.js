@@ -117,7 +117,8 @@
     finish(won) {
       const b = this.battle, i = b.n, run = b.run; if (!won) this.due = null; const had = S.heroes(), last = i === LS.levels.length - 1; let info;
       if (run) { const q = S.d.deep, cleared = won ? run.floor : run.floor - 1; info = { ...P.advice(this, this.leaks), run, cleared, record: won && cleared > q.best }; if (won) { LS.dungeon.clear(run, b.lives); q.best = Math.max(q.best, cleared); S.d.runes += info.runes = b.floor.boss ? 2 : 1; } else q.run = null; S.write(); }
-      else if (won) { const before = S.total(), runes = S.runesAll(); S.record(i, S.d.diff, b.stars()); if (S.runesAll() === runes) S.d.runes++; info = { gain: S.total() - before, runes: S.runesAll() - runes, first: last && !S.d.ended }; if (last) S.d.ended = true; S.write(); } // no battle that was won goes without a rune else info = P.advice(this, this.leaks);
+      else if (won) { const before = S.total(), runes = S.runesAll(); S.record(i, S.d.diff, b.stars()); if (S.runesAll() === runes) S.d.runes++; info = { gain: S.total() - before, runes: S.runesAll() - runes, first: last && !S.d.ended }; if (last) S.d.ended = true; S.write(); } // no battle that was won goes without a rune
+      else info = P.advice(this, this.leaks);
       info.learned = this.settle(); info.joined = S.heroes().filter(q => !had.includes(q));
       // kept already; the boss may finish speaking first
       const show = () => {
