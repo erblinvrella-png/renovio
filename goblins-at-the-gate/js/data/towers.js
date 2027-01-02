@@ -26,14 +26,14 @@
     sword: {
       name: 'Barracks', short: 'Swordsmen', role: 'Three swordsmen who block the road.', best: 'Good at holding enemies where your towers can reach them.', good: ['fast', 'mimic', 'necro'], tags: ['block', 'ground'], air: false, flag: true,
       lv: [
-        { cost: 70, range: 165, hp: 52, dmg: [2, 4], rate: 1.0, armour: 0, back: 10 },
-        { cost: 110, range: 165, hp: 88, dmg: [5, 8], rate: 1.0, armour: .15, back: 10 },
-        { cost: 160, range: 170, hp: 135, dmg: [9, 13], rate: 1.0, armour: .3, back: 10 }],
+        { cost: 70, range: 165, hp: 58, dmg: [3, 5], rate: 1.0, armour: 0, back: 10 },
+        { cost: 110, range: 165, hp: 100, dmg: [6, 9], rate: 1.0, armour: .15, back: 10 },
+        { cost: 160, range: 170, hp: 155, dmg: [10, 15], rate: 1.0, armour: .3, back: 10 }],
       mastery: [
-        { id: 'guard', name: 'Royal Shieldguard', line: 'They stand like walls', cost: 230, range: 175, hp: 235, dmg: [13, 18], rate: 1.1, armour: .55, back: 11, reflect: .2, desc: 'Tower shields and heavy plate. They stand like walls, and attackers hurt themselves.',
+        { id: 'guard', name: 'Royal Shieldguard', line: 'They stand like walls', cost: 230, range: 175, hp: 265, dmg: [15, 20], rate: 1.1, armour: .55, back: 11, reflect: .2, desc: 'Tower shields and heavy plate. They stand like walls, and attackers hurt themselves.',
           skills: [skill('Spiked Shields', 'spikes', [110, 100, 100], { v: [.4, .6, .8], heal: [4, 7, 11] }, (r, n) => `Shields throw back ${pct(n.v[r])} of every blow, and guards mend ${n.heal[r]} health a second.`),
             skill('Shield Bash', 'bash', [120, 110, 110], { v: [.1, .16, .22] }, (r, n) => `${pct(n.v[r])} of their hits stun the enemy for 1.5 s.`)] },
-        { id: 'great', name: 'Greatswords', line: 'Cut three with one stroke', cost: 240, range: 175, hp: 165, dmg: [20, 28], rate: 1.05, armour: .2, back: 9, sweep: 3, desc: 'Two-handed blades that cut up to three enemies with one stroke.',
+        { id: 'great', name: 'Greatswords', line: 'Cut three with one stroke', cost: 240, range: 175, hp: 188, dmg: [23, 32], rate: 1.05, armour: .2, back: 9, sweep: 3, desc: 'Two-handed blades that cut up to three enemies with one stroke.',
           skills: [skill('Whirlwind', 'whirl', C, { v: [45, 70, 95], every: [6, 5, 4] }, (r, n) => `Every ${n.every[r]} s a swordsman spins and hits everything close for ${n.v[r]}.`),
             skill('Executioner', 'axe', [120, 110, 110], { v: [.12, .16, .2] }, (r, n) => `Any enemy they hit below ${pct(n.v[r])} health falls at once. Not bosses.`)] }]
     },
@@ -54,14 +54,14 @@
     powder: {
       name: 'Gunpowder Tower', short: 'Gunpowder', role: 'Big blasts on the ground. Cannot hit flyers.', best: 'Good against crowds on the road.', good: ['crowd'], tags: ['splash', 'ground'], air: false,
       lv: [
-        { cost: 125, range: 162, dmg: [17, 25], rate: 2.35, splash: 50 },
-        { cost: 185, range: 172, dmg: [36, 52], rate: 2.25, splash: 54 },
-        { cost: 260, range: 182, dmg: [64, 90], rate: 2.15, splash: 59 }],
+        { cost: 125, range: 162, dmg: [19, 28], rate: 2.35, splash: 50 },
+        { cost: 185, range: 172, dmg: [42, 60], rate: 2.25, splash: 54 },
+        { cost: 260, range: 182, dmg: [74, 104], rate: 2.15, splash: 59 }],
       mastery: [
-        { id: 'rocket', name: 'Rocket Battery', line: 'Rockets that hunt flyers too', cost: 350, range: 215, dmg: [34, 48], rate: 2.6, salvo: 5, splash: 40, air: true, desc: 'Five whistling rockets that hunt their own targets, in the air as well.',
+        { id: 'rocket', name: 'Rocket Battery', line: 'Rockets that hunt flyers too', cost: 350, range: 215, dmg: [39, 55], rate: 2.6, salvo: 5, splash: 40, air: true, desc: 'Five whistling rockets that hunt their own targets, in the air as well.',
           skills: [skill('Grand Finale', 'finale', [150, 130, 130], { v: [3, 5, 8] }, (r, n) => `Every third salvo has ${n.v[r]} extra rockets.`),
             skill('The Big One', 'big', [150, 130, 130], { v: [140, 220, 320], every: [16, 13, 10] }, (r, n) => `Every ${n.every[r]} s one huge rocket blasts the crowd for ${n.v[r]}.`)] },
-        { id: 'mortar', name: 'Fire Mortar', line: 'Leaves the road burning', cost: 340, range: 205, dmg: [92, 128], rate: 2.9, splash: 68, burn: 26, burnT: 4, desc: 'Heavy fire-pots that leave the road burning.',
+        { id: 'mortar', name: 'Fire Mortar', line: 'Leaves the road burning', cost: 340, range: 205, dmg: [105, 146], rate: 2.9, splash: 68, burn: 26, burnT: 4, desc: 'Heavy fire-pots that leave the road burning.',
           skills: [skill('Burning Tar', 'tar', [140, 120, 120], { v: [.25, .35, .45], t: [1, 2, 3] }, (r, n) => `Fire on the road lasts ${n.t[r]} s longer and slows by ${pct(n.v[r])}.`),
             skill('Shrapnel', 'shard', [140, 120, 120], { v: [25, 35, 45], n: [3, 5, 7] }, (r, n) => `Every shell throws ${n.n[r]} splinters at other enemies, ${n.v[r]} damage each.`)] }]
     },
@@ -110,14 +110,14 @@
     flame: {
       name: 'Dragon Furnace', short: 'Furnace', role: 'A breath of fire over everyone in front of it. Short reach. Hits ground and air.', best: 'Good against thick crowds right beside it.', good: ['small', 'troll', 'slime', 'moth'], tags: ['cone', 'burn', 'air'], air: true,
       lv: [
-        { cost: 110, range: 120, dps: 14, rate: 1.2, blow: 1.5, wide: .42, burn: 4, burnT: 3 },
-        { cost: 165, range: 128, dps: 29, rate: 1.2, blow: 1.5, wide: .42, burn: 7, burnT: 3 },
-        { cost: 230, range: 136, dps: 50, rate: 1.2, blow: 1.6, wide: .42, burn: 12, burnT: 3 }],
+        { cost: 110, range: 120, dps: 12, rate: 1.2, blow: 1.5, wide: .42, burn: 4, burnT: 3 },
+        { cost: 165, range: 128, dps: 24, rate: 1.2, blow: 1.5, wide: .42, burn: 7, burnT: 3 },
+        { cost: 230, range: 136, dps: 42, rate: 1.2, blow: 1.6, wide: .42, burn: 12, burnT: 3 }],
       mastery: [
-        { id: 'maw', name: 'Hellmouth', line: 'Hot enough to run iron', cost: 350, range: 146, dps: 98, rate: 1, blow: 2, wide: .5, burn: 22, burnT: 3, desc: 'Something answered from below. Its breath is wider, longer, and hot enough to run iron.',
+        { id: 'maw', name: 'Hellmouth', line: 'Hot enough to run iron', cost: 350, range: 146, dps: 85, rate: 1, blow: 2, wide: .5, burn: 22, burnT: 3, desc: 'Something answered from below. Its breath is wider, longer, and hot enough to run iron.',
           skills: [skill('White Heat', 'heat', [140, 120, 120], { v: [.15, .25, .35] }, (r, n) => `Whoever burns loses ${pct(n.v[r])} of their armour and magic ward.`),
             skill('Hellfire', 'hellfire', [150, 130, 130], { v: [130, 210, 300], every: [13, 11, 9] }, (r, n) => `Every ${n.every[r]} s a wall of fire rolls out from it for ${n.v[r]} damage.`)] },
-        { id: 'phoenix', name: 'Phoenix Nest', line: 'A firebird that hunts far away', cost: 340, range: 235, dmg: [60, 84], rate: 1.25, splash: 46, burn: 15, burnT: 3, n: 1, desc: 'A firebird that circles far and wide and falls on the thickest crowd it can find.',
+        { id: 'phoenix', name: 'Phoenix Nest', line: 'A firebird that hunts far away', cost: 340, range: 235, dmg: [50, 71], rate: 1.25, splash: 46, burn: 15, burnT: 3, n: 1, desc: 'A firebird that circles far and wide and falls on the thickest crowd it can find.',
           skills: [skill('Rebirth', 'rebirth', [150, 130, 130], { v: [150, 240, 340], every: [15, 13, 11] }, (r, n) => `Every ${n.every[r]} s it goes up in flames over the crowd for ${n.v[r]} damage, and rises again.`),
             skill('Ash Trail', 'ash', [140, 120, 120], { v: [16, 25, 36] }, (r, n) => `Where it strikes the road burns for 3 s, ${n.v[r]} damage a second.`)] }]
     },
@@ -138,42 +138,42 @@
     crypt: {
       name: 'Bone Crypt', short: 'Crypt', role: 'Whoever falls near it gets up again and fights for you. Blocks the road.', best: 'Good against long waves of small enemies.', good: ['crowd'], tags: ['block', 'ground'], air: false, flag: true,
       lv: [
-        { cost: 80, range: 160, hp: 36, dmg: [3, 5], rate: 6, n: 3, life: 14, armour: 0 },
-        { cost: 125, range: 168, hp: 62, dmg: [6, 10], rate: 5.4, n: 4, life: 15, armour: .1 },
-        { cost: 180, range: 178, hp: 98, dmg: [11, 16], rate: 4.8, n: 5, life: 16, armour: .2 }],
+        { cost: 80, range: 160, hp: 42, dmg: [4, 6], rate: 6, n: 3, life: 14, armour: 0 },
+        { cost: 125, range: 168, hp: 72, dmg: [7, 11], rate: 5.4, n: 4, life: 15, armour: .1 },
+        { cost: 180, range: 178, hp: 112, dmg: [12, 18], rate: 4.8, n: 5, life: 16, armour: .2 }],
       mastery: [
-        { id: 'bonelord', name: 'Bone Lord', line: 'A dead king on the road', cost: 320, range: 182, hp: 98, dmg: [11, 16], rate: 6, n: 3, life: 16, armour: .2, lord: { hp: 640, dmg: [50, 70], rate: 1.5, armour: .3, sweep: 3, back: 16 }, desc: 'A king whose name was scratched from every stone. He stands on the road and does not step aside.',
+        { id: 'bonelord', name: 'Bone Lord', line: 'A dead king on the road', cost: 320, range: 182, hp: 112, dmg: [12, 18], rate: 6, n: 3, life: 16, armour: .2, lord: { hp: 700, dmg: [54, 76], rate: 1.5, armour: .3, sweep: 3, back: 16 }, desc: 'A king whose name was scratched from every stone. He stands on the road and does not step aside.',
           skills: [skill('Bone Armour', 'bonearmour', [140, 120, 120], { v: [.1, .2, .3], hp: [.2, .4, .6] }, (r, n) => `The Bone Lord has ${pct(n.hp[r])} more health and ${pct(n.v[r])} more armour.`),
             skill('Grave Call', 'gravecall', [140, 120, 120], { n: [2, 3, 4], every: [15, 13, 11] }, (r, n) => `Every ${n.every[r]} s ${n.n[r]} more dead climb out of the road at once.`)] },
-        { id: 'souls', name: 'Soul Well', line: 'Ghosts that go through armour', cost: 320, range: 200, dmg: [96, 130], rate: 1.7, air: true, desc: 'Ghosts rise from it and from everyone who falls nearby. They go through armour, and up into the air.',
+        { id: 'souls', name: 'Soul Well', line: 'Ghosts that go through armour', cost: 320, range: 200, dmg: [104, 140], rate: 1.7, air: true, desc: 'Ghosts rise from it and from everyone who falls nearby. They go through armour, and up into the air.',
           skills: [skill('Hungry Souls', 'hungry', [150, 130, 130], { n: [1, 2, 3] }, (r, n) => `Every ghost goes on to ${n.n[r]} more ${n.n[r] > 1 ? 'enemies' : 'enemy'}.`),
             skill('Haunting', 'haunt', [140, 120, 120], { v: [.5, .8, 1.2] }, (r, n) => `Whoever a ghost touches runs back for ${n.v[r]} s.`)] }]
     },
     griffin: {
       name: 'Griffin Roost', short: 'Griffins', role: 'Griffins that hunt far and wide. They tear flyers apart.', best: 'Good against flyers, and whoever slips through.', good: ['fly'], tags: ['far', 'hunt', 'air'], air: true,
       lv: [
-        { cost: 120, range: 230, dmg: [13, 19], rate: 1, n: 1, sky: .6 },
-        { cost: 175, range: 242, dmg: [28, 37], rate: 1, n: 1, sky: .6 },
-        { cost: 245, range: 255, dmg: [26, 36], rate: .9, n: 2, sky: .6 }],
+        { cost: 120, range: 222, dmg: [11, 16], rate: 1, n: 1, sky: .6 },
+        { cost: 175, range: 234, dmg: [24, 31], rate: 1, n: 1, sky: .6 },
+        { cost: 245, range: 245, dmg: [21, 30], rate: .9, n: 2, sky: .6 }],
       mastery: [
-        { id: 'riders', name: 'Storm Riders', line: 'Lightning that leaps on', cost: 350, range: 290, dmg: [50, 70], rate: 1.5, n: 2, sky: .3, chain: 2, desc: 'Two knights in the saddle. Their spears are lightning, and leap on to a second enemy.',
+        { id: 'riders', name: 'Storm Riders', line: 'Lightning that leaps on', cost: 350, range: 276, dmg: [43, 60], rate: 1.5, n: 2, sky: .3, chain: 2, desc: 'Two knights in the saddle. Their spears are lightning, and leap on to a second enemy.',
           skills: [skill('Thunder Spear', 'thunderspear', [150, 130, 130], { v: [.5, .8, 1.1] }, (r, n) => `One spear in three stuns everyone it touches for ${n.v[r]} s.`),
             skill('Tail Wind', 'tailwind', [140, 120, 120], { v: [.15, .28, .4] }, (r, n) => `They throw ${pct(n.v[r])} faster.`)] },
-        { id: 'king', name: 'Griffin King', line: 'Carries them back down the road', cost: 360, range: 285, dmg: [140, 190], rate: 1.4, n: 1, sky: .4, grab: 150, desc: 'He takes his prey up into the sky and lets go of it far back down the road.',
+        { id: 'king', name: 'Griffin King', line: 'Carries them back down the road', cost: 360, range: 274, dmg: [118, 161], rate: 1.4, n: 1, sky: .4, grab: 150, desc: 'He takes his prey up into the sky and lets go of it far back down the road.',
           skills: [skill('Deep Talons', 'talons', [140, 120, 120], { v: [14, 24, 36] }, (r, n) => `His wounds bleed for ${n.v[r]} a second, for 4 s.`),
             skill('King\u2019s Cry', 'kingscry', [150, 130, 130], { v: [1, 1.5, 2], every: [15, 13, 11] }, (r, n) => `Every ${n.every[r]} s his cry stuns everyone below him for ${n.v[r]} s.`)] }]
     },
     drum: {
       name: 'War Drums', short: 'Drums', role: 'Towers nearby work faster, and soldiers hit harder. Every beat hurts a little.', best: 'Best in the middle of your other towers.', good: [], tags: ['help', 'ground'], air: false,
       lv: [
-        { cost: 85, range: 155, dmg: [6, 9], rate: 2, haste: .12, cheer: .16 },
-        { cost: 125, range: 167, dmg: [11, 16], rate: 2, haste: .17, cheer: .24 },
-        { cost: 175, range: 180, dmg: [18, 26], rate: 2, haste: .22, cheer: .32 }],
+        { cost: 85, range: 155, dmg: [7, 10], rate: 2, haste: .14, cheer: .2 },
+        { cost: 125, range: 167, dmg: [13, 18], rate: 2, haste: .2, cheer: .3 },
+        { cost: 175, range: 180, dmg: [21, 30], rate: 2, haste: .25, cheer: .4 }],
       mastery: [
-        { id: 'horn', name: 'War Horn', line: 'Calls everyone to attack', cost: 320, range: 200, dmg: [30, 42], rate: 2.2, haste: .26, cheer: .42, call: 14, desc: 'Every 14 s it calls to attack: soldiers and hero nearby fight 60% faster for 5 s.',
+        { id: 'horn', name: 'War Horn', line: 'Calls everyone to attack', cost: 320, range: 200, dmg: [34, 47], rate: 2.2, haste: .3, cheer: .5, call: 14, desc: 'Every 14 s it calls to attack: soldiers and hero nearby fight 60% faster for 5 s.',
           skills: [skill('Charge!', 'charge', [150, 130, 130], { v: [.3, .45, .6] }, (r, n) => `Its call also makes every tower nearby ${pct(n.v[r])} faster for 5 s.`),
             skill('Call to Arms', 'arms', [130, 110, 110], { n: [1, 2, 3], every: [20, 20, 20] }, (r, n) => `Every 20 s ${n.n[r] > 1 ? n.n[r] + ' militiamen' : 'one militiaman'} will come running.`)] },
-        { id: 'dawn', name: 'Banner of Dawn', line: 'Heals the soldiers nearby', cost: 330, range: 200, dmg: [36, 50], rate: 2.4, haste: .22, cheer: .32, mend: 6, desc: 'Where this banner stands it is never quite night. Soldiers nearby heal 6 health a second.',
+        { id: 'dawn', name: 'Banner of Dawn', line: 'Heals the soldiers nearby', cost: 330, range: 200, dmg: [40, 56], rate: 2.4, haste: .25, cheer: .4, mend: 6, desc: 'Where this banner stands it is never quite night. Soldiers nearby heal 6 health a second.',
           skills: [skill('Holy Light', 'holy', [130, 110, 110], { v: [5, 10, 16] }, (r, n) => `Soldiers and hero heal ${n.v[r]} more health a second.`),
             skill('Courage', 'courage', [150, 130, 130], { v: [.06, .1, .15] }, (r, n) => `Towers nearby hit ${pct(n.v[r])} harder.`)] }]
     }

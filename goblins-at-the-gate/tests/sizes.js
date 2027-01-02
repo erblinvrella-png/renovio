@@ -46,7 +46,9 @@ function tools() {
         'stair, a boss and an omen': [() => { deep(10, 'fight'); P.deep(A); }, { Down: '.btn.go', 'the hero': '.herochip' }],
         treasure: [() => { deep(10, 'loot'); P.loot(A, { joined: ['sable'], record: true, learned }); document.querySelector('.card').click(); }, { Down: '.btn.go', 'Rest first': '.btn.plain', 'treasure 1': '.card:nth-child(1)', 'treasure 2': '.card:nth-child(2)', 'treasure 3': '.card:nth-child(3)' }],
         settings: [() => P.settings(A), { 'the last button': '.wipe .btn', 'the first slider': '.slide' }],
-        upgrades: [() => P.perks(A), { Learn: '.learn .btn', 'the first row': '.track .tier:nth-child(2)', 'the last row': '.track .tier:last-child' }],
+        'five towers': [() => P.towers(A, { foes: ['goblin', 'bat', 'ogre'], best: LS.towerFirst, done() {} }), { Ready: '.deal .btn.go', Recommended: '.deal .btn:first-child', 'the first tower': '.tile:first-child', 'the last tower': '.tile:last-child', 'the last place': '.berth:last-child' }],
+        'the powers': [() => P.powers(A, { might: 12, done() {} }), { Learn: '.deal .btn.go', 'the first power': '.tile:first-child', 'the last power': '.tile:last-child', 'the last place': '.berth:last-child' }],
+        upgrades: [() => P.perks(A), { Learn: '.deal .btn.go', 'the first tower': '.tile:first-child', 'the last tower': '.tile:last-child' }],
         'book, enemies': [() => P.book(A, 'foes'), { 'the first one': '.head:first-child', 'its picture': '.stand' }],
         'book, story': [() => P.book(A, 'story'), { Watch: '.btn.go' }]
       },
@@ -100,16 +102,16 @@ function tools() {
   /* The words of a skill keep clear of the button that improves it */
   T.skills = () => {
     const out = [], R = LS.ui.rem, line = document.createRange();
-    for (const id of LS.heroOrder) { LS.save.hero(id).xp = 1e5; document.querySelector(`.head[data-id=${id}]`).click(); for (const row of document.querySelectorAll('.skill')) { const k = row.querySelector('.token.more:not(:disabled)'); if (!k) continue; const a = box(k), words = document.createTreeWalker(row, NodeFilter.SHOW_TEXT); while (words.nextNode()) { line.selectNodeContents(words.currentNode); for (const c of line.getClientRects()) if (Math.min(a.right, c.right) - Math.max(a.left, c.left) > 1 - .3 * R && Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > -.1 * R) { out.push(`${id}: "${words.currentNode.textContent.trim().slice(0, 30)}" is under the button`); break; } } } }
+    for (const id of LS.heroOrder) { LS.save.hero(id).xp = 1e5; document.querySelector(`.head[data-id=${id}]`).click(); for (const row of document.querySelectorAll('.skill')) { const k = row.querySelector('.add:not(:disabled)'); if (!k) continue; const a = box(k), words = document.createTreeWalker(row, NodeFilter.SHOW_TEXT); while (words.nextNode()) { line.selectNodeContents(words.currentNode); for (const c of line.getClientRects()) if (Math.min(a.right, c.right) - Math.max(a.left, c.left) > 1 - .3 * R && Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > -.1 * R) { out.push(`${id}: "${words.currentNode.textContent.trim().slice(0, 30)}" is under the button`); break; } } } }
     return out;
   };
 
   /* The ring of choices on every building spot of every map: each choice can be seen and pressed, also once the card beside it is open */
   T.rings = () => {
-    const A = LS.app, b = A.battle, H = A.hud, P = b.plots[0], home = [P.x, P.y], out = new Set(), spots = [];
+    const A = LS.app, b = A.battle, H = A.hud, P = b.plots[0], home = [P.x, P.y], out = new Set(), spots = [], five = b.five;
     for (const [name, map] of T.maps()) for (const [x, y] of map.plots) spots.push([name, x, y]); b.coins = 1e6; H.root.classList.add('still');
     for (const [i, [name, x, y]] of spots.entries()) {
-      P.x = x; P.y = y; P.tower = null; if (i % 3 === 2) { b.build(P.i, LS.towerOrder[i % 5]); if (i % 2) { b.upgrade(P.i); b.upgrade(P.i); } P.tower.x = x; P.tower.y = y; } H.open(P); H.ring.el.classList.add('open', 'ready'); still();
+      P.x = x; P.y = y; P.tower = null; if (i % 3 === 2) { b.five = [LS.towerOrder[i % 12]]; b.build(P.i, b.five[0]); b.five = five; if (i % 2) { b.upgrade(P.i); b.upgrade(P.i); } P.tower.x = x; P.tower.y = y; } H.open(P); H.ring.el.classList.add('open', 'ready'); still();
       const o = H.ring.opts, see = (q, when) => { const r = box(q.el), e = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); if (r.left < -2 || r.top < -2 || r.right > innerWidth + 2 || r.bottom > innerHeight + 2) out.add(`${name}, spot ${x},${y}: "${q.label}" reaches out of the window`); else if (!e || !q.el.contains(e)) out.add(`${name}, spot ${x},${y}: "${q.label}" is covered by ${e ? e.className || e.id : 'nothing'}${when}`); };
       for (const q of o) see(q, ''); const q = o[i % o.length]; H.look(q, true); still(); see(q, ' once the card is open'); const c = box(H.ring.info); if (c.left < -1 || c.top < -1 || c.right > innerWidth + 1 || c.bottom > innerHeight + 1) out.add(`${name}, spot ${x},${y}: the card about "${q.label}" reaches out of the window`);
       const d = box(q.el), ox = Math.min(c.right, d.right) - Math.max(c.left, d.left), oy = Math.min(c.bottom, d.bottom) - Math.max(c.top, d.top); if (ox > 0 && oy > 0 && ox * oy > .34 * d.width * d.height) out.add(`${name}, spot ${x},${y}: the card lies on "${q.label}" itself`);

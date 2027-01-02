@@ -1,7 +1,7 @@
 /* Plays in a real browser, fast, with drawing, interface and sound switched on, and reports errors, timing and what was missing.
    node tests/parade.js levels 1 4 7      whole levels with a hasty player: builds, sells, upgrades, aims, opens rings, calls waves early
    node tests/parade.js stair 1 5         floors 1 to 5 of the endless dungeon with the same player, SEED=another dungeon
-   node tests/parade.js cast 0 6          heroes 0 to 5: all ten masteries with their abilities, every enemy, every hero with the ability and the move of their own, on many maps
+   node tests/parade.js cast 0 6          heroes 0 to 5: five of the twelve towers each, with both masteries and their abilities, three of the eight powers each, every enemy, every hero with the ability and the move of their own, on many maps
    node tests/parade.js talks 1 3 5       the talks of whole levels: before the first wave, when the boss has come, when it has fallen; every line, face, name and camera trip, and that
                                           neither the boss nor a hero at the entrance is lost in the darkness there, nor a building spot
    SHOTS=folder also saves pictures, PHONE=1 plays on the screen of a phone, CALM=1 as somebody who has asked the device for little movement */
@@ -19,18 +19,18 @@ const { chromium } = require('playwright'), { INK } = require('./browser.js'), p
   const dim = hero => p.evaluate(hero => { const v = LS.app.view, b = LS.app.battle, q = hero ? b.hero : b.foes.find(f => f.boss && !f.dead) || v.fx.find(o => o.hold); if (!q) return 1; const h = (q.h || 60) * (q.scale || 1), k = v.S * v.dpr, [x, y] = v.toScreen(q.x, q.y - (q.fly ? 56 : 0)), d = v.c.getImageData(Math.max(0, x * v.dpr - h * .45 * k), Math.max(0, y * v.dpr - h * .95 * k), h * .9 * k, h * k).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11 < 15) n++; return n / (d.length / 4); }, hero);
   // building spots and the gate, with the darkness as deep as it gets before a wave
   const spots = async () => { await p.evaluate(() => { const v = LS.app.view, s = v.swallow; v.swallow = function () { for (const m of this.throats()) m.k = 1; return s.call(this, 0); }; }); await p.waitForTimeout(150); return p.evaluate(() => { const v = LS.app.view, b = LS.app.battle, dark = (x, y, w, h) => { const [X, Y] = v.toScreen(x, y), k = v.S * v.dpr, d = v.c.getImageData(Math.max(0, X * v.dpr - w / 2 * k), Math.max(0, Y * v.dpr - h * .7 * k), w * k, h * k).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11 < 15) n++; return n / (d.length / 4); }; delete v.swallow; const out = b.plots.flatMap((q, i) => dark(q.x, q.y, 100, 70) > .32 ? ['building spot ' + (i + 1) + ' is in the dark'] : []); if (dark(...b.map.goal, 110, 110) > .32) out.push('the gate is in the dark'); return out; }); };
-  const deep = what === 'stair', seed = +(process.env.SEED || 2024), enter = async (n, hero, xp, up) => { p.evaluate(([n, hero, xp, up, seed]) => { LS.save.d.hero = hero; LS.save.d.diff = 1; LS.save.d.heroes[hero] = { xp, up }; if (seed) { const D = LS.dungeon, r = LS.save.d.deep.run = D.start(seed); while (r.floor <= n) { D.clear(r, 20); D.take(r, D.offer(r)[r.floor % 3]); } } LS.app.go('battle', seed ? 'deep' : n); }, [n, hero, xp, up, deep && seed]); await p.waitForTimeout(500); await ready(); };
+  const deep = what === 'stair', seed = +(process.env.SEED || 2024), enter = async (n, hero, xp, up) => { p.evaluate(([n, hero, xp, up, seed]) => { LS.save.d.hero = hero; LS.save.d.diff = 1; LS.save.d.heroes[hero] = { xp, up, tal: [1 + n % 2, 1 + (n >> 1) % 2, 1 + (n >> 2) % 2, 1] }; const some = (l, k) => Array.from({ length: k }, (_, i) => l[(n * k + i) % l.length]); LS.save.setFive(some(LS.towerOrder, 5)); for (const k of LS.powerOrder) LS.save.d.power[k] = [LS.powerTop, n % 2, (n >> 1) % 2]; LS.save.setThree(some(LS.powerOrder, 3)); if (seed) { const D = LS.dungeon, r = LS.save.d.deep.run = D.start(seed); while (r.floor <= n) { D.clear(r, 20); D.take(r, D.offer(r)[r.floor % 3]); } } LS.app.go('battle', seed ? 'deep' : n); }, [n, hero, xp, up, deep && seed]); await p.waitForTimeout(500); await ready(); };
   let bad = 0; const start = Date.now(); if (await p.evaluate(() => !!LS.app.view.calm) !== calm) { bad++; console.log('BAD the game does not know whether to be calm'); }
 
   if (what === 'levels' || deep) for (const n of deep ? Array.from({ length: nums[1] - nums[0] + 1 }, (_, i) => nums[0] + i - 1) : nums.map(k => k - 1)) {
     const hero = await p.evaluate(n => LS.heroOrder[(n * 4 + 3) % LS.heroOrder.length], n); await enter(n, hero, n * 900, [0, 0, n ? 1 : 0, 0]); // a hero who has seen the levels before this one
     const dark = await spots(); for (const t of dark) { bad++; console.log(`BAD ${deep ? 'floor' : 'level'} ${n + 1}: ${t}`); }
     const run = p.evaluate(n => new Promise(done => {
-      const app = LS.app, b = app.battle, hud = app.hud, T = LS.towerOrder, R = LS.util.rng(n + 5), o = {}, stop = watch(b, o); let k = 0, seen = 0; b.coins = 900; b.plots.forEach((q, i) => { if (i % 3) b.build(i, T[(i + n) % 5]); }); hud.callWave();
+      const app = LS.app, b = app.battle, hud = app.hud, T = b.five, W = Object.keys(b.powers), R = LS.util.rng(n + 5), o = {}, stop = watch(b, o); let k = 0, seen = 0; b.coins = 900; b.plots.forEach((q, i) => { if (i % 3) b.build(i, T[(i + n) % 5]); }); hud.callWave();
       const act = () => {
         b.coins += 80; const i = R() * b.plots.length | 0, q = b.plots[i], f = b.foes[b.foes.length >> 1], x = R();
-        if (!q.tower) b.build(i, T[R() * 5 | 0]); else if (q.tower.m) b.upgrade(i, R() * 2 | 0); else b.upgrade(i, 1 + (R() * 2 | 0)); b.ability(); if (f && R() < .5) b.fireRain(f.x, f.y); if (f && R() < .7) { const c = b.closest(f.x, f.y); b.callMilitia(c.x, c.y); }
-        if (x < .1) { const r = b.roads[0], z = r.at(r.len * (.3 + R() * .5)); b.moveHero(z.x, z.y); } else if (x < .13 && q.tower) b.sell(i); else if (x < .3) hud.open(b.plots[R() * b.plots.length | 0]); else if (x < .4) hud.aimMode('meteors'); else if (x < .5) hud.aimMode('militia'); else if (x < .6 && q.tower && q.tower.flag) hud.aimMode('rally', i); else if (x < .7 && hud.canCall()) hud.callWave(); else { hud.close(); hud.cancel(); if (f && x < .85) hud.tap(f.x, f.y); }
+        if (!q.tower) b.build(i, T[R() * 5 | 0]); else if (q.tower.m) b.upgrade(i, R() * 2 | 0); else b.upgrade(i, 1 + (R() * 2 | 0)); b.ability(); for (const k of W) if (f && R() < .6) { const c = b.closest(f.x, f.y); b.power(k, c.x, c.y); }
+        if (x < .1) { const r = b.roads[0], z = r.at(r.len * (.3 + R() * .5)); b.moveHero(z.x, z.y); } else if (x < .13 && q.tower) b.sell(i); else if (x < .3) hud.open(b.plots[R() * b.plots.length | 0]); else if (x < .5) hud.aimMode(W[R() * W.length | 0]); else if (x < .6 && q.tower && q.tower.flag) hud.aimMode('rally', i); else if (x < .7 && hud.canCall()) hud.callWave(); else { hud.close(); hud.cancel(); if (f && x < .85) hud.tap(f.x, f.y); }
       };
       const tick = () => {
         if (b.state !== 'play') { stop(); done(Object.assign(o, { state: b.state, lives: b.lives, time: Math.round(b.time), hero: b.hero.id0 + ' lv ' + b.hero.lv, met: b.seen.size })); return; } if (!window.go) { setTimeout(tick, 30); return; }
@@ -60,7 +60,7 @@ const { chromium } = require('playwright'), { INK } = require('./browser.js'), p
   } else for (let n = nums[0] || 0; n < (nums[1] || 15); n++) {
     const hero = await p.evaluate(n => LS.heroOrder[n], n); const maps = await p.evaluate(() => LS.levels.length); await enter(n % maps, hero, 40000, [3, 3, 3, 0]);
     const r = await p.evaluate(n => new Promise(done => {
-      const app = LS.app, b = app.battle, T = LS.towerOrder, o = {}, stop = watch(b, o), all = LS.foeOrder; b.timer = null; b.startWave = () => false; b.lives = 9999; let k = 0, cast = 0, own = 0;
+      const app = LS.app, b = app.battle, T = b.five, o = {}, stop = watch(b, o), all = LS.foeOrder; b.timer = null; b.startWave = () => false; b.lives = 9999; let k = 0, cast = 0, own = 0;
       b.plots.forEach((q, i) => { b.coins = 1e6; const j = (i + n) % 10, t = T[j % 5]; b.build(i, t); b.upgrade(i); b.upgrade(i); b.upgrade(i, 1 + (j / 5 | 0)); for (let a = 0; a < 6; a++) b.upgrade(i, a % 2); });
       const mid = b.roads[0].at(b.roads[0].len * .5), H = b.hero; H.x = mid.x; H.y = mid.y; H.home = [mid.x, mid.y]; H.max = H.hp = 6000;
       for (let i = 0; i < all.length; i++) { const f = b.spawn(all[(i * 7 + n * 3) % all.length], i % b.roads.length, 60 + i / all.length * b.roads[i % b.roads.length].len * .8); f.max = f.hp = f.D.boss ? f.hp * .5 : f.hp * 1.6; }
@@ -68,7 +68,7 @@ const { chromium } = require('playwright'), { INK } = require('./browser.js'), p
       // the giants, the mini bosses and both shapes of the king together
       const tick = () => {
         for (let j = 0; j < 7; j++) { b.step(1 / 60); k++; for (const e of b.events) if (e.t === 'own') own++; for (const q of b.plots) if (q.tower && q.tower.stop <= 0 && q.tower.type !== 'sword' && b.near(q.x, q.y, q.tower.r * .95, f => !f.fly || q.tower.s.air).length) q.had = (q.had || 0) + 1; if (k % 200 === 30) { H.ab = 0; if (b.ability()) cast++; }
-          if (k % 60 === 30) { for (const q of Object.values(b.powers)) q.cd = 0; const f = b.foes[b.foes.length >> 1]; if (f) { b.fireRain(f.x, f.y); const c = b.closest(f.x, f.y); b.callMilitia(c.x, c.y); } } }
+          if (k % 60 === 30) { for (const q of Object.values(b.powers)) q.cd = 0; const f = b.foes[b.foes.length >> 1]; if (f) { const c = b.closest(f.x, f.y); for (const k in b.powers) b.power(k, c.x, c.y); } } }
         if (k < 1300) requestAnimationFrame(tick); else { stop(); done(Object.assign(o, { cast, own, look: H.look, hero: H.id0, left: b.foes.length, idle: b.plots.filter(q => q.tower && !q.tower.dealt && q.had > 240).map(q => q.tower.name), kings: b.seen.has('king2') })); }
       }; tick();
     }), n);

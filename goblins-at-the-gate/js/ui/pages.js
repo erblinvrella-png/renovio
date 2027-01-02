@@ -68,7 +68,7 @@
     const pick = to => { seg.replaceChildren(...LS.difficulty.map((q, k) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(k === S.d.diff), onclick: () => { sfx('tap'); S.d.diff = k; S.write(); pick(k); } }, h('b', q.name), S.stars(i, k) ? ui.stars(S.stars(i, k), 3, .78) : null))); what.textContent = LS.difficulty[S.d.diff].desc; if (to !== undefined) seg.children[to].focus({ preventScroll: true }); }; chip(); pick();
     const sheet = ui.sheet('level', `${i + 1}. ${M.name}`, [
       h('div.half', pic, h('p.lead', L.text), h('div.who', h('small', plural(L.waves.length, 'wave') + ' of'), types.map(t => h('span.cell', { title: S.d.seen[t] || S.d.all ? LS.foes[t].name : 'Not met yet' }, ui.foePic(t, 2.5, S.d.seen[t] || S.d.all ? {} : { flat: '#0c0910' }))))),
-      h('div.half', h('div.bossrow', h('span.shot', ui.foePic(L.boss, 4.4)), h('div', h('small', D.last ? 'The last boss' : D.lord ? 'Boss' : 'Mini boss'), h('b', D.name), h('span', D.note))), h('div', seg, what), hero, P.kit.pack(app, [...types, L.boss], L.five, i), ui.btn('To battle!', () => { sheet.close(); app.go('battle', i); }, { cls: 'go.wide', icon: 'sword', iconSize: 2 }))]);
+      h('div.half', h('div.bossrow', h('span.shot', ui.foePic(L.boss, 4.4)), h('div', h('small', D.last ? 'The last boss' : D.lord ? 'Boss' : 'Mini boss'), h('b', D.name), h('span', D.note))), h('div', seg, what), hero, P.kit.pack(app, [...types, L.boss], L.five || LS.fiveFor(L.waves.flat().map(g => [g.type, g.n])), i), ui.btn('To battle!', () => { sheet.close(); app.go('battle', i); }, { cls: 'go.wide', icon: 'sword', iconSize: 2 }))]);
     later(() => { if (pic.isConnected) pic.append(ui.mapPic(i, 27)); }); // painting a whole field takes a moment: the sheet opens first
   };
 
