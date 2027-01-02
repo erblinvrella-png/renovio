@@ -16,6 +16,9 @@
   const bez = (p, t) => { const u = 1 - t; return [0, 1].map(k => u * u * u * p[0][k] + 3 * u * u * t * p[1][k] + 3 * u * t * t * p[2][k] + t * t * t * p[3][k]); };
   const svg = (inhalt, titel, extra = '') => `<svg class="zeichnung" viewBox="0 0 440 280" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${BD.esc(titel)}" ${extra}>${inhalt}</svg>`;
 
+  /* Hintergrund wie im Fotostudio: in der Mitte heller, zum Rand dunkel. Davor sind blonde wie schwarze Haare gut zu sehen. */
+  const studio = id => `<radialGradient id="${id}" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#8D7A83"/><stop offset=".5" stop-color="#5A4B53"/><stop offset="1" stop-color="#2A2227"/></radialGradient>`;
+
   const HAUT = [['Hell', '#FADFD6'], ['Rosig', '#F2C5B4'], ['Olive', '#D9A483'], ['Braun', '#A56B4C'], ['Dunkel', '#6B402F']];
   const AUGEN = { Braun: ['#2F150B', '#94592F'], Blau: ['#1F4866', '#86B9DA'], Grün: ['#2F4A26', '#9AB06A'], Grau: ['#3F4A54', '#AAB8C3'] };
   const haut = i => (HAUT[i ?? 1] || HAUT[1])[1];
@@ -130,7 +133,7 @@
       d += `M${pt(rand(i), l)}L${pt(m, l + 1.5)}L${pt(rand(i + 1), l)}`;
       z += `<g class="zone${aktiv === i ? ' an' : ''}" data-zone="${i}"><path d="M${pt(rand(i), 2)}L${pt(rand(i), l + 26)}L${pt(rand(i + 1), l + 26)}L${pt(rand(i + 1), 2)}Z" fill="transparent"/>
         <circle cx="${x}" cy="${y}" r="13" fill="${aktiv === i ? 'var(--akzent)' : lum(h) > .35 ? '#FFFFFF' : '#2A0710'}" fill-opacity="${aktiv === i ? 1 : .82}"/>
-        <text x="${x}" y="${y + 4.8}" text-anchor="middle" font-size="14" font-weight="700" fill="${aktiv === i ? 'var(--auf-akzent)' : lum(h) > .35 ? '#320D16' : '#FFF3F5'}">${mm}</text></g>`;
+        <text x="${x}" y="${y + 4.8}" text-anchor="middle" font-size="14" font-weight="700" fill="${aktiv === i ? '#171213' : lum(h) > .35 ? '#320D16' : '#FFF3F5'}">${mm}</text></g>`;
     });
     return `<path d="${d}" fill="none" stroke="${linie}" stroke-width="1.3" stroke-linecap="round" opacity=".62"/>${z}`;
   }
@@ -182,14 +185,14 @@
   const FINGER = [{ n: 'Daumen', x: 76, y: 176, w: 60, a: -27, h: 21 }, { n: 'Zeigefinger', x: 152, y: 104, w: 52, a: -7, h: 17.5 }, { n: 'Mittelfinger', x: 217, y: 84, w: 54, a: -1, h: 18.5 }, { n: 'Ringfinger', x: 283, y: 98, w: 51, a: 5, h: 17.5 }, { n: 'Kleiner Finger', x: 344, y: 138, w: 44, a: 12, h: 15 }];
   function hand(p, o = {}) {
     const h = haut(p.haut), u = uid(), len = LAENGEN[p.laenge] ?? 28;
-    let s = `<defs><linearGradient id="${u}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${o.grund?.[0] || '#F9D3DC'}"/><stop offset="1" stop-color="${o.grund?.[1] || '#EFA9BC'}"/></linearGradient>
+    let s = `<defs>${studio(u + 'g')}
       <linearGradient id="${u}f" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${dunkel(h, .14)}"/><stop offset=".3" stop-color="${h}"/><stop offset=".72" stop-color="${hell(h, .18)}"/><stop offset="1" stop-color="${ton(h, '#B5566A', .2)}"/></linearGradient></defs>
       <rect width="440" height="280" fill="url(#${u}g)"/><path d="M96 280C96 232 128 214 196 210H338C372 214 378 250 376 280Z" fill="${dunkel(h, .1)}"/>`;
     const reihe = [4, 3, 2, 1, 0];
     s += reihe.map(i => {
       const f = FINGER[i], n = p.finger[i], w = f.w / 2;
       return `<g class="finger${o.aktiv === i ? ' an' : ''}" ${o.karte ? `data-finger="${i}"` : ''} transform="translate(${f.x} ${f.y}) rotate(${f.a})">
-        <path d="M${-w - 5} 270V${w + 6}A${w + 5} ${w + 5} 0 0 1 ${w + 5} ${w + 6}V270Z" fill="#7A2136" opacity=".13" transform="translate(5 3)"/>
+        <path d="M${-w - 5} 270V${w + 6}A${w + 5} ${w + 5} 0 0 1 ${w + 5} ${w + 6}V270Z" fill="#000" opacity=".3" transform="translate(5 3)"/>
         <path d="M${-w} 270V${w}A${w} ${w} 0 0 1 ${w} ${w}V270Z" fill="url(#${u}f)"/>
         <path d="M${R(-w * .5)} 96Q0 101 ${R(w * .5)} 96M${R(-w * .42)} 103Q0 107 ${R(w * .42)} 103" fill="none" stroke="${dunkel(h, .32)}" stroke-width="1.5" stroke-linecap="round" opacity=".6"/>
         <g transform="translate(0 16)"><path d="M${-f.h - 3} 27C${-f.h - 3} 52 ${f.h + 3} 52 ${f.h + 3} 27" fill="none" stroke="${dunkel(h, .26)}" stroke-width="2.4" opacity=".45" stroke-linecap="round"/>${nagel(p.form, len * (i === 0 ? .8 : i === 4 ? .85 : 1), n, f.h)}</g>
@@ -219,12 +222,12 @@
     const verlauf = (id, fn) => `<linearGradient id="${u}${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${oben}" x2="0" y2="${saum}">${stopps([a, l, sp].map(fn)).map(([k, f]) => `<stop offset="${k}" stop-color="${f}"/>`).join('')}</linearGradient>`;
     const straehne = p.technik === 'straehnen' ? `<linearGradient id="${u}s" gradientUnits="userSpaceOnUse" x1="0" y1="${oben}" x2="0" y2="${saum}"><stop offset="0" stop-color="${ton(a, sp, .35)}"/><stop offset=".2" stop-color="${sp}"/><stop offset="1" stop-color="${hell(sp, .15)}"/></linearGradient>` : verlauf('s', x => hell(x, .24));
     let s = `<defs>${verlauf('m', x => x)}${verlauf('h', x => hell(x, .1))}${verlauf('d', x => dunkel(x, .24))}${verlauf('t', x => dunkel(x, .46))}${straehne}
-      <linearGradient id="${u}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F9D3DC"/><stop offset="1" stop-color="#EFA9BC"/></linearGradient></defs>
+      ${studio(u + 'g')}</defs>
       <rect width="440" height="280" fill="url(#${u}g)"/>
       <path d="M193 104H247V190C251 206 288 210 330 222C366 232 382 256 386 280H54C58 256 74 232 110 222C152 210 189 206 193 190Z" fill="${h}"/>
       <path d="M193 ${kurz ? 118 : 150}C206 ${kurz ? 136 : 166} 234 ${kurz ? 136 : 166} 247 ${kurz ? 118 : 150}V178C232 188 208 188 193 178Z" fill="${dunkel(h, .3)}" opacity=".3"/>
-      <path d="M54 280C58 256 74 232 110 222C122 218 134 216 146 213C176 238 264 238 294 213C306 216 318 218 330 222C366 232 382 256 386 280Z" fill="#FFF6F7"/>
-      <path d="M146 213C176 238 264 238 294 213" fill="none" stroke="#E4B4C0" stroke-width="2.5"/>`;
+      <path d="M54 280C58 256 74 232 110 222C122 218 134 216 146 213C176 238 264 238 294 213C306 216 318 218 330 222C366 232 382 256 386 280Z" fill="#1D181B"/>
+      <path d="M146 213C176 238 264 238 294 213" fill="none" stroke="#6E5F67" stroke-width="2.5"/>`;
     /* Grundform als dunkler Untergrund */
     const ys = []; for (let y = oben; y < saum - (kurz || kraus ? 5 : 19); y += 5) ys.push(y);
     s += `<path d="M${ys.map(y => `${R(cx - breite(y))} ${y}`).join('L')}Q${cx} ${saum + (kurz ? 5 : kraus ? 3 : -11)} ${ys.map(y => `${R(cx + breite(y))} ${y}`).reverse().join('L')}Z" fill="url(#${u}t)"/>`;
@@ -301,7 +304,7 @@
   };
   function gesicht(p, o = {}) {
     const h = haut(p.haut), u = uid(), sch = dunkel(h, .3);
-    let s = `<defs><linearGradient id="${u}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F9D3DC"/><stop offset="1" stop-color="#EFA9BC"/></linearGradient><linearGradient id="${u}t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F3D6DD"/></linearGradient></defs>
+    let s = `<defs>${studio(u + 'g')}<linearGradient id="${u}t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F3D6DD"/></linearGradient></defs>
       <rect width="440" height="280" fill="url(#${u}g)"/>
       <path d="M192 226V262C186 274 150 274 116 280H324C290 274 254 274 248 262V226Z" fill="${dunkel(h, .12)}"/>
       <path d="M137 150C128 144 124 156 128 168C131 180 138 184 142 180ZM303 150C312 144 316 156 312 168C309 180 302 184 298 180Z" fill="${dunkel(h, .1)}"/>
@@ -317,7 +320,7 @@
       <path d="M198 212C206 204 214 206 220 209C226 206 234 204 242 212C232 222 208 222 198 212Z" fill="#CC4058"/><path d="M199 212C212 214 228 214 241 212" fill="none" stroke="#7E1830" stroke-width="1.4"/></g>`;
     if (o.karte) {
       const orte = { stirn: [262, 98, 334, 66, 'start'], augen: [174, 146, 104, 108, 'end'], nase: [232, 170, 334, 150, 'start'], wangeR: [168, 186, 104, 196, 'end'], wangeL: [274, 190, 334, 206, 'start'], kinn: [206, 240, 104, 246, 'end'] };
-      s += Object.entries(orte).filter(([z]) => (p.zonen?.[z] || 'normal') !== 'normal').map(([z, [x, y, tx, ty, an]]) => `<g pointer-events="none"><path d="M${x} ${y}L${tx + (an === 'end' ? 4 : -4)} ${ty}" stroke="#4B0A1D" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="2.6" fill="#4B0A1D"/><text x="${tx}" y="${ty - 1}" text-anchor="${an}" font-size="13.5" font-weight="700" fill="#320D16">${HAUTZUSTAND[p.zonen[z]][0]}</text><text x="${tx}" y="${ty + 14}" text-anchor="${an}" font-size="12.5" fill="#6B2A3B">${HAUTZONEN[z]}</text></g>`).join('');
+      s += Object.entries(orte).filter(([z]) => (p.zonen?.[z] || 'normal') !== 'normal').map(([z, [x, y, tx, ty, an]]) => `<g pointer-events="none"><path d="M${x} ${y}L${tx + (an === 'end' ? 4 : -4)} ${ty}" stroke="#FFF6F8" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="2.6" fill="#FFF6F8"/><text x="${tx}" y="${ty - 1}" text-anchor="${an}" font-size="13.5" font-weight="700" fill="#FFF6F8">${HAUTZUSTAND[p.zonen[z]][0]}</text><text x="${tx}" y="${ty + 14}" text-anchor="${an}" font-size="12.5" fill="#EADDE3">${HAUTZONEN[z]}</text></g>`).join('');
     }
     return svg(s, o.titel || 'Hautbild: ' + (Object.entries(p.zonen || {}).filter(([, z]) => z !== 'normal').map(([z, v]) => `${HAUTZONEN[z]} ${HAUTZUSTAND[v][0]}`).join(', ') || 'keine Auffälligkeiten'));
   }

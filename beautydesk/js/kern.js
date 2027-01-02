@@ -106,21 +106,11 @@
 
   /* ================= Seiten ================= */
   const TABS = [['termine', 'Termine', 'calendar-blank'], ['kundinnen', 'Kundinnen', 'users-three'], ['geld', 'Geld', 'wallet'], ['laden', 'Laden', 'storefront']];
-  /* iPhones vor iOS 17.5 kennen light-dark() nicht: Dann jede Farbe einzeln nachreichen, einmal hell und einmal dunkel */
-  if (!CSS.supports('color', 'light-dark(#000, #fff)')) try {
-    const stil = document.createElement('style');
-    for (const b of document.styleSheets) for (const r of b.cssRules) if (r.selectorText?.startsWith(':root')) {
-      const paare = [...r.style].map(n => [n, r.style.getPropertyValue(n).match(/light-dark\((#\w+), (#\w+)\)/)]).filter(([, m]) => m), satz = i => `{ ${paare.map(([n, m]) => `${n}: ${m[i]}`).join('; ')} }`, w = r.selectorText;
-      if (paare.length) stil.textContent += `${w} ${satz(1)} ${w}[data-theme=dark] ${satz(2)} @media (prefers-color-scheme: dark) { ${w}:not([data-theme=light]) ${satz(2)} } `;
-    }
-    document.head.append(stil);
-  } catch { /* dann bleibt es bei den Farben, die der Browser versteht */ }
-
   /* Nach dem Neuzeichnen bleibt der Fokus, wo er war. Ein Element wird wiedererkannt an seiner id, an Name und Wert oder an Aktion und Daten. */
   const merkmal = e => !e || e === document.body ? '' : e.id || (e.name ? `${e.name}=${e.value}` : e.dataset.akt ? JSON.stringify(e.dataset) : e.getAttribute('href') || '');
   const wieder = (m, w = document) => { const e = $$('a, button, input, select, textarea', w).find(x => merkmal(x) === m); if (e && e !== document.activeElement) e.focus({ preventScroll: true }); return e; };
 
-  /* def: { tab, titel, kopf, inhalt, taste: [Text, Aktion, Icon, Daten], zurueck, eingabe, uhr, nach }. titel, kopf, inhalt, taste und zurueck dürfen Funktionen sein. titel null heißt: gibt es nicht mehr. */
+  /* def: { tab, titel, kopf, inhalt, taste: [Text, Aktion, Icon, Daten], zurueck, eingabe, uhr, nach, buehne: 'tag' oder 'gross' für das Foto oben }. titel, kopf, inhalt, taste und zurueck dürfen Funktionen sein. titel null heißt: gibt es nicht mehr. */
   const seite = (name, def) => { seiten[name] = { name, ...def }; };
   const weg = () => (location.hash.slice(1) || 'termine').split('-');
   const gehe = hash => { if (location.hash.slice(1) !== hash) location.hash = hash; };
@@ -132,17 +122,20 @@
   const inSicht = () => $$('.wisch, .reihen .chips > div').forEach(r => { const a = r.querySelector('[aria-pressed=true], :checked')?.closest('button, label'); if (a && r.scrollWidth > r.clientWidth) r.scrollLeft = a.offsetLeft - r.offsetLeft - (r.clientWidth - a.offsetWidth) / 2; });
   /* Textfelder wachsen mit ihrem Text, damit nichts verdeckt ist */
   const strecke = e => { const mehr = e.scrollHeight - e.clientHeight; if (mehr > 0) e.style.height = `${e.offsetHeight + mehr}px`; }, strecken = () => $$('textarea').forEach(strecke);
-  /* Die Leiste des Browsers in der Farbe der Seite */
-  const leistenfarbe = () => { $('meta[name=theme-color]').content = getComputedStyle(document.body).backgroundColor; };
+  /* Der Lack der App: selbst gewählt oder passend zur Art des Ladens. probe: nur zum Ansehen, bis das Blatt wieder zu ist. */
+  const faerben = probe => { const l = BD.S.laden; document.documentElement.dataset.farbe = probe || l?.farbe || BD.ARTEN[l ? l.arten[0] : aktuelle().farbe?.()]?.farbe || 'kirsch'; };
+  /* Das Foto oben auf der Seite bleibt beim Neuzeichnen stehen, sonst würde es bei jedem Tippen flackern */
+  let foto = '';
+  const buehne = art => { const e = $('#buehne'), l = BD.S.laden; e.className = art && l ? `buehne ${art}${l.foto ? ' eigen' : ''}` : ''; if (!e.className) return; const neu = bild(l.foto || { art: 'foto', src: BD.ARTEN[l.arten[0]].bild }); if (neu !== foto) e.innerHTML = foto = neu; };
   function zeichne(nachOben) {
     const s = aktuelle(), arg = weg().slice(1), titel = wert(s.titel, arg), w = document.documentElement; if (titel === null) return gehe(wert(s.zurueck, arg) || 'termine');
-    w.dataset.seite = s.name; w.dataset.farbe = BD.S.laden?.arten[0] || s.farbe?.() || 'nails'; document.title = ['termine', 'start'].includes(s.name) ? 'BeautyDesk' : `${titel} – BeautyDesk`;
+    w.dataset.seite = s.name; faerben(); buehne(s.buehne); document.title = ['termine', 'start'].includes(s.name) ? 'BeautyDesk' : `${titel} – BeautyDesk`;
     const fokus = merkmal(document.activeElement), auswahl = (() => { try { return document.activeElement.selectionStart; } catch { return null; } })(), t = wert(s.taste, arg);
     $('#kopf').innerHTML = `${s.zurueck ? `<div class="oben"><button type="button" class="rund" data-akt="zurueck" data-ziel="${esc(wert(s.zurueck, arg))}" aria-label="Zurück">${ic('arrow-left')}</button>${s.rechts?.(arg) || ''}</div>` : ''}${s.kopf?.(arg) ?? `<h1 tabindex="-1" ${BD.laengstes(titel)}>${esc(titel)}</h1>`}`;
     $('#inhalt').innerHTML = s.inhalt(arg);
     $('#taste').innerHTML = t ? `<button type="button" class="knopf haupt" data-akt="${t[1]}"${daten(t[3])}>${ic(t[2] || 'plus')}${esc(t[0])}</button>` : '';
-    $('#tabs').innerHTML = s.name === 'start' ? '' : `<span class="marke">${BD.zeichne.logo()}<b>BeautyDesk</b></span>${TABS.map(([n, x, i]) => `<a href="#${n}" ${n === (s.tab || s.name) ? 'aria-current="page"' : ''}>${ic(i, n === (s.tab || s.name))}<span>${x}</span></a>`).join('')}`;
-    inSicht(); strecken(); leistenfarbe(); s.nach?.(arg);
+    $('#tabs').innerHTML = s.name === 'start' ? '' : `<span class="marke">${BD.zeichne.logo()}<b>BeautyDesk</b></span>${TABS.map(([n, x, i]) => `<a href="#${n}" ${n === (s.tab || s.name) ? 'aria-current="page"' : ''}><i>${ic(i, n === (s.tab || s.name))}</i><span>${x}</span></a>`).join('')}`;
+    inSicht(); strecken(); s.nach?.(arg);
     if (offen.length) zeichneBlatt();
     if (nachOben === true) scrollTo(0, 0); else if (fokus && !offen.length) try { wieder(fokus).setSelectionRange(auswahl, auswahl); } catch { /* weg oder kein Textfeld */ }
   }
@@ -158,7 +151,7 @@
   /* ================= Blätter ================= */
   let offen = [];
   const blatt = (name, arg = {}) => { offen.push({ name, arg }); zeichneBlatt(true); };
-  function blattZu(alle) { offen = alle ? [] : offen.slice(0, -1); if (offen.length) return zeichneBlatt(true); if (!aktuelle().eingabe) entwurfWeg(); if ($('#blatt').open) $('#blatt').close(); }
+  function blattZu(alle) { offen = alle ? [] : offen.slice(0, -1); if (offen.length) return zeichneBlatt(true); faerben(); if (!aktuelle().eingabe) entwurfWeg(); if ($('#blatt').open) $('#blatt').close(); }
   function zeichneBlatt(frisch) {
     if (!offen.length) return; const d = $('#blatt'), { name, arg } = offen.at(-1), b = blaetter[name](arg); if (!b) return blattZu();
     const roll = frisch ? 0 : $('.b-inhalt', d)?.scrollTop || 0, fokus = frisch ? '' : merkmal(document.activeElement), m = frisch ? null : $('.meldung', d);
@@ -212,7 +205,7 @@
     document.addEventListener('click', e => { const a = e.target.closest('a[data-nummer]'); if (a) meldung(a.dataset.nummer, { lang: true }); });   /* manche Ansichten lassen Anrufe nicht zu, dann steht wenigstens die Nummer da */
     document.addEventListener('submit', e => { const f = e.target.closest('form[data-form]'); if (!f) return; e.preventDefault(); formulare[f.dataset.form]?.(werte(f), f); });
     ['input', 'change'].forEach(a => document.addEventListener(a, e => { if (e.target.closest('#blatt') || aktuelle().eingabe) begonnen(); }, true));
-    addEventListener('resize', strecken); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', leistenfarbe); new MutationObserver(leistenfarbe).observe(document.documentElement, { attributeFilter: ['data-theme', 'data-farbe'] }); addEventListener('pagehide', ablegenEntwurf);
+    addEventListener('resize', strecken); addEventListener('pagehide', ablegenEntwurf);
     document.addEventListener('change', e => { const el = e.target.closest('[data-bei]'); if (el) aktionen[el.dataset.bei]?.({ ...el.dataset, wert: e.target.type === 'checkbox' ? e.target.checked : e.target.value }, e.target, e); });
     document.addEventListener('input', e => { if (e.target.matches('textarea')) strecke(e.target); const el = e.target.closest('[data-live]'); if (el) live[el.dataset.live]?.(e.target.value, e.target); });
     const d = $('#blatt'); d.addEventListener('cancel', e => { e.preventDefault(); blattZu(); }); d.addEventListener('close', () => { if (d.open) return; offen = []; const m = $('.meldung', d); if (m) { m.classList.add('steht'); document.body.append(m); } d.innerHTML = ''; });   /* kommt verzögert: vielleicht ist schon das nächste Blatt offen */
@@ -239,12 +232,12 @@
     return hash ? `<a class="zeile ${klasse}" href="#${hash}">${innen}</a>` : akt ? `<button type="button" class="zeile ${klasse}" data-akt="${akt}"${daten(d)}>${innen}</button>` : `<div class="zeile ${klasse}">${innen}</div>`;
   };
   const abschnitt = (titel, inhalt, rechts = '') => `<section class="abschnitt"><div class="a-kopf"><h2>${esc(titel)}</h2>${rechts}</div>${inhalt}</section>`;
-  /* Anfangsbuchstaben in einem von fünf Pastelltönen, je Kundin immer im selben */
+  /* Anfangsbuchstaben in einem von fünf Lacktönen, je Kundin immer im selben */
   const avatar = (name, gross) => `<span class="avatar${gross ? ' gross' : ''}" data-ton="${[...String(name || '')].reduce((s, z) => s + z.charCodeAt(0), 0) % 5}" aria-hidden="true">${esc(BD.initialen(name))}</span>`;
   const num = s => { s = String(s ?? '').replace(/[^\d.,-]/g, ''); if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); else if (/\.\d{3}$/.test(s) && !/^0\./.test(s)) s = s.replace(/\./g, ''); return +s || 0; };
   const betrag = n => n == null || n === '' ? '' : Number.isInteger(+n) ? String(n) : (+n).toFixed(2).replace('.', ',');   // 62 oder 14,90
 
-  Object.assign(BD, { $, $$, seite, seiten, blaetter, aktionen, formulare, live, sichern, aendern, ersetzen, neu, zeige: zeichne, zeigeBlatt: zeichneBlatt, entwurf, begonnen, gehe, weg, blatt, blattZu, meldung, datei, bild, bildurl, bildSpeichern, bildBlob, bildAblegen, bilderWeg, altesWeg,
+  Object.assign(BD, { $, $$, seite, seiten, blaetter, aktionen, formulare, live, sichern, aendern, ersetzen, neu, zeige: zeichne, zeigeBlatt: zeichneBlatt, entwurf, begonnen, faerben, gehe, weg, blatt, blattZu, meldung, datei, bild, bildurl, bildSpeichern, bildBlob, bildAblegen, bilderWeg, altesWeg,
     attr, daten, knopf, rund, feld, chips, zeile, abschnitt, avatar, num, betrag, SCHLUESSEL, start() { laden(); letzter = location.hash.slice(1) || 'termine'; verlauf.push(letzter); lauschen(); zeichne(true);
       const alt = lies(ENTWURF); if (alt) { angefangen = true; entwurfWeg(); try { weiter(JSON.parse(alt)); } catch { /* unlesbar: normal starten */ } } bilderLaden();
       const neueVersion = window.claude?.hot; neueVersion?.snapshot?.(() => angefangen ? JSON.parse(JSON.stringify(stand())) : {}); neueVersion?.ready?.(x => { if (!angefangen) weiter(x); }); } });

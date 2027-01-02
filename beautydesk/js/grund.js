@@ -72,12 +72,14 @@ const BD = {};
 
   /* Was für ein Laden ist es? Davon hängen Preisliste, Zeichnung, Foto und Farbe ab. */
   const ARTEN = {
-    lashes: { name: 'Lashes', bild: 'lashes-setzen', zeichnung: 'auge' },
-    nails: { name: 'Nails', bild: 'nails-rosa', zeichnung: 'hand' },
-    haare: { name: 'Friseur', bild: 'haare-wellen', zeichnung: 'haare' },
-    kosmetik: { name: 'Kosmetik', bild: 'kosmetik-pflege', zeichnung: 'gesicht' }
+    lashes: { name: 'Lashes', bild: 'lashes-nah', zeichnung: 'auge', farbe: 'rose' },
+    nails: { name: 'Nails', bild: 'nails-schwarz', zeichnung: 'hand', farbe: 'kirsch' },
+    haare: { name: 'Friseur', bild: 'haare-waschen', zeichnung: 'haare', farbe: 'kupfer' },
+    kosmetik: { name: 'Kosmetik', bild: 'kosmetik-maske', zeichnung: 'gesicht', farbe: 'salbei' }
   };
+  /* Die acht Lacke, in denen die App glänzen kann. Die Farbwerte stehen in stil.css. */
+  const APPFARBEN = { kirsch: 'Kirsche', rose: 'Rosé', flieder: 'Flieder', kupfer: 'Kupfer', gold: 'Gold', salbei: 'Salbei', eis: 'Eisblau', perle: 'Perle' };
 
   Object.assign(BD, { esc, zwei, iso, tag, minuten, uhr, plusTage, plusMonate, tageZwischen, heute, jetztMin, wochentag, montag, tageImMonat,
-    fKurz, fLang, fDatum, fMonat, fMonatKurz, fRel, fSatz, fDauer, alter, tageBisGeburtstag, feiertag, geld, zahl, wort, laengstes, initialen, liste, summe, klein, ic, ARTEN });
+    fKurz, fLang, fDatum, fMonat, fMonatKurz, fRel, fSatz, fDauer, alter, tageBisGeburtstag, feiertag, geld, zahl, wort, laengstes, initialen, liste, summe, klein, ic, ARTEN, APPFARBEN });
 }

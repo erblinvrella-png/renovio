@@ -10,10 +10,13 @@ bilder/auge-natur.jpg         https://images.unsplash.com/photo-1494869042583-f6
 bilder/haare-blond.jpg        https://images.unsplash.com/photo-1554519934-e32b1629d9ee
 bilder/haare-braut.jpg        https://images.unsplash.com/photo-1549236177-f9b0031756eb
 bilder/haare-karamell.jpg     https://images.unsplash.com/photo-1629397685944-7073f5589754
+bilder/haare-waschen.jpg      https://images.unsplash.com/photo-1634449571010-02389ed0f9b0
 bilder/haare-wellen.jpg       https://images.unsplash.com/photo-1522337360788-8b13dee7a37e
+bilder/kosmetik-maske.jpg     https://images.unsplash.com/photo-1570172619644-dfd03ed5d881
 bilder/kosmetik-pflege.jpg    https://images.unsplash.com/photo-1531299204812-e6d44d9a185c
 bilder/kosmetik-roller.jpg    https://images.unsplash.com/photo-1600428877878-1a0fd85beda8
 bilder/lacke.jpg              https://images.unsplash.com/photo-1636019411401-82485711b6ba
+bilder/lashes-nah.jpg         https://images.unsplash.com/photo-1589710751893-f9a6770ad71b
 bilder/lashes-setzen.jpg      https://images.unsplash.com/photo-1589710751893-f9a6770ad71b
 bilder/lippenstifte.jpg       https://images.unsplash.com/photo-1571646034647-52e6ea84b28c
 bilder/nails-bunt.jpg         https://images.unsplash.com/photo-1571290274554-6a2eaa771e5f
@@ -23,6 +26,8 @@ bilder/nails-milky.jpg        https://images.unsplash.com/photo-1612887390768-fb
 bilder/nails-nude.jpg         https://images.unsplash.com/photo-1610992015732-2449b76344bc
 bilder/nails-rosa.jpg         https://images.unsplash.com/photo-1604902396830-aca29e19b067
 bilder/nails-rot.jpg          https://images.unsplash.com/photo-1519014816548-bf5fe059798b
+bilder/nails-schwarz.jpg      https://images.unsplash.com/photo-1604654894610-df63bc536371
+bilder/pinsel.jpg             https://images.unsplash.com/photo-1516975080664-ed2fc6a32937
 bilder/studio.jpg             https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f
 
 

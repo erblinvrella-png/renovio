@@ -17,7 +17,8 @@
   const neuerLaden = (arten, name) => ({ ...leer(), laden: { name: name || 'Mein Laden', arten, woche: klon(WOCHE), preiseGesehen: false }, team: [{ id: 'm1', name: 'Ich', aktiv: true }], dienste: dienste(arten) });
 
   /* Seitenverhältnis der mitgelieferten Fotos, damit beim Laden nichts springt */
-  const FOTOS = { 'auge-natur': '760/676', 'haare-blond': '680/960', 'haare-braut': '680/919', 'haare-karamell': '800/711', 'haare-wellen': '740/731', 'kosmetik-pflege': '680/850', 'lashes-setzen': '800/680', 'nails-bunt': '680/850', 'nails-dunkel': '720/694', 'nails-glitzer': '760/633', 'nails-milky': '720/720', 'nails-nude': '800/450', 'nails-rosa': '800/632', 'nails-rot': '800/688' };
+  const FOTOS = { 'auge-natur': '760/676', 'haare-blond': '680/960', 'haare-braut': '680/919', 'haare-karamell': '800/711', 'haare-wellen': '740/731', 'kosmetik-pflege': '680/850', 'lashes-setzen': '800/680', 'nails-bunt': '680/850', 'nails-dunkel': '720/694', 'nails-glitzer': '760/633', 'nails-milky': '720/720', 'nails-nude': '800/450', 'nails-rosa': '800/632', 'nails-rot': '800/688',
+    'haare-waschen': '900/949', 'kosmetik-maske': '900/939', 'lashes-nah': '900/951', 'nails-schwarz': '900/951', pinsel: '900/933' };
 
   Object.assign(BD, { klon, dienste, leer, neuerLaden, FOTOS });
 }

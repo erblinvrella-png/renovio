@@ -1,7 +1,7 @@
 'use strict';
 /* BeautyDesk – Termine: der Tag mit seiner Woche, Termin eintragen (Wer? Was? Wann?), kassieren und absagen */
 {
-  const { esc, ic, heute, plusTage, montag, wochentag, tageZwischen, uhr, geld, wort, fLang, fRel, fSatz, fDauer, fKurz, fDatum, feiertag, alter, $, $$, seite, aktionen, blaetter, live, knopf, rund, feld, chips, zeile, avatar, num, betrag } = BD, L = BD.logik;
+  const { esc, ic, heute, jetztMin, minuten, summe, plusTage, montag, wochentag, tageZwischen, uhr, geld, wort, fLang, fRel, fSatz, fDauer, fKurz, fDatum, feiertag, alter, $, $$, seite, aktionen, blaetter, live, knopf, rund, feld, chips, zeile, avatar, num, betrag } = BD, L = BD.logik;
   const TAGE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'], GANZ = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
   const T = id => L.finde(BD.S, 'termine', id), K = id => L.finde(BD.S, 'kundinnen', id), team = () => BD.S.team.filter(p => p.aktiv), wer = mid => L.finde(BD.S, 'team', mid)?.name || '';
 
@@ -14,26 +14,33 @@
   const woche = (gewaehlt, akt) => { const frisch = gezeigt && gezeigt !== gewaehlt; gezeigt = gewaehlt; return `<div class="woche" role="group" aria-label="Tag wählen">${[0, 1, 2, 3, 4, 5, 6].map(i => { const d = plusTage(montag(gewaehlt), i), n = L.termineAm(BD.S, d).length; return `<button type="button" data-akt="${akt}" data-tag="${d}" aria-pressed="${d === gewaehlt}" class="${d === heute() ? 'heute' : ''}${L.oeffnung(BD.S, d) ? '' : ' zu'}${frisch && d === gewaehlt ? ' frisch' : ''}" aria-label="${fLang(d)}, ${n ? wort(n, 'Termin', 'Termine') : 'kein Termin'}"><small>${TAGE[wochentag(d)]}</small><b>${+d.slice(8)}</b><i>${'<u></u>'.repeat(Math.min(n, 4))}</i></button>`; }).join('')}</div>`; };
   const pfeile = (gewaehlt, akt) => `<span class="pfeile">${rund('caret-left', 'Eine Woche zurück', akt, { tag: plusTage(gewaehlt, -7) })}${rund('caret-right', 'Eine Woche weiter', akt, { tag: plusTage(gewaehlt, 7) })}</span>`;
 
-  const karte = t => { const k = K(t.kid), jetzt = L.laeuft(t);
-    return `<button type="button" class="termin ist-${t.status}${jetzt ? ' jetzt' : ''}" data-akt="termin" data-id="${t.id}"><span class="t-zeit"><b>${t.von || ''}</b>${t.von ? `<small>${uhr(L.bis(t))}</small>` : ''}</span>
-      <span class="t-text">${jetzt ? '<em>Jetzt dran</em>' : ''}<b>${esc(L.name(BD.S, t.kid))}</b><small>${esc(t.was || 'Behandlung')}${team().length > 1 && !D.mid ? `, bei ${esc(wer(t.mid))}` : ''}</small>${k?.achtung ? `<small class="warn">${ic('warning', 1)}${esc(k.achtung)}</small>` : ''}</span>
-      <span class="t-rechts">${t.status === 'fehlte' ? 'Nicht gekommen' : `${geld(t.zahlung ? t.zahlung.betrag : t.preis)}${t.zahlung ? `<span class="bezahlt">${ic('check')}<span>Bezahlt</span></span>` : ''}`}</span></button>`; };
-  const luecke = l => `<button type="button" class="luecke" data-akt="termin-neu" data-tag="${tag()}" data-von="${l.von}">${ic('plus')}<span>${l.ganz ? 'Den ganzen Tag frei' : `Frei von ${l.von} bis ${l.bis}`}</span></button>`;
+  /* Wie steht es gerade um diesen Termin? */
+  const stand = t => { const n = minuten(t.von || '00:00') - jetztMin(); return t.status !== 'offen' ? '' : L.laeuft(t) ? `Jetzt dran, noch ${fDauer(L.bis(t) - jetztMin())}` : L.vorbei(t) ? 'Noch nicht kassiert' : t.datum === heute() && n <= 60 ? `In ${fDauer(n)}` : ''; };
+  const text = t => { const k = K(t.kid), s = stand(t); return `<span class="t-text">${s ? `<em>${s}</em>` : ''}<b>${esc(L.name(BD.S, t.kid))}</b><small>${esc(t.was || 'Behandlung')}${team().length > 1 && !D.mid ? `, bei ${esc(wer(t.mid))}` : ''}</small>${k?.achtung ? `<small class="warn">${ic('warning', 1)}${esc(k.achtung)}</small>` : ''}</span>`; };
+  const karte = t => `<button type="button" class="termin ist-${t.status}${L.laeuft(t) ? ' jetzt' : ''}" data-akt="termin" data-id="${t.id}"><span class="t-zeit"><b>${t.von || ''}</b>${t.von ? `<small>${uhr(L.bis(t))}</small>` : ''}</span><span class="t-karte">${text(t)}
+      <span class="t-rechts">${t.status === 'fehlte' ? 'Nicht gekommen' : `${geld(t.zahlung ? t.zahlung.betrag : t.preis)}${t.zahlung ? `<span class="bezahlt">${ic('check')}<span>Bezahlt</span></span>` : ''}`}</span></span></button>`;
+  /* Die große Karte: wer gerade da ist, was es letztes Mal war, und gleich kassieren */
+  const dran = t => { const k = L.letzteKarte(BD.S, t.kid, t.art)?.karte, foto = k && (k.nachher || k.vorher), p = Math.min(100, Math.round((jetztMin() - minuten(t.von)) / (t.dauer || 1) * 100));
+    return `<div class="dran"><button type="button" class="termin ist-offen${L.laeuft(t) ? ' jetzt' : ''}" data-akt="termin" data-id="${t.id}"><span class="d-bild" aria-hidden="true">${foto ? BD.bild(foto) : k ? BD.karteBild(k) : avatar(L.name(BD.S, t.kid), 1)}</span>${text(t)}</button>${knopf(t.preis ? `${geld(t.preis)} kassieren` : 'Kassieren', { akt: 'kasse', d: { id: t.id }, i: 'money' })}<i class="d-weg" style="--p:${p}%"></i></div>`; };
+  const luecke = l => `<button type="button" class="luecke" data-akt="termin-neu" data-tag="${tag()}" data-von="${l.von}"><span class="t-zeit"><b>${l.von}</b></span><span class="l-frei">${ic('plus')}<span>${l.ganz ? 'Den ganzen Tag frei' : `Frei bis ${l.bis}`}</span></span></button>`;
 
   /* Für einen neuen Laden: die ersten drei Schritte. Verschwindet von selbst. */
   const losgehts = () => { const S = BD.S, l = [[S.laden.preiseGesehen, 'Preise prüfen', 'Übliche Preise stehen schon drin', { hash: 'preise' }], [S.kundinnen.length, 'Erste Kundin eintragen', 'Name genügt', { akt: 'kundin-neu' }], [S.termine.length, 'Ersten Termin eintragen', 'Wer, was und wann', { akt: 'termin-neu' }]]; if (l.every(x => x[0])) return '';
     return `<section class="karte losgehts"><h2>So geht’s los</h2><div class="liste">${l.map(([da, titel, sub, x], i) => zeile({ vorn: `<span class="nr${da ? ' da' : ''}">${da ? ic('check') : i + 1}</span>`, titel, sub: da ? 'Erledigt' : sub, rechts: ic('caret-right'), ...x })).join('')}</div>${S.kundinnen.length || S.termine.length ? '' : knopf('Erst mit Beispielen ausprobieren', { akt: 'beispiele-rein', art: 'still' })}</section>`; };
 
-  seite('termine', { uhr: true, titel: () => fRel(tag()), taste: ['Termin eintragen', 'termin-neu'],
+  seite('termine', { uhr: true, buehne: 'tag', titel: () => fRel(tag()), taste: ['Termin eintragen', 'termin-neu'],
     kopf: () => { const d = tag(), n = tageZwischen(heute(), d), titel = Math.abs(n) < 2 || n === 2 ? fRel(d) : GANZ[wochentag(d)];
       return `<p class="ladenname">${BD.zeichne.logo()}<span>${esc(BD.S.laden.name)}</span></p><div class="tag-kopf"><div><h1 tabindex="-1">${titel}</h1><label class="datum"><span>${fLang(d)}</span>${ic('caret-down')}<input type="date" id="tag-wahl" value="${d}" data-bei="tag-wahl" aria-label="Anderen Tag wählen"></label></div>${n ? knopf('Heute', { akt: 'tag', d: { tag: heute() }, klasse: 'klein' }) : ''}${pfeile(d, 'tag')}</div>${woche(d, 'tag')}`; },
     inhalt: () => { const S = BD.S, d = tag(), viele = team().length > 1; if (D.mid && !team().some(p => p.id === D.mid)) D.mid = '';
-      const l = L.termineAm(S, d, D.mid), frei = viele && !D.mid ? [] : L.luecken(S, d, D.mid || team()[0].id), alles = [...l.map(t => [t.von || '99', karte(t)]), ...frei.map(x => [x.von, luecke(x)])].sort((a, b) => a[0].localeCompare(b[0]));
+      /* Heute steht ganz oben, wer gerade da ist, sonst, wer noch nicht bezahlt hat. Was fertig ist, rutscht nach unten. */
+      const l = L.termineAm(S, d, D.mid), heut = d === heute(), da = heut ? l.filter(L.laeuft) : [], oben = da.length || !heut ? da : l.filter(t => t.status === 'offen' && L.vorbei(t)).slice(0, 1), fertig = heut ? l.filter(t => t.status !== 'offen') : [], kassiert = summe(fertig, t => t.zahlung?.betrag);
+      const frei = viele && !D.mid ? [] : L.luecken(S, d, D.mid || team()[0].id), alles = [...l.filter(t => !oben.includes(t) && !fertig.includes(t)).map(t => [t.von || '99', karte(t)]), ...frei.map(x => [x.von, luecke(x)])].sort((a, b) => a[0].localeCompare(b[0]));
       const zu = L.oeffnung(S, d) ? '' : `${feiertag(d) || GANZ[wochentag(d)]}: geschlossen`;
-      return `${S.beispiel ? `<div class="hinweis"><span>Das sind Beispiele zum Ausprobieren.</span>${knopf('Entfernen', { akt: 'beispiele-weg', klasse: 'klein' })}</div>` : losgehts()}
+      return `${S.beispiel ? `<div class="hinweis"><span>Das sind nur Beispiele.</span>${knopf('Entfernen', { akt: 'beispiele-weg', klasse: 'klein' })}</div>` : losgehts()}
         ${viele ? `<div class="wisch" role="group" aria-label="Wessen Termine?">${[['', 'Alle'], ...team().map(p => [p.id, p.name])].map(([v, t]) => `<button type="button" class="chip-knopf" data-akt="tag-wer" data-mid="${v}" aria-pressed="${v === D.mid}">${esc(t)}</button>`).join('')}</div>` : ''}
         ${L.geburtstage(S, d).map(k => `<a class="geburtstag" href="#kundin-${k.id}">${ic('cake')}<span>${esc(k.name)} wird ${alter(k.geb) + (d > heute() ? 1 : 0)}</span></a>`).join('')}
-        ${zu ? `<p class="leise zu-text">${zu}</p>` : ''}<div class="tagesliste">${alles.map(x => x[1]).join('')}</div>${!alles.length && !zu ? `<p class="leise zu-text">${d < heute() ? 'An diesem Tag war kein Termin.' : 'Noch kein Termin.'}</p>` : ''}`; } });
+        ${oben.map(dran).join('')}${zu ? `<p class="leise zu-text">${zu}</p>` : ''}<div class="tagesliste">${alles.map(x => x[1]).join('')}</div>${!alles.length && !oben.length && !zu ? `<p class="leise zu-text">${fertig.length ? 'Für heute ist alles geschafft.' : d < heute() ? 'An diesem Tag war kein Termin.' : 'Noch kein Termin.'}</p>` : ''}
+        ${fertig.length ? `<section class="fertiges"><div class="a-kopf"><h2>Schon fertig</h2>${kassiert ? `<b>${geld(kassiert)}</b>` : ''}</div><div class="tagesliste">${fertig.map(karte).join('')}</div></section>` : ''}`; } });
   aktionen.tag = d => { BD.zeigTag(d.tag); BD.zeige(); };
   aktionen['tag-wahl'] = d => { if (d.wert) aktionen.tag({ tag: d.wert }); };
   aktionen['tag-wer'] = d => { D.mid = d.mid; BD.zeige(); };
@@ -67,7 +74,8 @@
   /* ---------- Kassieren: Betrag steht schon da, ein Tipp auf Bar oder Karte genügt ---------- */
   blaetter.kasse = ({ id }) => { const t = T(id); if (!t) return null; return { titel: 'Kassieren', inhalt: `<p class="was"><span>${esc(L.name(BD.S, t.kid))}, ${esc(t.was || 'Behandlung')}</span></p>${feld('Wie viel bekommst du?', 'betrag', betrag(t.zahlung ? t.zahlung.betrag : t.preis), { einheit: '€', inputmode: 'decimal', klasse: 'gross', id: 'kasse-betrag' })}
         <div class="bezahlen"><button type="button" data-akt="bezahlt" data-id="${id}" data-womit="bar">${ic('money')}Bar</button><button type="button" data-akt="bezahlt" data-id="${id}" data-womit="karte">${ic('credit-card')}Karte</button></div>${t.zahlung ? knopf('Doch nicht bezahlt', { akt: 'unbezahlt', d: { id }, art: 'still' }) : ''}` }; };
-  aktionen.kasse = d => BD.blatt('kasse', { id: d.id });
+  /* Direkt von der Seite aus liegt der Termin darunter: Nach dem Kassieren geht es dort weiter */
+  aktionen.kasse = d => { if (!$('#blatt').open) BD.blatt('termin', { id: d.id }); BD.blatt('kasse', { id: d.id }); };
   aktionen.bezahlt = d => { const b = Math.abs(num($('#kasse-betrag').value)); BD.blattZu(); BD.aendern(`${geld(b)} ${d.womit === 'bar' ? 'bar' : 'mit Karte'} kassiert`, () => { const t = T(d.id); t.status = 'fertig'; t.zahlung = { datum: t.zahlung?.datum || t.datum, womit: d.womit, betrag: b }; }); };
   aktionen.unbezahlt = d => { BD.blattZu(); BD.aendern('Zahlung entfernt', () => { const t = T(d.id); t.zahlung = null; if (t.von) t.status = 'offen'; }); };
 

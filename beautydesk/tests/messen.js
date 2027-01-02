@@ -100,6 +100,30 @@ function abgeschnitten() {
   return [...o];
 }
 
+/* läuft im Browser: alle Texte im Bild, hinter denen ein Verlauf oder ein Foto liegt. Danach ist die Schrift unsichtbar, damit sich der Grund fotografieren lässt. */
+function aufLack() {
+  const { zeilen } = window.M, blatt = document.querySelector('#blatt'), w = blatt.open ? blatt : document.body, l = [], buehne = !blatt.open && document.querySelector('.buehne')?.getBoundingClientRect();
+  for (const z of zeilen(w)) {
+    if (blatt.contains(z.p) !== blatt.open || z.bottom > innerHeight || z.top < 0) continue; let bunt = false, fest = false;
+    for (let q = z.p; q && !bunt && !fest; q = q.parentElement) { const s = getComputedStyle(q); if (s.backgroundImage !== 'none') bunt = true; else if (/^rgb\(/.test(s.backgroundColor)) fest = ![document.body, document.documentElement].includes(q); }
+    if (!bunt && (fest || !buehne || z.top > buehne.bottom)) continue; const s = getComputedStyle(z.p);
+    l.push({ x: z.left, y: z.top, b: z.right - z.left, h: z.bottom - z.top, farbe: s.color, gross: parseFloat(s.fontSize) >= 24 || (parseFloat(s.fontSize) >= 18.6 && +s.fontWeight >= 700), name: window.M.name(z.p) });
+  }
+  const aus = document.head.appendChild(document.createElement('style')); aus.id = 'ohne-schrift'; aus.textContent = '*, *::before, *::after { color: transparent !important; text-shadow: none !important; } .ic, .zeichnung { visibility: hidden !important; }'; return l;
+}
+/* läuft im Browser: vergleicht die Schrift mit dem hellsten und dunkelsten Punkt dahinter. Die obersten zwei Prozent zählen nicht, das sind einzelne Bildpunkte am Rand. */
+async function messbild([bild, texte]) {
+  document.querySelector('#ohne-schrift')?.remove(); const i = new Image(); i.src = 'data:image/png;base64,' + bild; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const s = c.getContext('2d', { willReadFrequently: true }); s.drawImage(i, 0, 0);
+  const hell = (r, g, b) => [r, g, b].map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((x, v, n) => x + v * [.2126, .7152, .0722][n], 0), o = [];
+  for (const t of texte) { const [r, g, b] = t.farbe.match(/[\d.]+/g).map(Number), schrift = hell(r, g, b), d = s.getImageData(Math.floor(t.x), Math.floor(t.y), Math.max(1, Math.ceil(t.b)), Math.max(1, Math.ceil(t.h))).data, k = [];
+    for (let n = 0; n < d.length; n += 4) { const grund = hell(d[n], d[n + 1], d[n + 2]); k.push((Math.max(grund, schrift) + .05) / (Math.min(grund, schrift) + .05)); } k.sort((x, y) => x - y); const wert = k[Math.floor(k.length * .02)];
+    if (wert < (t.gross ? 3 : 4.5)) o.push(`${wert.toFixed(2)} ${t.name}`); }
+  return { o, n: texte.length };
+}
+
+/* läuft im Browser: Wie weit liegen zwei Aufnahmen höchstens auseinander? Eine oder zwei von 255 Stufen sind Rundung beim Zeichnen der Fotoränder. */
+async function bildabstand(bilder) { const [a, b] = await Promise.all(bilder.map(async x => { const i = new Image(); i.src = 'data:image/png;base64,' + x; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const s = c.getContext('2d', { willReadFrequently: true }); s.drawImage(i, 0, 0); return s.getImageData(0, 0, i.width, i.height).data; })); if (a.length !== b.length) return 255; let m = 0; for (let n = 0; n < a.length; n++) m = Math.max(m, Math.abs(a[n] - b[n])); return m; }
+
 /* läuft im Browser: setzt überall lange deutsche Namen und hohe Preise ein, und drei Personen im Team */
 function langeNamen() {
   const S = BD.S, je = (l, x) => l.forEach((o, i) => Object.assign(o, typeof x === 'function' ? x(o, i) : x)), satz = 'Bitte beim nächsten Mal unbedingt an die Unverträglichkeit gegenüber Duftstoffmischungen denken und genügend Zeit einplanen.', wort = 'Wimpernverlängerungsklebstoffunverträglichkeit';
@@ -112,4 +136,4 @@ function langeNamen() {
 function mitzaehlen() { const da = window.gezeigt = new Set(); for (const [art, l] of [['Seite', BD.seiten], ['Blatt', BD.blaetter]]) for (const n of Object.keys(l)) { const o = l[n], f = typeof o === 'function' ? o : o.inhalt, neu = function (...x) { da.add(`${art} ${n}`); return f.apply(this, x); }; if (o === f) l[n] = neu; else o.inhalt = neu; } }
 function fehlende() { return [...Object.keys(BD.seiten).map(n => 'Seite ' + n), ...Object.keys(BD.blaetter).map(n => 'Blatt ' + n)].filter(n => !window.gezeigt.has(n)); }
 
-module.exports = { ANSICHTEN, LEER, START, messen, abgeschnitten, verdeckt, vorbereiten, langeNamen, mitzaehlen, fehlende };
+module.exports = { ANSICHTEN, LEER, START, messen, abgeschnitten, verdeckt, aufLack, messbild, bildabstand, vorbereiten, langeNamen, mitzaehlen, fehlende };

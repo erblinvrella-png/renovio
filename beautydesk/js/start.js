@@ -18,7 +18,7 @@
   /* Ohne neu zu zeichnen, damit die Fotos nicht flackern */
   aktionen['st-art'] = (d, el) => {
     A.arten = A.arten.includes(d.art) ? A.arten.filter(a => a !== d.art) : [...A.arten, d.art];
-    el.setAttribute('aria-pressed', A.arten.includes(d.art)); document.documentElement.dataset.farbe = A.arten[0] || 'nails'; $('.start-fuss .knopf').textContent = weiter();
+    el.setAttribute('aria-pressed', A.arten.includes(d.art)); BD.faerben(); $('.start-fuss .knopf').textContent = weiter();
   };
   aktionen['st-weiter'] = () => { if (!A.arten.length) return BD.meldung('Tipp zuerst an, was du anbietest.'); A.schritt = 2; BD.zeige(true); $('#st-name').focus({ preventScroll: true }); };
   aktionen['st-zurueck'] = () => { A.schritt = 1; BD.zeige(true); };

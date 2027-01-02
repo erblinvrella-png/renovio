@@ -1,19 +1,19 @@
 'use strict';
 /* BeautyDesk – Laden: Preise, Öffnungszeiten, Team, Name und Sicherung */
 {
-  const { esc, ic, heute, wort, geld, fDauer, fDatum, liste, minuten, num, betrag, laengstes, klon, ARTEN, $, seite, aktionen, blaetter, formulare, live, knopf, rund, feld, chips, zeile } = BD, L = BD.logik;
+  const { esc, ic, heute, wort, geld, fDauer, fDatum, liste, minuten, num, betrag, laengstes, klon, ARTEN, APPFARBEN, $, seite, aktionen, blaetter, formulare, live, knopf, rund, feld, chips, zeile } = BD, L = BD.logik;
   const TAGE = [[1, 'Mo', 'Montag'], [2, 'Di', 'Dienstag'], [3, 'Mi', 'Mittwoch'], [4, 'Do', 'Donnerstag'], [5, 'Fr', 'Freitag'], [6, 'Sa', 'Samstag'], [0, 'So', 'Sonntag']];
   const team = () => BD.S.team.filter(p => p.aktiv), pfeil = ic('caret-right');
 
   /* „Mo bis Fr 9:00 bis 18:00, Sa 9:00 bis 14:00“ */
   const kurz = woche => { const l = []; TAGE.forEach(([t, k]) => { const z = woche[t]?.join(' bis ').replace(/\b0(\d:)/g, '$1'), v = l.at(-1); if (v && v.z === z) v.b = k; else l.push({ a: k, b: k, z }); }); return l.filter(x => x.z).map(x => `${x.a === x.b ? x.a : `${x.a} bis ${x.b}`} ${x.z}`).join(', ') || 'Immer geschlossen'; };
-  seite('laden', { titel: 'Laden',
-    kopf: () => { const S = BD.S; return `<div class="laden-kopf"><span class="bogen">${BD.bild(S.laden.foto || { art: 'foto', src: ARTEN[S.laden.arten[0]].bild })}</span><div><h1 tabindex="-1" ${laengstes(S.laden.name)}>${esc(S.laden.name)}</h1><p>${liste(S.laden.arten.map(a => ARTEN[a].name))}</p></div></div>`; },
+  seite('laden', { titel: 'Laden', buehne: 'gross',
+    kopf: () => { const S = BD.S; return `<div class="laden-kopf"><h1 tabindex="-1" ${laengstes(S.laden.name)}>${esc(S.laden.name)}</h1><p>${liste(S.laden.arten.map(a => ARTEN[a].name))}</p></div>`; },
     inhalt: () => { const S = BD.S; return `<div class="liste">
         ${zeile({ i: 'tag', titel: 'Preise', sub: wort(S.dienste.filter(d => S.laden.arten.includes(d.art)).length, 'Behandlung', 'Behandlungen'), rechts: pfeil, hash: 'preise' })}
         ${zeile({ i: 'clock', titel: 'Öffnungszeiten', sub: kurz(S.laden.woche), rechts: pfeil, akt: 'zeiten' })}
         ${zeile({ i: 'users-three', titel: 'Team', sub: esc(liste(team().map(p => p.name))), rechts: pfeil, akt: 'team' })}
-        ${zeile({ i: 'storefront', titel: 'Name, Art und Foto', sub: 'Was du anbietest', rechts: pfeil, akt: 'laden-aendern' })}
+        ${zeile({ i: 'storefront', titel: 'Name, Farbe und Foto', sub: 'Und was du anbietest', rechts: pfeil, akt: 'laden-aendern' })}
         ${zeile({ i: 'download-simple', titel: 'Sicherung', sub: S.gesichert ? `Zuletzt am ${fDatum(S.gesichert)}` : 'Noch keine gespeichert', rechts: pfeil, akt: 'sicherung' })}</div>
         <p class="leise zu-text">Alles bleibt auf diesem Gerät. BeautyDesk ist mit nichts verbunden.</p>`; } });
 
@@ -51,17 +51,21 @@
   formulare.team = () => { lesen(); const l = P.filter(p => p.name || p.id); if (!l.length || l.some(p => !p.name)) return BD.meldung('Ein Name fehlt noch.'); P = null; BD.blattZu();
     BD.aendern('Team gespeichert', S => { S.team.forEach(p => { p.aktiv = l.some(x => x.id === p.id); }); l.forEach(x => { if (x.id) L.finde(S, 'team', x.id).name = x.name; else S.team.push({ id: BD.neu('m'), name: x.name, aktiv: true }); }); const da = S.team.filter(p => p.aktiv).map(p => p.id); S.termine.forEach(t => { if (t.status === 'offen' && !da.includes(t.mid)) t.mid = da[0]; }); }); };
 
-  /* ---------- Name, Art und Foto ---------- */
+  /* ---------- Name, Art, Farbe und Foto ---------- */
   let X = null; BD.entwurf('laden', () => X, x => { X = x; });
+  /* Ohne eigene Wahl richtet sich die Farbe nach dem, was der Laden anbietet */
+  const lack = () => X.farbe || ARTEN[X.arten[0]]?.farbe || 'kirsch';
   blaetter.laden = () => X && { titel: 'Dein Laden', inhalt: `<form data-form="laden" id="lf" class="form">${feld('Name', 'name', X.name, { maxlength: 60, live: 'ld-name' })}<div><h3>Was bietest du an?</h3>${BD.artenWahl(X.arten, 'ld-art')}</div>
-        <div><h3>Foto von deinem Laden</h3><div class="foto-paar"><div class="foto-platz">${X.foto ? `${BD.bild(X.foto, 'Dein Laden')}${rund('x', 'Foto entfernen', 'ld-foto-weg')}` : `<label>${ic('camera')}<span>Foto wählen</span><input type="file" accept="image/*" data-bei="ld-foto" aria-label="Foto von deinem Laden auswählen"></label>`}</div></div></div></form>`, fuss: knopf('Speichern', { typ: 'submit', form: 'lf', art: 'haupt' }) };
-  aktionen['laden-aendern'] = () => { X = klon({ name: BD.S.laden.name, arten: BD.S.laden.arten, foto: BD.S.laden.foto || null }); BD.blatt('laden'); };
+        <fieldset class="lacke" data-bei="ld-farbe"><legend>Farbe der App</legend><div>${Object.entries(APPFARBEN).map(([f, n]) => `<label data-lack="${f}"><input type="radio" name="farbe" value="${f}"${f === lack() ? ' checked' : ''}><i></i><span>${n}</span></label>`).join('')}</div></fieldset>
+        <div><h3>Foto von deinem Laden</h3><div class="foto-paar"><div class="foto-platz">${X.foto ? `${BD.bild(X.foto, 'Dein Laden')}${rund('x', 'Foto entfernen', 'ld-foto-weg')}` : `<label>${ic('camera')}<span>Foto wählen</span><input type="file" accept="image/*" data-bei="ld-foto" aria-label="Foto von deinem Laden auswählen"></label>`}</div></div></div></form>`, fuss: knopf('Speichern', { typ: 'submit', form: 'lf', art: 'haupt' }), nach: () => BD.faerben(lack()) };
+  aktionen['laden-aendern'] = () => { X = klon({ name: BD.S.laden.name, arten: BD.S.laden.arten, foto: BD.S.laden.foto || null, farbe: BD.S.laden.farbe || '' }); BD.blatt('laden'); };
   live['ld-name'] = v => { X.name = v; };
-  aktionen['ld-art'] = (d, el) => { X.arten = X.arten.includes(d.art) ? X.arten.filter(a => a !== d.art) : [...X.arten, d.art]; el.setAttribute('aria-pressed', X.arten.includes(d.art)); };
+  aktionen['ld-art'] = (d, el) => { X.arten = X.arten.includes(d.art) ? X.arten.filter(a => a !== d.art) : [...X.arten, d.art]; el.setAttribute('aria-pressed', X.arten.includes(d.art)); $(`#blatt [name=farbe][value=${lack()}]`).checked = true; BD.faerben(lack()); };
+  aktionen['ld-farbe'] = d => { X.farbe = d.wert; BD.faerben(d.wert); };
   aktionen['ld-foto'] = async (d, el) => { const f = el.files[0], x = X; el.value = ''; if (!f) return; try { const b = await BD.bildSpeichern(f); if (X !== x) return; X.foto = b; BD.zeigeBlatt(); } catch { BD.meldung('Dieses Bild lässt sich nicht öffnen. Nimm am besten ein Foto aus deiner Galerie.'); } };
   aktionen['ld-foto-weg'] = () => { X.foto = null; BD.zeigeBlatt(); };
   /* Kommt eine Art dazu, stehen ihre üblichen Preise gleich mit in der Liste. Fällt eine weg, bleiben ihre Preise für später gemerkt. */
-  formulare.laden = w => { if (!X.arten.length) return BD.meldung('Tipp mindestens eins an.'); const x = X; X = null; BD.blattZu(); BD.aendern('Gespeichert', S => { Object.assign(S.laden, { name: w.name || S.laden.name, arten: x.arten, foto: x.foto }); x.arten.forEach(a => { if (!S.dienste.some(d => d.art === a)) S.dienste.push(...BD.dienste([a])); }); }); };
+  formulare.laden = w => { if (!X.arten.length) return BD.meldung('Tipp mindestens eins an.'); const x = X; X = null; BD.blattZu(); BD.aendern('Gespeichert', S => { Object.assign(S.laden, { name: w.name || S.laden.name, arten: x.arten, foto: x.foto, farbe: x.farbe }); x.arten.forEach(a => { if (!S.dienste.some(d => d.art === a)) S.dienste.push(...BD.dienste([a])); }); }); };
 
   /* ---------- Sicherung ---------- */
   blaetter.sicherung = () => ({ titel: 'Sicherung', inhalt: `<p class="fliess">Deine Daten liegen nur auf diesem Gerät. Mit einer Sicherung holst du sie zurück, falls das Handy kaputtgeht oder der Browser sie löscht. Du kannst sie auch auf einem anderen Gerät einspielen.</p>
@@ -82,7 +86,7 @@
   function pruefe(d) {
     try {
       const S = d.S, gut = (x, k) => istText(x) ? FREI.has(k) || !/[<>"&]/.test(x) : Array.isArray(x) ? x.every(y => gut(y, k)) : x && typeof x === 'object' ? Object.entries(x).every(([a, y]) => !/[<>"&]/.test(a) && gut(y, a)) : true, ids = l => l.every(x => /^[\w-]+$/.test(x.id));
-      return d.app === 'BeautyDesk' && S.v === 2 && istZahl(S.nr) && istText(S.laden.name) && S.laden.arten.length && S.laden.arten.every(a => hat(ARTEN, a)) && foto(S.laden.foto) && S.laden.woche.length === 7 && S.laden.woche.every(z => z === null || (z.length === 2 && z.every(u => ZEIT.test(u))))
+      return d.app === 'BeautyDesk' && S.v === 2 && istZahl(S.nr) && istText(S.laden.name) && S.laden.arten.length && S.laden.arten.every(a => hat(ARTEN, a)) && foto(S.laden.foto) && (!S.laden.farbe || hat(APPFARBEN, S.laden.farbe)) && S.laden.woche.length === 7 && S.laden.woche.every(z => z === null || (z.length === 2 && z.every(u => ZEIT.test(u))))
         && S.team.some(p => p.aktiv) && [S.team, S.dienste, S.kundinnen, S.termine, S.buchungen].every(ids) && [...S.team, ...S.dienste, ...S.kundinnen].every(x => istText(x.name)) && S.dienste.every(x => hat(ARTEN, x.art) && x.dauer > 0 && istZahl(x.preis))
         && S.kundinnen.every(k => [k.tel, k.achtung, k.notiz].every(istText) && TAG.test(k.seit) && (k.geb === '' || TAG.test(k.geb))) && S.buchungen.every(b => TAG.test(b.datum) && istText(b.was) && istZahl(b.betrag))
         && S.termine.every(t => TAG.test(t.datum) && (t.von === '' || ZEIT.test(t.von)) && istZahl(t.dauer) && istZahl(t.preis) && istText(t.was) && hat(ARTEN, t.art) && ['offen', 'fertig', 'fehlte'].includes(t.status) && Array.isArray(t.dids) && S.team.some(p => p.id === t.mid)
