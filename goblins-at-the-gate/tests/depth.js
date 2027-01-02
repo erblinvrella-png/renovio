@@ -1,7 +1,8 @@
 /* How deep do they get? Whole runs down the Endless Stair, played by stand-in players in parallel processes.
    node tests/depth.js runs [seeds] [who,who]     : the floor where the run ended, for a good player after level 2 (new), half way (half) and with everything (full),
                                                     and for ordinary people: somebody new to such games after level 1 (first) and somebody average after level 5 (steady)
-   node tests/depth.js wall [who] [floors] [seeds] : how much tougher a floor could be before half of the lives are gone */
+   node tests/depth.js wall [who] [floors] [seeds] : how much tougher a floor could be before half of the lives are gone
+   Every floor is played with the five towers the game recommends there. JOBS=2 leaves some of the computer for others. */
 const { play, folk, usual, kit, FOLK, LS } = require('./bot.js'), { fork } = require('child_process'), os = require('os'), D = LS.dungeon;
 const taught = LS.levels.map((l, i) => LS.worth(i)), knows = L => Math.round(taught.slice(0, L).reduce((a, c) => a + c, 0) * .78);
 const WHO = { new: { won: 2, stars: 5, style: 'casual' }, half: { won: 10, stars: 23, style: 'mix' }, full: { won: 15, stars: 40, style: 'mix' }, first: { won: 1, stars: 2, style: 'beginner' }, steady: { won: 5, stars: 9, style: 'average' } };
@@ -18,5 +19,5 @@ else {
   const [k = 'runs', a, b, c] = process.argv.slice(2), todo = [], got = [];
   if (k === 'runs') for (const who of (b || 'new,half,full').split(',')) for (let s = 1; s <= +(a || 4); s++) todo.push([who, s]); else for (const n of (b || '1,3,5,8,10,13,15,18,20,25').split(',').map(Number)) todo.push([a || 'half', n, +(c || 3)]);
   const total = todo.length, end = () => { if (k === 'runs') for (const who of Object.keys(WHO)) { const r = got.filter(q => q.who === who).sort((p, q) => p.seed - q.seed); if (!r.length) continue; const f = r.map(q => q.floor).sort((p, q) => p - q); console.log(`${who.padEnd(5)} floors ${f.join(' ')}   middle ${f[f.length >> 1]}   minutes a floor ${(r.reduce((n, q) => n + q.sec, 0) / 60 / r.reduce((n, q) => n + q.floor, 0)).toFixed(1)}`); for (const q of r) console.log(`   ${q.seed}: ${q.floor} | lives ${q.path} | ${q.relics || ''}`); } else for (const q of got.sort((p, r) => p.n - r.n)) console.log(`floor ${String(q.n).padStart(2)}  x${q.row.map(v => v.toFixed(2)).join(' ')}   middle ${q.row[q.row.length >> 1].toFixed(2)}`); };
-  for (let i = 0; i < Math.min(os.cpus().length, total); i++) { const p = fork(__filename), next = () => todo.length ? p.send([k, todo.shift()]) : p.kill(); p.on('message', r => { got.push(r); next(); if (got.length === total) end(); }); next(); }
+  for (let i = 0; i < Math.min(+process.env.JOBS || os.cpus().length, total); i++) { const p = fork(__filename), next = () => todo.length ? p.send([k, todo.shift()]) : p.kill(); p.on('message', r => { got.push(r); next(); if (got.length === total) end(); }); next(); }
 }

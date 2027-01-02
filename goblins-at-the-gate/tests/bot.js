@@ -20,7 +20,7 @@ const usual = (stars, five = LS.towerFirst) => { const have = {}; let left = Mat
 const THREE = [LS.powerFirst, ['militia', 'bolts', 'wall'], ['meteors', 'dawn', 'gale'], ['frost', 'horn', 'bolts'], ['militia', 'meteors', 'horn'], ['wall', 'frost', 'dawn']];
 const kit = (runes, seed = 0) => { let left = Math.floor(runes); const three = left < 12 ? LS.powerFirst : THREE[seed % THREE.length], have = {}; for (const id of three) { if (!LS.powerFirst.includes(id)) left -= LS.powerLearn; have[id] = [1, seed & 1, seed >> 1 & 1]; } LS.powerCost.forEach((c, i) => { if (i) for (const id of three) if (left >= c && have[id][0] === i) { have[id][0]++; left -= c; } }); return have; };
 /* Which five come along: what the level card recommends */
-const take = o => o.five || (o.def ? LS.dungeon.five && LS.dungeon.five(o.def) : LS.levels[o.level].five) || LS.towerFirst;
+const take = o => o.five || (o.def ? LS.dungeon.five && LS.dungeon.five(o.def, o.perks || {}) : LS.levels[o.level].five) || LS.towerFirst;
 const fight = (o, lv) => new LS.Battle({ level: o.level, def: o.def, might: o.might, lives: o.lives, boon: o.boon, diff: o.diff ?? 1, hero: o.hero || 'maren', xp: o.xp || 0, up: o.up || plan(lv), tal: o.tal || gifts(lv, o.seed || 1), perks: o.perks, five: take(o), powers: o.powers, seed: o.seed || 1 });
 
 /* The powers, used where they are of use. will: how often somebody thinks of them at all */
