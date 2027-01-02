@@ -33,6 +33,15 @@ for (const type of NEW) {
     b = field(); orc(b); orc(b, 660); foe(b, 'bat', 620, 1e6, still); t = tower(b, type, 3); let busy = false, odd = ''; run(b, 9, () => { if (!busy && (t.blow > .3 || t.beam || b.time > 6 && type !== 'flame')) { busy = true; b.upgrade(t.i, m); } if (!busy) return; if (t.blow > 0 && !(t.s.blow > 0)) odd = odd || 'a breath without a length'; for (const k in t) if (typeof t[k] === 'number' && !Number.isFinite(t[k])) odd = odd || k + ' ' + t[k]; });
     is(`${LS.towers[type].mastery[m - 1].name} starts with a clean slate`, busy && !odd && t.m === m, odd || [busy, t.m]);
   }
+  /* whoever is sold in the middle of its work takes everything along: soldiers, birds, shots, chains, haste. Sold at many moments, because every tower is busy with something else at every moment */
+  for (const type of LS.towerOrder) for (const [lv, m] of [[1, 0], [2, 0], [3, 0], [3, 1], [3, 2]]) {
+    const odd = new Set(); for (const at of [.4, 1.1, 1.9, 2.6, 3.4, 4.3, 5.2, 6.4]) {
+      b = field(); const two = [foe(b, 'orc', 560, 1e6, { meek: 1 }), foe(b, 'orc', 600, 1e6, { meek: 1 })], up = foe(b, 'bat', 590, 1e6), by = tower(b, 'archer', 1, 0, [0, 0], 1); t = tower(b, type, lv, m, [3, 3]); run(b, at); b.sell(0); run(b, .1);
+      const brief = type === 'drum'; /* whom the drums have called, and what the horn has given, lasts for its own short while */ if (b.units.some(u => !u.dead && !(brief && u.kind === 'militia' && u.life < 20))) odd.add('soldiers stay'); if (by.light || by.hasteT > (brief ? 9 : 0)) odd.add('its neighbour still works faster'); run(b, brief ? 20 : 7); if (b.units.some(u => !u.dead) || by.hasteT > 0) odd.add('not everybody has gone home'); if (b.shots.some(s => s.tower === t)) odd.add('a shot is still in the air'); if (b.zones.some(z => z.tower === t && z.t < z.T && z.T > 30)) odd.add('something lies on the road for ever');
+      const was = two.map(f => f.d); run(b, 3); two.forEach((f, i) => { if (!f.dead && b.foes.includes(f) && !(f.d - was[i] > f.D.speed * 2.2)) odd.add('an orc does not walk on: ' + (f.d - was[i]).toFixed(0) + ' of ' + (f.D.speed * 3).toFixed(0)); }); if (!up.dead && !Number.isFinite(up.x)) odd.add('a bat is nowhere');
+    }
+    is(`${type} ${m ? 'mastery ' + m : lv} sold at any moment leaves nothing behind`, !odd.size, [...odd]);
+  }
   /* nobody is held for ever, whatever stands around him (soldiers may: that is what they are for) */
   for (const [type, m] of [['frost', 1], ['frost', 2], ['hammer', 1], ['hammer', 2], ['thorn', 1], ['crypt', 2], ['griffin', 2], ['drum', 2]]) { b = field(); f = foe(b, 'orc', 470, 1e7, { meek: 1 }); [0, 1].forEach(i => tower(b, type, 3, m, [3, 3], i)); run(b, 60); is(LS.towers[type].mastery[m - 1].name + ' twice: an orc still gets past in a minute', f.d > 900 || f.dead, f.d); }
 }
