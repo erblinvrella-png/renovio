@@ -15,46 +15,51 @@
   const WHEEL = new Set(['turn', 'spin']), ONE = new Set(['sx', 'sy']), round = a => a - TAU * Math.round(a / TAU), LAG = { w: 17, z: .42 }, WIND = { w: 8, z: .3 };
 
   /* What a pose is made of, found out once for every figure and movement: one: plain numbers, three: joints of several numbers, many: lists of joints, kids: whoever rides along. Every number has a place of its own in the memory of the actor. */
-  function shape(q, names, all) {
-    const sh = { one: [], three: [], many: [], kids: [], at: [], turns: [], gap: all.filter(f => q[f] === undefined) }; for (const f of sh.gap) q[f] = ONE.has(f) ? 1 : 0; const place = (n, bend) => { let i = names.get(n); if (i === undefined) names.set(n, i = names.size); sh.at.push(i); sh.turns.push(bend); return i; };
+  function shape(q, B) {
+    const sh = { one: [], three: [], many: [], kids: [], at: [], turns: [], gap: B.all.filter(f => q[f] === undefined) }; for (const f of sh.gap) q[f] = ONE.has(f) ? 1 : 0; const place = (n, bend) => { sh.at.push(index(B, n)); sh.turns.push(bend); };
     for (const f in q) { const v = q[f]; if (typeof v === 'number') { if (!RAW.has(f)) { sh.one.push(f); place(f, WHEEL.has(f)); } } }
     for (const f in q) { const v = q[f]; if (Array.isArray(v) && typeof v[0] === 'number') { sh.three.push(f); v.forEach((_, j) => place(f + j, (f === 'an' || f === 'af') && j !== 1)); } }
     for (const f in q) { const v = q[f]; if (Array.isArray(v) && Array.isArray(v[0])) { sh.many.push(f); v.forEach((l, i) => l.forEach((_, j) => place(f + i + '.' + j, false))); } else if (Array.isArray(v) && v[0] && typeof v[0] === 'object') sh.kids.push([f, v.length]); else if (v && typeof v === 'object' && !Array.isArray(v)) sh.kids.push([f, 0]); }
     return sh;
   }
   /* The same for everybody who looks like this. all: every plain number that turns up in one of his movements; where it is missing it is at rest. */
-  const KNOWN = new WeakMap(), act = (S, a, k) => S.pose ? S.pose(a, k) : R.pose(a, k, S), book = all => ({ names: new Map(), shapes: {}, all: [...all] }), plain = (q, s) => { for (const f in q) if (typeof q[f] === 'number' && !RAW.has(f)) s.add(f); };
+  const KNOWN = new WeakMap(), act = (S, a, k) => S.pose ? S.pose(a, k) : R.pose(a, k, S), book = all => ({ names: new Map(), shapes: {}, all: [...all], kind: [], room: [], span: new Map() }), plain = (q, s) => { for (const f in q) if (typeof q[f] === 'number' && !RAW.has(f)) s.add(f); };
+  /* The place of a number in the memory, what kind of spring it hangs on, and how much room it takes up in all movements together */
+  const index = (B, n) => { let i = B.names.get(n); if (i === undefined) { B.names.set(n, i = B.names.size); B.kind[i] = kind(n); const s = B.span.get(n); B.room[i] = max(s ? s[1] - s[0] : 0, ONE.has(n) ? .1 : .3); } return i; };
+  const span = (q, B) => { const see = (n, v) => { const s = B.span.get(n); if (!s) B.span.set(n, [v, v]); else if (v < s[0]) s[0] = v; else if (v > s[1]) s[1] = v; }; for (const f in q) { const v = q[f]; if (typeof v === 'number') { if (!RAW.has(f)) see(f, v); } else if (Array.isArray(v)) v.forEach((z, i) => { if (typeof z === 'number') see(f + i, z); else if (Array.isArray(z)) z.forEach((w, j) => see(f + i + '.' + j, w)); }); } };
   function know(S) {
     let k = KNOWN.get(S); if (k) return k; const top = new Set(), kids = {}; for (const a of new Set([...Object.keys(R.FRAMES), ...Object.keys(S.frames || {})])) { const q = act(S, a, .5); plain(q, top); for (const f in q) { const v = q[f]; if (v && typeof v === 'object' && (!Array.isArray(v) || v[0] && typeof v[0] === 'object' && !Array.isArray(v[0]))) (Array.isArray(v) ? v : [v]).forEach((z, i) => plain(z, kids[f + i] || (kids[f + i] = new Set()))); } }
-    k = { top: book(top), kids: {} }; for (const f in kids) k.kids[f] = book(kids[f]); KNOWN.set(S, k); return k;
+    k = { top: book(top), kids: {} }; for (const f in kids) k.kids[f] = book(kids[f]);
+    for (const a of new Set([...Object.keys(R.FRAMES), ...Object.keys(S.frames || {})])) for (let i = 0; i < 7; i++) { const q = act(S, a, i / 6); span(q, k.top); for (const f in q) { const v = q[f]; if (v && typeof v === 'object' && (!Array.isArray(v) || v[0] && typeof v[0] === 'object' && !Array.isArray(v[0]))) (Array.isArray(v) ? v : [v]).forEach((z, i) => { if (k.kids[f + i]) span(z, k.kids[f + i]); }); } }
+    KNOWN.set(S, k); return k;
   }
   const kind = n => { const f = n.replace(/[\d.]+$/, ''); return SOFT.has(f) ? 1 : FAST.has(f) ? 2 : 0; };
 
   /* One body: whoever is drawn, or a rider on top of it */
   class Part {
-    constructor(book) { this.book = book; this.anim = null; this.n = 0; this.off = []; this.v = []; this.out = []; this.ov = []; this.kind = []; this.seen = []; this.turn = 0; this.on = false; this.k = 0; this.w = Math.random() * TAU; this.wa = -1; this.wind = 0; this.wv = 0; this.l = 0; this.lv = 0; this.fl = Math.random(); this.now = []; }
+    constructor(book) { this.book = book; this.anim = null; this.n = 0; this.off = []; this.v = []; this.out = []; this.ov = []; this.seen = []; this.turn = 0; this.on = false; this.k = 0; this.w = Math.random() * TAU; this.wa = -1; this.wind = 0; this.wv = 0; this.l = 0; this.lv = 0; this.fl = Math.random(); this.now = []; }
     /* Goes on where another one is just now: every joint that both have keeps its place and its speed */
-    inherit(o) { const N = this.book.names; for (const [f, i] of o.book.names) { if (o.seen[i] !== o.turn) continue; let j = N.get(f); if (j === undefined) N.set(f, j = N.size); this.out[j] = o.out[i]; this.ov[j] = o.ov[i]; this.seen[j] = o.turn; } this.turn = o.turn; this.anim = ''; for (const f of ['w', 'wa', 'wind', 'wv', 'l', 'lv', 'fl']) this[f] = o[f]; return this; }
+    inherit(o) { for (const [f, i] of o.book.names) { if (o.seen[i] !== o.turn) continue; const j = index(this.book, f); this.out[j] = o.out[i]; this.ov[j] = o.ov[i]; this.seen[j] = o.turn; } this.turn = o.turn; this.anim = ''; for (const f of ['w', 'wa', 'wind', 'wv', 'l', 'lv', 'fl']) this[f] = o[f]; return this; }
     /* q: the pose its key poses say; comes back as the pose that is drawn. fast: how quickly a new movement takes over */
     flow(q, dt, fast, t, push) {
-      const B = this.book, sh = B.shapes[q.anim + (q.fall ? '+' : '')] || (B.shapes[q.anim + (q.fall ? '+' : '')] = shape(q, B.names, B.all)), { at, turns } = sh, now = this.now, { off, v, out, ov, seen } = this, was = this.turn++; let n = 0; for (const f of sh.gap) q[f] = ONE.has(f) ? 1 : 0;
+      const B = this.book, sh = B.shapes[q.anim + (q.fall ? '+' : '')] || (B.shapes[q.anim + (q.fall ? '+' : '')] = shape(q, B)), { at, turns } = sh, { kind, room } = B, now = this.now, { off, v, out, ov, seen } = this, was = this.turn++; let n = 0; for (const f of sh.gap) q[f] = ONE.has(f) ? 1 : 0;
       for (const f of sh.one) now[n++] = q[f]; for (const f of sh.three) for (const z of q[f]) now[n++] = z; for (const f of sh.many) for (const l of q[f]) for (const z of l) now[n++] = z;
       // another movement, or the same one all over again: a second stroke right after the first
       let jump = q.anim !== this.anim; if (q.k !== undefined) { if (!jump && dt > 0) { let d = q.k - this.k; if (LOOP.has(q.anim)) d -= Math.round(d); jump = abs(d) > .1 + 4 * dt; } this.k = q.k; }
       if (jump) {
         // joints that were not there a moment ago start where the new movement has them
-        for (let i = 0; i < n; i++) { const j = at[i]; if (this.kind[j] === undefined) { let name = ''; for (const [s, x] of B.names) if (x === j) { name = s; break; } this.kind[j] = kind(name); } if (!was || seen[j] !== was) off[j] = v[j] = 0; else { let d = out[j] + ov[j] * dt - now[i]; if (turns[i]) d = round(d); off[j] = d; v[j] = ov[j]; } }
+        for (let i = 0; i < n; i++) { const j = at[i]; if (!was || seen[j] !== was) off[j] = v[j] = 0; else { let d = out[j] - now[i], m = fast * .8 * room[j]; if (turns[i]) d = round(d); off[j] = d; v[j] = clamp(ov[j], -m, m); } } // the swing he still has carries him on, but never far past what his body can do
         this.anim = q.anim; this.on = was > 0;
       }
       if (this.kick) { const k = this.kick; this.kick = null; for (const f in k) { const j = B.names.get(f); if (j !== undefined && v[j] !== undefined) v[j] += k[f]; } this.on = true; }
       if (this.on && dt > 0) {
         // three kinds of spring, each solved exactly, however long a picture takes: firm, swinging, at once
         const a = fast, e0 = exp(-a * dt), z = .6, b = a * .92, wd = b * sqrt(1 - z * z), e1 = exp(-z * b * dt), C = cos(wd * dt), S = sin(wd * dt), u = z * b / wd, c = max(40, a * 1.6), e2 = exp(-c * dt); let live = false;
-        for (let i = 0; i < n; i++) { const j = at[i], x = off[j], y = v[j]; if (!x && !y) continue; switch (this.kind[j]) { case 1: off[j] = e1 * (x * (C + u * S) + y * S / wd); v[j] = e1 * (y * (C - u * S) - x * b * b / wd * S); break; case 2: { const q = y + c * x; off[j] = (x + q * dt) * e2; v[j] = (y - c * q * dt) * e2; break; } default: { const q = y + a * x; off[j] = (x + q * dt) * e0; v[j] = (y - a * q * dt) * e0; } } if (abs(off[j]) < 1e-3 && abs(v[j]) < 1e-2) off[j] = v[j] = 0; else live = true; }
+        for (let i = 0; i < n; i++) { const j = at[i], x = off[j], y = v[j]; if (!x && !y) continue; switch (kind[j]) { case 1: off[j] = e1 * (x * (C + u * S) + y * S / wd); v[j] = e1 * (y * (C - u * S) - x * b * b / wd * S); break; case 2: { const q = y + c * x; off[j] = (x + q * dt) * e2; v[j] = (y - c * q * dt) * e2; break; } default: { const q = y + a * x; off[j] = (x + q * dt) * e0; v[j] = (y - a * q * dt) * e0; } } if (abs(off[j]) < 1e-3 && abs(v[j]) < 1e-2) off[j] = v[j] = 0; else live = true; }
         this.on = live;
       }
-      for (let i = 0; i < n; i++) { const j = at[i], x = now[i] + (off[j] || 0); if (dt > 0) { let d = seen[j] !== was ? 0 : x - out[j]; if (turns[i]) d = round(d); ov[j] = clamp(d / dt, -400, 400); } out[j] = now[i] = x; seen[j] = was + 1; }
-      n = 0; for (const f of sh.one) q[f] = now[n++]; for (const f of sh.three) { const l = new Array(q[f].length); for (let j = 0; j < l.length; j++) l[j] = now[n++]; q[f] = l; } for (const f of sh.many) { const l = q[f]; for (let i = 0; i < l.length; i++) { const z = new Array(l[i].length); for (let j = 0; j < z.length; j++) z[j] = now[n++]; l[i] = z; } }
+      for (let i = 0; i < n; i++) { const j = at[i], x = now[i] + (off[j] || 0); if (dt > 0) { let d = seen[j] !== was ? 0 : x - out[j]; if (turns[i]) d = round(d); const most = min(400, room[j] * 16); ov[j] = clamp(d / dt, -most, most); } out[j] = now[i] = x; seen[j] = was + 1; }
+      n = 0; for (const f of sh.one) q[f] = now[n++]; for (const f of sh.three) { const l = new Array(q[f].length); for (let j = 0; j < l.length; j++) l[j] = now[n++]; q[f] = l; } for (const f of sh.many) q[f] = q[f].map(l => { const z = new Array(l.length); for (let j = 0; j < z.length; j++) z[j] = now[n++]; return z; }); // lists of their own: the ones a pose comes with may belong to everybody
       this.cloth(q, dt, t, push); return sh;
     }
     /* Cloth, hair, flames: everything that hangs from somebody */
