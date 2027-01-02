@@ -206,7 +206,8 @@
   const HAARLAENGEN = { Pixie: 116, Bob: 146, 'Long Bob': 172, Mittel: 206, Lang: 240, 'Sehr lang': 276 };
   const STRUKTUR = { Glatt: { n: 19, amp: 0, lang: 60, versatz: 0, dick: 1.25, vol: 1 }, Wellig: { n: 15, amp: 6, lang: 58, versatz: .42, dick: 1.35, vol: 1.08 }, Lockig: { n: 13, amp: 8.5, lang: 35, versatz: .9, dick: 1.3, vol: 1.2 }, Kraus: { n: 0, amp: 0, lang: 0, versatz: 0, dick: 0, vol: 1.4 } };
   const TECHNIKEN = { global: 'Ganze Länge', ansatz: 'Ansatz', straehnen: 'Strähnen', balayage: 'Balayage', gloss: 'Glossing' };
-  const haarfarbe = c => (HAARFARBEN[c] || HAARFARBEN['6/0'])[1];
+  /* Ein Ton aus der Liste oder eine eigene Farbe als #RRGGBB */
+  const haarfarbe = c => /^#[\da-f]{6}$/i.test(c) ? c : (HAARFARBEN[c] || HAARFARBEN['6/0'])[1];
   function haare(p, o = {}) {
     const h = haut(p.haut), u = uid(), saum = HAARLAENGEN[p.laenge] ?? 240, st = STRUKTUR[p.struktur] || STRUKTUR.Glatt;
     const a = haarfarbe(p.ansatz), l = haarfarbe(p.laengen), sp = haarfarbe(p.spitzen), kurz = saum < 130, kraus = p.struktur === 'Kraus';
@@ -253,7 +254,7 @@
       });
     }
     s += `<path d="M${R(cx - 58)} 82C${cx - 34} 63 ${cx + 34} 63 ${R(cx + 58)} 82C${cx + 34} 75 ${cx - 34} 75 ${R(cx - 58)} 82Z" fill="#fff" opacity="${kraus ? .06 : .3}"/>`;
-    return svg(s, o.titel || `Haare ${p.laenge}, ${p.struktur}, ${TECHNIKEN[p.technik]}, von ${HAARFARBEN[p.ansatz]?.[0]} zu ${HAARFARBEN[p.spitzen]?.[0]}`);
+    return svg(s, o.titel || `Haare ${p.laenge}, ${p.struktur}, ${TECHNIKEN[p.technik]}, von ${o.von || HAARFARBEN[p.ansatz]?.[0]} zu ${o.zu || HAARFARBEN[p.spitzen]?.[0]}`);
   }
 
   /* ================= Brows ================= */

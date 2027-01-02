@@ -1,9 +1,10 @@
 'use strict';
 /* Klickt sich wie eine Ladeninhaberin durch die App, in Handygröße. Braucht Playwright mit Chromium: node --test beautydesk/tests/klick.test.js */
-const { describe, test, before, after } = require('node:test'), gleich = require('node:assert/strict'), path = require('node:path'), { auf, zu, geraet } = require('./browser.js');
+const { describe, before, after } = require('node:test'), gleich = require('node:assert/strict'), path = require('node:path'), { auf, zu, ablauf } = require('./browser.js');
 const FOTO = path.join(__dirname, '../bilder/icon-512.png'), finde = (l, id) => l.find(x => x.id === id);
 before(auf); after(zu);
-const ablauf = (name, fn, optionen) => test(name, async () => { const g = await geraet(optionen); let gut = false; try { await fn(g); gut = true; } finally { if (!gut) { if (process.env.BILDER) await g.p.screenshot({ path: path.join(process.env.BILDER, name.replace(/[^a-zA-Z0-9äöüÄÖÜß]+/g, '-').slice(0, 50) + '.png') }).catch(() => {}); if (g.fehler.length) console.log(name, g.fehler); await g.kontext.close(); } } await g.schluss(); });
+/* stellt die Uhr vor, ohne etwas anderes zu ändern */
+const stelleUhr = (g, zeit) => g.p.clock.setFixedTime(new Date(zeit));
 const waehl = (g, name, wert) => g.tipp(`#blatt label:has(input[name="${name}"][value="${wert}"])`), an = (g, name) => g.p.locator(`#blatt input[name="${name}"]:checked`).inputValue();
 const offen = g => g.tu(() => document.querySelector('#blatt').open), titel = g => g.lies('#blatt h2'), mitBeispielen = { beispiele: true };
 
@@ -185,7 +186,7 @@ describe('Klicktests', { concurrency: 4 }, () => {
   }, mitBeispielen);
 
   ablauf('Noch nicht kassiert steht beim Geld, bis bezahlt ist', async g => {
-    await g.p.clock.setFixedTime(new Date('2027-03-09T10:45:00Z')); await g.geh('geld'); await g.da('Noch nicht kassiert'); const vor = (await g.p.locator('.rechnung dd').first().innerText()); await g.tipp('.abschnitt [data-akt=termin]'); await g.tipp('.b-fuss [data-akt=kasse]'); await g.tipp('[data-womit=karte]'); await g.meldung(/mit Karte kassiert/); await g.tipp('[data-akt=blatt-alle-zu]'); await g.blattZu(); gleich.equal(await g.zahl('#inhalt .abschnitt'), 0); gleich.notEqual(await g.p.locator('.rechnung dd').first().innerText(), vor);
+    await g.p.clock.setFixedTime(new Date('2027-03-09T10:45:00Z')); await g.geh('geld'); await g.da('Noch nicht kassiert'); const vor = (await g.p.locator('.rechnung dd').first().innerText()); await g.tipp('.abschnitt [data-akt=termin]'); await g.tipp('.b-fuss [data-akt=kasse]'); await g.tipp('[data-womit=karte]'); await g.meldung(/mit Karte kassiert/); await g.tipp('[data-akt=blatt-alle-zu]'); await g.blattZu(); gleich.ok(!/Noch nicht kassiert/.test(await g.lies('#inhalt'))); gleich.notEqual(await g.p.locator('.rechnung dd').first().innerText(), vor);
   }, mitBeispielen);
 
   /* ================= Laden ================= */
@@ -292,4 +293,40 @@ describe('Klicktests', { concurrency: 4 }, () => {
     await g.p.locator('#taste button').focus(); await taste('Enter'); await g.p.locator('[data-akt=n-wer]').first().focus(); await taste('Enter'); await g.p.locator('[data-akt=n-was]').first().focus(); await taste('Enter'); await g.p.locator('.zeiten button').first().focus(); await taste('Enter'); await g.p.locator('[data-akt=n-fertig]').focus(); await taste('Enter'); await g.meldung(/eingetragen/); await g.tipp('.termin'); await taste('Escape'); await g.blattZu();
     await g.p.locator('.termin').first().focus(); await taste('Enter'); await g.p.locator('#blatt [data-akt=kasse], #blatt [data-akt=gehe]').first().waitFor(); await taste('Escape'); await g.blattZu(); await g.geh('geld'); await g.p.locator('[data-monat="2027-02"]').focus(); await taste('Enter'); gleich.equal(await fokus(), 'monat 2027-02'); gleich.equal(await g.lies('.rechnung h2'), 'Februar 2027');
   }, { ...mitBeispielen, breite: 1280, hoehe: 800 });
+
+  /* ================= Pause, Urlaub und was sonst den Alltag leichter macht ================= */
+  ablauf('Pause eintragen: belegt Zeit, steht im Tag, lässt sich ändern und löschen', async g => {
+    /* Aus der Lücke heraus sind Tag und Uhrzeit schon da */
+    await g.tipp('.luecke'); await g.tipp('#blatt [data-akt=pause-neu]'); gleich.equal(await g.lies('#blatt h2'), 'Pause eintragen'); gleich.deepEqual([await g.wert('#f-datum'), await g.wert('#f-von'), await g.lies('#d-anzeige')], ['2027-03-09', '11:30', '30 Min.']); await g.tipp('#blatt [data-was=Mittagspause]'); gleich.equal(await g.wert('#f-was'), 'Mittagspause'); await g.tipp('#blatt [data-akt=d-dauer][data-n="15"]'); await g.tipp('#blatt [type=submit]'); await g.blattZu(); await g.meldung(/Mittagspause eingetragen/);
+    const pausen = async () => (await g.S()).pausen.map(({ id, ...p }) => p), frei = () => g.tu(() => BD.logik.freieZeiten(BD.S, { datum: '2027-03-09', dauer: 15, mid: 'm1' }).includes('11:30')); gleich.deepEqual(await pausen(), [{ was: 'Mittagspause', datum: '2027-03-09', von: '11:30', dauer: 45, mid: 'm1' }]); gleich.match(await g.lies('.termin.pause'), /11:30 12:15 Mittagspause/); gleich.equal(await frei(), false); gleich.ok(!/Frei bis 12:15/.test(await g.lies('.tagesliste')));
+    /* Wer trotzdem jemanden einträgt, wird gewarnt */
+    await g.ruhe(); await g.tipp('#taste button'); await g.tipp('#blatt [data-akt=n-wer]'); await g.tipp('#blatt [data-akt=n-was]'); await g.fuell('#n-zeit', '11:45'); gleich.match(await g.lies('#n-warnung'), /Um diese Zeit ist „Mittagspause“ eingetragen, von 11:30 bis 12:15/); await g.tu(() => BD.blattZu(true));
+    await g.tipp('.termin.pause'); gleich.equal(await g.lies('#blatt h2'), 'Pause ändern'); await g.fuell('#f-was', ''); await g.fuell('#f-von', ''); await g.tipp('#blatt [type=submit]'); await g.meldung(/Wann fängt sie an/); await g.fuell('#f-von', '12:00'); await g.tipp('#blatt [type=submit]'); await g.blattZu(); await g.meldung(/In der Zeit ist schon Merve Kılıç da/); gleich.deepEqual((await pausen()).map(p => [p.was, p.von]), [['Pause', '12:00']], 'ohne Namen heißt sie einfach Pause');
+    await g.ruhe(); await g.tipp('.termin.pause'); await g.tipp('#blatt [data-akt=pause-weg]'); gleich.deepEqual([await pausen(), await frei()], [[], true]); await g.zurueck(); gleich.equal((await pausen()).length, 1); await stelleUhr(g, '2027-03-09T12:30:00Z'); await g.tu(() => BD.zeige()); gleich.equal(await g.zahl('.termin.pause'), 0, 'vorbei ist vorbei');
+  }, mitBeispielen);
+
+  ablauf('Pause bei mehreren im Team gilt nur für eine Person', async g => {
+    await g.tu(() => { BD.S.team.push({ id: 'm2', name: 'Mira', aktiv: true }); BD.sichern(); BD.zeige(); }); await g.tipp('#taste button'); await g.tipp('#blatt [data-akt=pause-neu]'); gleich.equal(await g.wert('#f-von'), ''); await g.fuell('#f-was', 'Arzt'); await g.fuell('#f-von', '14:00'); await waehl(g, 'mid', 'm2'); await g.tipp('#blatt [type=submit]'); await g.blattZu(); gleich.match(await g.lies('.termin.pause'), /Arzt bei Mira/); gleich.deepEqual(await g.tu(() => ['m1', 'm2'].map(mid => BD.logik.freieZeiten(BD.S, { datum: '2027-03-09', dauer: 30, mid }).includes('14:00'))), [true, false]);
+    /* Verlässt sie das Team, verschwinden ihre kommenden Pausen mit */
+    await g.geh('laden'); await g.tipp('[data-akt=team]'); await g.tipp('#blatt [data-akt=person-weg]', 1); await g.tipp('#blatt [type=submit]'); gleich.equal((await g.S()).pausen.length, 0); await g.zurueck(); gleich.equal((await g.S()).pausen.length, 1);
+  });
+
+  ablauf('Urlaub: die Tage sind zu, bestehende Termine werden erwähnt', async g => {
+    await g.geh('laden'); gleich.match(await g.lies('#inhalt [data-akt=urlaub]'), /Urlaub.*Keiner eingetragen/); await g.tipp('#inhalt [data-akt=urlaub]'); gleich.equal(await g.lies('#blatt h2'), 'Urlaub'); await g.tipp('#blatt [type=submit]'); await g.meldung(/Wann geht er los/); await g.fuell('#f-von', '2027-03-12'); await g.fuell('#f-bis', '2027-03-10'); await g.tipp('#blatt [type=submit]'); await g.meldung(/letzte Tag liegt vor dem ersten/); await g.fuell('#f-von', '2027-03-10'); await g.fuell('#f-bis', '2027-03-12'); const n = await g.tu(() => BD.S.termine.filter(t => t.status === 'offen' && t.datum >= '2027-03-10' && t.datum <= '2027-03-12').length); gleich.ok(n > 1);
+    await g.tipp('#blatt [type=submit]'); await g.blattZu(); await g.meldung(new RegExp(`Urlaub eingetragen. In der Zeit stehen noch ${n} Termine`)); gleich.match(await g.lies('#inhalt [data-akt=urlaub]'), /10\.03\. bis 12\.03\.2027/); await g.geh('termine'); await g.ruhe(); await g.tipp('.woche [data-tag="2027-03-10"]'); gleich.match(await g.lies('#inhalt'), /Urlaub: geschlossen/); gleich.ok(await g.tu(() => document.querySelector('.woche [data-tag="2027-03-10"]').classList.contains('zu')));
+    await g.tipp('#taste button'); await g.tipp('#blatt [data-akt=n-wer]'); await g.tipp('#blatt [data-akt=n-was]'); gleich.match(await g.lies('#blatt .frage'), /Da ist Urlaub/); await g.tu(() => BD.blattZu(true)); await g.geh('laden'); await g.tipp('#inhalt [data-akt=urlaub]'); await g.tipp('#blatt [data-akt=urlaub-weg]'); gleich.deepEqual((await g.S()).laden.urlaub, []); await g.zurueck(); gleich.equal((await g.S()).laden.urlaub.length, 1);
+    /* Nur ein Tag: Das zweite Datum darf leer bleiben. Vergangene Urlaube stehen nicht mehr da. */
+    await g.tu(() => { BD.S.laden.urlaub = [{ id: 'u1', von: '2027-01-01', bis: '2027-01-05', was: 'Urlaub' }]; BD.sichern(); BD.blattZu(true); BD.zeige(); }); gleich.match(await g.lies('#inhalt [data-akt=urlaub]'), /Keiner eingetragen/); await g.tipp('#inhalt [data-akt=urlaub]'); gleich.equal(await g.zahl('#blatt [data-akt=urlaub-weg]'), 0); await g.fuell('#f-von', '2027-05-03'); await g.tipp('#blatt [type=submit]'); await g.blattZu(); gleich.match(await g.lies('#inhalt [data-akt=urlaub]'), /Urlaub Am 03\.05\.2027/);
+  }, mitBeispielen);
+
+  ablauf('Kundinnen finden: lange nicht da und bald Geburtstag', async g => {
+    await g.geh('kundinnen'); const l = await g.tu(() => ({ lange: BD.logik.langeNicht(BD.S).map(k => k.name), geb: BD.logik.geburtstagBald(BD.S).map(k => k.name), alle: BD.S.kundinnen.length })), namen = () => g.p.locator('#k-liste .zeile b').allInnerTexts(); gleich.ok(l.lange.length > 1 && l.geb.length > 1); gleich.equal((await namen()).length, l.alle); await g.tipp('#k-liste [data-f=lange]'); gleich.deepEqual(await namen(), l.lange); gleich.match(await g.lies('#k-liste .liste'), /Zuletzt vor \d+ (Wochen|Monaten)/);
+    await g.tipp('#k-liste [data-f=geb]'); gleich.deepEqual(await namen(), l.geb); gleich.match(await g.lies('#k-liste .liste'), /wird \d+/); await g.tipp('#k-liste .zeile'); await g.auf('kundin'); await g.tipp('[data-akt=zurueck]'); await g.auf('kundinnen'); gleich.deepEqual(await namen(), l.geb, 'beim Zurückgehen noch da'); /* Die Suche geht immer durch alle */ await g.fuell('#k-suche', l.lange[0]); gleich.ok((await namen()).includes(l.lange[0])); await g.fuell('#k-suche', ''); await g.tipp('#k-liste [data-f=""]'); gleich.equal((await namen()).length, l.alle);
+  }, mitBeispielen);
+
+  ablauf('Geld zeigt, was am meisten gemacht wurde', async g => {
+    await g.geh('geld'); const l = await g.tu(() => BD.logik.beliebt(BD.S, '2027-03')); gleich.equal(await g.zahl('.beliebt li'), l.length); for (const [i, x] of l.entries()) gleich.equal((await g.p.locator('.beliebt li').nth(i).innerText()).replace(/\s+/g, ' ').trim(), `${x.name} ${x.n}-mal`); await g.tipp('.monate button'); gleich.ok(await g.zahl('.beliebt li') <= 3);
+  }, mitBeispielen);
+
+  ablauf('Ein frischer Laden zeigt davon noch nichts', async g => { await g.geh('geld'); gleich.equal(await g.zahl('.beliebt'), 0); gleich.ok(!/Trinkgeld/.test(await g.lies('.rechnung'))); await g.geh('kundinnen'); gleich.equal(await g.zahl('#k-liste [data-f]'), 0); });
 });

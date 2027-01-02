@@ -2,7 +2,7 @@
 /* Misst jede Seite und jedes Blatt auf kleinem Handy, Handy und Desktop: Nichts ragt heraus, nichts ist zu klein, nichts liegt unter dem festen Knopf, keine kaputten Werte.
    Dasselbe mit sehr langen Namen, mit einem neuen, leeren Laden und mit Rändern, die das Gerät verdeckt.
    Start: node --test beautydesk/tests/ansicht.test.js */
-const { describe, test, before, after } = require('node:test'), gleich = require('node:assert/strict'), { auf, zu, geraet } = require('./browser.js'), { ANSICHTEN, LEER, START, messen, abgeschnitten, verdeckt, aufLack, messbild, bildabstand, vorbereiten, langeNamen, mitzaehlen, fehlende } = require('./messen.js');
+const { describe, test, before, after } = require('node:test'), gleich = require('node:assert/strict'), { auf, zu, geraet } = require('./browser.js'), { auffuellen, ANSICHTEN, LEER, START, messen, abgeschnitten, verdeckt, aufLack, messbild, bildabstand, vorbereiten, langeNamen, mitzaehlen, fehlende } = require('./messen.js');
 
 const pruefe = async (g, ansichten) => {
   const fehler = []; await g.tu(vorbereiten);
@@ -20,7 +20,7 @@ describe('Layout', { concurrency: 4 }, () => {
     const g = await geraet({ breite, hoehe, thema, arten: art(i), beispiele: true }); if (!i) await g.tu(mitzaehlen); await pruefe(g, ANSICHTEN); if (!i) gleich.deepEqual((await g.tu(fehlende)), ['Seite start'], 'jede Seite und jedes Blatt war an der Reihe'); await g.schluss();
   });
 
-  for (const [breite, arten] of [[320, ['haare', 'lashes', 'nails', 'kosmetik']], [390, ['nails', 'haare']], [1300, ALLE]]) test(`Auch lange Namen, hohe Preise und drei Personen passen bei ${breite} Pixel Breite`, async () => { const g = await geraet({ breite, hoehe: breite < 700 ? 800 : 900, arten, beispiele: true }); await g.tu(langeNamen); await pruefe(g, ANSICHTEN); await g.schluss(); });
+  for (const [breite, arten] of [[320, ['haare', 'lashes', 'nails', 'kosmetik']], [390, ['nails', 'haare']], [1300, ALLE]]) test(`Auch lange Namen, hohe Preise und drei Personen passen bei ${breite} Pixel Breite`, async () => { const g = await geraet({ breite, hoehe: breite < 700 ? 800 : 900, arten, beispiele: true }); await g.tu(`window.auffuellen = ${auffuellen}`); await g.tu(langeNamen); await pruefe(g, ANSICHTEN); await g.schluss(); });
 
   for (const breite of [320, 1300]) test(`Auch der erste Start und ein leerer Laden passen bei ${breite} Pixel Breite`, async () => {
     const g = await geraet({ breite, hoehe: breite < 700 ? 640 : 900, arten: [], thema: 'dark' }); await g.auf('start'); await pruefe(g, START); await g.fuell('#st-name', 'Haarwerk und Wimpernliebe Oberschöneweide'); await g.tipp('form [type=submit]'); await g.auf('termine'); gleich.deepEqual(await g.tu(() => [BD.S.kundinnen.length, BD.S.termine.length, BD.S.laden.arten.length]), [0, 0, 4]); await pruefe(g, LEER); await g.schluss();
@@ -57,7 +57,7 @@ describe('Layout', { concurrency: 4 }, () => {
   });
 
   /* Auf Lack und Fotos wechselt der Grund von Punkt zu Punkt. Deshalb wird hier das fertige Bild gemessen, auch mit einem ganz weißen eigenen Foto. */
-  const AUF_LACK = ['termine', 'geld', 'laden', 'b-kasse', 'b-neu-wann', 'b-neu-fertig', 'b-karte-lashes', 'b-zeiten'].map(n => ANSICHTEN.find(a => a[0] === n));
+  const AUF_LACK = ['termine', 'geld', 'laden', 'b-kasse', 'b-neu-wann', 'b-neu-fertig', 'b-karte-lashes', 'b-zeiten', 'termine-voll', 'timer', 'timer-laeuft', 'checkliste', 'b-gutschein', 'b-kasse-gutschein', 'stempel', 'farben', 'b-farbe-neu'].map(n => ANSICHTEN.find(a => a[0] === n));
   const lackPruefen = async (g, wo, ansichten) => { let n = 0; for (const [name, adresse, aktion] of ansichten) { await g.tu(() => BD.blattZu(true)); await g.geh(adresse); if (aktion) await g.tu(aktion); await g.tu(() => Promise.all([...document.images].map(i => i.decode().catch(() => 0)))); const texte = await g.tu(aufLack), r = await g.tu(messbild, [(await g.p.screenshot()).toString('base64'), texte]); n += r.n; gleich.ok(r.n, `${wo}, ${name}: es wurde wirklich gemessen`); gleich.deepEqual(r.o, [], `${wo}, ${name}`); } return n; };
   for (const teil of [0, 1]) test(`Schrift auf Lack und auf Fotos ist gut lesbar (${teil + 1} von 2)`, async () => {
     for (const [i, farbe] of LACK.entries()) { if (i % 2 !== teil) continue; const g = await geraet({ arten: [ALLE[(i >> 1) % 4]], beispiele: true }); await g.tu(vorbereiten); await g.tu(f => { BD.S.laden.farbe = f; BD.zeige(); }, farbe); gleich.ok(await lackPruefen(g, farbe, AUF_LACK) > 20, 'es wurde wirklich gemessen'); await g.schluss(); }

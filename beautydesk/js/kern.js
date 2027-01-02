@@ -14,8 +14,8 @@
     let S = null; try { S = JSON.parse(lies(SCHLUESSEL)); } catch { S = null; }
     if (S?.v !== 2) S = BD.leer();
     /* Unberührte Beispiele wandern jeden Tag mit, damit der Kalender nie veraltet aussieht */
-    if (S.beispiel && !S.geaendert && S.beispiel !== heute()) S = BD.mitBeispielen(S.laden.arten, S.laden.name);
-    BD.S = S;
+    if (S.beispiel && !S.geaendert && (S.beispiel !== heute() || !S.extras)) S = BD.mitBeispielen(S.laden.arten, S.laden.name);
+    BD.S = BD.ergaenze(S);
   }
   let gewarnt = false;
   function sichern() {
@@ -31,7 +31,7 @@
     if (text) meldung(text, { rueck: () => { BD.S = JSON.parse(alt); sichern(); nebenbei(); } });
     return r;
   }
-  const ersetzen = (S, text) => { BD.S = S; entwurfWeg(); sichern(); blattZu(true); gehe('termine'); zeichne(true); if (text) meldung(text); };
+  const ersetzen = (S, text) => { BD.S = BD.ergaenze(S); entwurfWeg(); sichern(); blattZu(true); gehe('termine'); zeichne(true); if (text) meldung(text); };
   const neu = art => art + 'x' + (BD.S.nr++).toString(36);
 
   /* ================= Bilder (IndexedDB, sonst nur solange die App offen ist) ================= */
@@ -110,13 +110,15 @@
   const merkmal = e => !e || e === document.body ? '' : e.id || (e.name ? `${e.name}=${e.value}` : e.dataset.akt ? JSON.stringify(e.dataset) : e.getAttribute('href') || '');
   const wieder = (m, w = document) => { const e = $$('a, button, input, select, textarea', w).find(x => merkmal(x) === m); if (e && e !== document.activeElement) e.focus({ preventScroll: true }); return e; };
 
-  /* def: { tab, titel, kopf, inhalt, taste: [Text, Aktion, Icon, Daten], zurueck, eingabe, uhr, nach, buehne: 'tag' oder 'gross' für das Foto oben }. titel, kopf, inhalt, taste und zurueck dürfen Funktionen sein. titel null heißt: gibt es nicht mehr. */
+  /* def: { tab, titel, kopf, inhalt, taste: [Text, Aktion, Icon, Daten], zurueck, eingabe, uhr, nach, buehne: 'tag' oder 'gross' für das Foto oben, rechts: Knopf neben dem Zurück-Pfeil }. titel, kopf, inhalt, taste und zurueck dürfen Funktionen sein. titel null heißt: gibt es nicht mehr. */
   const seite = (name, def) => { seiten[name] = { name, ...def }; };
   const weg = () => (location.hash.slice(1) || 'termine').split('-');
   const gehe = hash => { if (location.hash.slice(1) !== hash) location.hash = hash; };
   const wert = (x, arg) => typeof x === 'function' ? x(arg) : x;
   const aktuelle = () => { const n = weg()[0]; return !BD.S.laden ? seiten.start : seiten[n === 'start' ? 'termine' : n] || seiten.termine; };
   const verlauf = [], rollen = new Map(); let letzter = '';
+  /* BD.danach(fn): läuft nach jedem Zeichnen und wenn ein Blatt zugeht, zum Beispiel für den Hinweis vom Timer */
+  const nachher = [], danach = fn => { nachher.push(fn); }, folgen = () => nachher.forEach(f => f());
 
   /* In einer Reihe zum Wischen soll der gewählte Knopf zu sehen sein */
   const inSicht = () => $$('.wisch, .reihen .chips > div').forEach(r => { const a = r.querySelector('[aria-pressed=true], :checked')?.closest('button, label'); if (a && r.scrollWidth > r.clientWidth) r.scrollLeft = a.offsetLeft - r.offsetLeft - (r.clientWidth - a.offsetWidth) / 2; });
@@ -138,6 +140,7 @@
     inSicht(); strecken(); s.nach?.(arg);
     if (offen.length) zeichneBlatt();
     if (nachOben === true) scrollTo(0, 0); else if (fokus && !offen.length) try { wieder(fokus).setSelectionRange(auswahl, auswahl); } catch { /* weg oder kein Textfeld */ }
+    folgen();
   }
   addEventListener('hashchange', () => {
     const hash = location.hash.slice(1); if (hash === letzter) return; rollen.set(letzter, scrollY); entwurfWeg();
@@ -160,6 +163,7 @@
     if (!d.open) d.showModal(); if (m) { m.classList.add('steht'); d.append(m); }
     strecken(); $('.b-inhalt', d).scrollTop = roll; inSicht(); b.nach?.(d); vormerken();
     if (fokus) wieder(fokus, d); else if (frisch) { const a = $('[data-fokus]', d); if (a) a.focus(); else $('.b-kopf .rund:last-child', d).blur(); }
+    folgen();
   }
   aktionen['blatt-zu'] = () => blattZu();
   aktionen['blatt-alle-zu'] = () => blattZu(true);
@@ -208,9 +212,9 @@
     addEventListener('resize', strecken); addEventListener('pagehide', ablegenEntwurf);
     document.addEventListener('change', e => { const el = e.target.closest('[data-bei]'); if (el) aktionen[el.dataset.bei]?.({ ...el.dataset, wert: e.target.type === 'checkbox' ? e.target.checked : e.target.value }, e.target, e); });
     document.addEventListener('input', e => { if (e.target.matches('textarea')) strecke(e.target); const el = e.target.closest('[data-live]'); if (el) live[el.dataset.live]?.(e.target.value, e.target); });
-    const d = $('#blatt'); d.addEventListener('cancel', e => { e.preventDefault(); blattZu(); }); d.addEventListener('close', () => { if (d.open) return; offen = []; const m = $('.meldung', d); if (m) { m.classList.add('steht'); document.body.append(m); } d.innerHTML = ''; });   /* kommt verzögert: vielleicht ist schon das nächste Blatt offen */
+    const d = $('#blatt'); d.addEventListener('cancel', e => { e.preventDefault(); blattZu(); }); d.addEventListener('close', () => { if (d.open) return; offen = []; const m = $('.meldung', d); if (m) { m.classList.add('steht'); document.body.append(m); } d.innerHTML = ''; folgen(); });   /* kommt verzögert: vielleicht ist schon das nächste Blatt offen */
     let unten = null; d.addEventListener('pointerdown', e => { unten = e.target; }); d.addEventListener('click', e => { if (e.target === d && unten === d) blattZu(true); });
-    addEventListener('storage', e => { if (e.key === SCHLUESSEL && e.newValue) { BD.S = JSON.parse(e.newValue); if (!BD.S.laden) blattZu(true); nebenbei(); } });
+    addEventListener('storage', e => { if (e.key === SCHLUESSEL && e.newValue) { BD.S = BD.ergaenze(JSON.parse(e.newValue)); if (!BD.S.laden) blattZu(true); nebenbei(); } });
     /* „Jetzt dran“ und freie Zeiten bleiben aktuell, auch wenn das Handy lange lag */
     const frisch = () => { if (!document.hidden && BD.S.laden && !offen.length && aktuelle().uhr) nebenbei(); };
     document.addEventListener('visibilitychange', () => { if (document.hidden) ablegenEntwurf(); else frisch(); }); setInterval(frisch, 60000);
@@ -237,7 +241,7 @@
   const num = s => { s = String(s ?? '').replace(/[^\d.,-]/g, ''); if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); else if (/\.\d{3}$/.test(s) && !/^0\./.test(s)) s = s.replace(/\./g, ''); return +s || 0; };
   const betrag = n => n == null || n === '' ? '' : Number.isInteger(+n) ? String(n) : (+n).toFixed(2).replace('.', ',');   // 62 oder 14,90
 
-  Object.assign(BD, { $, $$, seite, seiten, blaetter, aktionen, formulare, live, sichern, aendern, ersetzen, neu, zeige: zeichne, zeigeBlatt: zeichneBlatt, entwurf, begonnen, faerben, gehe, weg, blatt, blattZu, meldung, datei, bild, bildurl, bildSpeichern, bildBlob, bildAblegen, bilderWeg, altesWeg,
+  Object.assign(BD, { $, $$, seite, seiten, blaetter, aktionen, formulare, live, sichern, aendern, ersetzen, neu, zeige: zeichne, zeigeBlatt: zeichneBlatt, auffrischen: nebenbei, danach, entwurf, begonnen, faerben, gehe, weg, blatt, blattZu, meldung, datei, bild, bildurl, bildSpeichern, bildBlob, bildAblegen, bilderWeg, altesWeg,
     attr, daten, knopf, rund, feld, chips, zeile, abschnitt, avatar, num, betrag, SCHLUESSEL, start() { laden(); letzter = location.hash.slice(1) || 'termine'; verlauf.push(letzter); lauschen(); zeichne(true);
       const alt = lies(ENTWURF); if (alt) { angefangen = true; entwurfWeg(); try { weiter(JSON.parse(alt)); } catch { /* unlesbar: normal starten */ } } bilderLaden();
       const neueVersion = window.claude?.hot; neueVersion?.snapshot?.(() => angefangen ? JSON.parse(JSON.stringify(stand())) : {}); neueVersion?.ready?.(x => { if (!angefangen) weiter(x); }); } });

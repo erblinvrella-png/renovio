@@ -1,6 +1,6 @@
 'use strict';
 /* Hilfen für die Klicktests: eigener kleiner Server, Handy-Fenster mit fester Uhrzeit, Protokoll aller Fehler und Verbindungen */
-const fs = require('node:fs'), gleich = require('node:assert/strict'), { chromium } = require('playwright'), dienst = require('./dienst.js');
+const fs = require('node:fs'), path = require('node:path'), { test } = require('node:test'), gleich = require('node:assert/strict'), { chromium } = require('playwright'), dienst = require('./dienst.js');
 const JETZT = '2027-03-09T09:20:00Z';                             // Dienstag, 10:20 Uhr in Berlin
 let server, browser, basis;
 
@@ -49,4 +49,6 @@ exports.geraet = async ({ hash = 'termine', arten = ['nails'], name = 'Nagelstud
   };
   return g;
 };
+/* Ein Ablauf auf einem frischen Gerät. Geht etwas schief und BILDER ist gesetzt, liegt dort danach ein Bild vom letzten Stand. */
+exports.ablauf = (name, fn, optionen) => test(name, async () => { const g = await exports.geraet(optionen); let gut = false; try { await fn(g); gut = true; } finally { if (!gut) { if (process.env.BILDER) await g.p.screenshot({ path: path.join(process.env.BILDER, name.replace(/[^a-zA-Z0-9äöüÄÖÜß]+/g, '-').slice(0, 50) + '.png') }).catch(() => {}); if (g.fehler.length) console.log(name, g.fehler); await g.kontext.close(); } } await g.schluss(); });
 exports.JETZT = JETZT;

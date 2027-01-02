@@ -63,7 +63,7 @@ test('Geburtstage, auch am 29. Februar', () => {
 
 test('Geld: Zahlungen, Einnahmen und Ausgaben zählen einmal und im richtigen Monat', () => {
   const S = laedchen({ termine: [termin('a', '2026-03-02', '10:00', bezahlt('2026-03-02', 62, 'karte')), termin('b', '2026-03-05', '10:00', { ...bezahlt('2026-03-05', 40.5), kid: '' }), termin('c', '2026-02-28', '10:00', bezahlt('2026-02-28', 100)), termin('d', '2026-03-04', '10:00', { status: 'fehlte' }), termin('e', '2026-03-12', '10:00')], buchungen: [{ id: 'x', datum: '2026-03-05', was: 'Miete', betrag: -480 }, { id: 'y', datum: '2026-03-01', was: 'Öl verkauft', betrag: 14.9 }] });
-  wie(L.monatswerte(S, '2026-03'), { ein: 62 + 40.5 + 14.9, aus: 480, rest: 62 + 40.5 + 14.9 - 480 }); wie(L.monatswerte(S, '2026-02'), { ein: 100, aus: 0, rest: 100 }); wie(L.monatswerte(S, '2025-12'), { ein: 0, aus: 0, rest: 0 });
+  wie(L.monatswerte(S, '2026-03'), { ein: 62 + 40.5 + 14.9, aus: 480, trinkgeld: 0, rest: 62 + 40.5 + 14.9 - 480 }); wie(L.monatswerte(S, '2026-02'), { ein: 100, aus: 0, trinkgeld: 0, rest: 100 }); wie(L.monatswerte(S, '2025-12'), { ein: 0, aus: 0, trinkgeld: 0, rest: 0 });
   wie(L.geldListe(S, '2026-03').map(x => [x.datum.slice(8), x.titel, x.betrag]), [['05', 'Miete', -480], ['05', 'Ehemalige Kundin', 40.5], ['02', 'Clara Muster', 62], ['01', 'Öl verkauft', 14.9]]);
 });
 
@@ -77,6 +77,70 @@ test('Ein neuer Laden startet leer und nur mit dem, was er anbietet', () => {
   gleich.equal(BD.neuerLaden(['nails'], '').laden.name, 'Mein Laden'); gleich.equal(BD.leer().laden, null);
 });
 
+/* ================= Extras und Eigenes ================= */
+const NEUES = ['extras', 'zeiten', 'wecker', 'material', 'aufgaben', 'haken', 'gutscheine', 'stempel', 'listen', 'farben', 'werke', 'pausen', 'felder'];
+test('Jede Laden-Art bringt vier passende Extras und Startwerte mit', () => {
+  for (const art of Object.keys(BD.ARTEN)) {
+    const S = BD.neuerLaden([art], 'Neu'); gleich.equal(S.extras.length, 4, art); gleich.equal(new Set(S.extras).size, 4); gleich.ok(S.zeiten.length >= 3 && S.zeiten.every(z => z.name && z.min > 0), `${art}: Zeiten`); gleich.ok(BD.VORRAT[art].length >= 5, `${art}: Vorschläge fürs Material`);
+    for (const wann of ['auf', 'zu']) gleich.ok(S.aufgaben.filter(a => a.wann === wann).length >= 2, `${art}: Aufgaben ${wann}`);
+    wie([S.wecker, S.material, S.gutscheine, S.listen, S.farben, S.werke, S.pausen, S.laden.urlaub], [[], [], [], [], [], [], [], []], 'nichts ist erfunden'); wie([S.haken, S.stempel], [{ am: '', ids: [] }, { ziel: 10, was: '10 € geschenkt', seit: '2026-03-10' }]);
+    const ids = [...S.zeiten, ...S.aufgaben].map(x => x.id); gleich.equal(new Set(ids).size, ids.length);
+  }
+  const mit = (...a) => BD.neuerLaden(a, '').extras; gleich.ok(mit('haare').includes('mischen') && !mit('nails').includes('mischen')); gleich.ok(mit('nails').includes('farben')); gleich.ok(mit('lashes').includes('timer'));
+  wie(mit('nails', 'haare'), [...mit('nails'), 'timer', 'mischen'], 'eine zweite Art bringt nur ihre eigenen Werkzeuge mit'); const S = BD.neuerLaden(['lashes', 'kosmetik'], ''); gleich.equal(new Set(S.aufgaben.map(a => a.name)).size, S.aufgaben.length, 'keine Aufgabe doppelt');
+});
+
+test('Ein Laden von früher bekommt die neuen Listen dazu und behält alles', () => {
+  const S = JSON.parse(JSON.stringify(laedchen({ termine: [termin('t1', '2026-03-11', '10:00')], buchungen: [{ id: 'x', datum: '2026-03-05', was: 'Miete', betrag: -480 }] }))); NEUES.forEach(k => { delete S[k]; }); delete S.laden.urlaub; const vorher = JSON.parse(JSON.stringify(S));
+  const E = JSON.parse(JSON.stringify(BD.ergaenze(S))); for (const k of Object.keys(vorher)) if (k !== 'laden') wie(E[k], vorher[k], k); { const { urlaub, ...rest } = E.laden; wie(rest, vorher.laden); } for (const k of NEUES) gleich.ok(k in E, k); wie([E.extras, E.laden.urlaub, E.stempel.seit], [JSON.parse(JSON.stringify(BD.neuerLaden(['lashes', 'nails'], '').extras)), [], '2026-03-10']);
+  E.extras = []; E.material = [{ id: 'm', name: 'Kleber', menge: 1, ab: 1 }]; E.zeiten = []; const nochmal = JSON.stringify(E); gleich.equal(JSON.stringify(BD.ergaenze(JSON.parse(nochmal))), nochmal, 'was schon da ist, bleibt, auch leere Listen'); wie(BD.ergaenze(BD.leer()).laden, null, 'ohne Laden passiert nichts');
+});
+
+test('Kommt eine Laden-Art dazu, kommen ihre Preise, Zeiten und Aufgaben dazu, aber nichts doppelt', () => {
+  const S = BD.neuerLaden(['nails'], ''), n = [S.dienste.length, S.zeiten.length]; BD.dazu(S, 'haare'); gleich.ok(S.dienste.length > n[0] && S.zeiten.length > n[1] && S.extras.includes('mischen')); const nachher = JSON.stringify(S); BD.dazu(S, 'haare'); BD.dazu(S, 'nails'); gleich.equal(JSON.stringify(S), nachher);
+});
+
+test('Pausen und Urlaub halten Zeiten frei', () => {
+  const S = laedchen({ pausen: [{ id: 'p1', mid: 'm1', datum: '2026-03-11', von: '12:00', dauer: 60, was: 'Pause' }] }), am = (datum, x = {}) => L.freieZeiten(S, { datum, mid: 'm1', dauer: 60, ...x });
+  gleich.ok(!am('2026-03-11').includes('12:00') && !am('2026-03-11').includes('11:30') && am('2026-03-11').includes('11:00') && am('2026-03-11').includes('13:00')); gleich.ok(am('2026-03-11', { mid: 'm2' }).includes('12:00'), 'nur wer Pause hat, ist weg');
+  wie(L.luecken(S, '2026-03-11', 'm1').map(l => [l.von, l.bis]), [['09:00', '12:00'], ['13:00', '17:00']]); gleich.equal(L.konflikt(S, { id: '', mid: 'm1', datum: '2026-03-11', von: '12:30', dauer: 30 }).id, 'p1'); gleich.equal(L.konflikt(S, { id: 'p1', mid: 'm1', datum: '2026-03-11', von: '12:30', dauer: 30 }), null);
+  S.laden.urlaub = [{ id: 'u1', von: '2026-03-16', bis: '2026-03-18', was: 'Urlaub' }]; wie(['2026-03-15', '2026-03-16', '2026-03-17', '2026-03-18', '2026-03-19'].map(d => L.urlaub(S, d)?.id || ''), ['', 'u1', 'u1', 'u1', '']); gleich.equal(L.oeffnung(S, '2026-03-17'), null); wie(am('2026-03-17'), []); gleich.ok(am('2026-03-19').length);
+});
+
+test('Checkliste und Material: was heute fehlt', () => {
+  const S = laedchen({ haken: { am: '2026-03-10', ids: ['a'] }, material: [{ id: 'x', name: 'Kleber', menge: 1, ab: 1 }, { id: 'y', name: 'Pads', menge: 5, ab: 2 }, { id: 'z', name: 'Primer', menge: 0, ab: 0 }] });
+  wie(L.erledigt(S), ['a']); S.haken.am = '2026-03-09'; wie(L.erledigt(S), [], 'morgens fängt sie neu an'); wie(L.nachkaufen(S).map(m => m.id), ['x', 'z']);
+});
+
+test('Stempelkarte: jeder bezahlte Besuch zählt einmal, Eingelöstes ist weg', () => {
+  const zahl = n => Array.from({ length: n }, (_, i) => termin('t' + i, BD.plusTage('2026-02-01', i), '10:00', bezahlt(BD.plusTage('2026-02-01', i), 50))), S = laedchen({ termine: [...zahl(12), termin('u', '2026-03-09', '10:00'), termin('v', '2026-03-09', '11:00', { status: 'fehlte' })], stempel: { ziel: 10, was: 'Maske gratis', seit: '2026-02-01' } });
+  wie(L.stempel(S, 'k1'), { n: 12, voll: true }); S.kundinnen[0].belohnt = 10; wie(L.stempel(S, 'k1'), { n: 2, voll: false }); S.stempel.seit = '2026-02-12'; S.kundinnen[0].belohnt = 0; wie(L.stempel(S, 'k1'), { n: 1, voll: false }, 'erst ab dem ersten Tag der Karte'); wie(L.stempel(S, 'k2'), { n: 0, voll: false }); S.kundinnen[0].belohnt = 10; wie(L.stempel(S, 'k1').n, 0, 'nie weniger als null');
+});
+
+test('Gutschein zählt beim Verkauf, nicht noch einmal beim Einlösen, und Trinkgeld steht für sich', () => {
+  const S = laedchen({ gutscheine: [{ id: 'g1', nr: 101, am: '2026-03-02', wert: 50, rest: 0, name: '' }, { id: 'g2', nr: 102, am: '2026-03-03', wert: 30, rest: 12.5, name: 'Eva' }], buchungen: [{ id: 'b1', datum: '2026-03-02', was: 'Gutschein 101 verkauft', betrag: 50, gutschein: 'g1' }],
+    termine: [termin('a', '2026-03-05', '10:00', { status: 'fertig', zahlung: { datum: '2026-03-05', womit: 'bar', betrag: 12, gutschein: { id: 'g1', betrag: 50 }, trinkgeld: 5 } }), termin('b', '2026-03-06', '10:00', { status: 'fertig', zahlung: { datum: '2026-03-06', womit: 'gutschein', betrag: 0, gutschein: { id: 'g1', betrag: 40 } } })] });
+  wie(L.monatswerte(S, '2026-03'), { ein: 62, aus: 0, trinkgeld: 5, rest: 67 }); wie(S.termine.map(L.bezahlt), [62, 40], 'an der Behandlung steht der ganze Preis'); gleich.equal(L.bezahlt(termin('c', '2026-03-06', '10:00')), 0); wie(L.offeneGutscheine(S).map(g => g.nr), [102]); gleich.equal(L.naechsteNummer(S), 103); gleich.equal(L.naechsteNummer(laedchen()), 101);
+  gleich.equal(L.umsatz(S, 'k1'), 102, 'was die Kundin bisher bezahlt hat'); gleich.equal(L.umsatz(S, 'k2'), 0);
+});
+
+test('Haarfarbe mischen: Entwickler und Gesamtmenge', () => { wie([[40, 1], [40, 1.5], [45, 2], [25, 1.5]].map(([g, t]) => L.mischung(g, t)), [{ entwickler: 40, zusammen: 80 }, { entwickler: 60, zusammen: 100 }, { entwickler: 90, zusammen: 135 }, { entwickler: 37.5, zusammen: 62.5 }]); });
+
+test('Was am meisten gemacht wurde: die ersten drei des Monats', () => {
+  const S = laedchen(), t = (i, dids, x = {}) => termin('t' + i, '2026-03-0' + (i % 8 + 1), '10:00', { ...bezahlt('2026-03-01', 50), dids, was: 'Von früher', ...x }); S.termine = [t(1, ['lashes2']), t(2, ['lashes2', 'nails3']), t(3, ['nails3']), t(4, ['lashes2']), t(5, ['weg']), t(6, ['nails5']), t(7, ['nails5']), t(8, ['lashes0'], { status: 'offen' }), t(9, ['lashes0'], { datum: '2026-02-09' })];
+  wie(L.beliebt(S, '2026-03'), [{ name: 'Wimpern auffüllen', n: 3 }, { name: 'Maniküre', n: 2 }, { name: 'Nagel reparieren', n: 2 }]); wie(L.beliebt(S, '2025-01'), []);
+});
+
+test('Wer lange nicht da war und wer bald Geburtstag hat', () => {
+  const S = laedchen({ termine: [termin('a', '2026-01-05', '10:00', bezahlt('2026-01-05', 50)), termin('b', '2026-01-02', '10:00', { kid: 'k2', ...bezahlt('2026-01-02', 50) }), termin('c', '2026-03-20', '10:00', { kid: 'k2' }), termin('d', '2026-02-20', '10:00', { kid: 'k3', ...bezahlt('2026-02-20', 50) })] });
+  wie(L.langeNicht(S).map(k => k.id), ['k1'], 'wer schon wieder einen Termin hat, zählt nicht'); wie(L.geburtstagBald(S).map(k => k.id), ['k1']); S.kundinnen[1].geb = '1980-03-10'; wie(L.geburtstagBald(S).map(k => k.id), ['k2', 'k1'], 'der nächste zuerst, auch heute');
+});
+
+test('Galerie: neueste zuerst, jedes Bild nur einmal', () => {
+  const foto = src => ({ art: 'foto', src }), karte = (v, n) => ({ art: 'nails', vorher: v && foto(v), nachher: n && foto(n) }), S = laedchen({ termine: [termin('a', '2026-02-01', '10:00', { karte: karte(null, 'nails-rot') }), termin('b', '2026-03-01', '10:00', { karte: karte('nails-nude', 'nails-rosa') }), termin('c', '2026-03-02', '10:00', { karte: karte(null, 'nails-rot') }), termin('d', '2026-03-03', '10:00')], werke: [{ id: 'w1', was: 'Muster', bild: { art: 'datei', id: 'f1' }, am: '2026-02-15' }] });
+  wie(L.galerie(S).map(x => [x.bild.src || x.bild.id, x.tid || x.wid]), [['nails-rot', 'c'], ['nails-rosa', 'b'], ['f1', 'w1']], 'vom Besuch zählt das Foto danach');
+});
+
 for (const jetzt of ['2026-01-01T08:00:00Z', '2026-05-15T11:30:00Z', '2026-10-31T17:45:00Z', '2026-12-31T13:20:00Z', '2028-02-28T10:00:00Z', '2028-02-29T10:00:00Z']) test(`Die Beispiele passen zusammen, geöffnet am ${jetzt.slice(0, 10)}`, () => {
   const B = laden(jetzt), l = B.logik, H = B.heute();
   for (const arten of [['lashes'], ['nails'], ['haare'], ['kosmetik'], ['haare', 'lashes'], ['kosmetik', 'nails', 'lashes', 'haare']]) {
@@ -85,6 +149,7 @@ for (const jetzt of ['2026-01-01T08:00:00Z', '2026-05-15T11:30:00Z', '2026-10-31
     gleich.equal(new Set(S.kundinnen.map(k => k.name)).size, 50); gleich.ok(S.termine.length > 150, `${wo}: ${S.termine.length} Termine`); gleich.equal(l.geburtstage(S, B.plusTage(H, 1)).length >= 1, true, 'morgen hat jemand Geburtstag');
     for (const t of S.termine) { const z = l.oeffnung(S, t.datum); gleich.ok(K.has(t.kid) && t.dids.every(d => D.has(d)) && arten.includes(t.art), t.id); gleich.ok(z && B.minuten(t.von) >= z[0] && l.bis(t) <= z[1], `${wo} ${t.datum} ${t.von} liegt außerhalb der Öffnungszeit`); if (t.karte) gleich.ok(arten.includes(t.karte.art)); if (!l.vorbei(t)) gleich.equal(t.status, 'offen'); }
     for (const t of S.termine) for (const u of S.termine) if (t.id < u.id && t.datum === u.datum) gleich.ok(l.bis(t) <= B.minuten(u.von) || l.bis(u) <= B.minuten(t.von), `${wo} ${t.datum}: ${t.von} überschneidet ${u.von}`);
+    gleich.ok(S.material.length >= 5 && l.nachkaufen(S).length >= 1 && l.offeneGutscheine(S).length >= 2 && S.material.every(x => x.b) && S.gutscheine.every(x => x.b), 'Extras sind gefüllt'); gleich.ok(S.kundinnen.some(k => l.stempel(S, k.id).n >= 3), 'Stempel sind zu sehen'); gleich.ok(S.gutscheine.every(g => S.buchungen.some(b => b.gutschein === g.id && b.betrag === g.wert)), 'jeder Gutschein steht beim Geld'); gleich.ok(S.termine.some(t => t.zahlung?.trinkgeld > 0)); gleich.ok(l.erledigt(S).length >= 1);
     gleich.ok(l.nichtKassiert(S).length <= 1); gleich.ok(S.termine.filter(t => t.karte).length >= 25, 'genug zum Ansehen'); gleich.ok(l.monatswerte(S, B.plusMonate(H.slice(0, 7), -1)).ein > 1500, 'der letzte Monat sieht nach Betrieb aus');
   }
 });

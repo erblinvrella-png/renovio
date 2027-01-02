@@ -1,33 +1,37 @@
 'use strict';
 /* BeautyDesk – Kundinnen: Liste, Karte und Eintragen */
 {
-  const { esc, ic, heute, tageZwischen, wort, geld, alter, fRel, fSatz, fDatum, fKurz, klein, $, seite, aktionen, blaetter, formulare, live, knopf, feld, zeile, abschnitt, avatar } = BD, L = BD.logik;
+  const { esc, ic, heute, plusTage, tageZwischen, tageBisGeburtstag, wort, geld, alter, fRel, fSatz, fDatum, fKurz, klein, $, seite, aktionen, blaetter, formulare, live, knopf, feld, zeile, abschnitt, avatar } = BD, L = BD.logik;
   const K = id => L.finde(BD.S, 'kundinnen', id);
   /* „vor 3 Wochen“ sagt im Laden mehr als ein Datum */
   const vorWieLange = d => { const n = tageZwischen(d, heute()); return n < 1 ? 'heute' : n < 2 ? 'gestern' : n < 14 ? `vor ${n} Tagen` : n < 63 ? `vor ${Math.round(n / 7)} Wochen` : n < 730 ? `vor ${Math.round(n / 30.4)} Monaten` : `vor ${Math.floor(n / 365)} Jahren`; };
 
-  let Q = '';
-  const liste = () => { const S = BD.S, l = L.suche(S, Q), heuteTag = heute(), gruppen = [];
+  /* Zwei Gruppen, an die man sonst nicht denkt. Gibt es gerade niemanden darin, steht sie nicht da. */
+  const GRUPPEN = { '': ['Alle'], lange: ['Lange nicht da', S => L.langeNicht(S)], geb: ['Geburtstag bald', S => L.geburtstagBald(S)] };
+  const wirdBald = k => { const n = tageBisGeburtstag(k.geb); return `${fRel(plusTage(heute(), n))}, wird ${alter(k.geb) + (n ? 1 : 0)}`; };
+  let Q = '', F = '';
+  const liste = () => { const S = BD.S, da = Q.trim() || S.kundinnen.length < 6 ? [] : Object.keys(GRUPPEN).filter(f => !f || GRUPPEN[f][1](S).length), gruppe = da.includes(F) ? F : '', l = gruppe ? GRUPPEN[gruppe][1](S) : L.suche(S, Q), heuteTag = heute(), gruppen = [];
     if (!l.length) return `<p class="leise zu-text">${Q.trim() ? 'Niemand gefunden.' : 'Noch keine Kundin.'}</p>`;
     const kommt = {}, war = {}; S.termine.forEach(t => { if (t.status === 'offen' && !L.vorbei(t)) { if (!kommt[t.kid] || L.nachZeit(t, kommt[t.kid]) < 0) kommt[t.kid] = t; } else if (t.status === 'fertig' && !(war[t.kid] > t.datum)) war[t.kid] = t.datum; });
-    l.forEach(k => { const b = Q.trim() ? '' : klein(k.name)[0]?.toUpperCase() || ''; if (gruppen.at(-1)?.[0] !== b) gruppen.push([b, '']); const n = kommt[k.id]; gruppen.at(-1)[1] += zeile({ vorn: avatar(k.name), titel: k.name, sub: n ? `Kommt ${n.datum === heuteTag ? `heute um ${n.von}` : fSatz(n.datum)}` : war[k.id] ? `Zuletzt ${vorWieLange(war[k.id])}` : 'Noch kein Besuch', rechts: ic('caret-right'), hash: 'kundin-' + k.id }); });
-    return gruppen.map(([b, z]) => `${b ? `<h2>${esc(b)}</h2>` : ''}<div class="liste">${z}</div>`).join(''); };
+    l.forEach(k => { const b = Q.trim() || gruppe ? '' : klein(k.name)[0]?.toUpperCase() || ''; if (gruppen.at(-1)?.[0] !== b) gruppen.push([b, '']); const n = kommt[k.id]; gruppen.at(-1)[1] += zeile({ vorn: avatar(k.name), titel: k.name, sub: gruppe === 'geb' ? wirdBald(k) : n ? `Kommt ${n.datum === heuteTag ? `heute um ${n.von}` : fSatz(n.datum)}` : war[k.id] ? `Zuletzt ${vorWieLange(war[k.id])}` : 'Noch kein Besuch', rechts: ic('caret-right'), hash: 'kundin-' + k.id }); });
+    return (da.length > 1 ? `<div class="wisch" role="group" aria-label="Welche Kundinnen?">${da.map(f => `<button type="button" class="chip-knopf" data-akt="k-gruppe" data-f="${f}" aria-pressed="${f === gruppe}">${GRUPPEN[f][0]}</button>`).join('')}</div>` : '') + gruppen.map(([b, z]) => `${b ? `<h2>${esc(b)}</h2>` : ''}<div class="liste">${z}</div>`).join(''); };
   seite('kundinnen', { titel: 'Kundinnen', taste: ['Kundin eintragen', 'kundin-neu', 'user-plus'],
     kopf: () => `<h1 tabindex="-1">Kundinnen</h1>${BD.S.kundinnen.length > 5 || Q ? `<label class="suche">${ic('magnifying-glass')}<input type="search" id="k-suche" value="${esc(Q)}" data-live="k-suche" placeholder="Name oder Handynummer" aria-label="Kundin suchen" autocomplete="off"></label>` : ''}`,
     inhalt: () => `<div id="k-liste" class="nach-abc">${liste()}</div>` });
   live['k-suche'] = v => { Q = v; $('#k-liste').innerHTML = liste(); };
+  aktionen['k-gruppe'] = d => { F = d.f; BD.zeige(); };
 
   /* ---------- Die Karte einer Kundin ---------- */
   let alle = '';
   seite('kundin', { tab: 'kundinnen', titel: ([id]) => K(id)?.name ?? null, zurueck: 'kundinnen', taste: ([id]) => ['Termin eintragen', 'termin-neu', 'plus', { kid: id, tag: heute() }],
     kopf: ([id]) => { const k = K(id), b = L.besuche(BD.S, id).filter(t => t.status === 'fertig'), geb = k.geb ? `Geburtstag ${fDatum(k.geb).slice(0, 6)}, ${alter(k.geb)} Jahre` : '';
-      return `<div class="k-kopf">${avatar(k.name, 1)}<div><h1 tabindex="-1" ${BD.laengstes(k.name)}>${esc(k.name)}</h1><p>${b.length ? `${wort(b.length, 'Besuch', 'Besuche')}, zuletzt ${vorWieLange(b[0].datum)}` : 'Noch kein Besuch'}</p>${geb ? `<p>${geb}</p>` : ''}</div></div>
+      return `<div class="k-kopf">${avatar(k.name, 1)}<div><h1 tabindex="-1" ${BD.laengstes(k.name)}>${esc(k.name)}</h1><p>${b.length ? `${wort(b.length, 'Besuch', 'Besuche')}, zuletzt ${vorWieLange(b[0].datum)}` : 'Noch kein Besuch'}</p>${L.umsatz(BD.S, id) ? `<p>Bisher ${geld(L.umsatz(BD.S, id))}</p>` : ''}${geb ? `<p>${geb}</p>` : ''}</div></div>
         <div class="knoepfe">${k.tel ? knopf(k.tel, { link: 'tel:' + k.tel.replace(/[^\d+]/g, ''), i: 'phone' }) : ''}${knopf('Ändern', { akt: 'kundin-aendern', d: { id }, i: 'pencil-simple' })}</div>`; },
     inhalt: ([id]) => { const S = BD.S, k = K(id), n = L.naechster(S, id), b = L.besuche(S, id), m = L.letzteKarte(S, id), kurz = alle === id ? b : b.slice(0, 5);
       return `${k.achtung ? `<p class="achtung">${ic('warning', 1)}<span>${esc(k.achtung)}</span></p>` : ''}${k.notiz ? `<p class="notiz">${esc(k.notiz)}</p>` : ''}
         ${n ? abschnitt('Nächster Termin', `<div class="liste">${zeile({ i: 'calendar-blank', titel: `${fRel(n.datum)} um ${n.von}`, sub: esc(n.was), rechts: ic('caret-right'), akt: 'termin', d: { id: n.id } })}</div>`) : ''}
         ${abschnitt('Zuletzt gemacht', m ? `<p class="leise">${fDatum(m.datum)}${m.was ? `, ${esc(m.was)}` : ''}</p>${BD.behandlung(m)}` : '<p class="leise">Merk dir hier, was du gemacht hast. Beim nächsten Mal steht es schon da.</p>', knopf(m ? 'Neu' : 'Eintragen', { akt: 'karte', d: { kid: id }, i: 'plus', klasse: 'klein' }))}
-        ${b.length ? abschnitt('Besuche', `<div class="liste">${kurz.map(t => zeile({ titel: t.was || 'Behandlung', sub: `${fKurz(t.datum)}${t.datum.slice(0, 4) === heute().slice(0, 4) ? '' : ` ${t.datum.slice(0, 4)}`}${t.karte?.vorher || t.karte?.nachher ? ', mit Foto' : ''}`, rechts: t.status === 'fehlte' ? '<small>Nicht gekommen</small>' : t.zahlung ? geld(t.zahlung.betrag) : '', akt: 'termin', d: { id: t.id } })).join('')}</div>${b.length > kurz.length ? knopf(`Alle ${b.length} Besuche zeigen`, { akt: 'k-alle', d: { id }, art: 'still' }) : ''}`) : ''}`; } });
+        ${BD.stempelAbschnitt(id)}${b.length ? abschnitt('Besuche', `<div class="liste">${kurz.map(t => zeile({ titel: t.was || 'Behandlung', sub: `${fKurz(t.datum)}${t.datum.slice(0, 4) === heute().slice(0, 4) ? '' : ` ${t.datum.slice(0, 4)}`}${t.karte?.vorher || t.karte?.nachher ? ', mit Foto' : ''}`, rechts: t.status === 'fehlte' ? '<small>Nicht gekommen</small>' : t.zahlung ? geld(L.bezahlt(t)) : '', akt: 'termin', d: { id: t.id } })).join('')}</div>${b.length > kurz.length ? knopf(`Alle ${b.length} Besuche zeigen`, { akt: 'k-alle', d: { id }, art: 'still' }) : ''}`) : ''}`; } });
   aktionen['k-alle'] = d => { alle = d.id; BD.zeige(); };
 
   /* ---------- Eintragen und ändern. Nur der Name ist nötig. ---------- */

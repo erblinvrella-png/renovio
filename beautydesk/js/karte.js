@@ -13,16 +13,16 @@
   const LAENGE = { S: 'Kurz', M: 'Mittel', L: 'Lang', XL: 'Extra lang' };
   /* Muster auf dem Nagel: [Name, Design, Oberfläche] */
   const MUSTER = { uni: ['Einfarbig', 'uni', 'glanz'], matt: ['Matt', 'uni', 'matt'], french: ['French', 'french', 'glanz'], babyboomer: ['Babyboomer', 'babyboomer', 'glanz'], glitzer: ['Glitzer', 'uni', 'glitzer'], chrome: ['Chrome', 'uni', 'chrome'], cateye: ['Cat-Eye', 'uni', 'cateye'], strass: ['Strass', 'strass', 'glanz'], blumen: ['Blumen', 'blumen', 'glanz'], marmor: ['Marmor', 'marmor', 'glanz'] };
-  const musterVon = f => Object.keys(MUSTER).find(m => MUSTER[m][1] === f.d && MUSTER[m][2] === f.fin) || 'uni', lack = f => BD.LACKE.find(l => l[1] === f.f)?.[0] || 'Eigene Farbe';
+  const musterVon = f => Object.keys(MUSTER).find(m => MUSTER[m][1] === f.d && MUSTER[m][2] === f.fin) || 'uni', lack = f => BD.farbName('nails', f.f), haar = c => BD.farbName('haare', c);
   const ZONEN = [['stirn', 'Stirn'], ['augen', 'Augen'], ['nase', 'Nase'], ['wangeR', 'Wange rechts'], ['wangeL', 'Wange links'], ['kinn', 'Kinn']];
 
-  BD.karteBild = (k, x = {}) => BD.zeichne[ARTEN[k.art].zeichnung]({ ...k, haut: 1 }, x);
+  BD.karteBild = (k, x = {}) => BD.zeichne[ARTEN[k.art].zeichnung]({ ...k, haut: 1 }, k.art === 'haare' ? { ...x, von: haar(k.ansatz), zu: haar(k.spitzen) } : x);
   const spanne = z => Math.min(...z) === Math.max(...z) ? `${z[0]} mm` : `${Math.min(...z)} bis ${Math.max(...z)} mm`;
   /* Eine Zeile, die alles Wichtige sagt */
   BD.karteKurz = k => ({
     lashes: () => `${BD.STILE[k.stil].name}, ${spanne(k.zonen)}, Curl ${k.curl}, ${k.staerke}, ${k.volumen}`,
     nails: () => `${BD.FORMEN[k.form]}, ${LAENGE[k.laenge].toLowerCase()}, ${[...new Set(k.finger.map(lack))].slice(0, 2).join(' und ')}, ${[...new Set(k.finger.map(f => MUSTER[musterVon(f)][0]))].slice(0, 2).join(' und ')}`,
-    haare: () => `${k.laenge}, ${k.struktur.toLowerCase()}, ${BD.HAARFARBEN[k.ansatz][0]}${k.spitzen === k.ansatz ? '' : ` zu ${BD.HAARFARBEN[k.spitzen][0]}`}${k.rezept ? `. ${k.rezept}` : ''}`,
+    haare: () => `${k.laenge}, ${k.struktur.toLowerCase()}, ${haar(k.ansatz)}${k.spitzen === k.ansatz ? '' : ` zu ${haar(k.spitzen)}`}${k.rezept ? `. ${k.rezept}` : ''}`,
     kosmetik: () => `${k.hauttyp}${ZONEN.filter(([z]) => (k.zonen[z] || 'normal') !== 'normal').map(([z, n]) => `, ${n}: ${BD.HAUTZUSTAND[k.zonen[z]][0].toLowerCase()}`).join('')}${k.mittel ? `. ${k.mittel}` : ''}`
   })[k.art]();
 
@@ -39,15 +39,16 @@
   aktionen.karte = d => { const t = d.tid && T(d.tid), kid = t ? t.kid : d.kid, art = t ? t.karte?.art || t.art : L.letzteKarte(BD.S, kid)?.karte.art || BD.S.laden.arten[0];
     M = { tid: d.tid || '', kid, datum: t ? t.datum : heute(), neu: !t?.karte, aktiv: art === 'kosmetik' ? 'stirn' : 'alle', ...(t?.karte ? { p: klon(t.karte), aus: '', hinweis: '' } : vorlage(kid, art)) }; BD.blatt('karte'); };
 
-  const farben = (label, name, optionen, wert) => `<fieldset class="farben" data-bei="ka-wert"><legend>${label}: <b>${esc(optionen.find(o => o[0] === wert)?.[1] || '')}</b></legend><div class="wisch">${optionen.map(([v, n, f]) => `<label style="--f:${f}" title="${esc(n)}"><input type="radio" name="${name}" value="${esc(v)}"${v === wert ? ' checked' : ''}><span class="nur-vorlesen">${esc(n)}</span></label>`).join('')}</div></fieldset>`;
-  const HF = Object.entries(BD.HAARFARBEN).map(([c, [n, f]]) => [c, `${n} ${c}`, f]), wo = (label, optionen) => chips(label, 'wo', optionen, M.aktiv, { bei: 'ka-wo' });
+  /* Eine Reihe Farben zum Antippen. Ist die eigene Farbkarte an, steht vorn ein Plus für eine neue. */
+  const farben = (label, name, art, wert, optionen = BD.farbWahl(art, wert)) => `<fieldset class="farben" data-bei="ka-wert"><legend>${label}: <b>${esc(optionen.find(o => o[0] === wert)?.[1] || '')}</b></legend><div class="wisch">${BD.S.extras.includes('farben') ? `<button type="button" data-akt="farbe-neu" data-art="${art}" data-feld="${name}" aria-label="Eigene Farbe anlegen">${ic('plus')}</button>` : ''}${optionen.map(([v, n, f]) => `<label style="--f:${f}" title="${esc(n)}"><input type="radio" name="${name}" value="${esc(v)}"${v === wert ? ' checked' : ''}><span class="nur-vorlesen">${esc(n)}</span></label>`).join('')}</div></fieldset>`;
+  const wo = (label, optionen) => chips(label, 'wo', optionen, M.aktiv, { bei: 'ka-wo' });
   const REGLER = {
     lashes: p => { const einzeln = M.aktiv !== 'alle'; return `${chips('Look', 'stil', Object.entries(BD.STILE).map(([v, s]) => [v, s.name]), p.stil, { bei: 'ka-wert' })}
       <div class="laenge"><div class="stufe"><span>Länge</span>${rund('minus', 'Kürzer', 'ka-laenge', { n: -1 })}<b>${einzeln ? `${p.zonen[M.aktiv]} mm` : spanne(p.zonen)}</b>${rund('plus', 'Länger', 'ka-laenge', { n: 1 })}</div>${wo('Welche Stelle?', [['alle', 'Überall'], ...p.zonen.map((z, i) => [i, i === 0 ? 'Innen' : i === p.zonen.length - 1 ? 'Außen' : String(i + 1)])])}</div>
       ${chips('Curl', 'curl', Object.keys(BD.CURLS).map(c => [c, c, BD.zeichne.curlBild(c)]), p.curl, { bei: 'ka-wert' })}${chips('Stärke in mm', 'staerke', BD.STAERKEN, p.staerke, { bei: 'ka-wert' })}${chips('Fächer', 'volumen', BD.VOLUMEN, p.volumen, { bei: 'ka-wert' })}`; },
-    nails: p => { const f = p.finger[M.aktiv === 'alle' ? 2 : M.aktiv]; return `${wo('Welcher Nagel?', [['alle', 'Alle'], [0, 'Daumen'], [1, 'Zeigefinger'], [2, 'Mittelfinger'], [3, 'Ringfinger'], [4, 'Kleiner']])}${farben('Farbe', 'f', BD.LACKE.map(([n, h]) => [h, n, h]), f.f)}${chips('Muster', 'muster', Object.entries(MUSTER).map(([v, m]) => [v, m[0]]), musterVon(f), { bei: 'ka-wert' })}
+    nails: p => { const f = p.finger[M.aktiv === 'alle' ? 2 : M.aktiv]; return `${wo('Welcher Nagel?', [['alle', 'Alle'], [0, 'Daumen'], [1, 'Zeigefinger'], [2, 'Mittelfinger'], [3, 'Ringfinger'], [4, 'Kleiner']])}${farben('Farbe', 'f', 'nails', f.f)}${chips('Muster', 'muster', Object.entries(MUSTER).map(([v, m]) => [v, m[0]]), musterVon(f), { bei: 'ka-wert' })}
       ${chips('Form', 'form', Object.entries(BD.FORMEN).map(([v, n]) => [v, n, BD.zeichne.formBild(v)]), p.form, { bei: 'ka-wert' })}${chips('Länge', 'laenge', Object.entries(LAENGE), p.laenge, { bei: 'ka-wert' })}`; },
-    haare: p => `${chips('Länge', 'laenge', Object.keys(BD.HAARLAENGEN), p.laenge, { bei: 'ka-wert' })}${farben('Ansatz', 'ansatz', HF, p.ansatz)}${farben('Spitzen', 'spitzen', HF, p.spitzen)}${chips('Struktur', 'struktur', Object.keys(BD.STRUKTUR), p.struktur, { bei: 'ka-wert' })}${feld('Farbrezept', 'rezept', p.rezept, { live: 'ka-text', placeholder: '50 g 7/43, 6 %, 35 Minuten' })}`,
+    haare: p => `${chips('Länge', 'laenge', Object.keys(BD.HAARLAENGEN), p.laenge, { bei: 'ka-wert' })}${farben('Ansatz', 'ansatz', 'haare', p.ansatz)}${farben('Spitzen', 'spitzen', 'haare', p.spitzen)}${chips('Struktur', 'struktur', Object.keys(BD.STRUKTUR), p.struktur, { bei: 'ka-wert' })}${feld('Farbrezept', 'rezept', p.rezept, { live: 'ka-text', placeholder: '50 g 7/43, 6 %, 35 Minuten' })}${BD.S.extras.includes('mischen') ? `<div class="knoepfe dicht">${knopf('Menge ausrechnen', { akt: 'rezept-rechnen', i: 'drop-half', klasse: 'klein' })}</div>` : ''}`,
     kosmetik: p => `${chips('Hauttyp', 'hauttyp', ['Normale Haut', 'Mischhaut', 'Trockene Haut', 'Fettige Haut', 'Empfindliche Haut'], p.hauttyp, { bei: 'ka-wert' })}${wo('Welche Stelle?', ZONEN)}${chips(`${ZONEN.find(z => z[0] === M.aktiv)[1]} ist`, 'zustand', Object.entries(BD.HAUTZUSTAND).map(([v, z]) => [v, z[0], z[1] ? `<i class="tupfen" style="--f:${z[1]}"></i>` : '']), p.zonen[M.aktiv] || 'normal', { bei: 'ka-wert' })}${feld('Womit behandelt?', 'mittel', p.mittel, { live: 'ka-text', placeholder: 'Peeling, Maske, Ampulle' })}`
   };
   const platz = (p, n) => { const b = M.p[p]; return `<div class="foto-platz">${b ? `${BD.bild(b, n)}${rund('x', `Foto ${n} entfernen`, 'ka-foto-weg', { platz: p })}<small>${n}</small>` : `<label>${ic('camera')}<span>${n}</span><input type="file" accept="image/*" data-bei="ka-foto" data-platz="${p}" aria-label="Foto ${n} aufnehmen oder auswählen"></label>`}</div>`; };
@@ -59,6 +60,9 @@
         <div class="foto-paar">${platz('vorher', 'Vorher')}${platz('nachher', 'Nachher')}</div>${M.tid ? '' : feld('Wann war das?', 'datum', M.datum, { typ: 'date', max: heute(), bei: 'ka-datum' })}</div>`,
       fuss: `${M.neu ? '' : knopf('Löschen', { akt: 'ka-weg', art: 'gefahr', i: 'trash' })}${knopf(M.neu ? 'Merken' : 'Speichern', { akt: 'ka-fertig', art: 'haupt' })}` }; };
   const neu = () => BD.zeigeBlatt();
+  /* Eine gerade angelegte Farbe gleich auftragen, ein ausgerechnetes Rezept gleich eintragen */
+  BD.karteFarbe = (name, value) => { if (M) aktionen['ka-wert']({}, { name, value }); };
+  BD.karteRezept = text => { if (!M) return; M.p.rezept = [M.p.rezept.trim(), text].filter(Boolean).join(', '); neu(); };
   aktionen['ka-wert'] = (d, el) => { const { p, aktiv } = M, n = el.name, w = el.value;
     if (n === 'stil') { const a = Math.min(...p.zonen), z = Math.max(...p.zonen); p.stil = w; p.zonen = BD.stilZonen(w, a, Math.max(z, a + 2)); }
     else if (n === 'f' || n === 'muster') p.finger.forEach((f, i) => { if (aktiv !== 'alle' && i !== aktiv) return; if (n === 'f') return void (f.f = w); const hell = ['french', 'babyboomer']; if (hell.includes(w) && !hell.includes(f.d)) f.f = '#FFFFFF'; [, f.d, f.fin] = MUSTER[w]; });
