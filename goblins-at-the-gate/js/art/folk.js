@@ -1,14 +1,14 @@
 /* The people of the story who do not fight: Nib with his mother's pot on his head, his mother, and goblins with their whole household on their backs. */
 (function () {
   'use strict';
-  const { TAU } = LS.util, A = LS.paint, R = LS.rig, G = LS.grim, { INK, piece, fill, line, disc, dot, slab, rod, oval, dark, light, at, halo } = A, { person } = R, { STEEL, IRON, WOOD, HIDE, BRASS, maw, belt, rags, bolts, wrap } = G, sin = Math.sin, cos = Math.cos, PI = Math.PI;
+  const { TAU } = LS.util, A = LS.paint, R = LS.rig, G = LS.grim, { INK, piece, fill, line, disc, dot, slab, rod, oval, dark, light, at, halo } = A, { person, part, loose, wag, swing, wave } = R, { STEEL, IRON, WOOD, HIDE, BRASS, maw, belt, rags, bolts, wrap } = G, sin = Math.sin, cos = Math.cos, PI = Math.PI;
   const X = LS.folk = {}, NIB = '#8f9c55', EAR = '#8c4a38', LINEN = '#b9ad93';
 
   /* A goblin who has never hurt anybody, and has seen a lot. o.mood: how the brows sit, below 0 is worried; o.r: size of the eyes; o.grin; o.lid: how tired */
   function face(c, p, o = {}) {
-    const g = o.skin || NIB, f = (p.anim === 'walk' ? (p.c || 0) * 2.4 : (p.sway || 0) * 1.8) + (o.droop || 0), m = p.open || 0, r0 = (o.r || 6.2) * .74, mood = o.mood ?? -1.6;
-    piece(c, `M10 -6 C17 -12 26 ${-13 + f} 34 ${-9 + f * 1.5} L28 ${-6 + f * 1.3} L30 ${-1 + f * 1.3} C24 ${2 + f} 16 5 10 4 Z`, dark(g, .24), { ow: 3, dx: 1.6, dy: 1.6 }); fill(c, `M14 -4 C19 -8 24 ${-9 + f} 29 ${-7 + f * 1.4} C24 ${-2 + f} 19 1 14 1 Z`, dark(EAR, .3));
-    piece(c, `M-9 -7 C-18 -14 -31 ${-13 - f * .6} -42 ${-6 + f * 1.5} L-35 ${-4 + f * 1.3} L-38 ${2 + f * 1.4} L-30 ${3 + f} C-23 ${7 + f * .6} -15 8 -8 6 Z`, g, { ow: 3.2, dx: 2.2, dy: 2.4 }); fill(c, `M-12 -4 C-20 -9 -28 ${-9 + f * .4} -36 ${-4 + f * 1.4} C-30 ${1 + f} -21 5 -12 3 Z`, EAR);
+    const g = o.skin || NIB, f = o.droop || 0, flap = q => (q.anim === 'walk' ? q.c * 2.4 : q.sway * 1.8) + q.lag * 5, own = g + f, m = p.open || 0, r0 = (o.r || 6.2) * .74, mood = o.mood ?? -1.6;
+    swing(c, 'earF' + own, p, 10, -2, q => flap(q) * .058, c => { piece(c, `M10 -6 C17 -12 26 ${-13 + f} 34 ${-9 + f * 1.5} L28 ${-6 + f * 1.3} L30 ${-1 + f * 1.3} C24 ${2 + f} 16 5 10 4 Z`, dark(g, .24), { ow: 3, dx: 1.6, dy: 1.6 }); fill(c, `M14 -4 C19 -8 24 ${-9 + f} 29 ${-7 + f * 1.4} C24 ${-2 + f} 19 1 14 1 Z`, dark(EAR, .3)); });
+    swing(c, 'earN' + own, p, -9, -1, q => flap(q) * -.046, c => { piece(c, `M-9 -7 C-18 -14 -31 ${-13 - f * .6} -42 ${-6 + f * 1.5} L-35 ${-4 + f * 1.3} L-38 ${2 + f * 1.4} L-30 ${3 + f} C-23 ${7 + f * .6} -15 8 -8 6 Z`, g, { ow: 3.2, dx: 2.2, dy: 2.4 }); fill(c, `M-12 -4 C-20 -9 -28 ${-9 + f * .4} -36 ${-4 + f * 1.4} C-30 ${1 + f} -21 5 -12 3 Z`, EAR); });
     piece(c, `M-16 -5 C-17 -15 -8 -19 2 -19 C13 -19 20 -15 20 -6 C21 0 19 5 15 ${9 + m * 4} C12 ${14 + m * 6} 6 ${16.6 + m * 7} 2 ${16 + m * 7} C-4 ${14 + m * 5} -11 10 -13 5 C-15 2 -16 -1 -16 -5 Z`, g, { dx: 4.4, dy: 3.6, w: 1.8 }); if (o.hat) o.hat(c, p);
     line(c, `M-10 6 C-9 9.6 -6 12 -3 13`, dark(g, .4), 1.3); fill(c, 'M-12 1 C-10 6 -6 8 -3 8 L-8 11 C-11 8 -13 5 -12 1 Z', dark(g, .16));
     for (const [ex, k, s] of [[1, 1, 1], [13.4, .86, -1]]) {
@@ -29,7 +29,7 @@
   };
   /* What the gatekeeper wears. One size fits somebody else. */
   const helm = (c, p) => {
-    const s = p.sway * 3; piece(c, `M0 -36 C-12 -50 -28 -42 ${-34 + s} ${-22 + s} C${-29 + s} -28 -25 ${-26 + s} ${-24 + s} ${-18 + s} C-18 -27 -10 -31 0 -36 Z`, '#7a2320', { ow: 3, dx: 3, dy: 3 }); piece(c, 'M-19 -5 C-23 -22 -14 -36 1 -37 C17 -37 26 -24 22 -6 C10 -11 -8 -11 -19 -5 Z', '#7b8089', { dx: 6, dy: 4, w: 2.2, in: g => { line(g, 'M-14 -20 L-6 -16', INK, 1.4); } }); slab(c, -1, -38, 5, 29, '#565b63', 1, { ow: 2.6, dx: 1.6, dy: 0 }); piece(c, 'M-22 -4 C-8 -12 10 -12 25 -6 C26 -3 25 0 22 0 C10 -6 -8 -6 -20 1.4 C-22 1 -23 -2 -22 -4 Z', '#565b63', { ow: 3, dx: 1.4, dy: 1.6 }); bolts(c, [[-14, -5.6], [-5, -8.4], [10, -8.2], [18, -5.6]], STEEL, 1.5);
+    swing(c, 'gateplume', p, 0, -36, q => q.sway * -.09 + q.lag * .3, g => piece(g, 'M0 -36 C-12 -50 -28 -42 -34 -22 C-29 -28 -25 -26 -24 -18 C-18 -27 -10 -31 0 -36 Z', '#7a2320', { ow: 3, dx: 3, dy: 3 })); piece(c, 'M-19 -5 C-23 -22 -14 -36 1 -37 C17 -37 26 -24 22 -6 C10 -11 -8 -11 -19 -5 Z', '#7b8089', { dx: 6, dy: 4, w: 2.2, in: g => { line(g, 'M-14 -20 L-6 -16', INK, 1.4); } }); slab(c, -1, -38, 5, 29, '#565b63', 1, { ow: 2.6, dx: 1.6, dy: 0 }); piece(c, 'M-22 -4 C-8 -12 10 -12 25 -6 C26 -3 25 0 22 0 C10 -6 -8 -6 -20 1.4 C-22 1 -23 -2 -22 -4 Z', '#565b63', { ow: 3, dx: 1.4, dy: 1.6 }); bolts(c, [[-14, -5.6], [-5, -8.4], [10, -8.2], [18, -5.6]], STEEL, 1.5);
   };
   /* A lantern on a ring. lit: 0 an ordinary flame, 1 the ember from the beacon */
   const lantern = (c, lit) => {
@@ -40,7 +40,7 @@
   const off = lit => c => lantern(c, lit), glow = (lit, r) => (c, p, n, f) => { const k = 1 + sin((p.k || 0) * TAU * 2) * .06; halo(c, f[4], f[5] + 23, r * k, lit ? '#ff9a3a' : '#ffb95a', lit ? .7 : .55); halo(c, f[4], f[5] + 24, r * .42, '#fff0c0', .5); };
 
   const SHIRT = '#4f4652', RAG = '#7d211d';
-  const scarf = (c, p, col = RAG) => { const s = p.sway * 3, b = p.anim === 'walk' ? 7 : 0; piece(c, `M-8 -37 C-15 -35 ${-22 - b} ${-34 + s} ${-29 - b} ${-25 + s} L${-24 - b} ${-24 + s} L${-26 - b} ${-18 + s} C${-20 - b * .5} ${-22 + s} -14 -25 -9 -29 Z`, dark(col, .2), { ow: 2.8, dx: 2, dy: 1.6 }); piece(c, 'M-12 -39 C-6 -43 7 -43 12 -39 C14 -34 10 -30 0 -29 C-10 -30 -14 -34 -12 -39 Z', col, { ow: 3, dx: 2.4, dy: 2.4 }); line(c, 'M-9 -36 Q0 -32 9 -36', dark(col, .4), 1.4); };
+  const scarf = (c, p, col = RAG) => { wag(c, 'nibscarf' + col, p, -8, -33, 25, (q, v) => (q.sway * 3 + wave(q, v) * 2.6) * v - (q.wind - .14) * 7 * v * v, g => piece(g, 'M-8 -37 C-15 -35 -25 -34 -33 -25 L-28 -24 L-30 -18 C-22 -22 -14 -25 -9 -29 Z', dark(col, .2), { ow: 2.8, dx: 2, dy: 1.6 })); piece(c, 'M-12 -39 C-6 -43 7 -43 12 -39 C14 -34 10 -30 0 -29 C-10 -30 -14 -34 -12 -39 Z', col, { ow: 3, dx: 2.4, dy: 2.4 }); line(c, 'M-9 -36 Q0 -32 9 -36', dark(col, .4), 1.4); };
   const body = (c, p) => { rags(c, p, -11, 12, -17, 15, dark(SHIRT, .1), { n: 5, amp: 3, seed: 41 }); piece(c, 'M-10 -39 C-14 -30 -13 -20 -10 -12 L11 -12 C14 -20 13 -31 10 -39 Z', SHIRT, { dx: 4, dy: 3, in: g => { line(g, 'M1 -38 L1 -14', dark(SHIRT, .4), 1.4); } }); piece(c, 'M3 -28 L10 -29 L10.6 -22 L4 -21 Z', '#6d5a3a', { ow: 1.4, s: .16, l: 0 }); line(c, 'M4 -28 l-1 -2 M7 -28.6 l0 -2 M4.4 -21 l-.6 2 M8 -21.6 l.4 2', LINEN, 1); belt(c, -18, 11.4, '#33241a', BRASS); };
   const LEGS = { adult: true, gait: 'stalk', nerve: 1, hip: 20, sh: 38, sw: 8.6, al: [11.4, 11.4], aw: 6.6, lw: 7.6, gap: 5.6, hx: 5, hh: 50, hand: 4.7, hw: 4, stride: 13, lift: 9, bounce: 4, swag: 1, step: 27, bare: true, claw: '#b9ad8c', pants: '#3f3834', boot: NIB, skin: NIB, kind: 'swing', sweep: 0 };
   const nib = (o = {}) => person({ ...LEGS, box: { x: -64, y: -112, w: 136, h: 126 }, rest: { an: [.3, .8, 2], af: [1.45, .35, PI], lean: .13, tilt: -.1, ...(o.rest || {}) }, sleeve: SHIRT, glove: NIB, armF: .05, torso: body, front: (c, p) => scarf(c, p), face: (c, p) => face(c, p, { hat: o.hat || pot, ...(o.face || {}) }), off: o.off, item: o.item, glow: o.glow });
@@ -51,7 +51,7 @@
   X.nibplain = nib({ rest: { an: [.5, 1.6, 2], af: [.5, 1.5, 2] } });
   X.nibguard = nib({
     hat: helm, rest: { an: [-.5, 1.7, 2], af: [1.25, .35, PI], lean: -.03, tilt: -.06 }, face: { mood: 1.4, grin: true },
-    off: (c, p) => { rod(c, 0, 26, 0, -74, WOOD, 4.4); wrap(c, -8, 6, 2); piece(c, 'M-3 -72 L-1 -98 L3 -72 Z', STEEL, { ow: 3, dx: 1.4, dy: 0 }); piece(c, 'M1 -76 C10 -84 18 -82 23 -73 L19 -70 L22 -66 C18 -61 14 -59 6 -58 L1 -62 Z', '#7f868e', { ow: 3, dx: 3, dy: 2 }); piece(c, 'M-1 -72 L-13 -68 L-1 -64 Z', '#7f868e', { ow: 2.8, dx: 1, dy: 1 }); const s = (p ? p.sway : 0) * 3; piece(c, `M1 -56 C10 ${-58 + s} 20 ${-51 + s} 30 ${-54 + s} L26 ${-48 + s} L31 ${-44 + s} L25 ${-41 + s} L29 ${-36 + s} C18 ${-35 + s} 10 -41 1 -39 Z`, '#2f4a78', { ow: 3, dx: 2.4, dy: 2 }); }
+    off: (c, p) => { rod(c, 0, 26, 0, -74, WOOD, 4.4); wrap(c, -8, 6, 2); piece(c, 'M-3 -72 L-1 -98 L3 -72 Z', STEEL, { ow: 3, dx: 1.4, dy: 0 }); piece(c, 'M1 -76 C10 -84 18 -82 23 -73 L19 -70 L22 -66 C18 -61 14 -59 6 -58 L1 -62 Z', '#7f868e', { ow: 3, dx: 3, dy: 2 }); piece(c, 'M-1 -72 L-13 -68 L-1 -64 Z', '#7f868e', { ow: 2.8, dx: 1, dy: 1 }); wag(c, 'gateflag', p, 1, -48, 29, (q, v) => (q.sway * -3 + wave(q, v) * 2.4) * v, g => piece(g, 'M1 -56 C10 -58 20 -51 30 -54 L26 -48 L31 -44 L25 -41 L29 -36 C18 -35 10 -41 1 -39 Z', '#2f4a78', { ow: 3, dx: 2.4, dy: 2 }), 4, -PI / 2); }
   }); X.nibguard.box = { x: -66, y: -150, w: 142, h: 164 };
 
   /* ---- His mother. She has a spoon and she is not afraid of anything. ---- */
@@ -74,7 +74,7 @@
   const bundle = (c, col) => { piece(c, 'M-26 6 C-30 -14 -14 -26 2 -24 C20 -24 30 -10 26 8 C20 24 -18 26 -26 6 Z', col, { dx: 8, dy: 6, in: g => { line(g, 'M-20 -8 C-10 2 -8 12 -10 22 M4 -22 C2 -8 8 6 16 14 M-2 -22 C-8 -10 -16 0 -26 4', dark(col, .4), 1.8); } }); piece(c, 'M-4 -20 C-14 -34 -8 -38 0 -26 C6 -40 14 -34 6 -20 Z', light(col, .1), { ow: 3.2, dx: 2, dy: 2 }); };
   const hen = c => { piece(c, 'M-17 -2 L-24 -10 L-18 -9 L-20 -16 L-12 -13 C-8 -16 6 -20 9 -27 C15 -30 20 -25 18 -19 C18 -8 14 6 0 7 C-9 7 -15 4 -17 -2 Z', '#a89f8e', { dx: 3, dy: 3 }); piece(c, 'M9 -27 C9 -33 13 -33 13 -29 C15 -34 19 -31 17 -26 Z', '#8f1f1a', { ow: 2.2, s: 0 }); piece(c, 'M18 -23 L25 -20 L18 -18 Z', '#b8802e', { ow: 2, s: 0, l: 0 }); dot(c, 14.4, -23, 1.7, INK); piece(c, 'M-10 -6 L-4 -10 L7 -4 L2 -2 L3 1 L-3 0 L-8 0 Z', '#8a8172', { ow: 2, dx: 1, dy: 1 }); };
   /* one arm waves */
-  const waving = a => ({ ...a, draw: (c, p, i) => a.draw(c, { ...p, an: [4.05 + sin(p.k * TAU * 2) * .4, -.3, PI] }, i) }), hanky = (c, p) => { const s = cos(p.k * TAU * 2) * 7; piece(c, `M-4 -1 C-9 7 ${-12 + s} 13 ${-15 + s} 20 L${-9 + s} 18 L${-5 + s} 23 L${s} 18 L${5 + s} 21 C${3 + s * .5} 12 5 6 4 -1 Z`, LINEN, { ow: 3, dx: 2, dy: 1.6, w: 1 }); };
+  const waving = a => ({ ...a, pose: (n, k) => { const p = R.pose(n, k, a); p.an = [4.05 + sin(k * TAU * 2) * .4, -.3, PI]; p.fan = cos(k * TAU * 2); return p; } }), hanky = (c, p) => loose(c, 'hanky', p, { n: 4, y0: -1, y1: 22, bend: (q, v) => (q.fan || 0) * 7 * v * v + wave(q, v) * 2 * v }, g => piece(g, 'M-4 -1 C-9 7 -12 13 -15 20 L-9 18 L-5 23 L0 18 L5 21 C3 12 5 6 4 -1 Z', LINEN, { ow: 3, dx: 2, dy: 1.6, w: 1 }));
   const everybody = q => {
     X[q + 'chair'] = mover({ item: glad && hanky, back: c => at(c, -12, -58, .12, chair), front: ropes, cloth: '#3f4c5c' });
     X[q + 'clock'] = mover({ item: glad && hanky, skin: SK[1], back: c => at(c, -17, -66, -.1, clock), front: ropes, cloth: '#5a4432' }, { x: -80, y: -160, w: 156, h: 174 });
@@ -90,10 +90,13 @@
   /* Uncle Snag has slept in silk and does not see why he should give it back */
   const SILK = '#b7afa6', threads = (g, d) => { for (const q of d) line(g, q, '#6f6678', 1.5); };
   X.uncle = { ...X.wave, box: { x: -60, y: -112, w: 128, h: 126 }, draw(c, p) {
-    const b = p.sway * 1.6 + (p.anim === 'walk' ? Math.abs(p.c) * 2 : 0), s = p.anim === 'walk' ? p.s * 5 : 0; for (const [x, q] of [[-9, s], [9, -s]]) at(c, x + q, 0, 0, g => R.hoofless(g, SK[0], '#b9ad8c', 1));
-    piece(c, `M-17 -5 C-28 -18 -26 -38 -14 -${48 + b} C-6 -${55 + b} 12 -${54 + b} 18 -${44 + b} C26 -31 26 -16 17 -5 L11 -8 L6 -1 L0 -7 L-6 -1 L-11 -7 Z`, SILK, { dx: 7, dy: 4, in: g => threads(g, ['M-34 -36 C-10 -26 12 -28 34 -42', 'M-34 -22 C-10 -12 12 -14 34 -28', 'M-34 -10 C-8 0 12 -2 34 -14', 'M-30 -46 C-10 -38 14 -40 32 -52', 'M-24 -4 C-6 -18 0 -36 -4 -60']) }); for (const [x, l] of [[-22, 14], [20, 12], [-14, 9]]) line(c, `M${x} -14 q${p.sway * 3} ${l * .6} ${p.sway * 5} ${l}`, SILK, 1.6);
-    piece(c, `M2 -${29 + b} C8 -${25 + b} 14 -${26 + b} 17 -${31 + b}`, SILK, { ow: 3, s: 0, l: 0 });
-    at(c, 4, -57 - b, -.05 + p.sway * .02, g => face(g, p, { skin: SK[0], mood: -.8, r: 5.8, pupil: .5, droop: 7, lid: .4, grin: true, hat: h => { piece(h, 'M-18 0 C-23 -18 -13 -30 2 -30 C17 -30 26 -19 22 -5 C15 -14 -8 -15 -18 0 Z', SILK, { dx: 6, dy: 4, in: q => threads(q, ['M-30 -10 C-12 -28 12 -30 30 -16', 'M-24 -22 C-10 -34 14 -36 28 -26', 'M-6 -36 C-10 -26 -14 -18 -22 -8', 'M10 -36 C14 -28 18 -20 24 -10']) }); line(h, 'M0 -30 C-2 -36 4 -38 2 -43', INK, 4); line(h, 'M0 -30 C-2 -36 4 -38 2 -43', SILK, 1.8); } }));
+    const S = X.uncle, b = p.sway * 1.6 + (p.anim === 'walk' ? Math.abs(p.c) * 2 : 0), s = p.anim === 'walk' ? p.s * 5 : 0; for (const [x, q] of [[-9, s], [9, -s]]) at(c, x + q, 0, 0, g => R.hoofless(g, SK[0], '#b9ad8c', 1));
+    c.save(); c.scale(1, 1 + b / 50); part(c, S, 'sack', p); c.restore(); at(c, 4, -57 - b, -.05 + p.sway * .02, g => part(g, S, 'top', p));
+  }, sack(c, p) {
+    piece(c, 'M-17 -5 C-28 -18 -26 -38 -14 -48 C-6 -55 12 -54 18 -44 C26 -31 26 -16 17 -5 L11 -8 L6 -1 L0 -7 L-6 -1 L-11 -7 Z', SILK, { dx: 7, dy: 4, in: g => threads(g, ['M-34 -36 C-10 -26 12 -28 34 -42', 'M-34 -22 C-10 -12 12 -14 34 -28', 'M-34 -10 C-8 0 12 -2 34 -14', 'M-30 -46 C-10 -38 14 -40 32 -52', 'M-24 -4 C-6 -18 0 -36 -4 -60']) });
+    for (const [x, l] of [[-22, 14], [20, 12], [-14, 9]]) swing(c, 'silk' + x, p, x, -14, q => q.sway * -.3, g => line(g, `M${x} -14 q.6 ${l * .6} 0 ${l}`, SILK, 1.6)); piece(c, 'M2 -29 C8 -25 14 -26 17 -31', SILK, { ow: 3, s: 0, l: 0 });
+  }, top(g, p) {
+    face(g, p, { skin: SK[0], mood: -.8, r: 5.8, pupil: .5, droop: 7, lid: .4, grin: true, hat: h => { piece(h, 'M-18 0 C-23 -18 -13 -30 2 -30 C17 -30 26 -19 22 -5 C15 -14 -8 -15 -18 0 Z', SILK, { dx: 6, dy: 4, in: q => threads(q, ['M-30 -10 C-12 -28 12 -30 30 -16', 'M-24 -22 C-10 -34 14 -36 28 -26', 'M-6 -36 C-10 -26 -14 -18 -22 -8', 'M10 -36 C14 -28 18 -20 24 -10']) }); line(h, 'M0 -30 C-2 -36 4 -38 2 -43', INK, 4); line(h, 'M0 -30 C-2 -36 4 -38 2 -43', SILK, 1.8); } });
   } };
   /* the smallest ones ride */
   X.kid = person({ ...LEGS, box: { x: -46, y: -78, w: 96, h: 90 }, hip: 11, sh: 22, sw: 6, al: [6, 6], aw: 4.8, lw: 5.4, gap: 4.4, hx: 3, hh: 33, hand: 3.4, skin: SK[3], boot: SK[3], stride: 9, lift: 7, rest: { an: [3.7, -.4, 3], af: [2.5, .4, 3], lean: .06 }, torso: (c, p) => { rags(c, p, -7, 8, -10, 9, '#5c4a2e', { n: 4, amp: 2, seed: 61, ow: 2.4 }); piece(c, 'M-7 -23 C-9 -17 -9 -11 -7 -7 L8 -7 C9 -12 9 -18 7 -23 Z', '#7a6238', { ow: 3, dx: 3, dy: 2 }); }, face: (c, p) => at(c, 0, 0, 0, g => face(g, p, { skin: SK[3], mood: -1, r: 7, pupil: .54, grin: true }), .8) });

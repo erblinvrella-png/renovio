@@ -87,7 +87,7 @@
     if (t.type === 'sword') return; const h = this.hero, far = h && h.id0 === 'vesna' && !h.dead && gdist(h.x, h.y, t.x, t.y) < 180; t.r = t.s.range * (far ? 1 + h.sk.habit.far : 1);
     const sp = (t.hasteT > 0 ? 1 + t.hasteK : 1) * (1 + t.light) * (t.dust > 0 ? 1 - t.dustK : 1); if (t.cd > 0) t.cd -= dt * sp; if (this.time - t.born < .55 || (this.clock > 0 && !this.foes.length)) return; FIRE[t.s.id || t.type](this, t, dt, sp);
   };
-  const swing = (t, i, f) => { t.act[i] = 0; t.face = f.x >= t.x ? 1 : -1; t.tilt = clamp(.16 + Math.hypot(f.x - t.x, f.y - t.y) / 330, .24, .78); };
+  const swing = (t, i, f) => { t.act[i] = 0; t.mark = f; t.face = f.x >= t.x ? 1 : -1; t.tilt = clamp(.16 + Math.hypot(f.x - t.x, f.y - t.y) / 330, .24, .78); };
   const crit = (b, s) => s.crit && b.rand() < s.crit;
   /* An ability that goes off by itself; fn says whether there was anything to do */
   const timed = (t, i, dt, fn) => { const q = t.s.sk[i]; if (!q) return; t.clk[i] -= dt; if (t.clk[i] <= 0) t.clk[i] = fn(q, q.r) ? q.every[q.r] : .4; };

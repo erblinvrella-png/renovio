@@ -57,8 +57,12 @@
   });
 
   /* ---- Ways of walking ---- */
-  /* One foot of a walk: on the ground it slides back evenly, then it swings forward in an arc */
-  function step(ph, reach, high) { ph -= Math.floor(ph); if (ph < .5) return [lerp(reach, -reach, ph * 2), 0, 0]; const t = ph * 2 - 1; return [lerp(-reach, reach, ease.inOut(t)), -high * sin(t * PI), lerp(.8, -.45, t)]; }
+  /* One foot of a walk: it lands on the heel, rolls flat, goes back evenly, leaves from the toe and swings forward in an arc. Whatever touches the ground stays on it: the ankle goes up instead. size: of the foot */
+  const rolled = (a, size) => 4.6 * (1 - cos(a)) - Math.max(11 * size * sin(a), -5.6 * size * sin(a));
+  function step(ph, reach, high, size = 1) {
+    ph -= Math.floor(ph); if (ph < .5) { const u = ph * 2, a = u < .2 ? -.4 * (1 - ease.inOut(u / .2)) : u > .62 ? .72 * Math.pow((u - .62) / .38, 1.7) : 0; return [lerp(reach, -reach, u), rolled(a, size), a]; }
+    const t = ph * 2 - 1, a = t < .2 ? lerp(.72, .86, sin(t / .2 * PI / 2)) : lerp(.86, -.4, ease.inOut((t - .2) / .8)); return [lerp(-reach, reach, ease.inOut(t)), -high * sin(t * PI) + rolled(a, size) * (1 - sin(t * PI) * .7), a];
+  }
   /* Weight: a foot comes down (u = 0), the body sinks onto it, is carried over and falls onto the next one */
   const drop = u => { u -= Math.floor(u); return u < .16 ? sin(u / .16 * PI / 2) : u < .62 ? cos((u - .16) / .46 * PI) : -cos((u - .62) / .38 * PI / 2); };
   const GAITS = {
@@ -97,9 +101,11 @@
     }
   };
   /* A wave that runs down whatever hangs from somebody: v = 0 where it is fixed, 1 at the loose end */
-  const wave = (p, v) => p.anim === 'walk' ? sin(p.k * TAU * 2 - v * 2.8) : p.anim === 'idle' ? sin(p.k * TAU - v * 2.2) * .5 : p.anim === 'fidget' ? sin(p.k * TAU * 2 - v * 2.2) * .45 : p.ko ? .4 : sin(p.k * TAU * 2 - v * 2.4) * .34 * sin(p.k * PI) + (p.lag || 0) * v * 7;
+  const wave = (p, v) => sin(p.w - v * 2.6) * p.wa + p.lag * v * 7;
+  /* The air around somebody. w: the beat of cloth and hair, wa: how strongly they flap, wind: how far they are blown back, lag: how far they are behind a sudden move, fl: the beat of a fire, age: seconds, for whatever keeps turning; spell, mine: whether somebody is at the thing only they can do; nock: whether the arrow is still on the string, spent: whether the string still hangs loose after the shot */
+  const air = p => { const k = p.k || 0, a = p.anim; p.w = (a === 'idle' ? 1 : 2) * k * TAU; p.wa = a === 'walk' ? 1 : a === 'idle' ? .5 : a === 'fidget' ? .45 : p.ko || p.fall ? .1 : .4 * sin(k * PI); p.wind = a === 'walk' ? 1 : p.ko ? .3 : .14; p.lag = p.lag || 0; p.fl = k * 2 % 1; p.age = k * 2; p.spell = a === 'special'; p.mine = a === 'own'; p.nock = a !== 'walk' && k < .53; p.spent = a !== 'walk' && a !== 'idle' && k > .47 && k < .85; return p; };
 
-  /* anim: idle | walk | attack | special | own | fidget | hurt | die | die2; k: 0..1; S: the figure */
+  /* anim: idle | walk | attack | special | own | fidget | hurt | die | die2; k: 0..1; S: the figure. S.more(p) adds what only this one has. */
   function pose(anim, k, S = {}) {
     const rest = { ...REST, ...(S.rest || {}) }, s = sin(k * TAU), c = cos(k * TAU); let p;
     if (anim === 'walk') { p = { ...rest }; (GAITS[S.gait] || GAITS.march)(p, k, s, c, S); }
@@ -110,7 +116,7 @@
     else if (anim === 'die' || anim === 'die2') { p = play(falls(S.hip ?? 23, S.thick)[(anim === 'die2') !== !!S.faint ? 'front' : 'back'], k, rest); p.ko = k > .3; p.fall = true; }
     else { const m = MOVES[anim === 'special' ? S.special || 'roar' : anim === 'own' ? S.own || S.special || 'roar' : anim === 'fidget' ? 'fidget' : S.kind || 'swing'] || MOVES.swing; p = play(m, k, rest); if (k > 0) p.lag = clamp(play(m, Math.max(0, k - .09), rest).lean - p.lean, -.6, .6); }
     // cloth and hair arrive a moment after the body does: lag says how far behind they are
-    p.anim = anim; p.k = k; p.s = s; p.c = c; p.sway = anim === 'walk' ? sin(k * TAU * 2 - 1.2) : p.fall ? .5 * (1 - k) : s * .4 + (p.lag || 0) * 4.5; return p;
+    p.anim = anim; p.k = k; p.s = s; p.c = c; p.sway = anim === 'walk' ? sin(k * TAU * 2 - 1.2) : p.fall ? .5 * (1 - k) : s * .4 + (p.lag || 0) * 4.5; air(p); if (S.more) S.more(p); return p;
   }
 
   /* Angles that put the end of a two-part limb on a point */
@@ -121,20 +127,36 @@
   /* A limb with flesh on it: strong at the top, narrow at the joint, a muscle below it, thin at the end. w: how thick; shape: widths at top, middle, joint, muscle, end */
   const ARM = [1.02, 1.2, .82, 1.06, .7], LEG = [1.24, 1.2, .86, 1.04, .7];
   function limb(c, x0, y0, xm, ym, x1, y1, w, col, o = {}) {
-    const f = o.shape || ARM, a = Math.atan2(ym - y0, xm - x0), b = Math.atan2(y1 - ym, x1 - xm), m = Math.atan2(sin(a) + sin(b), cos(a) + cos(b)), at = [[x0 - cos(a) * w * .3, y0 - sin(a) * w * .3, a, f[0] * .62], [x0, y0, a, f[0]], [lerp(x0, xm, .5), lerp(y0, ym, .5), a, f[1]], [xm, ym, m, f[2]], [lerp(xm, x1, .4), lerp(ym, y1, .4), b, f[3]], [x1, y1, b, f[4]], [x1 + cos(b) * w * .16, y1 + sin(b) * w * .16, b, f[4] * .6]];
+    if (c.doll) return c.bent(null, 'limb' + w + col + (o.shape || '') + (o.ow ?? '') + '|' + (o.l ?? '') + '|' + (o.s ?? ''), w, [x0, y0, xm, ym, x1, y1], (g, q) => limb(g, ...q, w, col, o)); const f = o.shape || ARM, a = Math.atan2(ym - y0, xm - x0), b = Math.atan2(y1 - ym, x1 - xm), m = Math.atan2(sin(a) + sin(b), cos(a) + cos(b)), at = [[x0 - cos(a) * w * .3, y0 - sin(a) * w * .3, a, f[0] * .62], [x0, y0, a, f[0]], [lerp(x0, xm, .5), lerp(y0, ym, .5), a, f[1]], [xm, ym, m, f[2]], [lerp(xm, x1, .4), lerp(ym, y1, .4), b, f[3]], [x1, y1, b, f[4]], [x1 + cos(b) * w * .16, y1 + sin(b) * w * .16, b, f[4] * .6]];
     const L = at.map(([x, y, r, k]) => [x + sin(r) * k * w / 2, y - cos(r) * k * w / 2]), R = at.map(([x, y, r, k]) => [x - sin(r) * k * w / 2, y + cos(r) * k * w / 2]).reverse(), pts = L.concat(R), d = new Path2D(), n = pts.length;
     d.moveTo((pts[n - 1][0] + pts[0][0]) / 2, (pts[n - 1][1] + pts[0][1]) / 2); for (let i = 0; i < n; i++) { const p = pts[i], q = pts[(i + 1) % n]; d.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2); } d.closePath();
     piece(c, d, col, { ow: o.ow ?? 4, dx: w * .24, dy: w * .16, w: w * .17, l: o.l ?? .4, s: o.s ?? .3 });
   }
   const BOOT = 'M-5.6 -7 L4.4 -7 C5.4 -2.6 11.6 -3.4 12.4 2 L12.4 4.6 L-6 4.6 Z', PAW = 'M-5 -4.4 C0 -7 6 -5 9.4 -1.4 L12.6 2.8 L10 2.6 L11.4 4.8 L7.4 3.6 L7.8 5 L-4.4 4.6 C-6.4 2 -6.4 -2 -5 -4.4 Z';
   const hold = (c, x, y, ang, fn, s) => A.at(c, x, y, PI - ang, fn, s);
+  /* One part of somebody. On a canvas it is painted at once; the pen of a puppet (js/art/puppet.js) has it in stock and only moves it. */
+  const part = (c, S, id, p, fn = S[id]) => { if (c.doll) c.part(S, id, p, fn); else fn(c, p); };
+  /* The same for a limb that bends. q: x and y of where it begins, bends and ends; w: how thick it is */
+  const bent = (c, S, id, w, q, fn) => { if (c.doll) c.bent(S, id, w, q, fn); else fn(c, q); };
+  /* The same for something straight that may also get longer and shorter. q: x and y of both ends */
+  const strut = (c, S, id, w, q, fn) => { if (c.doll) c.strut(S, id, w, q, fn); else fn(c, q); };
+  /* Something that hangs loose from a part: cloth, hair, a flame. A puppet keeps one picture of it, as fn paints it at rest, and lets the pose turn and bend it (o: see Pen.loose).
+     id: everything that makes it look the way it does. live: how it is painted on a canvas, already turned and bent. */
+  const loose = (c, id, p, o, fn, live) => { if (c.doll) c.loose(id, p, o, fn); else if (c.cut) c.cut(id, o, fn); else if (live) live(c, p); else { c.save(); if (o.turn) { const at = v => typeof v === 'function' ? v(p) : v || 0; c.translate(at(o.x), at(o.y)); if (o.up) { const m = c.getTransform(); c.rotate(-Math.atan2(m.b, m.a)); } c.rotate(o.turn(p)); if (o.grow) { const k = o.grow(p); c.scale(k[0] || k, k[1] || k); } } fn(c, o.see ? o.see(p) : p); c.restore(); } }, NIL = {};
+  /* A tail that lies to the left of x, y and is L long: d(p, v) says how far down it is at v. paint(g, p) paints it the way it lies in the pose p. r: PI for one that stands up, then d says how far to the left */
+  const CALM = { sway: 0, tail: 0, lag: 0, w: 0, wa: 0, wind: 0, k: 0, s: 0, c: 0 };
+  const wag = (c, id, p, x, y, L, d, paint, n = 4, r = PI / 2) => loose(c, id, p, { x, y, turn: () => r, n, y0: 0, y1: L, bend: d }, g => { g.save(); g.rotate(-r); g.translate(-x, -y); paint(g, CALM); g.restore(); }, paint);
+  /* Something that swings around x, y by the angle a(p); paint(g, p) paints it where it is at rest */
+  const swing1 = (c, id, p, x, y, a, paint) => loose(c, id, p, { x, y, turn: a }, (g, q) => { g.save(); g.translate(-x, -y); paint(g, q); g.restore(); });
+  /* A small thing at a place of its own, the same for everybody who has it */
+  const thing = (c, id, x, y, r, fn) => { c.save(); c.translate(x, y); if (r) c.rotate(r); if (c.doll) c.part(null, id, NIL, fn); else fn(c); c.restore(); };
   /* A bare foot with claws */
-  const hoofless = (c, col, claw, s = 1) => A.at(c, 0, 0, 0, g => { for (const [x, y] of [[4.6, -.6], [7, 1.4], [4.6, 3.2]]) { piece(g, `M${x + 1.4} ${y - 1} Q${x + 6} ${y - 1.6} ${x + 8} ${y + 2.4} L${x + 1.6} ${y + 1.8} Z`, claw, { ow: 1.8, s: .22, l: .3, dx: .6, dy: .8, w: .7 }); piece(g, `M${x - 4} ${y - 2} C${x} ${y - 3.2} ${x + 3} ${y - 2.4} ${x + 3} ${y + .2} C${x + 3} ${y + 2} ${x} ${y + 2.2} ${x - 4} ${y + 1.8} Z`, col, { ow: 2.6, dx: .8, dy: 1, w: .9 }); } piece(g, 'M-4.6 -6.4 C-1 -8 3.4 -6.6 5.6 -3.2 C7.4 -.4 6.6 4 4 4.6 L-4.4 4.6 C-6.6 2 -6.4 -3 -4.6 -6.4 Z', col, { dx: 1.8, dy: 1.6, w: 1.3 }); }, s);
+  const hoofless = (c, col, claw, s = 1) => c.doll ? c.part(null, 'foot' + col + claw + s, NIL, g => hoofless(g, col, claw, s)) : A.at(c, 0, 0, 0, g => { for (const [x, y] of [[4.6, -.6], [7, 1.4], [4.6, 3.2]]) { piece(g, `M${x + 1.4} ${y - 1} Q${x + 6} ${y - 1.6} ${x + 8} ${y + 2.4} L${x + 1.6} ${y + 1.8} Z`, claw, { ow: 1.8, s: .22, l: .3, dx: .6, dy: .8, w: .7 }); piece(g, `M${x - 4} ${y - 2} C${x} ${y - 3.2} ${x + 3} ${y - 2.4} ${x + 3} ${y + .2} C${x + 3} ${y + 2} ${x} ${y + 2.2} ${x - 4} ${y + 1.8} Z`, col, { ow: 2.6, dx: .8, dy: 1, w: .9 }); } piece(g, 'M-4.6 -6.4 C-1 -8 3.4 -6.6 5.6 -3.2 C7.4 -.4 6.6 4 4 4.6 L-4.4 4.6 C-6.6 2 -6.4 -3 -4.6 -6.4 Z', col, { dx: 1.8, dy: 1.6, w: 1.3 }); }, s);
   /* A closed hand: the knuckles run across what it holds. r: size; ang: where the held thing points */
   const FIST = 'M-4.6 -3.2 C-5.4 -6 -1 -7 2 -6.2 C5.4 -5.6 6.2 -3 6 .4 C5.8 4 4.4 6.2 .6 6.2 C-3.6 6.4 -5.8 4 -5.4 .8 Z';
-  function fist(c, x, y, ang, r, col, claw) { A.at(c, x, y, PI - ang, g => { piece(g, FIST, col, { ow: 3.8, dx: 1.8, dy: 1.6, w: 1.3 }); line(g, 'M.4 -3 L5.6 -3.2 M0 .4 L6 .2 M.4 3.4 L5.2 3.4', dark(col, .55), 1.1); if (claw) for (const q of [-3.4, .2, 3.6]) piece(g, `M4.4 ${q - 1.4} L10.4 ${q + 1} L4.6 ${q + 1.6} Z`, claw, { ow: 1.7, s: .2, l: .3, dx: .6, dy: .6, w: .7 }); }, r / 5.4); }
+  function fist(c, x, y, ang, r, col, claw) { if (c.doll) return thing(c, 'fist' + r + col + claw, x, y, PI - ang, g => fist(g, 0, 0, PI, r, col, claw)); A.at(c, x, y, PI - ang, g => { piece(g, FIST, col, { ow: 3.8, dx: 1.8, dy: 1.6, w: 1.3 }); line(g, 'M.4 -3 L5.6 -3.2 M0 .4 L6 .2 M.4 3.4 L5.2 3.4', dark(col, .55), 1.1); if (claw) for (const q of [-3.4, .2, 3.6]) piece(g, `M4.4 ${q - 1.4} L10.4 ${q + 1} L4.6 ${q + 1.6} Z`, claw, { ow: 1.7, s: .2, l: .3, dx: .6, dy: .6, w: .7 }); }, r / 5.4); }
   /* An open hand with claws, reaching along the forearm */
-  function talon(c, x, y, ang, r, col, claw, spread = 1) { A.at(c, x, y, -ang, g => { for (const [q, l] of [[-.62, 7.4], [-.16, 9.6], [.3, 9.2], [.74, 7]]) A.at(g, 0, 1, q * spread, h => { piece(h, `M-1.9 0 L-1.7 ${l * .8} L0 ${l} L1.7 ${l * .8} L1.9 0 Z`, col, { ow: 2.8, dx: .9, dy: .4, w: .9 }); piece(h, `M-1.5 ${l * .8} C-1.9 ${l + 2} -.4 ${l + 5} 1.4 ${l + 6.4} C1.7 ${l + 3} 1.8 ${l + 1} 1.4 ${l * .8} Z`, claw, { ow: 1.7, s: .2, l: .3, dx: .6, dy: .4, w: .7 }); }); piece(g, 'M-4.4 -3.4 C-5 1 -4 5 0 5 C4 5 5 1 4.4 -3.4 Z', col, { ow: 3.4, dx: 1.6, dy: 1, w: 1.2 }); }, r / 5.4); }
+  function talon(c, x, y, ang, r, col, claw, spread = 1) { if (c.doll) return thing(c, 'talon' + r + col + claw + spread, x, y, -ang, g => talon(g, 0, 0, 0, r, col, claw, spread)); A.at(c, x, y, -ang, g => { for (const [q, l] of [[-.62, 7.4], [-.16, 9.6], [.3, 9.2], [.74, 7]]) A.at(g, 0, 1, q * spread, h => { piece(h, `M-1.9 0 L-1.7 ${l * .8} L0 ${l} L1.7 ${l * .8} L1.9 0 Z`, col, { ow: 2.8, dx: .9, dy: .4, w: .9 }); piece(h, `M-1.5 ${l * .8} C-1.9 ${l + 2} -.4 ${l + 5} 1.4 ${l + 6.4} C1.7 ${l + 3} 1.8 ${l + 1} 1.4 ${l * .8} Z`, claw, { ow: 1.7, s: .2, l: .3, dx: .6, dy: .4, w: .7 }); }); piece(g, 'M-4.4 -3.4 C-5 1 -4 5 0 5 C4 5 5 1 4.4 -3.4 Z', col, { ow: 3.4, dx: 1.6, dy: 1, w: 1.2 }); }, r / 5.4); }
 
   /* Everybody in this war is stout: a big head on a broad body, short legs, large hands and larger weapons. That is what makes them readable from far above.
      head, hand, limb, gear: how much larger these are drawn than a real person's; leg: how much of the real length is left */
@@ -148,32 +170,37 @@
     const arm = (a, x) => { const ex = x + sin(a[0]) * al[0], ey = -sh + cos(a[0]) * al[0]; return [x, -sh, ex, ey, ex + sin(a[0] + a[1]) * al[1], ey + cos(a[0] + a[1]) * al[1], a[2]]; };
     function joints(p) {
       const n = arm(p.an, -sw), f = arm(p.af, sw);
-      if (S.kind === 'bow' && p.aim > 0) { const e = S.up || p.up, bx = sw + (al[0] + al[1]) * .96 * cos(e), by = -sh + 1 - (al[0] + al[1]) * sin(e); f[4] = lerp(f[4], bx, p.aim); f[5] = lerp(f[5], by, p.aim); f[6] = lerp(f[6], PI / 2 + e, p.aim); const tx = lerp(n[4], bx - 7 - p.draw * 19, p.aim), ty = lerp(n[5], by + (7 + p.draw * 19) * sin(e), p.aim); n[4] = tx; n[5] = ty; [n[2], n[3]] = ik(-sw, -sh, tx, ty, al[0], al[1], 1); [f[2], f[3]] = ik(sw, -sh, f[4], f[5], al[0], al[1], 1); }
-      if (S.kind === 'gun') { const g = S.gun || {}, ax = g.x ?? 4, ay = -sh + (g.y ?? 7), e = g.up || 0; n[4] = lerp(n[4], ax, p.aim); n[5] = lerp(n[5], ay, p.aim); n[6] = lerp(n[6], PI / 2 + e, p.aim); [n[2], n[3]] = ik(-sw, -sh, n[4], n[5], al[0], al[1], 1); f[4] = n[4] + sin(n[6]) * (g.grip ?? 15); f[5] = n[5] + cos(n[6]) * (g.grip ?? 15); [f[2], f[3]] = ik(sw, -sh, f[4], f[5], al[0], al[1], 1); }
+      if (S.kind === 'bow' && p.aim > 0) { const e = p.up, bx = sw + (al[0] + al[1]) * .96 * cos(e), by = -sh + 1 - (al[0] + al[1]) * sin(e); f[4] = lerp(f[4], bx, p.aim); f[5] = lerp(f[5], by, p.aim); f[6] = lerp(f[6], PI / 2 + e, p.aim); const tx = lerp(n[4], bx - 7 - p.draw * 19, p.aim), ty = lerp(n[5], by + (7 + p.draw * 19) * sin(e), p.aim); n[4] = tx; n[5] = ty; [n[2], n[3]] = ik(-sw, -sh, tx, ty, al[0], al[1], 1); [f[2], f[3]] = ik(sw, -sh, f[4], f[5], al[0], al[1], 1); }
+      if (S.kind === 'gun') { const g = S.gun || {}, ax = g.x ?? 4, ay = -sh + (g.y ?? 7), e = (g.up || 0) + p.up; n[4] = lerp(n[4], ax, p.aim); n[5] = lerp(n[5], ay, p.aim); n[6] = lerp(n[6], PI / 2 + e, p.aim); [n[2], n[3]] = ik(-sw, -sh, n[4], n[5], al[0], al[1], 1); f[4] = n[4] + sin(n[6]) * (g.grip ?? 15); f[5] = n[5] + cos(n[6]) * (g.grip ?? 15); [f[2], f[3]] = ik(sw, -sh, f[4], f[5], al[0], al[1], 1); }
       if (S.two && !p.ko) { const r = S.two === true ? 12 : S.two; f[4] = n[4] + sin(n[6]) * r; f[5] = n[5] + cos(n[6]) * r; [f[2], f[3]] = ik(sw, -sh, f[4], f[5], al[0], al[1], 1); }
       return { n, f };
     }
     const leg = (c, p, ft, x, far) => {
-      const tx = x + ft[0], ty = ft[1] - (far ? 1.6 : 0), hy = -high + (p.fall ? p.y : clamp(p.y, -6, 13) * .85), k = ik(x * hw / gap, hy, tx, ty - 5, ll[0], ll[1], -1), col = far ? dark(S.pants, .24) : S.pants, boot = far ? dark(S.boot, .22) : S.boot; limb(c, x * hw / gap, hy, k[0], k[1], tx, ty - 5, lw, col, { shape: legs });
-      if (S.shin) { const d = new Path2D(); d.moveTo(lerp(k[0], tx, .24), lerp(k[1], ty - 5, .24)); d.lineTo(tx, ty - 6); tube(c, d, far ? dark(S.shin, .24) : S.shin, lw + 1, { cap: 'butt', ow: 3.8 }); } if (S.knee) disc(c, k[0] + 1, k[1], lw * .5, lw * .48, far ? dark(S.knee, .24) : S.knee, { ow: 3, dx: 1.4, dy: 1.4, w: 1.2 }); if (S.greave) A.at(c, k[0], k[1], -Math.atan2(tx - k[0], ty - 5 - k[1]), g => S.greave(g, far, Math.hypot(tx - k[0], ty - 5 - k[1])));
-      A.at(c, tx, ty, ft[2], g => S.foot ? S.foot(g, boot, far) : S.bare && S.claw ? hoofless(g, boot, S.claw, S.toe || 1) : piece(g, S.bare ? PAW : BOOT, boot, { dx: 2.2, dy: 1.6, w: 1.5 }));
+      const tx = x + ft[0], ty = ft[1] - (far ? 1.6 : 0), hy = -high + (p.fall ? p.y : clamp(p.y, -6, 13) * .85), k = ik(x * hw / gap, hy, tx, ty - 5, ll[0], ll[1], -1);
+      bent(c, S, far ? 'legF' : 'legN', lw, [x * hw / gap, hy, k[0], k[1], tx, ty - 5], far ? legF : legN); c.save(); c.translate(tx, ty); c.rotate(ft[2]); part(c, S, far ? 'footF' : 'footN', p, far ? footF : footN); c.restore();
     };
-    const armD = (c, a, far) => { limb(c, a[0], a[1], a[2], a[3], a[4], a[5], aw, far ? dark(S.sleeve || S.skin, .22) : S.sleeve || S.skin, { shape: arms }); if (S.fore) { const x0 = lerp(a[2], a[4], .25), y0 = lerp(a[3], a[5], .25); const d = new Path2D(); d.moveTo(x0, y0); d.lineTo(lerp(a[2], a[4], .85), lerp(a[3], a[5], .85)); tube(c, d, far ? dark(S.fore, .22) : S.fore, aw + .8, { cap: 'butt' }); } if (S.brace) A.at(c, a[2], a[3], -Math.atan2(a[4] - a[2], a[5] - a[3]), g => S.brace(g, far, Math.hypot(a[4] - a[2], a[5] - a[3]))); };
-    const palm = (c, a, far) => { if (S.palm) { A.at(c, a[4], a[5], -Math.atan2(a[4] - a[2], a[5] - a[3]), g => S.palm(g, far)); return; } const col = far ? dark(S.glove || S.skin, .2) : S.glove || S.skin, held = far ? S.off : S.item; if (S.claw && !held) talon(c, a[4], a[5], Math.atan2(a[4] - a[2], a[5] - a[3]), hand, col, S.claw); else fist(c, a[4], a[5], held ? a[6] : Math.atan2(a[4] - a[2], a[5] - a[3]) + PI / 2, hand, col, S.claw); };
+    const legD = (c, [x0, y0, x1, y1, x2, y2], far) => {
+      limb(c, x0, y0, x1, y1, x2, y2, lw, far ? dark(S.pants, .24) : S.pants, { shape: legs }); if (S.shin) { const d = new Path2D(); d.moveTo(lerp(x1, x2, .24), lerp(y1, y2, .24)); d.lineTo(x2, y2 - 1); tube(c, d, far ? dark(S.shin, .24) : S.shin, lw + 1, { cap: 'butt', ow: 3.8 }); }
+      if (S.knee) disc(c, x1 + 1, y1, lw * .5, lw * .48, far ? dark(S.knee, .24) : S.knee, { ow: 3, dx: 1.4, dy: 1.4, w: 1.2 }); if (S.greave) A.at(c, x1, y1, -Math.atan2(x2 - x1, y2 - y1), g => S.greave(g, far, Math.hypot(x2 - x1, y2 - y1)));
+    }, legF = (c, q) => legD(c, q, true), legN = (c, q) => legD(c, q, false);
+    const footD = (g, far) => { const boot = far ? dark(S.boot, .22) : S.boot; if (S.foot) S.foot(g, boot, far); else if (S.bare && S.claw) hoofless(g, boot, S.claw, S.toe || 1); else piece(g, S.bare ? PAW : BOOT, boot, { dx: 2.2, dy: 1.6, w: 1.5 }); }, footF = g => footD(g, true), footN = g => footD(g, false);
+    const armD = (c, a, far) => { limb(c, a[0], a[1], a[2], a[3], a[4], a[5], aw, far ? dark(S.sleeve || S.skin, .22) : S.sleeve || S.skin, { shape: arms }); if (S.fore) { const x0 = lerp(a[2], a[4], .25), y0 = lerp(a[3], a[5], .25); const d = new Path2D(); d.moveTo(x0, y0); d.lineTo(lerp(a[2], a[4], .85), lerp(a[3], a[5], .85)); tube(c, d, far ? dark(S.fore, .22) : S.fore, aw + .8, { cap: 'butt' }); } if (S.brace) A.at(c, a[2], a[3], -Math.atan2(a[4] - a[2], a[5] - a[3]), g => S.brace(g, far, Math.hypot(a[4] - a[2], a[5] - a[3]))); }, armF = (c, a) => armD(c, a, true), armN = (c, a) => armD(c, a, false), arms2 = (c, a, far) => bent(c, S, far ? 'armF' : 'armN', aw, a, far ? armF : armN);
+    const palmD = (c, far) => { if (S.palm) { S.palm(c, far); return; } const col = far ? dark(S.glove || S.skin, .2) : S.glove || S.skin; if (S.claw && !(far ? S.off : S.item)) talon(c, 0, 0, 0, hand, col, S.claw); else fist(c, 0, 0, PI, hand, col, S.claw); }, palmF = c => palmD(c, true), palmN = c => palmD(c, false);
+    const palm = (c, p, a, far) => { const held = far ? S.off : S.item, along = Math.atan2(a[4] - a[2], a[5] - a[3]); c.save(); c.translate(a[4], a[5]); c.rotate(S.palm || S.claw && !held ? -along : PI - (held ? a[6] : along + PI / 2)); part(c, S, far ? 'palmF' : 'palmN', p, far ? palmF : palmN); c.restore(); };
     const body = (c, p, fn) => { c.save(); if (p.jump) c.translate(0, -p.jump); c.scale(p.sx, p.sy); fn(); c.restore(); };
     return {
       ...S, frames: { ...FRAMES, ...(S.frames || {}) }, dies: true,
       draw(c, p) {
         const { n, f } = joints(p);
         body(c, p, () => {
-          upper(c, p, g => { if (S.back) S.back(g, p); if (!S.offFront) { if (S.off && !S.offOver) hold(g, f[4], f[5], f[6], q => S.off(q, p), Q.gear); armD(g, f, true); if (S.off && S.offOver) hold(g, f[4], f[5], f[6], q => S.off(q, p), Q.gear); palm(g, f, true); } if (S.capF) { g.save(); g.translate(sw, -sh); S.capF(g, p); g.restore(); } });
+          upper(c, p, g => { if (S.back) part(g, S, 'back', p); if (S.wings) S.wings(g, p); if (!S.offFront) { if (S.off && !S.offOver) hold(g, f[4], f[5], f[6], q => part(q, S, 'off', p), Q.gear); arms2(g, f, true); if (S.off && S.offOver) hold(g, f[4], f[5], f[6], q => part(q, S, 'off', p), Q.gear); palm(g, p, f, true); } if (S.capF) { g.save(); g.translate(sw, -sh); part(g, S, 'capF', p); g.restore(); } });
           if (!S.seated) { leg(c, p, p.ff, gap, true); leg(c, p, p.fn, -gap, false); }
           upper(c, p, g => {
-            S.torso(g, p); if (S.offFront) { armD(g, f, true); hold(g, f[4], f[5], f[6], q => S.off(q, p), Q.gear); palm(g, f, true); }
-            g.save(); g.translate(hx + (p.nod || 0), -hh); g.rotate(p.tilt); if (hs !== 1) g.scale(hs, hs); S.face(g, p); g.restore(); if (S.front) S.front(g, p);
-            const cap = () => { if (S.cap) { g.save(); g.translate(-sw, -sh); S.cap(g, p); g.restore(); } }; // a shoulder plate sits on top of the arm
-            if (S.shield) { armD(g, n); cap(); if (p.gone > .5) palm(g, n); else { g.save(); g.translate(n[4], n[5]); g.scale(Q.gear, Q.gear); S.shield(g, p); g.restore(); } }
-            else { if (S.item && !S.itemOver) hold(g, n[4], n[5], n[6], q => S.item(q, p), Q.gear); armD(g, n); cap(); if (S.item && S.itemOver) hold(g, n[4], n[5], n[6], q => S.item(q, p), Q.gear); palm(g, n); }
+            part(g, S, 'torso', p); if (S.offFront) { arms2(g, f, true); hold(g, f[4], f[5], f[6], q => part(q, S, 'off', p), Q.gear); palm(g, p, f, true); }
+            g.save(); g.translate(hx + (p.nod || 0), -hh); g.rotate(p.tilt); if (hs !== 1) g.scale(hs, hs); part(g, S, 'face', p); g.restore(); if (S.front) part(g, S, 'front', p);
+            const cap = () => { if (S.cap) { g.save(); g.translate(-sw, -sh); part(g, S, 'cap', p); g.restore(); } }; // a shoulder plate sits on top of the arm
+            if (S.shield) { arms2(g, n); cap(); if (p.gone > .5) palm(g, p, n); else { g.save(); g.translate(n[4], n[5]); g.scale(Q.gear, Q.gear); part(g, S, 'shield', p); g.restore(); } }
+            else { if (S.item && !S.itemOver) hold(g, n[4], n[5], n[6], q => part(q, S, 'item', p), Q.gear); arms2(g, n); cap(); if (S.item && S.itemOver) hold(g, n[4], n[5], n[6], q => part(q, S, 'item', p), Q.gear); palm(g, p, n); }
           });
         });
       },
@@ -199,7 +226,7 @@
      gait: gallop (nothing given), trot (trot: true), prowl. hock: how high the ankle sits, for everything that walks on its toes */
   const REACH = [[0, {}], [.22, { y: 5, lean: .1, sx: .9, sy: .96, open: .35, fx: -.55, tilt: -.1 }, 'o'], [.35, { y: 8, lean: .13, sx: .86, sy: .94, open: .6, fx: -.8, tilt: -.16 }], [.46, { y: -11, lean: -.2, sx: 1.17, sy: .95, open: 1, fx: 1, tilt: .1, jump: 5 }, 'i'], [.54, { y: -3, lean: .1, sx: 1.12, open: .05, fx: 1, tilt: .16 }, 'i'], [.62, { lean: .07, sx: 1.06, open: .05, fx: .8, tilt: -.3 }], [.7, { lean: .05, sx: 1.04, open: .05, fx: .7, tilt: .26 }], [.8, { lean: .02, open: .1, fx: .4, tilt: -.14 }], [1, {}]];
   function beastPose(anim, k, S) {
-    const u = k * TAU, h = S.hip ?? 26, st = S.stride || 17, hi = S.lift || 9, b = S.bounce ?? 5, p = pose(anim === 'die2' ? 'die' : anim, k, S), feet = (...q) => q.map(v => step(k + v, st, hi)); p.pitch = 0; p.reach = 0; p.tail = sin(u) * .4; p.nod = 0;
+    const u = k * TAU, h = S.hip ?? 26, st = S.stride || 17, hi = S.lift || 9, b = S.bounce ?? 5, p = pose(anim === 'die2' ? 'die' : anim, k, S), feet = (...q) => q.map(v => step(k + v, st, hi, S.sole || S.toe || .9)); p.pitch = 0; p.reach = 0; p.tail = sin(u) * .4; p.nod = 0;
     if (anim === 'walk') {
       p.lean = 0;
       if (S.gait === 'prowl') { p.legs = feet(0, .5, .27, .77); const d = drop(k * 2 + .1); p.y = 2 + d * b * .5; p.pitch = sin(u * 2 + .4) * .035; p.sx = 1 + sin(u * 2) * .02; p.sy = 1 - d * .03; p.tilt = .1 + sin(u * 2 - .7) * .09; p.reach = cos(u * 2 - .5) * 2.4; p.tail = sin(u - .8) * .5; }
@@ -219,17 +246,18 @@
     const h = S.hip ?? 26, L = S.len ?? 22, lw = S.lw ?? 8, q = S.hock || 0, ll = S.ll || (q ? [h * .52, h * .46] : [h * .55, h * .55]), pads = S.pads || S.leg;
     const leg = (c, p, i, x, far) => {
       const fore = i < 2, f = p.legs[i], tx = x + f[0], ty = f[1] - (far ? 3 : 0), a = p.pitch || 0, hx = x * cos(a) * p.sx, hy = -h + p.y + x * sin(a) - (far ? 2 : 0), own = fore && S.fleg || S.leg, col = far ? dark(own, .28) : own, r = f[2] * .8, up = q * (fore ? .72 : 1), bx = q ? (fore ? -.12 : -.4) * up : 0, by = q ? -up : -4, jx = tx + bx * cos(r) - by * sin(r), jy = ty + bx * sin(r) + by * cos(r), k = ik(hx, hy, jx, jy, ll[0], ll[1], fore ? 1 : -1);
-      if (q) limb(c, jx, jy, (jx + tx) / 2 + (fore ? .4 : -.6), (jy + ty) / 2, tx, ty - 2, lw * .78, col, { shape: [.86, .8, .72, .74, .8] }); limb(c, hx, hy, k[0], k[1], jx, jy, lw, col, { shape: S.shape || (q ? fore ? SHOULDER : HAUNCH : LEG) }); if (S.greave) S.greave(c, k, [jx, jy], far, fore);
-      A.at(c, tx, ty, f[2], g => S.hoof ? S.hoof(g, far, i) : S.claw ? hoofless(g, far ? dark(pads, .24) : pads, S.claw, S.toe || .82) : piece(g, S.paw || PAW, far ? dark(pads, .22) : pads, { dx: 1.8, dy: 1.4, w: 1.2 }));
+      if (q) bent(c, S, 'hock' + i, lw * .78, [jx, jy, (jx + tx) / 2 + (fore ? .4 : -.6), (jy + ty) / 2, tx, ty - 2], (g, z) => limb(g, ...z, lw * .78, col, { shape: [.86, .8, .72, .74, .8] }));
+      bent(c, S, 'leg' + i, lw, [hx, hy, k[0], k[1], jx, jy], (g, z) => { limb(g, ...z, lw, col, { shape: S.shape || (q ? fore ? SHOULDER : HAUNCH : LEG) }); if (S.greave) S.greave(g, [z[2], z[3]], [z[4], z[5]], far, fore); });
+      c.save(); c.translate(tx, ty); c.rotate(f[2]); part(c, S, 'paw' + i, p, g => { if (S.hoof) S.hoof(g, far, i); else if (S.claw) hoofless(g, far ? dark(pads, .24) : pads, S.claw, S.toe || .82); else piece(g, S.paw || PAW, far ? dark(pads, .22) : pads, { dx: 1.8, dy: 1.4, w: 1.2 }); }); c.restore();
     };
     return {
-      ...S, frames: { ...FRAMES, ...(S.frames || {}) }, dies: true, pose: (anim, k) => beastPose(anim, k, S),
+      ...S, frames: { ...FRAMES, ...(S.frames || {}) }, dies: true, pose: (anim, k) => { const p = beastPose(anim, k, S); if (S.mates) S.mates(p); return p; },
       draw(c, p) {
         c.save(); if (p.jump) c.translate(0, -p.jump); leg(c, p, 1, L * .9, true); leg(c, p, 3, -L * .72, true);
         const mid = fn => { c.save(); c.translate(0, -h + p.y); c.rotate(p.pitch || 0); c.scale(p.sx, p.sy); c.translate(0, h); fn(c); c.restore(); };
-        if (S.tailD) mid(g => { g.save(); g.translate(S.tailAt[0], S.tailAt[1]); g.rotate(p.tail || 0); S.tailD(g, p); g.restore(); });
-        if (S.behind) mid(g => S.behind(g, p)); if (S.bodyFirst) { mid(g => S.body(g, p)); leg(c, p, 0, L, false); leg(c, p, 2, -L * .86, false); } else { leg(c, p, 2, -L * .86, false); leg(c, p, 0, L, false); mid(g => S.body(g, p)); }
-        mid(g => { g.save(); g.translate(S.headAt[0] + p.reach * .5, S.headAt[1]); g.rotate(p.tilt); S.head(g, p); g.restore(); if (S.rider) S.rider(g, p); }); c.restore();
+        if (S.tailD) mid(g => { g.save(); g.translate(S.tailAt[0], S.tailAt[1]); g.rotate(p.tail || 0); part(g, S, 'tailD', p); g.restore(); });
+        if (S.behind) mid(g => part(g, S, 'behind', p)); if (S.crew) mid(g => S.crew(g, p)); if (S.bodyFirst) { mid(g => part(g, S, 'body', p)); leg(c, p, 0, L, false); leg(c, p, 2, -L * .86, false); } else { leg(c, p, 2, -L * .86, false); leg(c, p, 0, L, false); mid(g => part(g, S, 'body', p)); }
+        mid(g => { g.save(); g.translate(S.headAt[0] + p.reach * .5, S.headAt[1]); g.rotate(p.tilt); part(g, S, 'head', p); g.restore(); if (S.rider) S.rider(g, p); }); c.restore();
       },
       over(c, p) {
         if (S.glow) S.glow(c, p); if (!S.gaze || p.ko || p.blink) return; c.save(); if (p.jump) c.translate(0, -p.jump); c.translate(0, -h + p.y); c.rotate(p.pitch || 0); c.scale(p.sx, p.sy); c.translate(0, h); c.translate(S.headAt[0] + p.reach * .5, S.headAt[1]); c.rotate(p.tilt); S.gaze(c, p); c.restore();
@@ -243,9 +271,9 @@
     const p = { ...REST, anim, k }, hurt = anim === 'hurt', u = k < .4 ? k / .4 * PI : PI + (k - .4) / .6 * PI, late = u - .55; p.flap = hurt ? -.7 : cos(u) * 1.12; p.tip = hurt ? -.4 : cos(late); p.y = hurt ? 0 : -sin(u - .5) * (S.bob ?? 4) * 1.25; p.sy = 1 + sin(u) * .05; p.sx = 1 - sin(u) * .035; p.tilt = sin(u - .7) * .08; p.sway = sin(u - 1); p.ko = hurt; p.open = hurt ? 1 : .15; p.s = sin(k * TAU); p.c = cos(k * TAU); p.lean = 0; p.lag = 0;
     if (anim === 'attack') { const back = seg(k, .05, .28) * (1 - seg(k, .32, .44)), w = seg(k, .32, .46) * (1 - seg(k, .62, .95)); p.open = Math.max(.15, back * .6, w); p.lean = -.3 * back + .42 * w; p.y += -6 * back + 9 * w; p.x = -7 * back + 15 * w; p.fx = seg(k, .4, .5) * (1 - seg(k, .7, .95)); p.flap = lerp(p.flap, back > .1 ? 1.15 : -.75, Math.max(back, w * .8)); p.sx *= 1 + w * .1 - back * .05; }
     if (anim === 'special') { const w = seg(k, .15, .4) * (1 - seg(k, .75, 1)), sh = sin(k * TAU * 9) * w; p.open = Math.max(.15, w); p.lean = -.26 * w + sh * .03; p.y += -7 * w + sh * 1.4; p.fx = seg(k, .4, .5) * (1 - seg(k, .7, .95)); p.flap = lerp(p.flap, 1.1 + sh * .12, w); }
-    if (anim === 'die' || anim === 'die2') { const air = 1 - seg(k, .5, .62), lie = seg(k, .55, .8); p.fall = true; p.ko = k > .2; p.open = lerp(1, .5, lie); p.flap = air * (.95 + sin(k * 46) * .22) - lie * .42; p.tip = p.flap; p.tilt = -.3 * air + .35 * lie; p.lean = .1 * lie; p.y = lie * (S.low ?? 14); p.sy = 1 - .14 * lie; p.sx = 1 + .08 * lie; p.sway = 0; } return p;
+    if (anim === 'die' || anim === 'die2') { const air = 1 - seg(k, .5, .62), lie = seg(k, .55, .8); p.fall = true; p.ko = k > .2; p.open = lerp(1, .5, lie); p.flap = air * (.95 + sin(k * 46) * .22) - lie * .42; p.tip = p.flap; p.tilt = -.3 * air + .35 * lie; p.lean = .1 * lie; p.y = lie * (S.low ?? 14); p.sy = 1 - .14 * lie; p.sx = 1 + .08 * lie; p.sway = 0; } air(p); p.wa = p.ko ? .3 : 1; p.wind = p.ko ? .3 : .8; return p;
   }
-  const flyer = S => ({ ...S, frames: { ...FRAMES, walk: 14, idle: 14, ...(S.frames || {}) }, dies: true, pose: (a, k) => flyPose(a, k, S), over(c, p) { if (S.glow) S.glow(c, p); } });
+  const flyer = S => ({ ...S, frames: { ...FRAMES, walk: 14, idle: 14, ...(S.frames || {}) }, dies: true, pose: (a, k) => { const p = flyPose(a, k, S); if (S.mates) S.mates(p); return p; }, over(c, p) { if (S.glow) S.glow(c, p); } });
 
-  LS.rig = { FRAMES, MOVES, GAITS, pose, play, step, drop, wave, ik, limb, hold, fist, talon, hoofless, person, beast, flyer, flyPose, seg, BOOT, PAW };
+  LS.rig = { FRAMES, MOVES, GAITS, pose, play, step, drop, wave, air, ik, limb, hold, fist, talon, hoofless, part, bent, strut, loose, wag, swing: swing1, thing, person, beast, flyer, flyPose, seg, BOOT, PAW };
 })();

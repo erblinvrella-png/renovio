@@ -137,5 +137,5 @@
     return { img: out, ox: pad - box.x * unit, oy: pad - box.y * unit, w: out.width / res, h: out.height / res };
   }
 
-  LS.paint = { INK, MOON, rgb, css, blend, dark, light, tone, sunlit, alpha, P, oval, box, poly, piece, fill, line, disc, dot, slab, tube, rod, at, halo, canvas, free, Shelf, tint, cutout };
+  LS.paint = { INK, MOON, rgb, css, blend, dark, light, tone, sunlit, alpha, P, oval, box, poly, piece, fill, line, disc, dot, slab, tube, rod, at, halo, canvas, free, Shelf, tint, cutout, RIM };
 })();

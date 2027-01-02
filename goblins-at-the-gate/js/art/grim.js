@@ -1,7 +1,7 @@
 /* What nightmares are made of: eyes in deep sockets, mouths full of teeth, torn cloth, fur, chains, skulls and notched iron. */
 (function () {
   'use strict';
-  const { TAU, lerp } = LS.util, A = LS.paint, R = LS.rig, { INK, P, piece, fill, line, disc, dot, slab, rod, oval, dark, light, at, halo } = A, { wave } = R, sin = Math.sin, cos = Math.cos, PI = Math.PI;
+  const { TAU, lerp } = LS.util, A = LS.paint, R = LS.rig, { INK, P, piece, fill, line, disc, dot, slab, rod, oval, dark, light, at, halo } = A, { wave, loose, swing, thing } = R, sin = Math.sin, cos = Math.cos, PI = Math.PI;
   const IRON = '#7b8088', STEEL = '#a9b0b6', RUST = '#8a4b2a', WOOD = '#6d4a2e', HIDE = '#5d4430', BONE = '#d9ccaa', BRASS = '#b08a3e', MAW = '#2a0a0c';
   /* always the same accidents: the i-th number between 0 and 1 */
   const odd = i => { const v = sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
@@ -31,31 +31,43 @@
 
   /* ---- Bones ---- */
   function skull(c, x, y, s = 1, r = 0, o = {}) {
-    at(c, x, y, r, g => {
+    if (c.doll) return thing(c, 'skull' + s + (o.col || '') + (o.hole || '') + (o.crack || '') + (o.eye || ''), x, y, r, g => skull(g, 0, 0, s, 0, o)); at(c, x, y, r, g => {
       piece(g, 'M-7 -1 C-8 -9 -3 -11 1 -11 C6 -11 9 -7 8.4 -1 C8.2 2 6.4 3 5.4 4.2 L5 7.6 L-3.6 7.6 L-4 4 C-5.4 3 -6.8 2 -7 -1 Z', o.col || BONE, { ow: 3, dx: 2.2, dy: 1.8, w: 1.2 }); fill(g, 'M-4.6 -3.4 C-4 -5.4 -.6 -5 -.4 -2.6 C-.4 0 -3.8 1.2 -4.6 -.8 Z M3 -3 C3.6 -5 6.8 -4.8 7 -2.6 C7 -.2 4 .8 3 -.8 Z M1.2 .6 L.2 3 L2.6 3 Z', o.hole || INK); line(g, 'M-2 5 L-2 7.6 M.6 5 L.6 7.6 M3 5 L3 7.6', INK, 1); if (o.crack) line(g, 'M2 -11 L1 -7.6 L3 -6', INK, 1); if (o.eye) { dot(g, -2.4, -1.8, 1.2, o.eye); dot(g, 5, -1.8, 1.1, o.eye); }
     }, s);
   }
   const tooth = (c, x, y, s = 1, up = 1) => piece(c, `M${x - 2.1 * s} ${y} Q${x - .8 * s} ${y - 3 * s * up} ${x + .5 * s} ${y - 6 * s * up} Q${x + 1.8 * s} ${y - 3 * s * up} ${x + 2.1 * s} ${y} Z`, '#e2d6b4', { ow: 1.8, dx: .9, dy: .3, w: .8, l: .3 });
   /* A row of teeth and finger bones on a string */
   const trophies = (c, x0, y0, x1, y1, n = 5, sag = 5) => { line(c, `M${x0} ${y0} Q${(x0 + x1) / 2} ${(y0 + y1) / 2 + sag * 2} ${x1} ${y1}`, INK, 1.6); for (let i = 0; i < n; i++) { const t = (i + .5) / n, x = lerp(x0, x1, t), y = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * ((y0 + y1) / 2 + sag * 2) + t * t * y1; tooth(c, x, y - .6, .74 + odd(i) * .34, -1); } };
-  const spike = (c, x, y, r, L = 9, w = 3, col = IRON) => at(c, x, y, r, g => piece(g, `M${-w} 1.6 L${-w * .2} ${-L} L${w} 1.6 Z`, col, { ow: 2.6, dx: w * .5, dy: 0, w: .9 }));
+  const spike = (c, x, y, r, L = 9, w = 3, col = IRON) => c.doll ? thing(c, 'spike' + L + '|' + w + col, x, y, r, g => spike(g, 0, 0, 0, L, w, col)) : at(c, x, y, r, g => piece(g, `M${-w} 1.6 L${-w * .2} ${-L} L${w} 1.6 Z`, col, { ow: 2.6, dx: w * .5, dy: 0, w: .9 }));
   const chain = (c, x0, y0, x1, y1, n = 5, col = IRON, sag = 0) => { const q = t => [lerp(x0, x1, t), lerp(y0, y1, t) + sin(t * PI) * sag]; for (let i = 0; i < n; i++) { const a = q(i / n), b = q((i + 1) / n), r = Math.atan2(b[1] - a[1], b[0] - a[0]), L = Math.hypot(b[0] - a[0], b[1] - a[1]); at(c, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, r, g => { const e = oval(0, 0, L * .66, i % 2 ? L * .18 : L * .42); line(g, e, INK, 3.2); line(g, e, col, 1.5); }); } };
 
+  /* The same, but its lower end swings: amp units to both sides */
+  const dangle = (c, p, x0, y0, x1, y1, n, col = IRON, amp = 3, sag = 0, end) => swing(c, 'dangle' + [x0, y0, x1, y1, n, col, sag, end ? end.id : ''], p, x0, y0, q => -q.sway * amp / Math.hypot(x1 - x0, y1 - y0), g => { chain(g, x0, y0, x1, y1, n, col, sag); if (end) end.fn(g); });
+  /* A flame that burns on its own, somewhere on a body. ph: every one of them in its own beat, lean: how far it bends, by the pose; it is always blown back a little. o.up: upright, however the thing is held. o.grow(p): how high it burns */
+  const blaze = (c, p, x, y, h, o = {}) => loose(c, 'blaze' + [h, o.cols || '', o.r || 0], p, { x, y, up: o.up, turn: q => (o.r || 0) + (o.lean ? o.lean(q) / h : 0) - (q.wind - .14) * .17 - q.lag * .4, see: q => ({ fl: q.fl + (o.ph || 0) }), grow: o.grow }, (g, q) => flame(g, 0, 0, h, q.fl - Math.floor(q.fl), o.cols));
+
   /* ---- Cloth that has seen better days ----
-     strips hanging from a line at height y, from x0 to x1. len, n, col, amp: how much they fly, back: how far the wind takes them */
+     strips hanging from a line at height y, from x0 to x1. len, n, col, amp: how much they fly, back: how far the wind takes them, air: there is always wind */
+  const STORM = { wa: 1, wind: 1, lag: 0 }, blown = (p, o) => o.air ? { ...STORM, w: p.w, lag: p.lag } : p;
   function rags(c, p, x0, x1, y, len, col, o = {}) {
-    const n = o.n ?? 4, amp = o.amp ?? 4, W = (x1 - x0) / n, walk = p.anim === 'walk' ? 1 : p.ko ? .2 : .2 + Math.abs(p.lag || 0) * 2, bk = (o.back ?? 3) * walk;
+    const amp = o.amp ?? 4, back = o.back ?? 3; loose(c, 'rags' + [x0, x1, y, len, col, o.n, o.seed, o.ow, o.over ? 1 : 0], p, { n: len > 20 ? 4 : 3, y0: y, y1: y + len, bend: (p, v) => { const q = blown(p, o); return (wave(q, v) * amp - back * (q.wind + Math.abs(q.lag) * 2)) * v * (.72 + v * .28); } }, g => strips(g, x0, x1, y, len, col, o, () => 0, 0), g => { const q = blown(p, o); strips(g, x0, x1, y, len, col, o, v => wave(q, v) * amp, back * (q.wind + Math.abs(q.lag) * 2)); });
+  }
+  function strips(c, x0, x1, y, len, col, o, fly, bk) {
+    const n = o.n ?? 4, W = (x1 - x0) / n;
     for (let j = 0; j < n; j++) {
-      const i = o.over ? n - 1 - j : j, l = len * (.74 + odd(i + (o.seed || 3)) * .5), x = x0 + W * i, e = wave(p, 1 + i * .12) * amp - bk, m = wave(p, .5 + i * .12) * amp * .45 - bk * .4, w = W * 1.28, t = odd(i + 20 + (o.seed || 3)) * .5 + .2;
+      const i = o.over ? n - 1 - j : j, l = len * (.74 + odd(i + (o.seed || 3)) * .5), x = x0 + W * i, e = fly(1 + i * .12) - bk, m = fly(.5 + i * .12) * .45 - bk * .4, w = W * 1.28, t = odd(i + 20 + (o.seed || 3)) * .5 + .2;
       piece(c, `M${x - W * .12} ${y} C${x + m - W * .1} ${y + l * .4} ${x + m - W * .16} ${y + l * .6} ${x + e - W * .1} ${y + l * .86} L${x + e + w * .24} ${y + l * (.8 - t * .1)} L${x + e + w * t} ${y + l} L${x + e + w * .72} ${y + l * .78} L${x + e + w * .98} ${y + l * .9} C${x + m + w} ${y + l * .5} ${x + m + w} ${y + l * .3} ${x + w * .96} ${y} Z`, i % 2 ? dark(col, .14) : col, { ow: o.ow ?? 3, dx: 1.8, dy: 1.4, w: 1.1, in: g => { if (l > 11) line(g, `M${x + w * .4} ${y + 2} Q${x + m + w * .42} ${y + l * .4} ${x + e + w * .36} ${y + l * .74}`, dark(col, .4), 1.1); } });
     }
   }
   /* A torn cloak from the shoulders. o: x, y, len, w0, w1, back, fly, amp, holes, lining */
   function shroud(c, p, col, o = {}) {
-    const x = o.x ?? -4, y = o.y ?? -46, len = o.len ?? 40, w0 = o.w0 ?? 9, w1 = o.w1 ?? 15, bk = o.back ?? 9, fly = o.fly ?? 12, amp = o.amp ?? 5, W = p.anim === 'walk' ? 1 : p.ko ? .4 : .12 + Math.abs(p.lag || 0) * 1.4, n = 6, L = [], Q = [];
-    for (let i = 0; i <= n; i++) { const v = i / n, cx = x - bk * v - W * fly * v * v + wave(p, v) * amp * v, cy = y + len * v - W * (o.lift ?? 5) * v * v, w = lerp(w0, w1, Math.pow(v, .8)), a = (bk + W * fly * 2 * v) / len * .7; L.push([cx - w * cos(a), cy - w * sin(a) * .5]); Q.push([cx + w * cos(a), cy + w * sin(a) * .5]); }
+    const fly = o.fly ?? 12, amp = o.amp ?? 5, lift = o.lift ?? 5, W = q => q.wind + Math.abs(q.lag) * 1.4; loose(c, 'shroud' + col + Object.entries(o), p, { n: 5, y0: o.y ?? -46, y1: (o.y ?? -46) + (o.len ?? 40) - lift * .25, bend: (p, v) => { const q = blown(p, o); return (.5 - W(q)) * fly * v * v + wave(q, v) * amp * v; }, rise: (p, v) => (.5 - W(blown(p, o))) * lift * v * v }, g => cloak(g, col, o, .5, () => 0), g => { const q = blown(p, o); cloak(g, col, o, W(q), v => wave(q, v)); });
+  }
+  function cloak(c, col, o, W, wave) {
+    const x = o.x ?? -4, y = o.y ?? -46, len = o.len ?? 40, w0 = o.w0 ?? 9, w1 = o.w1 ?? 15, bk = o.back ?? 9, fly = o.fly ?? 12, amp = o.amp ?? 5, n = 6, L = [], Q = [];
+    for (let i = 0; i <= n; i++) { const v = i / n, cx = x - bk * v - W * fly * v * v + wave(v) * amp * v, cy = y + len * v - W * (o.lift ?? 5) * v * v, w = lerp(w0, w1, Math.pow(v, .8)), a = (bk + W * fly * 2 * v) / len * .7; L.push([cx - w * cos(a), cy - w * sin(a) * .5]); Q.push([cx + w * cos(a), cy + w * sin(a) * .5]); }
     const run = (d, q) => { for (let i = 1; i < q.length - 1; i++) d.quadraticCurveTo(q[i][0], q[i][1], (q[i][0] + q[i + 1][0]) / 2, (q[i][1] + q[i + 1][1]) / 2); d.lineTo(...q[q.length - 1]); }, shape = (dx, k) => { const d = new Path2D(), l = L[n], r = Q[n]; d.moveTo(...L[0]); run(d, L); const m = o.tears ?? 5; if (!m) d.quadraticCurveTo((l[0] + r[0]) / 2 + dx, (l[1] + r[1]) / 2 + 4 * k, r[0] + dx, r[1]); for (let i = 0; i < m; i++) { const a = (i + .5) / m, b = (i + 1) / m; d.lineTo(lerp(l[0], r[0], a) + dx + odd(i) * 3 - 2, lerp(l[1], r[1], a) + (4 + odd(i + 5) * 9) * k); d.lineTo(lerp(l[0], r[0], b) + dx, lerp(l[1], r[1], b) - (i < m - 1 ? 3 + odd(i + 9) * 6 : 0) * k); } const e = Q.map(z => [z[0] + dx, z[1]]).reverse(); run(d, e); d.closePath(); return d; };
-    if (o.lining) piece(c, shape(5, .7), o.lining, { dx: 1.6, dy: 0, s: .3, l: 0 }); piece(c, shape(0, 1), col, { dx: 5, dy: 2, w: 1.8, in: g => { for (const u of [.3, .55, .8]) { const d = new Path2D(); for (let i = 2; i <= n; i++) { const f = u + wave(p, i / n) * .05, a = [lerp(L[i][0], Q[i][0], f), lerp(L[i][1], Q[i][1], f)]; if (i === 2) d.moveTo(...a); else d.lineTo(...a); } line(g, d, dark(col, .4), 1.8); } } });
+    if (o.lining) piece(c, shape(5, .7), o.lining, { dx: 1.6, dy: 0, s: .3, l: 0 }); piece(c, shape(0, 1), col, { dx: 5, dy: 2, w: 1.8, in: g => { for (const u of [.3, .55, .8]) { const d = new Path2D(); for (let i = 2; i <= n; i++) { const f = u + wave(i / n) * .05, a = [lerp(L[i][0], Q[i][0], f), lerp(L[i][1], Q[i][1], f)]; if (i === 2) d.moveTo(...a); else d.lineTo(...a); } line(g, d, dark(col, .4), 1.8); } } });
   }
   /* A collar or a mane: tufts along a line of points */
   function pelt(c, pts, L, col, o = {}) {
@@ -146,5 +158,5 @@
     if (o.hood) { c.save(); c.globalAlpha = o.hood === true ? .6 : o.hood; fill(c, `M-17 -20 L17 -20 L17 ${y - 3.4} C11 ${y - 6} 3 ${y - 6} -4 ${y - 1} C-8 ${y + 4} -9 ${y + 10} -7 ${y + 15} L-17 ${y + 15} Z`, INK); c.restore(); }
   }
 
-  LS.grim = { FIRE, flame, wild, crack, lamp, IRON, STEEL, RUST, WOOD, HIDE, BONE, BRASS, odd, glare, gaze, maw, skull, tooth, trophies, spike, chain, rags, shroud, pelt, rings, bolts, scar, belt, nick, stain, wrap, cleaver, axe, oldSword, spear, mace, pauldron, mug };
+  LS.grim = { FIRE, flame, wild, crack, lamp, IRON, STEEL, RUST, WOOD, HIDE, BONE, BRASS, odd, glare, gaze, maw, skull, tooth, trophies, spike, chain, dangle, blaze, rags, shroud, pelt, rings, bolts, scar, belt, nick, stain, wrap, cleaver, axe, oldSword, spear, mace, pauldron, mug };
 })();

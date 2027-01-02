@@ -46,7 +46,7 @@
         const F = battle && arg === 'deep' && LS.dungeon.floor(S.d.deep.run), T = name === 'tale' && LS.story.tale(arg.id); $('act').replaceChildren(...T ? [h('small', T.after === null ? 'Once upon a time' : 'Meanwhile'), h('b', T.title)] : battle ? [h('small', F ? 'Floor ' + F.n : arg === LS.levels.length - 1 ? 'The last battle' : 'Level ' + (arg + 1)), h('b', F ? F.name : LS.maps[arg].name)] : []);
         audio.sfx('gate'); this.gate.classList.add('shut'); await wait(this.view.calm ? 200 : 560); ui.closeAll();
         try { this.enter(name, arg); if (then) then(); } catch (e) { console.error(e); ui.closeAll(); this.enter('title'); } // better the title page than a gate that never opens again
-        this.view.rush = true; await frame(); await frame(); if (battle) await wait(this.view.calm ? 300 : 700); else await this.drawn(700); } finally { this.view.rush = false; audio.sfx('gate'); this.gate.classList.remove('shut'); this.last = performance.now(); this.busy = false; }
+        this.view.rush = true; await frame(); await frame(); if (battle) await wait(this.view.calm ? 300 : 700); await this.drawn(700); } finally { this.view.rush = false; audio.sfx('gate'); this.gate.classList.remove('shut'); this.last = performance.now(); this.busy = false; }
     }
     /* Until everybody on the page has a picture for every step, or the time is up */
     async drawn(ms) { const end = performance.now() + ms; while (this.view.warm.length > this.view.later && performance.now() < end) await frame(); }
@@ -61,7 +61,7 @@
       const p = this.pace = this.paces[name] || (this.paces[name] = { q: 1, sum: 0, n: 0, first: 0, done: false }); if (!p.done) p.q = Math.min(1, p.q + .15); if (this.quality !== p.q) { this.quality = p.q; this.resize(); }
       if (ui.touch && name === 'battle') { this.kingdom.free(); this.below.free(); } // phones are short of memory, and painting the maps again takes a blink behind the closed gate
       if (name === 'battle') { const id = S.hasHero(S.d.hero) ? S.d.hero : 'maren', H = S.hero(id), run = arg === 'deep' ? S.d.deep.run : null, D = LS.dungeon, F = run && D.floor(run), b = this.battle = new LS.Battle({ ...(run ? { def: F, diff: 1, lives: run.lives, boon: D.boons(run.relics), might: D.might(run.floor) } : { level: arg, diff: S.d.diff }), hero: id, xp: H.xp, up: H.up, perks: S.d.perks, seed: (Date.now() & 0xffff) + 1 }); b.from = H; b.run = run; b.floor = F; this.leaks = {}; if (!run) this.at = arg; this.view.load(b); this.hud = new LS.Hud(this); this.node = this.hud.root; }
-      else { if (name === 'tale') this.telling = arg.id; this.view.cam = { x: 640, y: 360, z: 1 }; this.view.cache.clear(); this.view.warm = []; this.view.later = 0; this.view.fit(); this.node = P[name](this, arg); if (name === 'map') this.kingdom.d = this.below.d = undefined; }
+      else { if (name === 'tale') this.telling = arg.id; this.view.cam = { x: 640, y: 360, z: 1 }; this.view.vacate(); this.view.warm = []; this.view.later = 0; this.view.fit(); this.node = P[name](this, arg); if (name === 'map') this.kingdom.d = this.below.d = undefined; }
       ui.root.prepend(this.node); if (this.node.seat) this.node.seat(); this.tune(); if (name === 'battle') this.plan('start', .5);
     }
     /* A sheet changed something the page behind it shows */
@@ -127,10 +127,10 @@
       if ((e.key === ' ' || e.key === 'Enter') && t && t.closest && t.closest('button')) return; if (this.name === 'battle' && this.battle.state === 'play') { if (this.hud.key(e)) e.preventDefault(); } else if (e.key === 'Escape' && this.name === 'map') this.go('title');
     }
 
-    /* Every page is drawn as sharp as this device can keep up with; the time that went into new pictures does not count. If coarser drawing makes nothing faster, the drawing was not
-       what held it up (a phone saving power shows 30 pictures a second whatever we do), so it goes back to sharp and stays there, unless that turns out slower after all. */
+    /* Every page is drawn as sharp as this device can keep up with; the time that went into new pictures does not count. First the figures take up new poses a little less often, if that helps (pace() in js/dolls.js).
+       If coarser drawing makes nothing faster either, the drawing was not what held it up (a phone saving power shows 30 pictures a second whatever we do), so it goes back to sharp and stays there, unless that turns out slower after all. */
     keepPace(real) {
-      const p = this.pace, made = this.view.made / 1000; this.view.made = 0; if (real > 1 || this.busy || p.done) return; p.sum += Math.max(0, Math.min(real, .3) - made); p.n++; if (p.sum < 1.6) return; const mean = p.sum / p.n; p.sum = p.n = 0;
+      const p = this.pace, made = this.view.made / 1000; this.view.made = 0; if (real > 1 || this.busy) return; const took = Math.max(0, Math.min(real, .3) - made); if (this.view.pace(took * 1000)) { p.sum = p.n = 0; return; } if (p.done) return; p.sum += took; p.n++; if (p.sum < 1.6) return; const mean = p.sum / p.n; p.sum = p.n = 0;
       if (p.coarse) { p.done = true; if (mean < p.coarse * 1.2) return; p.q = p.low; } else {
         if (mean < .026) { p.first = 0; return; } if (!p.first) { p.first = mean; p.from = p.q; }
         if (p.q > .56) p.q -= .15; else if (mean > p.first * .88) { p.coarse = mean; p.low = p.q; p.q = p.from; } else return;

@@ -25,8 +25,8 @@
 
     body(q, dt, k) {
       if (q.dead || q.dark > 0) { q.m = null; return; } let { x, y, z } = q, m = q.m; if (q.px !== undefined && Math.abs(x - q.px) < 24 && Math.abs(y - q.py) < 24) { x = lerp(q.px, x, k); y = lerp(q.py, y, k); if (z !== undefined) z = lerp(q.pz, z, k); }
-      if (!m || Math.abs(x - m.x) > 44 || Math.abs(y - m.y) > 44) m = q.m = { x, y, v: 0, vs: 0, lean: 0, slim: 1, pace: q.pace || 0, walk: false, half: undefined, p: 0, pv: 0, fl: 0, step: 0, hit: q.hit || 0, hp: q.hp, bar: q.hp / q.max, now: [x, y] };
-      m.rx = q.x; m.ry = q.y; m.rz = q.z; if (dt > 0) this.sway(q, m, x, y, dt); q.x = m.x + m.p + m.step; q.y = m.y; if (z !== undefined) q.z = z; m.now[0] = m.x; m.now[1] = m.y;
+      if (!m || Math.abs(x - m.x) > 44 || Math.abs(y - m.y) > 44) m = q.m = { x, y, v: 0, vs: 0, lean: 0, slim: 1, pace: q.pace || 0, walk: false, half: undefined, p: 0, pv: 0, fl: 0, step: 0, hit: q.hit || 0, hp: q.hp, bar: q.hp / q.max, now: [x, y], gone: 0, at: undefined };
+      m.rx = q.x; m.ry = q.y; m.rz = q.z; if (dt > 0) this.sway(q, m, x, y, dt); q.x = m.x + m.p + m.step; q.y = m.y; m.gone = m.at === undefined ? 0 : q.x - m.at; m.at = q.x; if (z !== undefined) q.z = z; m.now[0] = m.x; m.now[1] = m.y;
     },
     sway(q, m, x, y, dt) {
       const art = this.figure(q), tight = q.leap || q.charging || q.push, f = tight ? 1 : soft(dt, LAG), dx = (x - m.x) * f, dy = (y - m.y) * f, d = Math.hypot(dx, dy), side = Math.sign(q.face) || 1, len = this.stride(q, art);
@@ -36,7 +36,7 @@
       if (q.moving || m.v > 9) { m.walk = true; m.pace += d; } else if (m.walk) { const p = m.pace / len - Math.floor(m.pace / len), to = p < .25 ? .25 : p < .75 ? .75 : 1.25, go = dt * 1.8; if (p + go >= to) m.walk = false; else m.pace += go * len; }
       const half = Math.floor(m.pace / len * 2); if (half !== m.half) { if (m.half !== undefined && m.walk && !tight) this.tread(q, m, half, side, dy, d); m.half = half; }
       // a blow
-      if ((q.hit || 0) > m.hit + .01) { const lost = clamp((m.hp - q.hp) / q.max, 0, 1); m.pv = clamp(m.pv - side * (60 + 400 * Math.sqrt(lost)) * (q.boss ? .22 : q.big ? .45 : 1), -340, 340); if (lost > .07 && m.fl <= 0 && !(q.atk >= 0)) m.fl = .5; } m.hit = q.hit || 0; m.hp = q.hp; if (m.fl > 0) m.fl -= dt; // whoever loses a good part of its life in one blow doubles up for a moment
+      if ((q.hit || 0) > m.hit + .01) { const lost = clamp((m.hp - q.hp) / q.max, 0, 1); m.pv = clamp(m.pv - side * (60 + 400 * Math.sqrt(lost)) * (q.boss ? .22 : q.big ? .45 : 1), -340, 340); if (q.doll) q.doll.hit((.3 + 1.5 * Math.sqrt(lost)) * (q.boss ? .25 : q.big ? .5 : 1)); if (lost > .07 && m.fl <= 0 && !(q.atk >= 0)) m.fl = .5; } m.hit = q.hit || 0; m.hp = q.hp; if (m.fl > 0) m.fl -= dt; // whoever loses a good part of its life in one blow doubles up for a moment
       const n = Math.ceil(dt / .02), t = dt / n; for (let i = 0; i < n; i++) { m.pv -= (m.p * SPRING + m.pv * DAMP) * t; m.p += m.pv * t; }
       // a stroke of one's own
       const a = q.atk >= 0 && q.atk < 1 && !q.leap ? FAR.has(art.kind) ? kick(q.atk) * 4 : stroke(q.atk) * (q.boss ? 15 : q.big || q.hero ? 13 : 10) : 0; m.step += (a * side - m.step) * Math.min(1, dt * 40);

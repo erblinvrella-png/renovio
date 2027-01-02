@@ -80,15 +80,15 @@
 
   /* No more moving pictures in this part of the page, or in all of it */
   ui.quit = part => { ui.live = ui.live.filter(q => { if (part && !part.contains(q.k)) return true; if (q.free) q.free(); return false; }); };
-  /* A living figure: breathes, and strikes when you tap it */
+  /* A living figure: breathes, stretches now and then, and strikes when you tap it. Until all its parts are painted a picture stands in for it. */
   ui.puppet = (a, rem, o = {}) => {
-    const hr = o.h || rem, d = Math.min(2, dpr()), k = A.canvas(rem * ui.rem * d, hr * ui.rem * d), c = k.getContext('2d'), base = o.fly ? 'walk' : 'idle', t = measure('p' + o.key, a.box, .5, g => a.draw(g, pose(a, base), 0)), u = Math.min(k.height * .8 / t.h, k.width * .84 / t.w), cache = {};
-    let time = 0, hit = -1, move = 'attack', turn = -1;
+    const hr = o.h || rem, d = Math.min(2, dpr()), k = A.canvas(rem * ui.rem * d, hr * ui.rem * d), c = k.getContext('2d'), base = o.fly ? 'walk' : 'idle', t = measure('p' + o.key, a.box, .5, g => a.draw(g, pose(a, base), 0)), u = Math.min(k.height * .8 / t.h, k.width * .84 / t.w), who = new LS.Solo(a, u, 2 * d), rate = o.fly ? LS.FLAP[o.key] || 1.7 : .85;
+    const x = k.width / 2 - (t.x + t.w / 2) * u, y = k.height * .9 - (o.fly ? k.height * .1 + (t.y + t.h) * u : 0); let time = 0, rest = 0, hit = -1, move = 'attack', turn = -1, was = null; const high = k.height * .09, veil = c.createLinearGradient(0, 0, 0, high); veil.addColorStop(0, '#000'); veil.addColorStop(1, 'rgba(0,0,0,0)'); // light that shines on beyond the picture fades out there
+    const show = fn => { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, k.width, k.height); c.fillStyle = 'rgba(6,4,12,.46)'; c.beginPath(); c.ellipse(k.width / 2, k.height * .905, Math.min(k.width * .36, t.w * u * .4), k.height * .034, 0, 0, Math.PI * 2); c.fill(); fn(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'destination-out'; c.fillStyle = veil; c.fillRect(0, 0, k.width, high); c.globalCompositeOperation = 'source-over'; };
     const q = { k, tick(dt) {
-      time += dt; if (hit >= 0 && (hit += dt / (move === 'attack' ? .62 : .95)) >= 1) hit = -1; const anim = hit >= 0 ? move : base, n = count(a, anim), i = hit >= 0 ? Math.min(n - 1, hit * n | 0) : Math.floor(time * (o.fly ? 1.7 : .85) * n) % n, key = anim + i; if (q.was === key) return; q.was = key;
-      const p = pose(a, anim, i / n), s = cache[key] || (cache[key] = A.cutout((a.fit && a.fit[anim]) || a.box, u, 1, g => a.draw(g, p, i), { rim: 2 * d, over: a.over && (g => a.over(g, p, i)) })); c.clearRect(0, 0, k.width, k.height); const x = k.width / 2 - (t.x + t.w / 2) * u, y = k.height * .9 - (o.fly ? k.height * .1 + (t.y + t.h) * u : 0);
-      c.fillStyle = 'rgba(6,4,12,.46)'; c.beginPath(); c.ellipse(k.width / 2, k.height * .905, Math.min(k.width * .36, t.w * u * .4), k.height * .034, 0, 0, Math.PI * 2); c.fill(); c.drawImage(s.img, x - s.ox, y - s.oy);
-    }, free() { for (const i in cache) A.free(cache[i].img); } };
+      if (who.there) { time += dt; if (hit >= 0) { rest = 0; if ((hit += dt / (move === 'attack' ? .62 : .95)) >= 1) hit = -1; } else if ((rest += dt) > 8) rest = 0; } const look = rest > 6.4 && !o.fly;
+      if (who.act(hit >= 0 ? move : look ? 'fidget' : base, hit >= 0 ? hit : look ? (rest - 6.4) / 1.6 : time * rate % 1, dt, undefined, who.there || was ? 7 : 1)) { if (was) { A.free(was.img); was = null; } show(() => who.lay(c, x, y)); } else if (!was) { const p = pose(a, base); was = A.cutout(a.box, u, 1, g => a.draw(g, p, 0), { rim: 2 * d, flat: true, over: a.over && (g => a.over(g, p, 0)) }); show(() => c.drawImage(was.img, x - was.ox, y - was.oy)); }
+    }, free() { who.free(); if (was) A.free(was.img); } };
     k.className = 'pic puppet'; k.style.width = rem + 'rem'; k.style.height = hr + 'rem'; k.addEventListener('click', () => { if (hit < 0) { hit = 0; move = !o.special ? 'attack' : ['attack', 'special', 'own'][++turn % 3]; LS.audio.sfx(o.sound || 'steel'); } }); q.tick(0); ui.live.push(q); return k;
   };
 
@@ -99,7 +99,7 @@
     const word = [['G', 176], ['O', 0], ['B', 150], ['L', 146], ['I', 146], ['N', 150], ['S', 176]], gap = -3; let total = 0; for (const q of word) { c.font = font(q[1]); q[2] = q[1] ? c.measureText(q[0]).width : 116; total += q[2] + gap; }
     let x = 340 - total / 2; const at = word.map(([ch, px, w]) => { const cx = x + w / 2, k = (cx - 340) / 340; x += w + gap; return { ch, px, w, x: cx, y: 158 + k * k * 34, a: k * .13 }; }), face = at[1], ox = face.x + 3, oy = face.y - 53;
     const each = (g, fn) => { for (const q of at) if (q.px) { g.save(); g.translate(q.x, q.y); g.rotate(q.a); g.font = font(q.px); fn(q); g.restore(); } };
-    const goblin = () => { c.save(); c.translate(face.x, face.y - 52); c.rotate(face.a); c.scale(2.72, 2.72); LS.foeKit.gobFace(c, { anim: 'idle', k: 0, s: 0, c: 0, sway: 0, open: .9, blink: 0, ko: 0 }); c.restore(); };
+    const goblin = () => { c.save(); c.translate(face.x, face.y - 52); c.rotate(face.a); c.scale(2.72, 2.72); LS.foeKit.gobFace(c, R.air({ anim: 'idle', k: 0, s: 0, c: 0, sway: 0, tilt: 0, nod: 0, open: .9, blink: 0, ko: 0 })); c.restore(); };
     // the ring, its spikes, and what waits in the dark behind it
     const spikes = (n, L, w, col) => { c.fillStyle = col; for (let i = 0; i < n; i++) { const a = (i + .5) / n * Math.PI * 2, q = w / 60; c.beginPath(); c.moveTo(ox + Math.cos(a - q) * 60, oy + Math.sin(a - q) * 56); c.lineTo(ox + Math.cos(a) * L, oy + Math.sin(a) * (L - 4)); c.lineTo(ox + Math.cos(a + q) * 60, oy + Math.sin(a + q) * 56); c.fill(); } };
     c.strokeStyle = INK; for (let d = 17; d >= 0; d -= 2) each(c, q => { c.lineWidth = 29; c.strokeText(q.ch, 0, d); }); c.fillStyle = INK; for (let d = 0; d <= 15; d += 3) { c.beginPath(); c.ellipse(ox, oy + d, 74, 68, face.a, 0, 7); c.fill(); } spikes(14, 98, 12, INK); spikes(14, 91, 7.6, '#7b838b');

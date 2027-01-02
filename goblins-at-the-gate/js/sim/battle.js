@@ -30,7 +30,7 @@
       this.between = this.acc / STEP;
     }
     /* Where everybody was one step ago. A picture is drawn between that and now, so nobody jerks on a screen that is faster or slower than this. */
-    remember() { for (const l of [this.foes, this.units, this.shots]) for (const q of l) { q.px = q.x; q.py = q.y; q.pz = q.z || 0; } }
+    remember() { for (const l of [this.foes, this.units, this.shots]) for (const q of l) { q.px = q.x; q.py = q.y; q.pz = q.z || 0; q.pa = q.atk; } for (const p of this.plots) if (p.tower) { const t = p.tower, a = t.pact || (t.pact = [-1, -1, -1]); for (let i = 0; i < 3; i++) a[i] = t.act[i]; } }
     step(dt) {
       if (this.state === 'won' || this.state === 'lost') return;
       this.time += dt;
@@ -136,7 +136,7 @@
       if (f.d >= f.path.len - 2) { f.dead = true; this.free(f); const n = Math.min(this.lives, f.D.lives || 1, this.mods.toll || 99); this.lives -= n; this.stats.leaked += n; this.emit('leak', { n, foe: f }); const c = f.D.steal && f.hen <= 0 ? Math.min(this.coins, f.D.steal) : 0; if (c) { this.coins -= c; this.emit('steal', { n: c, foe: f }); } }
     }
     foeSwing(f, dt, u) {
-      const T = Math.min(.62, f.D.rate * .62); f.atk += dt / T;
+      const T = Math.min(.62, f.D.rate * .62); f.atk += dt / T; f.mark = u;
       if (!f.struck && f.atk >= .5) {
         f.struck = true; const dmg = this.roll(f.D.dmg); if (f.D.reach && !f.blockers.length && (f.thrown = (f.thrown || 0) + 1) >= 6) { f.thrown = 0; f.march = 2.2; } // six throws, then a few steps on: nobody stands there for ever
         if (f.D.reach && (u.fly || Math.hypot(u.x - f.x, u.y - f.y) > 50)) { this.shots.push({ evil: 1, kind: f.D.shot || 'axe', sx: f.x + f.face * 14, sy: f.y, sz: 30, unit: u, tx: u.x, ty: u.y, tz: 16, x: f.x, y: f.y, z: 30, t: 0, T: Math.hypot(u.x - f.x, u.y - f.y) / 330, arc: 12, dmg, wob: 0 }); this.emit('sfx', { k: f.D.shot ? 'arrow' : 'sling', x: f.x }); }
@@ -201,7 +201,7 @@
     }
     walk(u, x, y, v, dt) { const dx = x - u.x, dy = y - u.y, d = Math.hypot(dx, dy), s = v * dt; if (d <= s + .5) { u.x = x; u.y = y; u.moving = false; return true; } u.x += dx / d * s; u.y += dy / d * s; u.moving = true; u.pace = (u.pace || 0) + s; if (Math.abs(dx) > 2) u.face = Math.sign(dx); return false; }
     unitSwing(u, f, dt, far) {
-      const fast = u.fury > 0 ? 1.6 : 1, T = Math.min(.55, u.rate * .6);
+      const fast = u.fury > 0 ? 1.6 : 1, T = Math.min(.55, u.rate * .6); u.mark = f;
       if (u.atk >= 0) { u.atk += dt * fast / T; if (!u.struck && u.atk >= .5) { u.struck = true; if (u.hero) LS.heroMind.hit(this, u, f, far); else this.unitHit(u, f); } if (u.atk >= 1) { u.atk = -1; u.cd = u.rate - T; } }
       else if (u.cd <= 0) { u.atk = 0; u.struck = false; }
     }

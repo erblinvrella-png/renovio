@@ -11,20 +11,25 @@
   const artOf = (who, app) => who === 'nib' ? LS.folk[app.battle && app.battle.n >= LS.upper ? 'nibember' : 'nib'] : LS.foeArt[who] || LS.heroArt[LS.heroLook(who, app.battle && app.battle.hero.id0 === who ? app.battle.hero.lv : S.hero(who).lv)];
   const nameOf = who => who === 'nib' ? 'Nib' : (LS.heroes[who] || LS.foes[who]).name;
 
-  /* Head and shoulders, alive: breathes, and moves the mouth while it speaks. w, hh: the room it takes, in rem; around that there is some more for lanterns and other light to fade out in. */
+  /* Head and shoulders, alive: breathes, speaks, and means what it says. w, hh: the room it takes, in rem; around that there is some more for lanterns and other light to fade out in. */
   const GLOW = 6;
   class Mug {
-    constructor(w, hh) { this.w = w; this.h = hh; this.k = A.canvas(1, 1); this.k.className = 'pic mug'; this.k.setAttribute('aria-hidden', 'true'); this.k.style.width = w + 2 * GLOW + 'rem'; this.k.style.height = hh + GLOW + 'rem'; this.k.style.margin = `0 -${GLOW}rem`; }
+    constructor(w, hh) { this.w = w; this.h = hh; this.k = A.canvas(1, 1); this.k.className = 'pic mug'; this.k.setAttribute('aria-hidden', 'true'); this.k.style.width = w + 2 * GLOW + 'rem'; this.k.style.height = hh + GLOW + 'rem'; this.k.style.margin = `0 -${GLOW}rem`; this.cast = new Map(); this.t = this.mouth = 0; }
     show(who, app, flip) {
       const d = Math.min(2, window.devicePixelRatio || 1), W = Math.round(this.w * ui.rem * d), H = Math.round(this.h * ui.rem * d), a = this.art = artOf(who, app), base = this.base = flies(who) ? 'walk' : 'idle', look = who in LS.heroes ? LS.heroLook(who, S.hero(who).lv) : who, [cut = 34, room = 1] = CUT[look] || CUT[who] || [], t = ui.measure('mug' + look + (a === LS.folk.nibember ? 'e' : ''), a.box, .5, g => a.draw(g, ui.pose(a, base), 0));
-      const m = Math.round(GLOW * ui.rem * d); this.k.width = W + 2 * m; this.k.height = H + m; this.flip = flip; this.who = who; this.was = ''; const top = t.y - 5, bottom = Math.min(-cut, t.y + t.h), u = this.u = Math.min(H / (bottom - top), W * .98 / (t.w + 8)) * room; const e = a.over ? m / u : 0; this.box = { x: t.x - 12 - e, y: top - e, w: t.w + 24 + 2 * e, h: bottom - top + e }; this.x = m - (t.x - 5) * u; this.draw(0, 0); // its back is in line with the edge of the box
+      const m = Math.round(GLOW * ui.rem * d); this.k.width = W + 2 * m; this.k.height = H + m; this.flip = flip; this.who = who; this.pace = base === 'walk' ? LS.FLAP[look] || 1.4 : .8; this.mouth = 0; const top = t.y - 5, bottom = Math.min(-cut, t.y + t.h), u = this.u = Math.min(H / (bottom - top), W * .98 / (t.w + 8)) * room; this.x = m - (t.x - 5) * u; this.y = this.k.height - bottom * u; // its back is in line with the edge of the box
+      const key = look + u.toFixed(2); this.solo = this.cast.get(key); if (!this.solo) this.cast.set(key, this.solo = new LS.Solo(a, u, Math.max(1.5, u * 1.9))); this.still = null; this.tick(0, 0);
     }
-    draw(t, open) {
-      const a = this.art; if (!a) return; const n = ui.count(a, this.base), i = Math.floor(t * (this.base === 'walk' ? 1.4 : .8) * n) % n, key = i + '|' + open; if (key === this.was) return; this.was = key;
-      const p = ui.pose(a, this.base, i / n); if (open) p.open = .85; const c = this.k.getContext('2d'), s = A.cutout(this.box, this.u, 1, g => a.draw(g, p, i), { rim: Math.max(1.5, this.u * 1.9), over: a.over && (g => a.over(g, p, i)) }); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.k.width, this.k.height); if (this.flip) c.setTransform(-1, 0, 0, 1, this.k.width, 0);
-      c.drawImage(s.img, this.x - s.ox, this.k.height - (this.box.y + this.box.h) * this.u - s.oy); s.img.width = s.img.height = 0;
+    /* The beginning of a sentence goes through the whole body */
+    stress(n) { if (this.solo) this.solo.actor.hit(-n); }
+    /* open: whether there is a sound coming out just now */
+    tick(dt, open) {
+      const a = this.art, q = this.solo; if (!a) return; const t = this.t += dt, o = q.how, c = this.k.getContext('2d'), W = this.k.width; this.mouth += ((open ? .3 + .65 * Math.abs(Math.sin(t * 10.3) * Math.sin(t * 6.1 + 1)) : 0) - this.mouth) * (1 - Math.exp(-dt * 24)); o.loud = this.mouth > .07 ? this.mouth : 0; o.look = Math.sin(t * 1.3) * .03 + (open ? Math.sin(t * 4.1) * .05 : 0); o.lean = open ? .05 + Math.sin(t * 2.3) * .02 : 0;
+      const there = q.act(this.base, t * this.pace % 1, dt, o, q.there || this.still ? 7 : 1); if (!there && this.still) return; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, this.k.height); if (there) { q.lay(c, this.flip ? W - this.x : this.x, this.y, { flip: this.flip }); return; }
+      // the first moment, painted in one go
+      const p = ui.pose(a, this.base), s = A.cutout(a.box, this.u, 1, g => a.draw(g, p, 0), { rim: Math.max(1.5, this.u * 1.9), flat: true, over: a.over && (g => a.over(g, p, 0)) }); this.still = true; if (this.flip) c.setTransform(-1, 0, 0, 1, W, 0); c.drawImage(s.img, this.x - s.ox, this.y - s.oy); A.free(s.img);
     }
-    free() { this.k.width = this.k.height = 0; this.art = null; }
+    free() { for (const q of this.cast.values()) q.free(); this.cast.clear(); this.k.width = this.k.height = 0; this.art = this.solo = null; }
   }
 
   class Talk {
@@ -40,7 +45,7 @@
     turn(i) {
       const [who, text] = this.lines[this.i = i], act = /^\(.*\)$/.test(text), side = who ? this.side(who) : 'none', new_ = this.who !== who; this.who = who; this.text = text; this.n = 0; this.pause = i ? .12 : .42; this.act = act; this.live.textContent = (who ? nameOf(who) + ': ' : '') + text;
       this.root.classList.remove('from-left', 'from-right', 'from-none', 'ready'); this.root.classList.add('from-' + side); this.words.className = act || !who ? 'act' : ''; this.said.textContent = ''; this.rest.textContent = text; this.name.hidden = !who; if (who) { this.name.textContent = nameOf(who); this.name.className = LS.heroes[who] ? 'blue' : GREEN.includes(who) ? 'green' : 'red'; }
-      if (new_) { this.mug.k.classList.remove('in'); if (who) { this.mug.show(who, this.app, side === 'right'); void this.mug.k.offsetWidth; this.mug.k.classList.add('in'); } this.look(who, side); }
+      if (new_) { this.mug.k.classList.remove('in'); if (who) { this.mug.show(who, this.app, side === 'right'); void this.mug.k.offsetWidth; this.mug.k.classList.add('in'); } this.look(who, side); } if (who && !act) this.mug.stress(/!/.test(text) ? .7 : .3);
     }
     /* The camera goes to whoever speaks, if they are here */
     look(who, side) {
@@ -55,7 +60,7 @@
         if ((this.pause -= dt) <= 0) { const was = Math.floor(this.n); this.n = Math.min(N, this.n + dt * 44); const now = Math.floor(this.n); if (now > was) { this.said.textContent = this.text.slice(0, now); this.rest.textContent = this.text.slice(now); const c = this.text[now - 1]; if (/[.!?\u2026]/.test(c) && now < N) this.pause = .24; else if (c === ',') this.pause = .1; else if (this.who && !this.act && now % 3 === 1 && /[a-z]/i.test(c)) sfx('talk', 0, (VOICE[this.who] || 1) * (/[A-Z]/.test(c) ? 1.12 : 1)); } if (this.n >= N) this.root.classList.add('ready'); }
         if (this.pause <= 0 && this.who && !this.act) open = Math.sin(this.t * 26) > -.25 ? 1 : 0;
       }
-      this.open = open; this.mug.draw(this.t, open);
+      this.open = open; if (open && !this.loud && /!/.test(this.text.slice(this.n | 0, (this.n | 0) + 40))) this.mug.stress(.25); this.loud = open; this.mug.tick(dt, open);
     }
     /* The one on the field moves its mouth as well */
     speaks(q) { return !!this.open && this.on(this.who) === q; }

@@ -2,7 +2,7 @@
    Used exactly like the Kingdom in js/ui/scene.js: build() paints once, draw() brings it to life. */
 (function () {
   'use strict';
-  const { TAU, rng, clamp, lerp } = LS.util, A = LS.paint, { INK, light, dark, alpha, blend, canvas, cutout, piece, fill, line, poly } = A, B = LS.board, W = B.W, BIO = B.BIOME, { propPic, alive, walker, trail } = LS.sceneKit, N = LS.night, G = LS.grim;
+  const { TAU, rng, clamp, lerp } = LS.util, A = LS.paint, { INK, light, dark, alpha, blend, canvas, cutout, piece, fill, line, poly } = A, B = LS.board, W = B.W, BIO = B.BIOME, { propPic, alive, walker, trail, part } = LS.sceneKit, N = LS.night, G = LS.grim;
   const R = Math.random, rr = (a, b) => a + (b - a) * R();
 
   /* The caves: middle, floor, half width, height; what stands in them (id, x, y, size, mirrored); who lives there (kind, x from, x to, y, size, in the air) */
@@ -28,7 +28,7 @@
   const GLOW = [[706, 26, 190, '#ff7a2c', .7], [250, 236, 120, '#a06ae0', .5, 0], [404, 238, 96, '#4fb0d8', .42, 0], [900, 214, 270, '#3aa89a', .3, 1], [1010, 220, 150, '#9a5ac8', .26, 1], [896, 428, 130, '#4fc4e0', .5, 2], [1070, 470, 90, '#e0a84a', .4, 2], [180, 430, 120, '#4fd89a', .44, 3], [306, 452, 90, '#4fd89a', .5, 3], [528, 454, 90, '#4fd89a', .5, 3], [640, 620, 420, '#ff5a1c', .5, 4], [262, 600, 150, '#ff6a20', .5, 4], [1018, 600, 150, '#ff6a20', .5, 4], [1182, 650, 130, '#8a50e8', .62, 5]];
 
   class Below {
-    constructor(v) { this.v = v; this.img = null; this.t = 0; }
+    constructor(v) { this.v = v; this.img = null; this.t = 0; this.mob = {}; }
     free() { if (this.img) { for (const k of [this.img, this.fog]) k.width = k.height = 0; this.img = null; } }
     build() {
       const v = this.v, res = clamp(Math.ceil(v.base * v.dpr * 2) / 2, 1, 2); if (this.img && res <= this.res) return; this.free(); this.res = res; const r = rng(41), k = canvas(W.w * res, W.h * res), c = k.getContext('2d'); c.scale(res, res); c.translate(-W.x0, -W.y0); c.lineJoin = c.lineCap = 'round'; const x0 = W.x0 - 20, x1 = W.x0 + W.w + 20, y1 = W.y0 + W.h + 20, all = (col, op) => { c.save(); if (op) c.globalCompositeOperation = op; c.fillStyle = col; c.fillRect(W.x0, W.y0, W.w, W.h); c.restore(); };
@@ -88,7 +88,7 @@
       c.save(); c.clip(poly(pts.map(p => [x + (p[0] - x) * 1.03, p[1] - 7]))); const col = blend(dark(b.cliff, .3), '#4a4450', .4); vault.forEach((p, i) => { if (i < 3 || i > vault.length - 4 || r() < .3) return; const a = 3.4 + r() * 6, l = 9 + r() ** 2 * 34, X = p[0] + (r() - .5) * 10, t = (r() - .5) * 5, Y = p[1] - 11; line(c, `M${X - a} ${Y} L${X + t - 1} ${Y + 10 + l} L${X + a} ${Y}`, INK, 4); fill(c, `M${X - a} ${Y} L${X + t - 1} ${Y + 10 + l} L${X + t * .4} ${Y} Z`, light(col, .1)); fill(c, `M${X + t * .4} ${Y} L${X + t - 1} ${Y + 10 + l} L${X + a} ${Y} Z`, dark(col, .4)); }); c.restore();
     }
     draw(dt, at) {
-      const v = this.v, c = v.c, t = this.t += dt, S = LS.save; v.cam = { x: 640, y: 360, z: 1 }; v.fit(); this.build(); v.t += dt; v.ft = v.t; v.dt = dt; v.res = this.res; const K = v.S * v.dpr, E = this.quake, now = S.d.all ? 14 : clamp(S.next(), 10, 14), free = i => S.open(10 + i);
+      const v = this.v, c = v.c, t = this.t += dt, S = LS.save; v.cam = { x: 640, y: 360, z: 1 }; v.fit(); this.build(); v.t += dt; v.ft = v.t; v.dt = dt; v.res = this.res; v.rise(); const K = v.S * v.dpr, E = this.quake, now = S.d.all ? 14 : clamp(S.next(), 10, 14), free = i => S.open(10 + i);
       // now and then the mountain moves, and everything that sleeps in it opens its eyes
       if (!v.calm) { if ((E.wait -= dt) <= 0) { E.wait = rr(15, 26); E.t = 0; LS.audio.sfx('tremor'); } E.t += dt; } const shake = E.t < 1.9 ? Math.sin(E.t / 1.9 * Math.PI) * 2.6 : 0, jx = Math.sin(E.t * 61) * shake, jy = Math.sin(E.t * 47 + 1) * shake * .7;
       c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#0a070d'; c.fillRect(0, 0, v.cv.width, v.cv.height); c.setTransform(K, 0, 0, K, v.cv.width / 2 - (v.cam.x + jx) * K, v.cv.height / 2 - (v.cam.y + jy) * K); c.imageSmoothingQuality = 'high'; c.drawImage(this.img, W.x0, W.y0, W.w, W.h);
@@ -97,8 +97,8 @@
       for (const q of this.live) if (!q.cave || free(CAVES.indexOf(q.cave))) { if (q.parts) for (const z of q.parts) v.part(z, q.x, q.y, .5 * q.s, q.m, 'u.' + q.id + Math.round(q.s * 20), { t: v.t + q.ph }); }
       if (free(4)) v.shine(640, 636, 330, '#ff5a1c', .2 + Math.sin(t * 1.3) * .08 + shake * .06); v.shine(1182, 640, 84, '#7a3ce0', .4 + Math.sin(t * 1.9) * .14);
       // who lives here
-      CAVES.forEach((q, i) => { if (!free(i)) return; if (q.throne && !S.won(14)) { const [x, y, s] = q.throne, a = LS.sitter, n = a.frames.idle, f = Math.floor(t * .5 * n) % n, key = 'b.sit' + f, spr = v.cache.get(key) || (() => { const p = a.pose('idle', f / n), z = cutout(a.box, a.unit * s * .84, this.res, G => a.draw(G, p), { rim: .8, over: G => a.over(G, p) }); v.cache.set(key, z); return z; })(); v.put(spr, x, y - 5); }
-        q.folk.forEach(([id, a, b, y, s, fly], j) => { const w = t * (fly ? .5 : .17) * (1 + j * .13) + j * 2.4 + i, p = Math.sin(w), x = lerp(a, b, (p + 1) / 2), face = Math.cos(w) > 0 ? 1 : -1, idle = Math.abs(Math.cos(w)) < .16, n = v.frames(LS.foeArt[id], 'walk'); if (!fly) v.shade(x, y + 1, 12 * s, .34); v.put(v.sprite('foe', id, 'walk', Math.floor((fly ? t * 1.6 : idle ? 0 : Math.abs(x - a) / 27) * n + j * 3) % n), x, y + (fly ? Math.sin(t * 1.3 + j) * 9 : 0), { flip: face < 0, sx: s }); }); });
+      CAVES.forEach((q, i) => { if (!free(i)) return; if (q.throne && !S.won(14)) { const [x, y, s] = q.throne, a = LS.sitter; if (!this.lord || this.lord.v !== v) this.lord = new LS.dolls.Doll(v, a, a.unit * s * .84, 5); v.put(this.lord.act('idle', part(t * .5), dt), x, y - 5); }
+        q.folk.forEach(([id, a, b, y, s, fly], j) => { const w = t * (fly ? .5 : .17) * (1 + j * .13) + j * 2.4 + i, p = Math.sin(w), x = lerp(a, b, (p + 1) / 2), idle = Math.abs(Math.cos(w)) < .16, n = i * 8 + j, g = this.mob[n] || (this.mob[n] = { id: n }); g.face = Math.cos(w) > 0 ? 1 : -1; const u = v.turn(g, dt * .6), d = v.doll(g, 'foe', id); if (!fly) v.shade(x, y + 1, 12 * s, .34); v.put(fly ? d.act('walk', part(t * 1.6 + j * .3), dt) : idle ? d.act('idle', part(t * .8 + j * .3), dt) : d.act('walk', part(Math.abs(x - a) / 27 + j * .2), dt), x, y + (fly ? Math.sin(t * 1.3 + j) * 9 : 0), { flip: u < 0, sx: s * Math.abs(u), sy: s }); }); });
       // cold fog over the floors
       c.save(); c.clip(this.hole); c.imageSmoothingQuality = 'low'; [[214, 1, .5], [408, -1, .5], [596, 1, .34]].forEach(([y, m, a], i) => { const w = 760 + i * 90, X = W.x0 - ((t * (11 + i * 3) * m) % w + w) % w; c.globalAlpha = a; for (let x = X; x < W.x0 + W.w; x += w) c.drawImage(this.fog, x, y, w + 1, 104); }); c.restore(); c.globalAlpha = 1;
       // the caves nobody has got to yet: black, and somebody in there is looking at you

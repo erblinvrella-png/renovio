@@ -152,9 +152,9 @@
         case 'sell': this.raze(e.tower); this.add({ k: 'coin', x, y, z: 40, vz: 46, g: 50, T: 1.2, str: '+' + e.n }); break;
         case 'flag': case 'order': this.ring(x, y, 22, GOLD, .45, 4); this.mark = { x, y, t: 0, k: e.t }; break;
         case 'call': if (!e.fire) for (const u of b.units) if (u.kind === 'militia' && u.life > 19.9) u.seen = this.t; break;
-        case 'leak': { const f = e.foe, g = b.map.goal; this.jolt = 1; this.quake(4); this.kick(Math.sign(g[0] - f.x) || 1, 6); this.dread('hurt'); this.add({ k: 'enter', x: f.x, y: f.y, z: f.fly && !(f.hen > 0) ? SKY : 0, T: .45, spr: this.foeSprite(f), face: f.face, sc: f.scale, gx: g[0], gy: g[1] }); this.word(g[0] + rr(-26, 26), g[1] - 120, '\u2212' + e.n, LOST, 30, 1.4); this.bits(g[0], g[1], 60, STUFF.stone.chips, 9, 150); this.toss(g[0], g[1], 70, ['stone', 'plank'], 0, 1, .9); this.puffs(g[0], g[1], 7, this.earth(), 1.4, 20); break; }
+        case 'leak': { const f = e.foe, g = b.map.goal; this.jolt = 1; this.quake(4); this.kick(Math.sign(g[0] - f.x) || 1, 6); this.dread('hurt'); this.add({ k: 'enter', x: f.x, y: f.y, z: f.fly && !(f.hen > 0) ? SKY : 0, T: .45, spr: this.foeActs(f, 0), face: f.face, sc: f.scale, gx: g[0], gy: g[1] }); this.word(g[0] + rr(-26, 26), g[1] - 120, '\u2212' + e.n, LOST, 30, 1.4); this.bits(g[0], g[1], 60, STUFF.stone.chips, 9, 150); this.toss(g[0], g[1], 70, ['stone', 'plank'], 0, 1, .9); this.puffs(g[0], g[1], 7, this.earth(), 1.4, 20); break; }
         case 'phase': {
-          const f = e.foe, was = Object.keys(LS.foes).find(k => LS.foes[k].next === f.type), up = was && LS.foes[was].fly ? SKY : 0, skin = this.last.get('foe.' + was); f.pins = null; for (const k of [...this.cache.keys()]) if (k.startsWith('foe.' + was + '.') && this.cache.get(k) !== skin) this.cache.delete(k); this.quake(8); this.kick(0, 8); this.halt(.12);
+          const f = e.foe, was = Object.keys(LS.foes).find(k => LS.foes[k].next === f.type), up = was && LS.foes[was].fly ? SKY : 0, skin = f.doll && f.doll.n ? this.relic(f, was) : null; f.pins = null; this.quake(8); this.kick(0, 8); this.halt(.12);
           if (skin) this.shatter(skin, f.x, f.y, up, { face: f.face, sc: 1, pow: 1.9, dir: 0, cols: 5, rows: 7, T: 1.7, tint: '#1a1016', ta: .3 }); this.bits(f.x, f.y, 50 + up, (was ? made(was) : STUFF.stone).chips, 26, 230); this.burst('fire', f.x, f.y, 2, .7, 20 + up); this.fumes(f.x, f.y, 30 + up, 10, 16, SMOKE, 40); this.flare(f.x, f.y, 60 + up, 220, HOT, .8); this.ring(f.x, f.y, 150, '#ffb27a', .7, 12); if (f.D.next) this.family(f.D.next); break;
         }
       }
@@ -245,8 +245,8 @@
           case 'rainy': c.globalAlpha = .6; c.strokeStyle = q.col; c.lineWidth = 1.4; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 2, y - 16); c.stroke(); c.globalAlpha = 1; break;
           case 'mote': { const X = lerp(q.x, q.x2, p), Y = lerp(q.y, q.y2, p) - Math.sin(p * Math.PI) * 26; this.shine(X, Y, 16, q.col, .95); this.glint(X, Y, 7, light(q.col, .6), p * 6); break; }
           case 'slash': { const e = ease.out(Math.min(1, p * 1.8)), v = clamp(p * 1.5 - .5, 0, 1), to = q.full ? q.t * 17 : lerp(-2, 1.5, e), from = q.full ? to - 4.4 * e : lerp(-2, 1.5, v); for (const [r, w, col, al] of [[1.03, .34, INK, .3], [1, .27, '#dfe5e8', .8], [.985, .1, '#fffaf0', 1]]) { c.globalAlpha = (1 - p * p) * al; c.fillStyle = col; this.sickle(x, y, q.s * r, q.s * w * (1 - p * .5), from, to, q.face, .58); c.fill(); } c.globalAlpha = 1; break; }
-          case 'batty': this.put(this.sprite('foe', 'bat', 'walk', Math.floor(q.t * 22) % this.frames(LS.foeArt.bat, 'walk')), x, y, { flip: q.vx < 0, sx: q.s, a: Math.min(1, (1 - p) * 3) }); break;
-          case 'enter': { const m = ease.inOut(p); this.put(q.spr, lerp(q.x, q.gx, m), lerp(q.y - q.z, q.gy - 6, m), { flip: q.face < 0, sx: (q.sc || 1) * lerp(1, .72, p), a: 1 - ease.in(p) }); break; }
+          case 'batty': this.put(this.doll(q, 'foe', 'bat').act('walk', q.t * 2.1 % 1, dt), x, y, { flip: q.vx < 0, sx: q.s, a: Math.min(1, (1 - p) * 3) }); break;
+          case 'enter': { const m = ease.inOut(p), d = q.spr; if (d.live) d.act('walk', (d.k + dt * 2) % 1, dt); this.put(d, lerp(q.x, q.gx, m), lerp(q.y - q.z, q.gy - 6, m), { flip: q.face < 0, sx: (q.sc || 1) * lerp(1, .72, p), a: 1 - ease.in(p) }); break; }
           case 'bolt': this.lightning(q, p); break;
           case 'soul': this.soul(q); break;
         }
