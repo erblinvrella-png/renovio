@@ -42,10 +42,10 @@
 
     /* ---- Pages. The gate falls shut, the page changes behind it, the gate opens. ---- */
     async go(name, arg, then) {
-      if (this.busy) return; if (arg === 'deep' && !S.d.deep.run) { name = 'map'; arg = then = null; } this.busy = true; const battle = name === 'battle';
+      if (this.busy) return; if (arg === 'deep' && !S.d.deep.run) { name = 'map'; arg = then = null; } this.busy = true; const battle = name === 'battle'; let stuck = false;
       try {
         const F = battle && arg === 'deep' && LS.dungeon.floor(S.d.deep.run), T = name === 'tale' && LS.story.tale(arg.id); $('act').replaceChildren(...T ? [h('small', T.after === null ? 'Once upon a time' : 'Meanwhile'), h('b', T.title)] : battle ? [h('small', F ? 'Floor ' + F.n : arg === LS.levels.length - 1 ? 'The last battle' : 'Level ' + (arg + 1)), h('b', F ? F.name : LS.maps[arg].name)] : []);
-        audio.sfx('gate'); this.gate.classList.add('shut'); await wait(this.view.calm ? 200 : 560); ui.closeAll(); const stuck = battle && !LS.pic.full && !await this.fetch(); if (stuck) { name = 'map'; arg = then = null; }
+        audio.sfx('gate'); this.gate.classList.add('shut'); await wait(this.view.calm ? 200 : 560); ui.closeAll(); stuck = battle && !LS.pic.full && !await this.fetch(); if (stuck) { name = 'map'; arg = then = null; }
         try { this.enter(name, arg); if (then) then(); } catch (e) { console.error(e); ui.closeAll(); this.enter('title'); } // better the title page than a gate that never opens again
         this.view.rush = true; await frame(); await frame(); if (battle) await wait(this.view.calm ? 300 : 700); await this.painted(3000); await this.drawn(700); } finally { this.view.rush = false; audio.sfx('gate'); this.gate.classList.remove('shut'); this.last = performance.now(); this.busy = false; } if (stuck) P.offline();
     }

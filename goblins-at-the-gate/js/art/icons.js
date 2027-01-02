@@ -139,7 +139,7 @@
   I.bannerRed = banner('#a82a22', '#d8a640'); I.bannerBlue = banner('#3f5f90', '#cdb46a'); I.bannerGrey = banner('#6a625c', '#847a70', true);
 
   { const big = I['o.barley']; I['o.barley'] = c => at(c, 0, -2, 0, big, .93); }
-  LS.icons = I; LS.iconKit = { flame, forged, burst };
+  LS.icons = I; LS.iconKit = { flame, forged, burst, star, bolt, blade, shield, arrow, skull, plus };
   /* An icon as a <canvas>, sized in CSS px. The drawing is shared, the element is new each time. */
   const cache = new Map();
   LS.iconImg = function (name, px, rim = 1) { const key = name + px + rim; let s = cache.get(key); if (!s) { s = cutout({ x: -38, y: -38, w: 76, h: 76 }, px / 70, 1, g => I[name](g), { rim: rim * px / 72 }); cache.set(key, s); } return s; };
