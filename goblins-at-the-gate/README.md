@@ -1,8 +1,9 @@
 # Goblins at the Gate
 
-A tower defence game for the browser. Fifteen levels, an endless dungeon, five
-kinds of towers, fifteen heroes who grow stronger from battle to battle, 38 kinds
-of enemies (nine of them fly), and a boss at the end of every level.
+A tower defence game for the browser. Fifteen levels, an endless dungeon, twelve
+kinds of towers of which five come along to each battle, eight powers, fifteen heroes
+who grow stronger from battle to battle, 38 kinds of enemies (nine of them fly), and a
+boss at the end of every level.
 
 Goblins, orcs, wolves and giants march on the castle. You build towers beside
 the road, send swordsmen to hold it, and lead a hero from Southfold Road to the
@@ -26,7 +27,7 @@ works without a server or an internet connection.
 | Start the next wave (early for extra coins) | click the skull at the start of the road, or `N` | tap the skull twice |
 | Send the hero | click the hero or press `H`, then click the road (or just right-click the road) | tap the hero, then the road |
 | Hero ability | `Q` | tap the button |
-| Fire Rain / Militia | `1` / `2`, then click the spot | tap the button, then the spot |
+| The three powers you took along | `1`, `2`, `3`, then click the spot (some need none) | tap the button, then the spot |
 | Look closer | mouse wheel, drag to move | two fingers |
 | Speed / pause | `F` / `P` or space | buttons at the top right |
 
@@ -35,23 +36,42 @@ at everything at once, switch on "Open every level and hero" in the settings.
 
 ## The towers
 
+There are twelve kinds, all open from the start. Before every battle you choose five
+of them; the game suggests five that suit the enemies of that level.
+
 | Tower | What it does | Top level, one of two |
 |---|---|---|
 | Archer Tower | fast arrows, reaches flyers | Hawk's Nest, Volley Tower |
 | Barracks | three swordsmen who hold the road | Royal Shieldguard, Greatswords |
 | Magic Tower | ignores armour, reaches flyers | Star-Caller, Storm Spire |
 | Gunpowder Tower | big blasts on the ground | Rocket Battery (also hits flyers), Fire Mortar |
-| Alchemist Tower | acid that eats armour and slows, reaches flyers | Plague Vats, Elixir Works |
+| Frost Spire | slows and freezes, reaches flyers | Winter's Heart, Ice Lance |
+| Ballista | giant bolts through a whole row, very far, reaches flyers | Dragonslayer, Scorpion Battery |
+| Quake Hammer | shakes the ground all around it and stuns | Earthshaker, Doom Bell |
+| Dragon Furnace | a breath of fire over everyone in front of it, reaches flyers | Hellmouth, Phoenix Nest |
+| Thornwood | roots that hold and poison | Strangler, Deathcap Ring |
+| Bone Crypt | whoever falls near it gets up again and fights for you | Bone Lord, Soul Well |
+| Griffin Roost | griffins that hunt far and wide, best against flyers | Storm Riders, Griffin King |
+| War Drums | towers nearby work faster, soldiers hit harder | War Horn, Banner of Dawn |
 
-Each top level has two abilities of its own, bought in three steps.
+Each top level has two abilities of its own, bought in three steps. Stars won in the
+levels buy lasting upgrades: five steps for every kind of tower, two of them with a choice.
+
+## The powers
+
+Eight powers, three of which come along to a battle: Militia, Fire Rain, Killing Frost,
+Thunderstorm, Light of Dawn, Stone Wall, Horn of the King and North Wind. They are learned
+and improved with runes, which won battles and dungeon floors bring. Every power has five
+levels, and levels three and five are a choice between two ways.
 
 ## The heroes
 
 Three are there from the start, ten join after a won level, one comes for twelve
 stars, and one waits in the dungeon. They keep what they learn: a hero can reach
-level 10, gets better gear at levels 4 and 8, and every level brings a point to
-train one of four skills in the hall of heroes. Heroes who stay at home learn too,
-only more slowly.
+level 15, gets better gear at levels 4 and 8, and every level brings a point to train
+one of four skills in the hall of heroes. At levels 3, 6, 9 and 12 a hero picks one of two
+talents. Points and talents can be taken back at any time. Heroes who stay at home learn
+too, only more slowly.
 
 ## The Endless Stair
 
@@ -64,11 +84,12 @@ themselves. The run is kept when you close the game.
 
 | Folder | What is in it |
 |---|---|
-| `js/data/` | the numbers and texts: towers, heroes, enemies, maps, waves, dungeon, story. Change the game here |
+| `js/data/` | the numbers and texts: towers, star upgrades, powers, heroes, talents, enemies, maps, waves, dungeon, story. Change the game here |
 | `js/sim/` | the rules. Runs without a browser, 60 steps a second |
-| `js/art/` | all pictures. Figures, ground, effects, comics and icons are drawn in code; towers, trees, houses and the castle are painted pictures in `pics-towers.js` and `pics-land.js` |
+| `js/art/` | all pictures. Figures, ground, effects, comics and icons are drawn in code; towers, trees, houses and the castle are painted pictures in `pics-towers.js`, `pics-arsenal.js` (loaded before the first battle) and `pics-land.js` |
 | `js/audio.js` | all music and sounds, made in code |
-| `js/view.js`, `js/motion.js`, `js/effects.js`, `js/deaths.js`, `js/weather.js` | drawing the battle: how figures move, hits and magic, how everybody falls, fog, rain and things in the dark |
+| `js/actor.js`, `js/dolls.js`, `js/art/puppet.js` | how figures move: every joint anew on every picture of the screen, soft changes from one movement into the next, cloth that swings on |
+| `js/view.js`, `js/motion.js`, `js/effects.js`, `js/sights.js`, `js/deaths.js`, `js/weather.js` | drawing the battle: hits and magic, powers, how everybody falls, fog, rain and things in the dark |
 | `js/ui/`, `js/main.js`, `css/` | the screens and the main loop |
 | `js/save.js` | the saved progress |
 | `fonts/` | Piedra and Alegreya Sans, with their licences (SIL Open Font License) |
@@ -80,7 +101,9 @@ Common changes:
   and `size` (crowd size) in `js/data/levels.js`.
 - **Waves** are short texts in the same file. `goblin 5 2 @7 r1` means five
   goblins, two seconds apart, starting after seven seconds, on the second road.
-- **Prices and strength of towers:** `js/data/towers.js`. **Heroes:** `js/data/heroes.js`.
+- **The five towers the game suggests** for a level: `five` in the same file.
+- **Prices and strength of towers:** `js/data/towers.js`. **Heroes:** `js/data/heroes.js` and
+  `js/data/talents.js`. **Powers:** `js/data/powers.js`. **Star upgrades:** `js/data/stars.js`.
 - **The dungeon:** rooms, treasures and omens in `js/data/dungeon.js`.
 - **What people say:** `js/data/story.js`.
 - After redrawing a figure, run `node tests/edges.js write`. It measures the
@@ -105,13 +128,16 @@ These need Node. The second group also needs Playwright.
 ```
 node tests/tidy.js                   slips that still parse, files the page forgot
 node tests/rules.js                  towers, abilities, heroes and enemies do what their texts promise
+node tests/arms.js                   the same for the newer towers, the star upgrades, the powers and the talents
+node tests/springs.js                no figure comes apart, however unevenly the pictures come
 node tests/stair.js                  the same for the endless dungeon
 node tests/saves.js 6000             thousands of damaged saves (also in the browser: pages <seed> <seconds>)
-node tests/balance.js lives          computer players on every level and difficulty (also: heroes, people)
+node tests/balance.js lives          computer players on every level and difficulty (also: heroes, people, kinds)
 node tests/depth.js runs             how deep computer players get in the dungeon
 
 node tests/start.js                  does it start without storage, sound, letters or some of the pictures
 node tests/hands.js mouse            plays with real clicks and keys (also: touch, upright)
+node tests/pages.js                  every button on the pages for towers, powers, stars and heroes
 node tests/sizes.js                  does everything fit, in 26 windows from a small phone to a wide screen
 node tests/sizes.js sweep            the same for the sheets and maps in 477 window sizes
 node tests/sizes.js turn             opens everything on a phone and turns the phone

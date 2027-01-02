@@ -8,7 +8,7 @@
 
   /* The cards. state(id) tells how one of them stands: on (comes along), shut (not learned), wish (recommended), low (a line under the name), say (the same for the ear) */
   const deck = (ids, cls, label, pic, name, state, look) => {
-    const box = h('div.deck.' + cls, { role: 'listbox', 'aria-label': label }), cards = ids.map(id => { const low = h('span.low'), b = h('button.tile', { type: 'button', role: 'option', 'data-id': id, onclick: () => { sfx('tap'); look(id); } }, h('span.wish', ui.icon('star', 1.5)), pic(id), h('b', name(id)), low, h('i.tick'), h('span.bolted', ui.icon('lock', 1.6))); b.low = low; box.append(b); return [id, b]; });
+    const box = h('div.deck.' + cls, { role: 'listbox', 'aria-label': label }), cards = ids.map(id => { const low = h('span.low'), b = h('button.tile', { type: 'button', role: 'option', 'data-id': id, onclick: () => { sfx('tap'); look(id); } }, h('span.wish', ui.icon('star', 1.5)), pic(id), h(name(id).length > 14 ? 'b.long' : 'b', name(id)), low, h('i.tick'), h('span.bolted', ui.icon('lock', 1.6))); b.low = low; box.append(b); return [id, b]; });
     box.tell = (cur, ask) => { for (const [id, b] of cards) { const q = state(id); for (const k of ['on', 'shut', 'wish']) b.classList.toggle(k === 'wish' ? 'good' : k, !!q[k]); b.classList.toggle('ask', !!ask && !q.on && !q.shut); b.setAttribute('aria-selected', String(id === cur)); b.setAttribute('aria-label', name(id) + (q.say ? ', ' + q.say : '') + (q.on ? ', comes along' : '') + (q.wish ? ', recommended' : '')); fill(b.low, q.low); } };
     return box;
   };

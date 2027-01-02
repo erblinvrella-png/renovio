@@ -9,6 +9,7 @@
   const SETS = { hero: 'heroArt', foe: 'foeArt', troop: 'troopArt', crew: 'troopArt', folk: 'folk' }, looks = (set, id) => set === 'seat' ? LS.sitter : LS[SETS[set]][id], BOX = 66000;      // a picture smaller than this (in dots) is not kept on the graphics card by every browser, and mixing the two is slow
   const LEAST = 50, LATE = 19, BAD = 25, FINE = 17.9;        // parts on one picture of the screen that every device must carry; how many ms a picture may take before something has to give, from when on everything has to give at once, and below which there is room for more
 
+  const HUGE = 4096;        // no picture of one figure is ever this large (in dots); should it happen all the same, the figure is missing for a moment rather than the memory
   const CROWD = 30, AIM = .24, LOOP = new Set(['idle', 'walk', 'roll', 'hot']);      // how many pictures a second a borrowed movement has, and how finely it aims; what runs in a circle
   let born = 0;
   class Doll {
@@ -104,7 +105,7 @@
     },
     keep(d) {
       const q = this.fine, b = d.pen.reach([q, 0, 0, q, 0, 0]), e = d.S.over ? ceil(q * 7) : 1; let k = d.pic; if (!k) { k = d.pic = { img: canvas(1, 1), c: null, pw: 0, ph: 0, w: 0, h: 0, ox: 0, oy: 0, tint: null }; this.cast.add(d); } d.old = false; if (!b) { k.w = 0; return k; }
-      const x = floor(b[0]) - e, y = floor(b[1]) - e, w = ceil(b[2]) + e - x, h = ceil(b[3]) + e - y; if (k.img.width < w || k.img.height < h) { const W = max(k.img.width, ceil(w / 32) * 32); k.img.width = W; k.img.height = max(k.img.height, ceil(h / 32) * 32, ceil(BOX / W)); k.c = k.img.getContext('2d'); }
+      const x = floor(b[0]) - e, y = floor(b[1]) - e, w = ceil(b[2]) + e - x, h = ceil(b[3]) + e - y; if (w > HUGE || h > HUGE) { if (!this.torn) console.error('a figure has come apart', d.anim, d.k, w, h); this.torn = true; k.w = 0; return k; } if (k.img.width < w || k.img.height < h) { const W = max(k.img.width, ceil(w / 32) * 32); k.img.width = W; k.img.height = max(k.img.height, ceil(h / 32) * 32, ceil(BOX / W)); k.c = k.img.getContext('2d'); }
       const c = k.c, M = [q, 0, 0, q, -x, -y]; c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.clearRect(0, 0, max(w, k.pw), max(h, k.ph)); d.pen.run(c, M, 1); d.pen.run(c, M, 0); if (e > 1) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.beginPath(); c.rect(0, 0, w, h); c.clip(); c.setTransform(q * d.unit, 0, 0, q * d.unit, -x, -y); d.S.over(c, d.p, 0); c.restore(); } k.pw = w; k.ph = h; k.ox = -x / q; k.oy = -y / q; k.w = w / q; k.h = h / q; return k;
     },
     /* A picture of him as he is right now, good until he moves. tint: also one in this colour */

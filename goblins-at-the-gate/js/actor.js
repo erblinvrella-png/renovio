@@ -101,5 +101,5 @@
     /* Nothing moves any more: the last movement has come to its end and nothing swings on */
     get still() { const T = this.top; if (T.on || abs(T.lv) > .02 || abs(T.wv) > .02) return false; for (const K of this.kids.values()) if (K.on) return false; return true; }
   }
-  Actor.aim = aim; LS.Actor = Actor;
+  Actor.aim = aim; Actor.know = know; LS.Actor = Actor;
 })();
